@@ -275,7 +275,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
 
     final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
     final byId = {for (final s in allSports) s.id: s};
+    // KAN-1061: My sports are the active cards (sport_profiles with
+    // hidden_at IS NULL, loaded by the sports profile controller), never the
+    // interests. Following (interests) is only the socialiser's labelled row.
     final mySports = [
+      for (final id in {for (final p in sportsState.profiles) p.sportId})
+        if (byId.containsKey(id)) byId[id]!,
+    ];
+    final followedSports = [
       for (final id in profile?.interests ?? const <String>[])
         if (byId.containsKey(id)) byId[id]!,
     ];
@@ -446,7 +453,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             ShowUpRateSection(userId: profile?.userId, own: true),
             RatingSummary(userId: profile?.userId),
             if (personaType == 'socialiser')
-              OwnProfileFollowedSports(sports: mySports)
+              OwnProfileFollowedSports(sports: followedSports)
             else
               OwnProfileSportPicker(
                 sports: mySports,

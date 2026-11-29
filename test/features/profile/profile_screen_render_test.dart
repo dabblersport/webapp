@@ -129,6 +129,7 @@ Future<void> _pump(
   bool postsError = false,
   PersonaState personaState = const PersonaState(),
   List<UserProfile> available = const [],
+  List<SportProfile>? cards,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -152,34 +153,35 @@ Future<void> _pump(
         profileControllerProvider.overrideWith((ref) => _Profile(profileState)),
         sportsProfileControllerProvider.overrideWith(
           (ref) => _Sports(
-            profileState.profile?.personaType == 'player'
-                ? const <SportProfile>[
-                    SportProfile(
-                      sportId: 'sport-football',
-                      sportName: 'Football',
-                      skillLevel: SkillLevel.advanced,
-                      isPrimarySport: true,
-                      gamesPlayed: 40,
-                      averageRating: 4.6,
-                    ),
-                    SportProfile(
-                      sportId: 'sport-padel',
-                      sportName: 'Padel',
-                      skillLevel: SkillLevel.advanced,
-                      isPrimarySport: true,
-                      gamesPlayed: 35,
-                      averageRating: 4.6,
-                    ),
-                    SportProfile(
-                      sportId: 'sport-basketball',
-                      sportName: 'Basketball',
-                      skillLevel: SkillLevel.intermediate,
-                      isPrimarySport: true,
-                      gamesPlayed: 24,
-                      averageRating: 4.6,
-                    ),
-                  ]
-                : const <SportProfile>[],
+            cards ??
+                (profileState.profile?.personaType == 'player'
+                    ? const <SportProfile>[
+                        SportProfile(
+                          sportId: 'sport-football',
+                          sportName: 'Football',
+                          skillLevel: SkillLevel.advanced,
+                          isPrimarySport: true,
+                          gamesPlayed: 40,
+                          averageRating: 4.6,
+                        ),
+                        SportProfile(
+                          sportId: 'sport-padel',
+                          sportName: 'Padel',
+                          skillLevel: SkillLevel.advanced,
+                          isPrimarySport: true,
+                          gamesPlayed: 35,
+                          averageRating: 4.6,
+                        ),
+                        SportProfile(
+                          sportId: 'sport-basketball',
+                          sportName: 'Basketball',
+                          skillLevel: SkillLevel.intermediate,
+                          isPrimarySport: true,
+                          gamesPlayed: 24,
+                          averageRating: 4.6,
+                        ),
+                      ]
+                    : const <SportProfile>[]),
           ),
         ),
         profileTakedownProvider.overrideWith((ref, id) async => takedown),
@@ -227,6 +229,39 @@ void main() {
   setUpAll(() async {
     await initHomeTestSupabase();
     await loadRenderFonts();
+  });
+
+  // KAN-1061: My sports and the sports count come from the active cards,
+  // not from interests.
+  testWidgets('My sports are active cards only, not interests', (tester) async {
+    final UserProfile p = _profile(
+      'player',
+    ).copyWith(interests: const ['sport-football', 'sport-padel']);
+    await _pump(
+      tester,
+      profileState: ProfileState(profile: p),
+      cards: const <SportProfile>[
+        SportProfile(
+          sportId: 'sport-football',
+          sportName: 'Football',
+          skillLevel: SkillLevel.advanced,
+          gamesPlayed: 4,
+        ),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byWidgetPredicate((w) => w is DabblerChip && w.label == 'Padel'),
+      findsNothing,
+    );
+    expect(
+      find.byWidgetPredicate((w) => w is DabblerChip && w.label == 'Football'),
+      findsWidgets,
+    );
+    final Finder sportsTile = find.text('Sports played');
+    expect(sportsTile, findsOneWidget);
+    expect(find.text('1'), findsWidgets);
+    expect(find.textContaining('Padel'), findsNothing);
   });
 
   for (final Locale locale in const <Locale>[Locale('en'), Locale('ar')]) {
