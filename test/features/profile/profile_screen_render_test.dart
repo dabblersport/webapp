@@ -231,6 +231,42 @@ void main() {
     await loadRenderFonts();
   });
 
+  // KAN-1061 (staging): cards from the database carry the sport's text key
+  // (`sport_profiles.sport`) as sportId, not its UUID.
+  testWidgets('a contributor with two active cards shows both, count 2', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      profileState: ProfileState(
+        profile: _profile(
+          'contributor',
+        ).copyWith(interests: const ['sport-football']),
+      ),
+      cards: const <SportProfile>[
+        SportProfile(
+          sportId: 'football',
+          sportName: 'Football',
+          skillLevel: SkillLevel.advanced,
+        ),
+        SportProfile(
+          sportId: 'padel',
+          sportName: 'Padel',
+          skillLevel: SkillLevel.intermediate,
+        ),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    for (final name in ['Football', 'Padel']) {
+      expect(
+        find.byWidgetPredicate((w) => w is DabblerChip && w.label == name),
+        findsWidgets,
+      );
+    }
+    expect(find.text('Sports played'), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
+  });
+
   // KAN-1061: My sports and the sports count come from the active cards,
   // not from interests.
   testWidgets('My sports are active cards only, not interests', (tester) async {

@@ -1,3 +1,4 @@
+import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -278,9 +279,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
     // KAN-1061: My sports are the active cards (sport_profiles with
     // hidden_at IS NULL, loaded by the sports profile controller), never the
     // interests. Following (interests) is only the socialiser's labelled row.
-    final mySports = [
-      for (final id in {for (final p in sportsState.profiles) p.sportId})
-        if (byId.containsKey(id)) byId[id]!,
+    // A card's `sportId` is the sport's text key (`sport_profiles.sport`,
+    // e.g. "football"), not its UUID, so cards resolve by key or id.
+    final byKey = {
+      for (final s in allSports)
+        if (s.sportKey != null) s.sportKey!.toLowerCase(): s,
+    };
+    final mySports = <Sport>[
+      for (final key in {
+        for (final p in sportsState.profiles) p.sportId.toLowerCase(),
+      })
+        if ((byKey[key] ?? byId[key]) case final Sport s) s,
     ];
     final followedSports = [
       for (final id in profile?.interests ?? const <String>[])
@@ -294,7 +303,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
     final sportProfiles = sportsState.profiles;
     final shown = selected == null
         ? sportProfiles
-        : sportProfiles.where((p) => p.sportId == selected.id).toList();
+        : sportProfiles
+              .where(
+                (p) =>
+                    p.sportId == selected.id ||
+                    p.sportId.toLowerCase() == selected.sportKey?.toLowerCase(),
+              )
+              .toList();
     final personaType =
         profile?.personaType ?? profile?.profileType ?? 'player';
     final List<String> primaryNames = [
@@ -426,7 +441,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
               newContributor: newContributor && selected == null,
               heroLabel: selected == null
                   ? null
-                  : l10n.profile_stat_sport_matches(selected.localizedName(context)),
+                  : l10n.profile_stat_sport_matches(
+                      selected.localizedName(context),
+                    ),
               heroSub: selected == null
                   ? (allSub.isEmpty ? null : allSub)
                   : (shown.isEmpty ? null : shown.first.getSkillLevelName()),
