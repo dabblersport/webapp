@@ -20448,6 +20448,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swimming pool'**
   String get venue_amenity_swimming_pool;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get venue_hours_closed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String venue_hours_open_until(String time);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until midnight'**
+  String get venue_hours_open_until_midnight;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open 24 hours'**
+  String get venue_hours_open_24h;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get venue_hours_daily;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get venue_hours_group_weekdays;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get venue_hours_group_fri;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get venue_hours_group_sat;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get venue_hours_group_sun;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} {open} – {close}'**
+  String venue_hours_group_range(String days, String open, String close);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}: closed'**
+  String venue_hours_group_closed(String days);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}: 24 hours'**
+  String venue_hours_group_all_day(String days);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} spaces'**
+  String venue_spaces_count(int count);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookable areas'**
+  String get venue_bookable_areas;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get venue_spaces_title;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bookable areas'**
+  String venue_spaces_subtitle(int count);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get venue_free;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{currency} {price} / hour'**
+  String venue_price_per_hour_value(String currency, String price);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'per hour'**
+  String get venue_per_hour;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Facilities'**
+  String get venue_facilities;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get venue_where;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the venue'**
+  String get venue_map_semantic;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Address unavailable'**
+  String get venue_address_unavailable;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open map'**
+  String get venue_open_map;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get venue_phone;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get venue_website;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Save venue'**
+  String get venue_save;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsave venue'**
+  String get venue_unsave;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Share venue'**
+  String get venue_share;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load venue'**
+  String get venue_load_failed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your connection and try again.'**
+  String get venue_load_failed_text;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get venue_retry;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save venues'**
+  String get venue_sign_in_to_save;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open link'**
+  String get venue_link_failed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number not available'**
+  String get venue_phone_unavailable;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling not supported on this device'**
+  String get venue_call_unsupported;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open phone dialer'**
+  String get venue_dialer_failed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Football'**
+  String get venue_sport_football;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Basketball'**
+  String get venue_sport_basketball;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tennis'**
+  String get venue_sport_tennis;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Padel'**
+  String get venue_sport_padel;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Cricket'**
+  String get venue_sport_cricket;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming'**
+  String get venue_sport_swimming;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get venue_sport_running;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get venue_sport_gym;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga'**
+  String get venue_sport_yoga;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get venue_sport_other;
 }
 
 class _AppLocalizationsDelegate

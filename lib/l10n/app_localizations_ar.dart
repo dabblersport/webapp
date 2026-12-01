@@ -11950,4 +11950,160 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get venue_amenity_swimming_pool => 'حمام سباحة';
+
+  @override
+  String get venue_hours_closed => 'مغلق';
+
+  @override
+  String venue_hours_open_until(String time) {
+    return 'مفتوح حتى $time';
+  }
+
+  @override
+  String get venue_hours_open_until_midnight => 'مفتوح حتى منتصف الليل';
+
+  @override
+  String get venue_hours_open_24h => 'مفتوح على مدار الساعة';
+
+  @override
+  String get venue_hours_daily => 'يوميًا';
+
+  @override
+  String get venue_hours_group_weekdays => 'أيام الأسبوع';
+
+  @override
+  String get venue_hours_group_fri => 'الجمعة';
+
+  @override
+  String get venue_hours_group_sat => 'السبت';
+
+  @override
+  String get venue_hours_group_sun => 'الأحد';
+
+  @override
+  String venue_hours_group_range(String days, String open, String close) {
+    return '$days من $open إلى $close';
+  }
+
+  @override
+  String venue_hours_group_closed(String days) {
+    return '$days: مغلق';
+  }
+
+  @override
+  String venue_hours_group_all_day(String days) {
+    return '$days: على مدار الساعة';
+  }
+
+  @override
+  String venue_spaces_count(int count) {
+    return '$count ملاعب';
+  }
+
+  @override
+  String get venue_bookable_areas => 'مساحات قابلة للحجز';
+
+  @override
+  String get venue_spaces_title => 'الملاعب';
+
+  @override
+  String venue_spaces_subtitle(int count) {
+    return '$count مساحات قابلة للحجز';
+  }
+
+  @override
+  String get venue_free => 'مجاني';
+
+  @override
+  String venue_price_per_hour_value(String currency, String price) {
+    return '$price $currency / ساعة';
+  }
+
+  @override
+  String get venue_per_hour => 'للساعة';
+
+  @override
+  String get venue_facilities => 'المرافق';
+
+  @override
+  String get venue_where => 'الموقع';
+
+  @override
+  String get venue_map_semantic => 'خريطة الملعب';
+
+  @override
+  String get venue_address_unavailable => 'العنوان غير متاح';
+
+  @override
+  String get venue_open_map => 'فتح الخريطة';
+
+  @override
+  String get venue_phone => 'الهاتف';
+
+  @override
+  String get venue_website => 'الموقع الإلكتروني';
+
+  @override
+  String get venue_save => 'حفظ الملعب';
+
+  @override
+  String get venue_unsave => 'إلغاء حفظ الملعب';
+
+  @override
+  String get venue_share => 'مشاركة الملعب';
+
+  @override
+  String get venue_load_failed => 'تعذّر تحميل الملعب';
+
+  @override
+  String get venue_load_failed_text =>
+      'يُرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get venue_retry => 'إعادة المحاولة';
+
+  @override
+  String get venue_sign_in_to_save => 'سجّل الدخول لحفظ الملاعب';
+
+  @override
+  String get venue_link_failed => 'تعذّر فتح الرابط';
+
+  @override
+  String get venue_phone_unavailable => 'رقم الهاتف غير متاح';
+
+  @override
+  String get venue_call_unsupported => 'الاتصال غير مدعوم على هذا الجهاز';
+
+  @override
+  String get venue_dialer_failed => 'تعذّر فتح تطبيق الاتصال';
+
+  @override
+  String get venue_sport_football => 'كرة القدم';
+
+  @override
+  String get venue_sport_basketball => 'كرة السلة';
+
+  @override
+  String get venue_sport_tennis => 'التنس';
+
+  @override
+  String get venue_sport_padel => 'البادل';
+
+  @override
+  String get venue_sport_cricket => 'الكريكيت';
+
+  @override
+  String get venue_sport_swimming => 'السباحة';
+
+  @override
+  String get venue_sport_running => 'الجري';
+
+  @override
+  String get venue_sport_gym => 'الصالة الرياضية';
+
+  @override
+  String get venue_sport_yoga => 'اليوغا';
+
+  @override
+  String get venue_sport_other => 'رياضة';
 }

@@ -11850,4 +11850,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get venue_amenity_swimming_pool => 'Swimming pool';
+
+  @override
+  String get venue_hours_closed => 'Closed';
+
+  @override
+  String venue_hours_open_until(String time) {
+    return 'Open until $time';
+  }
+
+  @override
+  String get venue_hours_open_until_midnight => 'Open until midnight';
+
+  @override
+  String get venue_hours_open_24h => 'Open 24 hours';
+
+  @override
+  String get venue_hours_daily => 'Daily';
+
+  @override
+  String get venue_hours_group_weekdays => 'Weekdays';
+
+  @override
+  String get venue_hours_group_fri => 'Friday';
+
+  @override
+  String get venue_hours_group_sat => 'Saturday';
+
+  @override
+  String get venue_hours_group_sun => 'Sunday';
+
+  @override
+  String venue_hours_group_range(String days, String open, String close) {
+    return '$days $open – $close';
+  }
+
+  @override
+  String venue_hours_group_closed(String days) {
+    return '$days: closed';
+  }
+
+  @override
+  String venue_hours_group_all_day(String days) {
+    return '$days: 24 hours';
+  }
+
+  @override
+  String venue_spaces_count(int count) {
+    return '$count spaces';
+  }
+
+  @override
+  String get venue_bookable_areas => 'Bookable areas';
+
+  @override
+  String get venue_spaces_title => 'Spaces';
+
+  @override
+  String venue_spaces_subtitle(int count) {
+    return '$count bookable areas';
+  }
+
+  @override
+  String get venue_free => 'Free';
+
+  @override
+  String venue_price_per_hour_value(String currency, String price) {
+    return '$currency $price / hour';
+  }
+
+  @override
+  String get venue_per_hour => 'per hour';
+
+  @override
+  String get venue_facilities => 'Facilities';
+
+  @override
+  String get venue_where => 'Where';
+
+  @override
+  String get venue_map_semantic => 'Map of the venue';
+
+  @override
+  String get venue_address_unavailable => 'Address unavailable';
+
+  @override
+  String get venue_open_map => 'Open map';
+
+  @override
+  String get venue_phone => 'Phone';
+
+  @override
+  String get venue_website => 'Website';
+
+  @override
+  String get venue_save => 'Save venue';
+
+  @override
+  String get venue_unsave => 'Unsave venue';
+
+  @override
+  String get venue_share => 'Share venue';
+
+  @override
+  String get venue_load_failed => 'Failed to load venue';
+
+  @override
+  String get venue_load_failed_text =>
+      'Please check your connection and try again.';
+
+  @override
+  String get venue_retry => 'Retry';
+
+  @override
+  String get venue_sign_in_to_save => 'Sign in to save venues';
+
+  @override
+  String get venue_link_failed => 'Could not open link';
+
+  @override
+  String get venue_phone_unavailable => 'Phone number not available';
+
+  @override
+  String get venue_call_unsupported => 'Calling not supported on this device';
+
+  @override
+  String get venue_dialer_failed => 'Could not open phone dialer';
+
+  @override
+  String get venue_sport_football => 'Football';
+
+  @override
+  String get venue_sport_basketball => 'Basketball';
+
+  @override
+  String get venue_sport_tennis => 'Tennis';
+
+  @override
+  String get venue_sport_padel => 'Padel';
+
+  @override
+  String get venue_sport_cricket => 'Cricket';
+
+  @override
+  String get venue_sport_swimming => 'Swimming';
+
+  @override
+  String get venue_sport_running => 'Running';
+
+  @override
+  String get venue_sport_gym => 'Gym';
+
+  @override
+  String get venue_sport_yoga => 'Yoga';
+
+  @override
+  String get venue_sport_other => 'Sport';
 }

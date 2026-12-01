@@ -16,6 +16,7 @@ import 'package:dabbler/core/utils/sport_background_assets.dart';
 import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/providers.dart';
 import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart';
+import 'package:dabbler/features/venues/presentation/widgets/venue_hours_tile.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -30,21 +31,19 @@ import 'package:dabbler/utils/helpers/share_links.dart';
 /// and are not built. Same providers, favourite toggle and directions / call /
 /// website actions as before.
 
-const _sportLabels = <String, String>{
-  'football': 'Football',
-  'soccer': 'Football',
-  'basketball': 'Basketball',
-  'tennis': 'Tennis',
-  'padel': 'Padel',
-  'cricket': 'Cricket',
-  'swimming': 'Swimming',
-  'running': 'Running',
-  'gym': 'Gym',
-  'yoga': 'Yoga',
-};
-
-String _labelFor(String sport) =>
-    _sportLabels[sport.trim().toLowerCase()] ?? 'Sport';
+String _labelFor(AppLocalizations l10n, String sport) =>
+    switch (sport.trim().toLowerCase()) {
+      'football' || 'soccer' => l10n.venue_sport_football,
+      'basketball' => l10n.venue_sport_basketball,
+      'tennis' => l10n.venue_sport_tennis,
+      'padel' => l10n.venue_sport_padel,
+      'cricket' => l10n.venue_sport_cricket,
+      'swimming' => l10n.venue_sport_swimming,
+      'running' => l10n.venue_sport_running,
+      'gym' => l10n.venue_sport_gym,
+      'yoga' => l10n.venue_sport_yoga,
+      _ => l10n.venue_sport_other,
+    };
 
 String _sportKey(String sport) {
   final key = sport.trim().toLowerCase();
@@ -127,9 +126,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       googleRating: venue.googleRating,
     );
     final sports = venue.supportedSports;
-    final isOpen = venue.isOpenAt(DateTime.now());
-    final hasHours =
-        venue.openingTime.isNotEmpty && venue.closingTime.isNotEmpty;
+    final hasHours = venueHasHours(venue);
     final address = [
       venue.addressLine1,
       venue.city,
@@ -146,7 +143,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           if (venue.phone?.isNotEmpty ?? false)
             (
               icon: 'call',
-              label: 'Phone',
+              label: l10n.venue_phone,
               value: venue.phone!,
               onTap: () => _callVenue(venue.phone!),
             ),
@@ -160,7 +157,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           if (venue.website?.isNotEmpty ?? false)
             (
               icon: 'global',
-              label: 'Website',
+              label: l10n.venue_website,
               value: venue.website!,
               onTap: () => _openWebsite(venue.website!),
             ),
@@ -174,7 +171,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           else
             for (final s in sports)
               DabblerGallerySlide(
-                label: _labelFor(s),
+                label: _labelFor(l10n, s),
                 child: DabblerSportIcon.fromKey(
                   _sportKey(s),
                   size: DabblerSizing.illustrationMd,
@@ -191,7 +188,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                 : DabblerIconWeight.linear,
             color: isFavorited ? DabblerColors.of(context).error.base : null,
             selected: isFavorited,
-            semanticLabel: isFavorited ? 'Unsave venue' : 'Save venue',
+            semanticLabel: isFavorited ? l10n.venue_unsave : l10n.venue_save,
             onPressed: _favoriteBusy
                 ? null
                 : () => _toggleFavorite(isFavorited),
@@ -199,16 +196,16 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           DabblerOnColorIconButton(
             onSurface: true,
             icon: 'share',
-            semanticLabel: 'Share venue',
+            semanticLabel: l10n.venue_share,
             onPressed: _shareVenue,
           ),
         ],
       ),
       bottomBar: DabblerActionBar(
         price: venue.pricePerHour == 0
-            ? 'Free'
+            ? l10n.venue_free
             : '${venue.currency} ${venue.pricePerHour.toStringAsFixed(0)}',
-        caption: venue.pricePerHour == 0 ? null : 'per hour',
+        caption: venue.pricePerHour == 0 ? null : l10n.venue_per_hour,
       ),
       children: [
         Column(
@@ -246,29 +243,20 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
               size: DabblerStatTileSize.detail,
               tone: DabblerStatTileTone.brand,
               icon: const DabblerIcon('building', size: DabblerSizing.iconSm),
-              value: sports.isNotEmpty ? '${sports.length} spaces' : '—',
-              label: 'Bookable areas',
+              value: sports.isNotEmpty
+                  ? l10n.venue_spaces_count(sports.length)
+                  : '—',
+              label: l10n.venue_bookable_areas,
               fitValue: true,
             ),
-            if (hasHours)
-              DabblerStatTile(
-                size: DabblerStatTileSize.detail,
-                tone: isOpen
-                    ? DabblerStatTileTone.success
-                    : DabblerStatTileTone.danger,
-                icon: const DabblerIcon('clock', size: DabblerSizing.iconSm),
-                value: isOpen ? 'Open until ${venue.closingTime}' : 'Closed',
-                label: 'Daily ${venue.openingTime} – ${venue.closingTime}',
-                span: 6,
-                fitValue: true,
-              ),
+            if (hasHours) venueHoursTile(context, venue),
           ],
         ),
         if (sports.isNotEmpty)
           DabblerSection(
             style: DabblerSectionStyle.label,
-            title: 'Spaces',
-            subtitle: '${sports.length} bookable areas',
+            title: l10n.venue_spaces_title,
+            subtitle: l10n.venue_spaces_subtitle(sports.length),
             children: [
               SizedBox(
                 height: DabblerSizing.heroCoverHeight - DabblerSpacing.space11,
@@ -284,15 +272,18 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         DabblerText(
-                          _labelFor(sports[i]),
+                          _labelFor(l10n, sports[i]),
                           style: DabblerType.smallTight,
                           weight: DabblerTextWeight.semibold,
                         ),
                         const DabblerGap.v(DabblerSpacing.space2),
                         DabblerText(
                           venue.pricePerHour == 0
-                              ? 'Free'
-                              : '${venue.currency} ${venue.pricePerHour.toStringAsFixed(0)} / hour',
+                              ? l10n.venue_free
+                              : l10n.venue_price_per_hour_value(
+                                  venue.currency,
+                                  venue.pricePerHour.toStringAsFixed(0),
+                                ),
                           style: DabblerType.smallTight,
                           weight: DabblerTextWeight.bold,
                         ),
@@ -306,19 +297,19 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         if (venue.amenities.isNotEmpty)
           DabblerSection(
             style: DabblerSectionStyle.label,
-            title: 'Facilities',
+            title: l10n.venue_facilities,
             children: [VenueAmenityChips(amenities: venue.amenities)],
           ),
         DabblerSection(
           style: DabblerSectionStyle.label,
-          title: 'Where',
+          title: l10n.venue_where,
           children: [
             DabblerCard(
               padding: EdgeInsets.zero,
               media: DabblerImage(
                 height: DabblerSizing.illustrationMd + DabblerSpacing.space11,
                 radius: BorderRadius.zero,
-                semanticLabel: 'Map of the venue',
+                semanticLabel: l10n.venue_map_semantic,
               ),
               child: Padding(
                 padding: const EdgeInsets.all(DabblerSpacing.space6),
@@ -335,7 +326,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                           ),
                           DabblerText(
                             fullAddress.isEmpty
-                                ? 'Address unavailable'
+                                ? l10n.venue_address_unavailable
                                 : fullAddress,
                             style: DabblerType.footnote,
                             tone: DabblerTextTone.secondary,
@@ -344,7 +335,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                       ),
                     ),
                     DabblerTextLink(
-                      label: 'Open map',
+                      label: l10n.venue_open_map,
                       onPressed: _getDirections,
                     ),
                   ],
@@ -407,14 +398,15 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
   }
 
   Widget _error() {
+    final l10n = AppLocalizations.of(context);
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: DabblerEmptyState.error(
-        title: 'Failed to load venue',
-        text: 'Please check your connection and try again.',
-        retryLabel: 'Retry',
+        title: l10n.venue_load_failed,
+        text: l10n.venue_load_failed_text,
+        retryLabel: l10n.venue_retry,
         onRetry: () => ref.refresh(venueDetailProvider(widget.venueId)),
       ),
     );
@@ -424,7 +416,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     if (_favoriteBusy) return;
     final userId = ref.read(currentUserIdProvider);
     if (userId == null || userId.isEmpty) {
-      _snack('Sign in to save venues');
+      _snack(AppLocalizations.of(context).venue_sign_in_to_save);
       return;
     }
     setState(() {
@@ -498,14 +490,14 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     try {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (_) {
-      if (mounted) _snack('Could not open link');
+      if (mounted) _snack(AppLocalizations.of(context).venue_link_failed);
     }
   }
 
   Future<void> _launchPhoneDialer(String phone) async {
     final normalized = _normalizePhone(phone);
     if (normalized.isEmpty) {
-      _snack('Phone number not available');
+      _snack(AppLocalizations.of(context).venue_phone_unavailable);
       return;
     }
     try {
@@ -513,9 +505,11 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         Uri(scheme: 'tel', path: normalized),
         mode: LaunchMode.externalApplication,
       );
-      if (!launched && mounted) _snack('Calling not supported on this device');
+      if (!launched && mounted) {
+        _snack(AppLocalizations.of(context).venue_call_unsupported);
+      }
     } catch (_) {
-      if (mounted) _snack('Could not open phone dialer');
+      if (mounted) _snack(AppLocalizations.of(context).venue_dialer_failed);
     }
   }
 
