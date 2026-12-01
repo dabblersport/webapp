@@ -4,6 +4,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // send-live-activity v3 (KAN-1004e, 2026-11-18): Android and iOS Live Activity sender.
 // v3: iOS rows are sent through FCM HTTP v1 (apns block + apns.live_activity_token) only when
 // live_activity_config.ios_sender_enabled is true; otherwise 'unsent: no credentials' / ios_sender_disabled.
+// v6 (KAN-1066): a validate_only call runs the iOS path even with the flag off (FCM validates, never delivers).
 // v2: rows are claimed atomically by live_activity_claim (queued -> sending, attempts + 1, at most 20, inactive
 // sessions skipped); only claimed rows are sent. android message carries ttl 3600s + collapse_key la:<session>.
 // Called only by the database (live_activity_post via pg_net) with x-trigger-secret, the same trusted lane
@@ -61,7 +62,9 @@ Deno.serve(async (req: Request) => {
       if (s.platform === "iOS") {
         // Defence in depth: live_activity_send never hands an iOS row off while the flag is false.
         const { data: cfg } = await supabase.from("live_activity_config").select("ios_sender_enabled").maybeSingle();
-        if (cfg?.ios_sender_enabled !== true) {
+        // validate_only never reaches a device (FCM validates and drops), so it may run with the flag off:
+        // that is how the iOS path is checked before the flag is turned on.
+        if (cfg?.ios_sender_enabled !== true && !validateOnly) {
           await supabase.from("live_activity_sends")
             .update({ status: "unsent: no credentials", error_class: "ios_sender_disabled",
                       result_at: new Date().toISOString() })
