@@ -1,0 +1,8 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يُستخدم موقعك لعرض المباريات والملاعب القريبة منك حتى عندما يعمل التطبيق في الخلفية.";
+"NSLocationWhenInUseUsageDescription" = "يُستخدم موقعك لعرض المباريات والملاعب القريبة منك.";
+"NSCameraUsageDescription" = "يستخدم Dabbler الكاميرا لتعيين صورة ملفك الشخصي أو مشاركة لحظات المباريات.";
+"NSPhotoLibraryUsageDescription" = "يصل Dabbler إلى مكتبة الصور لتتمكن من تعيين صورة ملفك الشخصي أو مشاركة لحظات المباريات.";
+"NSPhotoLibraryAddUsageDescription" = "يحفظ Dabbler الصور في مكتبة الصور لديك.";
+"NSUserNotificationUsageDescription" = "يستخدم Dabbler الإشعارات لإبقائك على اطلاع بالمباريات والحجوزات ونشاط أصدقائك.";
+"NSMicrophoneUsageDescription" = "يستخدم Dabbler الميكروفون عند تسجيل صوت أو فيديو للحظات المباريات.";
+"NSContactsUsageDescription" = "يمكن أن يستخدم Dabbler جهات الاتصال لمساعدتك في العثور على أصدقاء يمارسون الرياضة.";
