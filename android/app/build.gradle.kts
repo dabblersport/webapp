@@ -14,6 +14,7 @@ plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
     // END: FlutterFire Configuration
     // Kotlin is applied by the Flutter Gradle Plugin (built-in Kotlin) — do
     // not apply kotlin-android here.

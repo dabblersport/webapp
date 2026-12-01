@@ -94,10 +94,10 @@ class FeatureFlags {
   // genuinely missing from the schema and are their own future sprint.
   // Until then, silently omitting categories from a PDPL export is exactly
   // the advertised-affordance-that-does-nothing pattern this flag family
-  // exists to hide (same rule as `messaging` above). Keep false until the
-  // export is actually complete. Gates the Settings export entry point in
+  // exists to hide (same rule as `messaging` above). KAN-1068 (launch): on; the
+  // export runs through the send-export-email edge function. Gates the Settings export entry point in
   // account_management_screen.dart.
-  static const bool enableDataExport = false;
+  static const bool enableDataExport = true;
 
   /// KAN-697: the Repeat control in the game composer (recurring series via
   /// `rpc_create_game_series`, KAN-693).
@@ -170,8 +170,8 @@ class FeatureFlags {
   static const bool securityScreens = true;
 
   /// KAN-1005 (W3-N1): the Live Activity bridge (iOS ActivityKit, Android
-  /// Live Update). Off until the native halves (KAN-1006/1007) ship.
-  static const bool liveActivities = false;
+  /// Live Update). KAN-1066: on; the iOS sender is enabled server-side.
+  static const bool liveActivities = true;
 
   // ============================================================================
   // SPORT CONFIGURATION

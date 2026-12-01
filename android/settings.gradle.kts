@@ -21,6 +21,7 @@ plugins {
     id("com.android.application") version "8.13.0" apply false
     // START: FlutterFire Configuration
     id("com.google.gms.google-services") version("4.3.15") apply false
+    id("com.google.firebase.crashlytics") version("3.0.6") apply false
     // END: FlutterFire Configuration
     // Not applied by the app (built-in Kotlin) — pinned so plugins that still
     // apply KGP themselves resolve a supported version instead of an old one

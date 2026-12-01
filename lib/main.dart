@@ -40,6 +40,7 @@ import 'package:dabbler/features/app_boot/min_build/min_build_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'url_strategy_stub.dart' if (dart.library.html) 'url_strategy_web.dart';
 import 'app/app_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -135,6 +136,10 @@ Future<void> main() async {
         print('FlutterError: ${details.exceptionAsString()}');
         // ignore: avoid_print
         print(details.stack);
+        // KAN-1068: report to Crashlytics on iOS/Android once Firebase is up.
+        if (!kIsWeb && Firebase.apps.isNotEmpty) {
+          FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+        }
       };
 
       PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
@@ -142,6 +147,9 @@ Future<void> main() async {
         print('Uncaught platform error: $error');
         // ignore: avoid_print
         print(stack);
+        if (!kIsWeb && Firebase.apps.isNotEmpty) {
+          FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        }
         return true;
       };
 
@@ -179,6 +187,10 @@ Future<Widget> _bootstrap() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     if (!kIsWeb) {
+      // KAN-1068: crash reports from release builds only.
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+        !kDebugMode,
+      );
       FirebaseMessaging.onBackgroundMessage(
         _firebaseMessagingBackgroundHandler,
       );

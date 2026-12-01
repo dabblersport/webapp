@@ -62,6 +62,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(t('Delete account', 'حذف الحساب')), findsOneWidget);
+      // KAN-1068: the data export entry ships enabled.
+      expect(find.text(t('Export my data', 'صدّر بياناتي')), findsOneWidget);
       await shootSettings(tester, 'account-default-$dir');
     });
 

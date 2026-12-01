@@ -395,7 +395,7 @@ class DataExportService {
           'data_types': _getExportedDataTypes(data),
           'gdpr_compliant': true,
           'retention_policy': 'Data will be deleted after 30 days',
-          'contact_email': 'privacy@dabbler.app',
+          'contact_email': 'privacy@dabbler.pro',
         },
         'user_data': data.toJson(),
         'data_explanations': _generateDataExplanations(),
@@ -686,7 +686,7 @@ class DataExportService {
       'right_to_complain':
           'You can file a complaint with your local data protection authority',
       'contact_info':
-          'For any data protection questions, contact privacy@dabbler.app',
+          'For any data protection questions, contact privacy@dabbler.pro',
     };
   }
 
@@ -751,9 +751,9 @@ Under the General Data Protection Regulation, you have several important rights:
 
 ## Questions or Concerns?
 If you have any questions about this export or your data rights:
-- Email: privacy@dabbler.app  
-- Data Protection Officer: dpo@dabbler.app
-- Privacy Policy: https://dabbler.app/privacy-policy
+- Email: privacy@dabbler.pro  
+- Data Protection Officer: privacy@dabbler.pro
+- Privacy Policy: https://www.dabbler.pro/privacy
 
 ## Legal Basis for Processing
 We process your data under various legal bases:
@@ -858,7 +858,7 @@ Each piece of data is processed for specific purposes:
 - You can withdraw consent for optional data processing
 - You can request deletion of your entire account and all data
 
-For detailed information about any specific data field, please contact privacy@dabbler.app
+For detailed information about any specific data field, please contact privacy@dabbler.pro
 
 ---
 Last Updated: ${DateTime.now().toIso8601String()}
@@ -914,12 +914,12 @@ Different types of data are kept for different periods:
 - Analytics data: 1 year
 
 ## Full Privacy Policy
-For complete details, visit: https://dabbler.app/privacy-policy
+For complete details, visit: https://www.dabbler.pro/privacy
 
 ## Contact Information
-- Privacy Team: privacy@dabbler.app
-- Data Protection Officer: dpo@dabbler.app
-- General Support: support@dabbler.app
+- Privacy Team: privacy@dabbler.pro
+- Data Protection Officer: privacy@dabbler.pro
+- General Support: support@dabbler.pro
 
 ## Complaints Process
 If you have concerns about our data handling:
@@ -929,7 +929,7 @@ If you have concerns about our data handling:
 
 ---
 This reference is current as of: ${DateTime.now().toIso8601String()}
-Full Privacy Policy available at: https://dabbler.app/privacy-policy
+Full Privacy Policy available at: https://www.dabbler.pro/privacy
 ''';
   }
 
@@ -945,7 +945,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**: 
 - This data export fulfills this right
 - You can request additional exports anytime
-- Contact: privacy@dabbler.app
+- Contact: privacy@dabbler.pro
 
 ## 2. Right to Rectification (Article 16)
 **What it means**: You can correct inaccurate or incomplete data
@@ -958,7 +958,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **What it means**: You can request deletion of your personal data
 **How to exercise**:
 - Delete your account through app settings
-- Contact privacy@dabbler.app for complete erasure
+- Contact privacy@dabbler.pro for complete erasure
 - We'll confirm deletion within 30 days
 **Note**: Some data may be retained for legal compliance
 
@@ -967,7 +967,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**:
 - Temporarily suspend data processing
 - Useful while disputing data accuracy
-- Contact: privacy@dabbler.app
+- Contact: privacy@dabbler.pro
 
 ## 5. Right to Data Portability (Article 20)
 **What it means**: You can take your data to another service
@@ -981,7 +981,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**:
 - Object to marketing communications (unsubscribe links)
 - Object to analytics and profiling
-- Contact: privacy@dabbler.app
+- Contact: privacy@dabbler.pro
 
 ## 7. Right to Withdraw Consent (Article 7)
 **What it means**: You can withdraw consent for optional processing
@@ -995,12 +995,12 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**:
 - We'll inform you of any automated decision-making
 - You can request human review
-- Contact: privacy@dabbler.app
+- Contact: privacy@dabbler.pro
 
 ## Exercise Your Rights
 To exercise any of these rights:
 1. **In-App**: Use privacy settings where available
-2. **Email**: privacy@dabbler.app
+2. **Email**: privacy@dabbler.pro
 3. **Support**: Through the app's support system
 
 ## Response Times
@@ -1021,7 +1021,7 @@ For security, we may need to verify your identity:
 
 ## Complaints
 If you're not satisfied with our response:
-1. **Internal**: Contact our Data Protection Officer (dpo@dabbler.app)
+1. **Internal**: Contact our Data Protection Officer (privacy@dabbler.pro)
 2. **External**: File a complaint with your data protection authority
 3. **Legal**: You may have the right to judicial remedy
 
@@ -1039,8 +1039,8 @@ Your rights may change with:
 
 ## Getting Help
 If you're unsure about your rights or how to exercise them:
-- Contact our privacy team: privacy@dabbler.app
-- Visit our privacy policy: https://dabbler.app/privacy-policy
+- Contact our privacy team: privacy@dabbler.pro
+- Visit our privacy policy: https://www.dabbler.pro/privacy
 - Consult your local data protection authority
 
 ---
@@ -1313,7 +1313,7 @@ Last Updated: ${DateTime.now().toIso8601String()}
         body:
             'Your requested data export (request ${request.id}) could not be '
             'completed. Please try again from Settings > Export My Data, or '
-            'contact privacy@dabbler.app if the problem persists.',
+            'contact privacy@dabbler.pro if the problem persists.',
         supabase: _supabase,
       );
     } catch (e) {
