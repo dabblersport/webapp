@@ -419,6 +419,8 @@ abstract final class NotificationKinds {
         return id == null || !FeatureFlags.postActivity
             ? null
             : RoutePaths.resultApproval(id, title: s('title'));
+      case NotificationRouteKind.squadInvites:
+        return FeatureFlags.enableSquads ? RoutePaths.squadInvites : null;
       case NotificationRouteKind.securityReview:
         if (!FeatureFlags.securityScreens) return null;
         final isSignIn = _entityType(ctx) == 'security_sign_in';

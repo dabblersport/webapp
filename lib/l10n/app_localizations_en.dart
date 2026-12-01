@@ -11574,4 +11574,228 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sport_overview_join_failed =>
       'Couldn\'t save your sport, so you haven\'t joined. Try again.';
+
+  @override
+  String get squads_title => 'Squads';
+
+  @override
+  String get squads_profile_row_sub => 'Your squads, invites and requests';
+
+  @override
+  String get squads_create => 'Create squad';
+
+  @override
+  String get squads_empty_title => 'No squads yet';
+
+  @override
+  String get squads_empty_text =>
+      'Create a squad for one of your sports and invite players.';
+
+  @override
+  String get squads_badge_captain => 'Captain';
+
+  @override
+  String get squads_badge_founder => 'Founder';
+
+  @override
+  String get squads_invites_title => 'Squad invites';
+
+  @override
+  String get squads_invites_empty => 'No pending invites';
+
+  @override
+  String get squads_accept => 'Accept';
+
+  @override
+  String get squads_decline => 'Decline';
+
+  @override
+  String get squads_accepted => 'You joined the squad';
+
+  @override
+  String get squads_declined => 'Invite declined';
+
+  @override
+  String get squads_load_failed => 'Couldn\'t load squads.';
+
+  @override
+  String get squads_retry => 'Try again';
+
+  @override
+  String get squads_field_name => 'Squad name';
+
+  @override
+  String get squads_field_sport => 'Sport';
+
+  @override
+  String get squads_field_city => 'City or area';
+
+  @override
+  String get squads_field_max => 'Max members (optional)';
+
+  @override
+  String get squads_name_invalid => 'Use 3 to 60 characters.';
+
+  @override
+  String get squads_sport_required => 'Pick a sport.';
+
+  @override
+  String get squads_max_invalid => 'Enter a number from 2 to 200.';
+
+  @override
+  String get squads_no_sports => 'Add a sport to your profile first.';
+
+  @override
+  String get squads_created => 'Squad created';
+
+  @override
+  String get squads_roster => 'Roster';
+
+  @override
+  String get squads_role_founder => 'You founded this squad';
+
+  @override
+  String get squads_role_captain => 'You\'re a captain';
+
+  @override
+  String get squads_role_member => 'You\'re a member';
+
+  @override
+  String get squads_role_none => 'You\'re not in this squad';
+
+  @override
+  String get squads_invite_players => 'Invite players';
+
+  @override
+  String get squads_leave => 'Leave squad';
+
+  @override
+  String get squads_left => 'You left the squad';
+
+  @override
+  String get squads_request_join => 'Request to join';
+
+  @override
+  String get squads_request_pending => 'Request sent';
+
+  @override
+  String get squads_make_captain => 'Make captain';
+
+  @override
+  String get squads_remove_captain => 'Remove captain role';
+
+  @override
+  String get squads_remove_member => 'Remove from squad';
+
+  @override
+  String get squads_requests_title => 'Join requests';
+
+  @override
+  String get squads_saved => 'Done';
+
+  @override
+  String get squads_not_found => 'This squad isn\'t available.';
+
+  @override
+  String get squads_invite_search => 'Search players by name or username';
+
+  @override
+  String get squads_invite_followers => 'Your followers';
+
+  @override
+  String get squads_invite_send => 'Invite';
+
+  @override
+  String get squads_invite_sent => 'Invited';
+
+  @override
+  String get squads_invite_none => 'No players found.';
+
+  @override
+  String get squads_unknown_player => 'Player';
+
+  @override
+  String get squads_err_not_player => 'Only player profiles can do this.';
+
+  @override
+  String get squads_err_benched =>
+      'Your account is on the bench or frozen, so you can\'t do this now.';
+
+  @override
+  String get squads_err_founder_limit =>
+      'You already founded a squad for this sport.';
+
+  @override
+  String get squads_err_invalid_sport => 'That sport isn\'t available.';
+
+  @override
+  String get squads_err_not_authorized =>
+      'Only the squad\'s captains can do this.';
+
+  @override
+  String get squads_err_not_owner => 'Only the founder can change captains.';
+
+  @override
+  String get squads_err_full => 'This squad is full.';
+
+  @override
+  String get squads_err_invite_only => 'This squad is invite only.';
+
+  @override
+  String get squads_err_closed => 'This squad isn\'t taking new members.';
+
+  @override
+  String get squads_err_invite_gone => 'This invite is no longer available.';
+
+  @override
+  String get squads_err_not_member => 'That player isn\'t in the squad.';
+
+  @override
+  String get squads_err_generic => 'Something went wrong. Try again.';
+
+  @override
+  String squads_members_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String venue_rating_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count ratings)',
+      one: '(1 rating)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get venue_rating_google => 'Google';
+
+  @override
+  String get venue_rating_none => 'No ratings yet';
+
+  @override
+  String get squads_decline_request_done => 'Request declined';
+
+  @override
+  String get squads_err_requester_benched =>
+      'This player is on the bench or frozen, so they can\'t join now.';
+
+  @override
+  String get squads_err_request_gone => 'This request is no longer available.';
+
+  @override
+  String get squads_err_founder_cannot_leave =>
+      'Make another member captain before you leave.';
+
+  @override
+  String get squads_err_cannot_remove_founder =>
+      'The founder can\'t be removed.';
 }

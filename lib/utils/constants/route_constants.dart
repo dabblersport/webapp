@@ -182,6 +182,13 @@ class RoutePaths {
   static const String socialNotifications = '/social-notifications';
   static const String socialSearch = '/social-search';
 
+  /// KAN-1065: Squads. `squadDetail` / `squadInvite` take the squad id.
+  static const String squads = '/squads';
+  static const String squadCreate = '/squads/create';
+  static const String squadInvites = '/squads/invites';
+  static String squadDetail(String id) => '/squads/$id';
+  static String squadInvite(String id) => '/squads/$id/invite';
+
   /// The Favourites screen; `?tab=venue|game|meetup` picks the tab.
   static const String favourites = '/favourites';
 
@@ -279,6 +286,11 @@ class RouteNames {
   static const String followers = 'followers';
   static const String socialNotifications = 'social-notifications';
   static const String socialSearch = 'social-search';
+  static const String squads = 'squads';
+  static const String squadCreate = 'squad-create';
+  static const String squadInvites = 'squad-invites';
+  static const String squadDetail = 'squad-detail';
+  static const String squadInvite = 'squad-invite';
   static const String favourites = 'favourites';
   static const String settingsBench = 'settings-bench';
   static const String hashtagFeed = 'hashtag-feed';

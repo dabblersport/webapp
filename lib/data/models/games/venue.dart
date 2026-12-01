@@ -29,6 +29,9 @@ class Venue {
   // Rating and pricing
   final double rating;
   final int totalRatings;
+
+  /// KAN-1067: the venue's Google rating, shown only when Dabbler has none.
+  final double? googleRating;
   final double pricePerHour;
   final String currency;
 
@@ -59,6 +62,7 @@ class Venue {
     required this.closingTime,
     required this.rating,
     required this.totalRatings,
+    this.googleRating,
     required this.pricePerHour,
     required this.currency,
     required this.supportedSports,

@@ -19950,6 +19950,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save your sport, so you haven\'t joined. Try again.'**
   String get sport_overview_join_failed;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squads'**
+  String get squads_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Your squads, invites and requests'**
+  String get squads_profile_row_sub;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Create squad'**
+  String get squads_create;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'No squads yet'**
+  String get squads_empty_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a squad for one of your sports and invite players.'**
+  String get squads_empty_text;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Captain'**
+  String get squads_badge_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Founder'**
+  String get squads_badge_founder;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad invites'**
+  String get squads_invites_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending invites'**
+  String get squads_invites_empty;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get squads_accept;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get squads_decline;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the squad'**
+  String get squads_accepted;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite declined'**
+  String get squads_declined;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load squads.'**
+  String get squads_load_failed;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get squads_retry;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad name'**
+  String get squads_field_name;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get squads_field_sport;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'City or area'**
+  String get squads_field_city;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Max members (optional)'**
+  String get squads_field_max;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 60 characters.'**
+  String get squads_name_invalid;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a sport.'**
+  String get squads_sport_required;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 2 to 200.'**
+  String get squads_max_invalid;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a sport to your profile first.'**
+  String get squads_no_sports;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad created'**
+  String get squads_created;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster'**
+  String get squads_roster;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You founded this squad'**
+  String get squads_role_founder;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a captain'**
+  String get squads_role_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a member'**
+  String get squads_role_member;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not in this squad'**
+  String get squads_role_none;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite players'**
+  String get squads_invite_players;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave squad'**
+  String get squads_leave;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the squad'**
+  String get squads_left;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get squads_request_join;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get squads_request_pending;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Make captain'**
+  String get squads_make_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove captain role'**
+  String get squads_remove_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from squad'**
+  String get squads_remove_member;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get squads_requests_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get squads_saved;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad isn\'t available.'**
+  String get squads_not_found;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Search players by name or username'**
+  String get squads_invite_search;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Your followers'**
+  String get squads_invite_followers;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get squads_invite_send;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get squads_invite_sent;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'No players found.'**
+  String get squads_invite_none;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get squads_unknown_player;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Only player profiles can do this.'**
+  String get squads_err_not_player;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is on the bench or frozen, so you can\'t do this now.'**
+  String get squads_err_benched;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You already founded a squad for this sport.'**
+  String get squads_err_founder_limit;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'That sport isn\'t available.'**
+  String get squads_err_invalid_sport;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the squad\'s captains can do this.'**
+  String get squads_err_not_authorized;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the founder can change captains.'**
+  String get squads_err_not_owner;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad is full.'**
+  String get squads_err_full;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad is invite only.'**
+  String get squads_err_invite_only;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad isn\'t taking new members.'**
+  String get squads_err_closed;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite is no longer available.'**
+  String get squads_err_invite_gone;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'That player isn\'t in the squad.'**
+  String get squads_err_not_member;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get squads_err_generic;
+
+  /// KAN-1065 Squads: member count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String squads_members_count(int count);
+
+  /// KAN-1067: Dabbler rating count next to the stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{(1 rating)} other{({count} ratings)}}'**
+  String venue_rating_count(int count);
+
+  /// KAN-1067: label on a venue's Google rating fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get venue_rating_google;
+
+  /// KAN-1067: venue detail rating tile with no rating.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get venue_rating_none;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined'**
+  String get squads_decline_request_done;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This player is on the bench or frozen, so they can\'t join now.'**
+  String get squads_err_requester_benched;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer available.'**
+  String get squads_err_request_gone;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Make another member captain before you leave.'**
+  String get squads_err_founder_cannot_leave;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'The founder can\'t be removed.'**
+  String get squads_err_cannot_remove_founder;
 }
 
 class _AppLocalizationsDelegate

@@ -291,7 +291,7 @@ void main() {
         expect(find.byType(DabblerImage), findsNothing);
         // Rating, badges, distance chip, all sports, keyed facilities.
         expect(find.text(ar ? '4.8' : '4.8'), findsOneWidget);
-        expect(find.text(ar ? '(126 تقييم)' : '(126)'), findsOneWidget);
+        expect(find.text(ar ? '(126 تقييم)' : '(126 ratings)'), findsOneWidget);
         expect(find.text(ar ? 'الأعلى تقييمًا' : 'Top rated'), findsOneWidget);
         expect(find.text(ar ? 'موثّق' : 'Verified'), findsOneWidget);
         expect(find.text(ar ? 'مفتوح الآن' : 'Open now'), findsOneWidget);

@@ -11672,4 +11672,230 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sport_overview_join_failed =>
       'تعذّر حفظ رياضتك، لذا لم تنضم. حاول مرة أخرى.';
+
+  @override
+  String get squads_title => 'الفرق';
+
+  @override
+  String get squads_profile_row_sub => 'فرقك ودعواتك وطلباتك';
+
+  @override
+  String get squads_create => 'إنشاء فريق';
+
+  @override
+  String get squads_empty_title => 'لا توجد فرق بعد';
+
+  @override
+  String get squads_empty_text => 'أنشئ فريقًا لإحدى رياضاتك وادعُ اللاعبين.';
+
+  @override
+  String get squads_badge_captain => 'القائد';
+
+  @override
+  String get squads_badge_founder => 'المؤسس';
+
+  @override
+  String get squads_invites_title => 'دعوات الفرق';
+
+  @override
+  String get squads_invites_empty => 'لا توجد دعوات معلّقة';
+
+  @override
+  String get squads_accept => 'قبول';
+
+  @override
+  String get squads_decline => 'رفض';
+
+  @override
+  String get squads_accepted => 'انضممت إلى الفريق';
+
+  @override
+  String get squads_declined => 'تم رفض الدعوة';
+
+  @override
+  String get squads_load_failed => 'تعذّر تحميل الفرق.';
+
+  @override
+  String get squads_retry => 'حاول مرة أخرى';
+
+  @override
+  String get squads_field_name => 'اسم الفريق';
+
+  @override
+  String get squads_field_sport => 'الرياضة';
+
+  @override
+  String get squads_field_city => 'المدينة أو المنطقة';
+
+  @override
+  String get squads_field_max => 'الحد الأقصى للأعضاء (اختياري)';
+
+  @override
+  String get squads_name_invalid => 'استخدم من 3 إلى 60 حرفًا.';
+
+  @override
+  String get squads_sport_required => 'اختر رياضة.';
+
+  @override
+  String get squads_max_invalid => 'أدخل رقمًا من 2 إلى 200.';
+
+  @override
+  String get squads_no_sports => 'أضف رياضة إلى ملفك الشخصي أولًا.';
+
+  @override
+  String get squads_created => 'تم إنشاء الفريق';
+
+  @override
+  String get squads_roster => 'الأعضاء';
+
+  @override
+  String get squads_role_founder => 'أنت مؤسس هذا الفريق';
+
+  @override
+  String get squads_role_captain => 'أنت قائد في هذا الفريق';
+
+  @override
+  String get squads_role_member => 'أنت عضو في هذا الفريق';
+
+  @override
+  String get squads_role_none => 'لست عضوًا في هذا الفريق';
+
+  @override
+  String get squads_invite_players => 'دعوة لاعبين';
+
+  @override
+  String get squads_leave => 'مغادرة الفريق';
+
+  @override
+  String get squads_left => 'غادرت الفريق';
+
+  @override
+  String get squads_request_join => 'طلب الانضمام';
+
+  @override
+  String get squads_request_pending => 'تم إرسال الطلب';
+
+  @override
+  String get squads_make_captain => 'تعيينه قائدًا';
+
+  @override
+  String get squads_remove_captain => 'إلغاء دور القائد';
+
+  @override
+  String get squads_remove_member => 'إزالة من الفريق';
+
+  @override
+  String get squads_requests_title => 'طلبات الانضمام';
+
+  @override
+  String get squads_saved => 'تم';
+
+  @override
+  String get squads_not_found => 'هذا الفريق غير متاح.';
+
+  @override
+  String get squads_invite_search => 'ابحث عن لاعبين بالاسم أو اسم المستخدم';
+
+  @override
+  String get squads_invite_followers => 'متابعوك';
+
+  @override
+  String get squads_invite_send => 'دعوة';
+
+  @override
+  String get squads_invite_sent => 'تمت الدعوة';
+
+  @override
+  String get squads_invite_none => 'لم يُعثر على لاعبين.';
+
+  @override
+  String get squads_unknown_player => 'لاعب';
+
+  @override
+  String get squads_err_not_player => 'هذا متاح لملفات اللاعبين فقط.';
+
+  @override
+  String get squads_err_benched =>
+      'حسابك في وضع الاستراحة أو مجمّد، لذا لا يمكنك ذلك الآن.';
+
+  @override
+  String get squads_err_founder_limit => 'أسست فريقًا لهذه الرياضة بالفعل.';
+
+  @override
+  String get squads_err_invalid_sport => 'هذه الرياضة غير متاحة.';
+
+  @override
+  String get squads_err_not_authorized => 'هذا متاح لقادة الفريق فقط.';
+
+  @override
+  String get squads_err_not_owner => 'المؤسس وحده يمكنه تغيير القادة.';
+
+  @override
+  String get squads_err_full => 'هذا الفريق مكتمل.';
+
+  @override
+  String get squads_err_invite_only => 'الانضمام إلى هذا الفريق بالدعوة فقط.';
+
+  @override
+  String get squads_err_closed => 'هذا الفريق لا يستقبل أعضاء جددًا.';
+
+  @override
+  String get squads_err_invite_gone => 'هذه الدعوة لم تعد متاحة.';
+
+  @override
+  String get squads_err_not_member => 'هذا اللاعب ليس في الفريق.';
+
+  @override
+  String get squads_err_generic => 'حدث خطأ ما. حاول مرة أخرى.';
+
+  @override
+  String squads_members_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+      zero: 'لا أعضاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String venue_rating_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count تقييم)',
+      few: '($count تقييمات)',
+      two: '(تقييمان)',
+      one: '(تقييم واحد)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get venue_rating_google => 'جوجل';
+
+  @override
+  String get venue_rating_none => 'لا توجد تقييمات بعد';
+
+  @override
+  String get squads_decline_request_done => 'تم رفض الطلب';
+
+  @override
+  String get squads_err_requester_benched =>
+      'هذا اللاعب في وضع الاستراحة أو مجمّد، لذا لا يمكنه الانضمام الآن.';
+
+  @override
+  String get squads_err_request_gone => 'هذا الطلب لم يعد متاحًا.';
+
+  @override
+  String get squads_err_founder_cannot_leave =>
+      'عيّن عضوًا آخر قائدًا قبل أن تغادر.';
+
+  @override
+  String get squads_err_cannot_remove_founder => 'لا يمكن إزالة المؤسس.';
 }

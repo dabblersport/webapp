@@ -17,6 +17,7 @@ import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/data/models/venue_with_sport_model.dart';
 import 'package:dabbler/features/venues/data/models/nearby_venue_model.dart'
     show formatDistanceMeters;
@@ -447,6 +448,7 @@ class _AllVenuesList extends ConsumerWidget {
                         coverUrl: v.coverUrl,
                         rating: v.rating,
                         ratingCount: v.ratingCount,
+                        googleRating: v.googleRating,
                         isVerified: v.isVerified,
                         isOpenNow: v.isOpenNow,
                         favoriteCount: v.favoriteCount,
@@ -538,6 +540,7 @@ class _AllVenuesList extends ConsumerWidget {
               coverUrl: v.coverUrl,
               rating: v.rating,
               ratingCount: v.ratingCount,
+              googleRating: v.googleRating,
               isVerified: v.isVerified,
               isOpenNow: v.isOpenNow,
               favoriteCount: v.favoriteCount,
@@ -658,6 +661,7 @@ class _VenueCardData {
     this.coverUrl,
     this.rating,
     this.ratingCount = 0,
+    this.googleRating,
     this.isVerified = false,
     this.isOpenNow = false,
     this.favoriteCount = 0,
@@ -687,6 +691,9 @@ class _VenueCardData {
   /// Aggregate rating (null: not rated yet) and its review count.
   final double? rating;
   final int ratingCount;
+
+  /// KAN-1067: shown, labelled Google, only when Dabbler has no rating.
+  final double? googleRating;
   final bool isVerified;
   final bool isOpenNow;
 
@@ -772,8 +779,11 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
           data: (c) => c,
           orElse: () => const <String, VenueAmenityLabel>{},
         );
-    final rating = venue.rating;
-    final rated = rating != null && venue.ratingCount > 0;
+    final ratingDisplay = VenueRatingDisplay.resolve(
+      dabblerAverage: venue.rating,
+      dabblerCount: venue.ratingCount,
+      googleRating: venue.googleRating,
+    );
 
     final locationLine = [
       if (venue.area?.isNotEmpty == true) venue.area!,
@@ -806,12 +816,19 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
               ? l.listing_distance_unavailable
               : l.listing_km_away(venue.distanceLabel!),
         ),
-        if (rated)
+        if (ratingDisplay case VenueRatingDabbler(:final count))
           DabblerCardVenue.rating(
-            rating: rating.toStringAsFixed(1),
-            reviews: l.listing_reviews_count(venue.ratingCount.toString()),
+            rating: ratingDisplay.starsLabel!,
+            reviews: l.venue_rating_count(count),
+          )
+        else if (ratingDisplay is VenueRatingGoogle)
+          DabblerCardVenue.rating(
+            rating: ratingDisplay.starsLabel!,
+            reviews: l.venue_rating_google,
           ),
-        if (rated && rating >= kVenueTopRated)
+        if (ratingDisplay case VenueRatingDabbler(
+          :final average,
+        ) when average >= kVenueTopRated)
           DabblerBadge(
             label: l.listing_badge_top_rated,
             status: colors.warning,

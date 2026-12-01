@@ -100,6 +100,9 @@ enum NotificationRouteKind {
   resultApproval,
   /// KAN-1003: the security notices open their review screen.
   securityReview,
+
+  /// KAN-1065: a squad invite opens the invites inbox.
+  squadInvites,
 }
 
 /// A row action. The first four are the live CTAs (they open the row); the

@@ -113,9 +113,9 @@ void main() {
       );
     });
 
-    test('GoRoute count is 110', () {
+    test('GoRoute count is 115', () {
       final goRoutes = inventory.where((e) => e.type == 'GoRoute').length;
-      expect(goRoutes, 110);
+      expect(goRoutes, 115);
     });
 
     test('exactly one StatefulShellRoute.indexedStack, with 5 branches', () {

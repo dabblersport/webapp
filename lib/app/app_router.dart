@@ -32,6 +32,7 @@ import 'routes/attendance_routes.dart';
 import 'routes/post_activity_routes.dart';
 import 'routes/security_routes.dart';
 import 'routes/meetups_routes.dart';
+import 'routes/squads_routes.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
 import 'package:dabbler/features/messaging/presentation/meetup_chat_route.dart';
 import 'package:dabbler/features/messaging/presentation/messages_list_route.dart';
@@ -518,6 +519,8 @@ class AppRouter {
     socialOnboardingNotificationsRoute,
     socialOnboardingCompleteRoute,
     socialFriendsRoute,
+    // KAN-1065: Squads.
+    ...squadsRoutes,
     followingProfileIdRoute,
     followersProfileIdRoute,
     socialNotificationsRoute,

@@ -1,5 +1,6 @@
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
+import 'package:dabbler/features/squads/presentation/widgets/profile_squads_entry.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -464,6 +465,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             const DabblerGap.v(DabblerSpacing.space8),
             ShowUpRateSection(userId: profile?.userId, own: true),
             RatingSummary(userId: profile?.userId),
+            const ProfileSquadsEntry(),
             if (personaType == 'socialiser')
               OwnProfileFollowedSports(sports: followedSports)
             else if (sportsLoading)

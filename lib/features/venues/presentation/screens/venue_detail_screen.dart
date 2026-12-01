@@ -13,6 +13,7 @@ import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_pro
 import 'package:dabbler/features/games/providers/games_providers.dart'
     as games_providers;
 import 'package:dabbler/core/utils/sport_background_assets.dart';
+import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/providers.dart';
 import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
@@ -119,6 +120,12 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
   );
 
   Widget _content(games_venue.Venue venue, bool isFavorited) {
+    final l10n = AppLocalizations.of(context);
+    final ratingDisplay = VenueRatingDisplay.resolve(
+      dabblerAverage: venue.rating,
+      dabblerCount: venue.totalRatings,
+      googleRating: venue.googleRating,
+    );
     final sports = venue.supportedSports;
     final isOpen = venue.isOpenAt(DateTime.now());
     final hasHours =
@@ -225,12 +232,15 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
               size: DabblerStatTileSize.detail,
               tone: DabblerStatTileTone.amber,
               icon: const DabblerIcon('star', size: DabblerSizing.iconSm),
-              value: venue.totalRatings == 0
-                  ? '—'
-                  : venue.rating.toStringAsFixed(1),
-              label: venue.totalRatings == 0
-                  ? 'No ratings yet'
-                  : '${venue.totalRatings} ratings',
+              // KAN-1067: Dabbler's rating, else Google's, else none.
+              value: ratingDisplay.starsLabel ?? '—',
+              label: switch (ratingDisplay) {
+                VenueRatingDabbler(:final count) => l10n.venue_rating_count(
+                  count,
+                ),
+                VenueRatingGoogle() => l10n.venue_rating_google,
+                VenueRatingNone() => l10n.venue_rating_none,
+              },
             ),
             DabblerStatTile(
               size: DabblerStatTileSize.detail,

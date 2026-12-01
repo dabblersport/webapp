@@ -351,6 +351,12 @@ class SupabaseConfig {
   static const String rpcListMyBansFn = 'rpc_list_my_bans';
   static const String rpcLiftBanFn = 'rpc_lift_ban';
   static const String rpcUnfollowUserFn = 'rpc_unfollow_user';
+
+  /// KAN-1065: a squad captain accepts / declines a join request.
+  static const String rpcSquadAcceptJoinRequest =
+      'rpc_squad_accept_join_request';
+  static const String rpcSquadDeclineJoinRequest =
+      'rpc_squad_decline_join_request';
   static const String rpcIsFollowingUserFn = 'rpc_is_following_user';
   static const String rpcTrackEventFn = 'rpc_track_event';
   static const String sendBookingRemindersFn = 'send_booking_reminders';

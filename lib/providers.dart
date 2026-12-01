@@ -85,3 +85,5 @@ export 'features/bench/presentation/providers/bench_providers.dart';
 export 'features/showup_rate/providers/showup_rate_providers.dart';
 export 'services/live_activity/live_activity_providers.dart';
 export 'features/sports/presentation/providers/my_sports_provider.dart';
+export 'features/squads/presentation/squads_providers.dart';
+export 'features/squads/data/squad_people_source.dart';

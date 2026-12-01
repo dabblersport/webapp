@@ -20,6 +20,10 @@ class FeatureFlags {
   /// heart). Read-only apart from removing a favourite.
   static const bool enableFavourites = true;
 
+  /// KAN-1065: Squads screens (My squads, create, detail, invite, invites)
+  /// and their Profile entry. ON for the 2026-12-16 public launch.
+  static const bool enableSquads = true;
+
   /// Bench mode (KAN-706): the Settings row, the Bench screen route and the
   /// Home / Profile benched indicators.
   static const bool benchMode = true;

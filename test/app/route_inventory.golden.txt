@@ -99,6 +99,11 @@
 /social-onboarding-notifications	social-onboarding-notifications	GoRoute
 /social-onboarding-complete	social-onboarding-complete	GoRoute
 /social-friends	social-friends	GoRoute
+/squads	squads	GoRoute
+/squads/create	squad-create	GoRoute
+/squads/invites	squad-invites	GoRoute
+/squads/:squadId	squad-detail	GoRoute
+/squads/:squadId/invite	squad-invite	GoRoute
 /following/:profileId	following	GoRoute
 /followers/:profileId	followers	GoRoute
 /social-notifications	social-notifications	GoRoute

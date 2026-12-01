@@ -148,7 +148,7 @@ notificationLiveKindTable = <NotificationKindClient>[
   NotificationKindClient(
     'squad.invited',
     _bell,
-    _R.none,
+    _R.squadInvites,
     _G.squads,
     needsAction: true,
   ),
