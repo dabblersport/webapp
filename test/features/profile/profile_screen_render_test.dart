@@ -57,7 +57,11 @@ class _Profile extends StateNotifier<ProfileState>
 class _Sports extends StateNotifier<SportsProfileState>
     implements SportsProfileController {
   _Sports(List<SportProfile> profiles)
-    : super(SportsProfileState(profiles: profiles));
+    : super(
+        SportsProfileState(profiles: profiles, lastSyncTime: DateTime(2026)),
+      );
+  _Sports.state(super.state);
+  void set(SportsProfileState next) => state = next;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -130,6 +134,7 @@ Future<void> _pump(
   PersonaState personaState = const PersonaState(),
   List<UserProfile> available = const [],
   List<SportProfile>? cards,
+  _Sports? sports,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -152,37 +157,39 @@ Future<void> _pump(
       overrides: [
         profileControllerProvider.overrideWith((ref) => _Profile(profileState)),
         sportsProfileControllerProvider.overrideWith(
-          (ref) => _Sports(
-            cards ??
-                (profileState.profile?.personaType == 'player'
-                    ? const <SportProfile>[
-                        SportProfile(
-                          sportId: 'sport-football',
-                          sportName: 'Football',
-                          skillLevel: SkillLevel.advanced,
-                          isPrimarySport: true,
-                          gamesPlayed: 40,
-                          averageRating: 4.6,
-                        ),
-                        SportProfile(
-                          sportId: 'sport-padel',
-                          sportName: 'Padel',
-                          skillLevel: SkillLevel.advanced,
-                          isPrimarySport: true,
-                          gamesPlayed: 35,
-                          averageRating: 4.6,
-                        ),
-                        SportProfile(
-                          sportId: 'sport-basketball',
-                          sportName: 'Basketball',
-                          skillLevel: SkillLevel.intermediate,
-                          isPrimarySport: true,
-                          gamesPlayed: 24,
-                          averageRating: 4.6,
-                        ),
-                      ]
-                    : const <SportProfile>[]),
-          ),
+          (ref) =>
+              sports ??
+              _Sports(
+                cards ??
+                    (profileState.profile?.personaType == 'player'
+                        ? const <SportProfile>[
+                            SportProfile(
+                              sportId: 'sport-football',
+                              sportName: 'Football',
+                              skillLevel: SkillLevel.advanced,
+                              isPrimarySport: true,
+                              gamesPlayed: 40,
+                              averageRating: 4.6,
+                            ),
+                            SportProfile(
+                              sportId: 'sport-padel',
+                              sportName: 'Padel',
+                              skillLevel: SkillLevel.advanced,
+                              isPrimarySport: true,
+                              gamesPlayed: 35,
+                              averageRating: 4.6,
+                            ),
+                            SportProfile(
+                              sportId: 'sport-basketball',
+                              sportName: 'Basketball',
+                              skillLevel: SkillLevel.intermediate,
+                              isPrimarySport: true,
+                              gamesPlayed: 24,
+                              averageRating: 4.6,
+                            ),
+                          ]
+                        : const <SportProfile>[]),
+              ),
         ),
         profileTakedownProvider.overrideWith((ref, id) async => takedown),
         myPostsCountProvider.overrideWith((ref) async => 12),
@@ -229,6 +236,62 @@ void main() {
   setUpAll(() async {
     await initHomeTestSupabase();
     await loadRenderFonts();
+  });
+
+  // KAN-1064 (staging): while the cards load, Profile shows a placeholder,
+  // never "No sports added yet" or a 0 sports count; then the real values.
+  testWidgets('cards loading shows no empty state, then both sports', (
+    tester,
+  ) async {
+    final sports = _Sports.state(const SportsProfileState(isLoading: true));
+    await _pump(
+      tester,
+      profileState: ProfileState(profile: _profile('player')),
+      sports: sports,
+    );
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ProfileScreen)),
+    );
+    expect(find.text(l10n.profile_empty_no_sports), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(DabblerStatTile),
+        matching: find.text('0'),
+      ),
+      findsNothing,
+    );
+    expect(find.byType(DabblerSkeleton), findsWidgets);
+
+    sports.set(
+      SportsProfileState(
+        lastSyncTime: DateTime(2026),
+        profiles: const <SportProfile>[
+          SportProfile(
+            sportId: 'football',
+            sportName: 'Football',
+            skillLevel: SkillLevel.advanced,
+            gamesPlayed: 3,
+          ),
+          SportProfile(
+            sportId: 'padel',
+            sportName: 'Padel',
+            skillLevel: SkillLevel.advanced,
+            gamesPlayed: 2,
+          ),
+        ],
+      ),
+    );
+    await _settle(tester);
+    expect(find.text(l10n.profile_empty_no_sports), findsNothing);
+    expect(find.byType(DabblerSkeleton), findsNothing);
+    expect(find.text('Football · Padel'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(DabblerStatTile),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
   });
 
   // KAN-1061 (staging): cards from the database carry the sport's text key

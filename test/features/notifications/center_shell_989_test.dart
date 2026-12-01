@@ -393,14 +393,20 @@ void main() {
       testWidgets('day groups: Today, Yesterday, Earlier this week', (
         tester,
       ) async {
+        // Grouping is by local calendar day (rolling 7 days), so ages are
+        // anchored to noon of a given day: a fixed duration like 1d1h lands
+        // two calendar days back when the test runs between 00:00 and 01:00.
+        final now = DateTime.now();
+        Duration noonDaysAgo(int d) =>
+            now.difference(DateTime(now.year, now.month, now.day - d, 12));
         await _pump(
           tester,
           locale,
           state: NotificationsState(
             notifications: [
-              _n('a', 'game.invited'),
-              _n('b', 'game.invited', ago: const Duration(days: 1, hours: 1)),
-              _n('c', 'game.invited', ago: const Duration(days: 3)),
+              _n('a', 'game.invited', ago: Duration.zero),
+              _n('b', 'game.invited', ago: noonDaysAgo(1)),
+              _n('c', 'game.invited', ago: noonDaysAgo(3)),
             ],
             hasMore: false,
           ),

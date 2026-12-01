@@ -30,6 +30,7 @@ import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/header_collapse.dart';
+import 'package:dabbler/features/profile/presentation/screens/profile/profile_sports_loading.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// Provider that checks if a profile is under takedown
@@ -152,48 +153,40 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
       final activeType = ref.read(activeProfileTypeProvider);
       final typeToLoad = profileType ?? activeType ?? _selectedProfileType;
 
+      // KAN-1064: start the cards alongside the profile refresh when the id
+      // is already known, instead of only after the full profile fetch.
+      final earlyId = earlyCardsProfileId(
+        ref.read(profileControllerProvider).profile,
+        user.id,
+        typeToLoad,
+      );
+      final earlyCards = earlyId == null
+          ? null
+          : sportsController.loadSportsProfiles(user.id, profileId: earlyId);
+      Future<void> loadCards(String id) => earlyCards != null && earlyId == id
+          ? earlyCards
+          : sportsController.loadSportsProfiles(user.id, profileId: id);
+
       await profileController.loadProfile(user.id, profileType: typeToLoad);
 
-      // Update selected profile type based on loaded profile's persona_type
-      final profileState = ref.read(profileControllerProvider);
-      final profile = profileState.profile;
+      final profile = ref.read(profileControllerProvider).profile;
       if (profile != null) {
         final effectiveType = profile.personaType ?? profile.profileType;
         _selectedProfileType = effectiveType;
         ref.read(activeProfileTypeProvider.notifier).state = effectiveType;
 
-        // Load profile-specific data using profile_id
         final profileId = profile.id;
-        if (effectiveType == 'organiser') {
+        // A Contributor holds both extensions on the one profile.
+        if (effectiveType == 'organiser' ||
+            personaTypeOrNull(effectiveType) == PersonaType.contributor) {
           await organiserController.loadOrganiserProfiles(
-            user.id,
-            profileId: profileId,
-          );
-        } else if (personaTypeOrNull(effectiveType) ==
-            PersonaType.contributor) {
-          // A Contributor holds both extensions on the one profile.
-          await organiserController.loadOrganiserProfiles(
-            user.id,
-            profileId: profileId,
-          );
-          await sportsController.loadSportsProfiles(
-            user.id,
-            profileId: profileId,
-          );
-        } else {
-          await sportsController.loadSportsProfiles(
             user.id,
             profileId: profileId,
           );
         }
+        if (effectiveType != 'organiser') await loadCards(profileId);
       }
-
-      await _loadAverageRating();
     }
-  }
-
-  Future<void> _loadAverageRating() async {
-    // Rating data loading (not displayed in top section)
   }
 
   void _openSportProfile(UserProfile? profile, dynamic sport) {
@@ -312,6 +305,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
               .toList();
     final personaType =
         profile?.personaType ?? profile?.profileType ?? 'player';
+    final sportsLoading = profileSportsLoading(sportsState, personaType);
     final List<String> primaryNames = [
       for (final p in sportProfiles)
         if (p.isPrimarySport)
@@ -408,6 +402,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
               posts: posts,
               postsFailed: postsFailed,
               sportsCount: mySports.length,
+              sportsLoading: sportsLoading,
               organised: counts?.organised,
               upcoming: counts?.upcoming,
               countsFailed: countsFailed,
@@ -471,6 +466,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             RatingSummary(userId: profile?.userId),
             if (personaType == 'socialiser')
               OwnProfileFollowedSports(sports: followedSports)
+            else if (sportsLoading)
+              const ProfileSportsSkeleton()
             else
               OwnProfileSportPicker(
                 sports: mySports,

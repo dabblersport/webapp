@@ -32,6 +32,7 @@ class OwnProfileStats extends StatelessWidget {
     super.key,
     required this.posts,
     required this.sportsCount,
+    this.sportsLoading = false,
     this.gamesPlayed,
     this.organised,
     this.upcoming,
@@ -54,6 +55,10 @@ class OwnProfileStats extends StatelessWidget {
 
   final int posts;
   final int sportsCount;
+
+  /// KAN-1064: the active cards have not arrived yet. The sports count and
+  /// the card-derived hero value show a placeholder dash instead of `0`.
+  final bool sportsLoading;
 
   /// Total games across the shown sport profiles; null when the persona has
   /// no sport profiles (the hero then shows posts).
@@ -156,7 +161,7 @@ class OwnProfileStats extends StatelessWidget {
             size: DabblerStatTileSize.hero,
             tone: heroTone,
             accent: accent,
-            value: countsFailed
+            value: countsFailed || sportsLoading
                 ? '\u2014'
                 : games == null && postsFailed
                 ? '\u2014'
@@ -166,7 +171,7 @@ class OwnProfileStats extends StatelessWidget {
                 : games != null
                 ? (heroLabel ?? l10n.user_profile_stat_games)
                 : l10n.profile_tab_posts,
-            sub: heroSub,
+            sub: sportsLoading ? null : heroSub,
             fitValue: true,
             link: countsFailed || onOpenSport != null,
             onTap: countsFailed ? onRetryCounts : onOpenSport,
@@ -206,7 +211,7 @@ class OwnProfileStats extends StatelessWidget {
             ),
           if (!scoped)
             DabblerStatTile(
-              value: '$sportsCount',
+              value: sportsLoading ? '\u2014' : '$sportsCount',
               label: sportsLabel ?? l10n.user_profile_stat_sports,
               tone: sportsTone,
               fitValue: true,
