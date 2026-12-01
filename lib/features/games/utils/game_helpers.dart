@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/helpers/share_links.dart';
+
 /// Game utility functions and helpers
 class GameHelpers {
   // DURATION FORMATTING
@@ -323,21 +325,17 @@ class GameHelpers {
 
   // SHARING AND DEEP LINKS
 
-  /// Generate shareable game link
-  static String generateGameShareLink({
-    required String gameId,
-    String baseUrl = 'https://dabbler.app',
-  }) {
-    return '$baseUrl/games/$gameId';
-  }
+  /// Shareable game link on the configured share origin (KAN-1071, KAN-597): `<origin>/game/<id>`, where the origin
+  /// is the build's `WEB_LINK_BASE`, the Dabbler web origin, or `https://app.dabbler.pro`.
+  static String generateGameShareLink({required String gameId}) =>
+      ShareLinks.game(gameId);
 
-  /// Generate join game link
+  /// Join link for a game. The game page carries the join action, so this is the game's share link; [linkToken]
+  /// (KAN-939) is added for a link-policy game.
   static String generateJoinGameLink({
     required String gameId,
-    String baseUrl = 'https://dabbler.app',
-  }) {
-    return '$baseUrl/games/$gameId/join';
-  }
+    String? linkToken,
+  }) => ShareLinks.game(gameId, linkToken: linkToken);
 
   /// Generate shareable text for game
   static String generateShareText({
