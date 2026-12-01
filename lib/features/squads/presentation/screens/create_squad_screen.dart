@@ -2,7 +2,8 @@
 // then rpc_squad_create. A refusal stays on the form with its message.
 
 import 'package:dabbler/data/models/social/sport.dart';
-import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
+import 'package:dabbler/features/social/providers/post_providers.dart'
+    show sportsProvider;
 import 'package:dabbler/features/squads/domain/squad_error_text.dart';
 import 'package:dabbler/features/squads/presentation/squads_providers.dart';
 import 'package:dabbler/features/squads/presentation/widgets/squad_common.dart';
@@ -35,6 +36,14 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
     _city.dispose();
     _max.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(squadLoadSportCardsProvider)();
+    });
   }
 
   String? _nameError(AppLocalizations l) {
@@ -87,13 +96,21 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final mine = ref.watch(mySportsProvider);
+    // My sports: the active profile's sport cards, by key, in card order.
+    final cards = ref.watch(squadSportCardsProvider);
+    final catalogue = ref.watch(sportsProvider);
+    final byKey = {
+      for (final s in catalogue.valueOrNull ?? const <Sport>[])
+        if ((s.sportKey ?? '').isNotEmpty) s.sportKey!.toLowerCase(): s,
+    };
     final List<Sport> sports = [
-      for (final s in mine.valueOrNull?.sports ?? const <Sport>[])
-        if ((s.sportKey ?? '').isNotEmpty) s,
+      for (final k in cards.keys)
+        if (byKey[k] case final Sport s) s,
     ];
+    final loading = cards.loading || catalogue.isLoading;
 
     return DabblerPage(
+      maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_create,
         onBack: () => Navigator.of(context).maybePop(),
@@ -114,7 +131,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
             title: l.squads_field_sport,
             compact: true,
             children: [
-              if (mine.isLoading)
+              if (loading && sports.isEmpty)
                 const DabblerSkeleton.text(lines: 1)
               else if (sports.isEmpty)
                 DabblerInlineMessage(

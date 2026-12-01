@@ -12,9 +12,10 @@ abstract class SquadPeopleSource {
   /// The signed-in auth user id, or null.
   String? currentUserId();
 
-  /// The caller's first active player profile (`persona_type = 'player'`),
-  /// the one the squad RPCs act as; null when they have none.
-  Future<Result<String?, Failure>> myPlayerProfileId();
+  /// `public.actor_is_player(profileId)`: whether the squad RPCs accept
+  /// [profileId] as a player (a player persona, or a contributor with a
+  /// player row).
+  Future<Result<bool, Failure>> actorIsPlayer(String profileId);
 
   /// Names and avatars for [profileIds], keyed by profile id.
   Future<Result<Map<String, SquadPerson>, Failure>> people(
@@ -44,22 +45,14 @@ class SupabaseSquadPeopleSource implements SquadPeopleSource {
   String? currentUserId() => svc.authUserId();
 
   @override
-  Future<Result<String?, Failure>> myPlayerProfileId() async {
-    final uid = svc.authUserId();
-    if (uid == null) return Ok(null);
-    return Result.guard(() async {
-      final rows = await svc.client
-          .from(SupabaseConfig.usersTable)
-          .select('id')
-          .eq('user_id', uid)
-          .eq('is_active', true)
-          .eq('persona_type', 'player')
-          .order('created_at', ascending: true)
-          .limit(1);
-      final list = rows as List;
-      return list.isEmpty ? null : list.first['id'] as String?;
-    }, (e) => svc.mapPostgrestError(e));
-  }
+  Future<Result<bool, Failure>> actorIsPlayer(String profileId) =>
+      Result.guard(() async {
+        final r = await svc.client.rpc(
+          SupabaseConfig.rpcActorIsPlayer,
+          params: {'p_profile_id': profileId},
+        );
+        return r == true;
+      }, (e) => svc.mapPostgrestError(e));
 
   @override
   Future<Result<Map<String, SquadPerson>, Failure>> people(

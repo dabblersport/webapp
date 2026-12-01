@@ -353,6 +353,7 @@ class SupabaseConfig {
   static const String rpcUnfollowUserFn = 'rpc_unfollow_user';
 
   /// KAN-1065: a squad captain accepts / declines a join request.
+  static const String rpcActorIsPlayer = 'actor_is_player';
   static const String rpcSquadAcceptJoinRequest =
       'rpc_squad_accept_join_request';
   static const String rpcSquadDeclineJoinRequest =

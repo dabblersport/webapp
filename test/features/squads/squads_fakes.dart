@@ -11,7 +11,7 @@ import 'package:dabbler/data/repositories/squads_repository.dart';
 import 'package:dabbler/features/social/providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
-import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
+import 'package:dabbler/features/squads/presentation/squads_providers.dart';
 import 'package:dabbler/features/squads/data/squad_people_source.dart';
 import 'package:dabbler/features/squads/domain/squad_view.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -188,7 +188,10 @@ class FakePeople implements SquadPeopleSource {
     ),
     'p-c': const SquadPerson(profileId: 'p-c', displayName: 'Carim'),
   };
-  String? player = myProfile;
+
+  /// What `actor_is_player` answers for a contributor profile.
+  bool contributorIsPlayer = true;
+  final List<String> actorChecks = [];
   final List<String> calls = [];
   Failure? fail;
 
@@ -214,7 +217,10 @@ class FakePeople implements SquadPeopleSource {
   String? currentUserId() => me;
 
   @override
-  Future<Result<String?, Failure>> myPlayerProfileId() async => Ok(player);
+  Future<Result<bool, Failure>> actorIsPlayer(String profileId) async {
+    actorChecks.add(profileId);
+    return Ok(contributorIsPlayer);
+  }
 
   @override
   Future<Result<Map<String, SquadPerson>, Failure>> people(
@@ -232,6 +238,8 @@ Future<void> pumpSquads(
   FakePeople? people,
   Locale locale = const Locale('en'),
   List<Sport> mySports = const [football, padel],
+  String persona = 'player',
+  String profileId = myProfile,
   List<Override> extra = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -243,7 +251,16 @@ Future<void> pumpSquads(
         squadsRepositoryProvider.overrideWithValue(repo),
         squadPeopleSourceProvider.overrideWithValue(people ?? FakePeople()),
         sportsProvider.overrideWith((ref) async => const [football, padel]),
-        mySportsProvider.overrideWith((ref) async => MySports(mySports)),
+        squadActiveProfileProvider.overrideWithValue((
+          id: profileId,
+          userId: me,
+          persona: persona,
+        )),
+        squadSportCardsProvider.overrideWithValue((
+          loading: false,
+          keys: [for (final s in mySports) s.sportKey!],
+        )),
+        squadLoadSportCardsProvider.overrideWithValue(() {}),
         ...extra,
       ],
       child: MaterialApp.router(

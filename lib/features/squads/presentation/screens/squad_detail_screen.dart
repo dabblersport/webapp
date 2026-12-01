@@ -114,6 +114,7 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
     final title = async.valueOrNull?.squad.name ?? l.squads_title;
 
     return DabblerPage(
+      maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: title,
         onBack: () =>

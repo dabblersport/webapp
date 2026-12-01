@@ -43,6 +43,7 @@ class _SquadInvitesScreenState extends ConsumerState<SquadInvitesScreen> {
     final l = AppLocalizations.of(context);
     final async = ref.watch(mySquadInvitesViewProvider);
     return DabblerPage(
+      maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_invites_title,
         onBack: () =>

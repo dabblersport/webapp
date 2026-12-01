@@ -10,6 +10,8 @@ import 'package:dabbler/features/social/providers.dart'
     show squadsRepositoryProvider;
 import 'package:dabbler/features/squads/data/squad_people_source.dart';
 import 'package:dabbler/features/squads/domain/squad_view.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show profileControllerProvider, sportsProfileControllerProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 T _orThrow<T>(Result<T, Failure> r) => r.fold((f) => throw f, (v) => v);
@@ -19,11 +21,66 @@ final squadCurrentUserIdProvider = Provider.autoDispose<String?>(
   (ref) => ref.watch(squadPeopleSourceProvider).currentUserId(),
 );
 
-/// The caller's player profile id (the one squad RPCs act as).
-final squadPlayerProfileIdProvider = FutureProvider.autoDispose<String?>(
-  (ref) async =>
-      _orThrow(await ref.watch(squadPeopleSourceProvider).myPlayerProfileId()),
-);
+/// The active profile, as the squad screens need it.
+typedef SquadActiveProfile = ({String id, String userId, String? persona});
+
+/// The signed-in user's active profile (the one Profile shows).
+final squadActiveProfileProvider = Provider.autoDispose<SquadActiveProfile?>((
+  ref,
+) {
+  final p = ref.watch(profileControllerProvider.select((s) => s.profile));
+  if (p == null) return null;
+  return (id: p.id, userId: p.userId, persona: p.personaType ?? p.profileType);
+});
+
+/// The profile the squad RPCs act as: the active profile when the backend
+/// treats it as a player (mirrors `actor_is_player`: a `player` persona, or
+/// a `contributor` with a player row, which the RPC itself checks). Null
+/// for any other persona.
+final squadPlayerProfileIdProvider = FutureProvider.autoDispose<String?>((
+  ref,
+) async {
+  final active = ref.watch(squadActiveProfileProvider);
+  if (active == null) return null;
+  switch (active.persona) {
+    case 'player':
+      return active.id;
+    case 'contributor':
+      final ok = await ref
+          .watch(squadPeopleSourceProvider)
+          .actorIsPlayer(active.id);
+      return ok.fold((_) => null, (v) => v) == true ? active.id : null;
+    default:
+      return null;
+  }
+});
+
+/// My sports for the squad sport picker: the active profile's sport cards
+/// (`sport_profiles`, `hidden_at IS NULL`, loaded by the sports profile
+/// controller, as on Profile), as their text keys.
+final squadSportCardsProvider =
+    Provider.autoDispose<({bool loading, List<String> keys})>((ref) {
+      final s = ref.watch(sportsProfileControllerProvider);
+      return (
+        loading: s.isLoading,
+        keys: {for (final p in s.profiles) p.sportId.toLowerCase()}.toList(),
+      );
+    });
+
+/// Loads the active profile's sport cards when nothing loaded them yet
+/// (e.g. /squads/create opened directly).
+final squadLoadSportCardsProvider = Provider.autoDispose<void Function()>((
+  ref,
+) {
+  return () {
+    final a = ref.read(squadActiveProfileProvider);
+    final s = ref.read(sportsProfileControllerProvider);
+    if (a == null || s.isLoading || s.profiles.isNotEmpty) return;
+    ref
+        .read(sportsProfileControllerProvider.notifier)
+        .loadSportsProfiles(a.userId, profileId: a.id);
+  };
+});
 
 /// My squads: founded or joined, with member counts and my role.
 final mySquadCardsProvider = FutureProvider.autoDispose<List<SquadCardView>>((
@@ -145,8 +202,13 @@ class SquadActions {
 
   SquadsRepository get _repo => _ref.read(squadsRepositoryProvider);
 
-  Future<Result<String?, Failure>> _profile() =>
-      _ref.read(squadPeopleSourceProvider).myPlayerProfileId();
+  Future<Result<String?, Failure>> _profile() async {
+    try {
+      return Ok(await _ref.read(squadPlayerProfileIdProvider.future));
+    } on Failure catch (f) {
+      return Err(f);
+    }
+  }
 
   Failure? _done<T>(Result<T, Failure> r) => r.fold((f) => f, (_) => null);
 

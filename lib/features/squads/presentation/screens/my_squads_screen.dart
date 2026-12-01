@@ -23,6 +23,7 @@ class MySquadsScreen extends ConsumerWidget {
     final canPop = Navigator.of(context).canPop();
 
     return DabblerPage(
+      maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_title,
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
