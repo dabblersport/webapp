@@ -19,8 +19,9 @@ import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.d
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/data/models/venue_with_sport_model.dart';
-import 'package:dabbler/features/venues/data/models/nearby_venue_model.dart'
-    show formatDistanceMeters;
+import 'package:dabbler/features/venues/presentation/utils/venue_distance_label.dart';
+import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart'
+    show amenityLabel;
 import 'package:dabbler/features/venues/domain/venue_listing_filters.dart';
 import 'package:dabbler/features/venues/presentation/providers/nearby_venues_provider.dart';
 import 'package:dabbler/features/venues/presentation/providers/venues_with_sports_providers.dart';
@@ -442,7 +443,7 @@ class _AllVenuesList extends ConsumerWidget {
                         // KAN-446: missing coordinates read as unavailable.
                         distanceLabel: v.latitude == null || v.longitude == null
                             ? null
-                            : v.distanceLabel,
+                            : formatVenueDistance(l, v.distanceMeters),
                         sports: _sportNames(isArabic, v.sports, v.sportsAr),
                         amenities: v.amenities,
                         coverUrl: v.coverUrl,
@@ -534,7 +535,7 @@ class _AllVenuesList extends ConsumerWidget {
               area: v.area,
               pricePerHour: v.pricePerHour,
               isIndoor: v.isIndoor,
-              distanceLabel: m == null ? null : formatDistanceMeters(m),
+              distanceLabel: m == null ? null : formatVenueDistance(l, m),
               sports: _sportNames(isArabic, v.sports, v.sportsAr),
               amenities: v.amenities,
               coverUrl: v.coverUrl,
@@ -861,9 +862,10 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
           if (kVenueAmenityIcons[key] != null)
             DabblerCardVenue.facility(
               icon: kVenueAmenityIcons[key]!,
-              label: isArabic
-                  ? (catalog[key]?.ar ?? catalog[key]?.en ?? key)
-                  : (catalog[key]?.en ?? key),
+              // KAN-1072: the catalog's label for the locale, else the ARB
+              // label (also while the catalog loads), never the raw key.
+              label: (isArabic ? catalog[key]?.ar : catalog[key]?.en) ??
+                  amenityLabel(l, key),
             ),
       ],
       // The heart alone (Listings 2026-10-08b `:795-799`): no chip, no count,

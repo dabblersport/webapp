@@ -11798,4 +11798,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get squads_err_cannot_remove_founder =>
       'The founder can\'t be removed.';
+
+  @override
+  String venue_distance_km(String km) {
+    return '$km km';
+  }
+
+  @override
+  String venue_distance_m(String m) {
+    return '$m m';
+  }
+
+  @override
+  String get venue_amenity_members_lounge => 'Members lounge';
+
+  @override
+  String get venue_amenity_cricket_nets => 'Cricket nets';
+
+  @override
+  String get venue_amenity_prayer_room => 'Prayer room';
+
+  @override
+  String get venue_amenity_pro_shop => 'Pro shop';
+
+  @override
+  String get venue_amenity_spa => 'Spa';
+
+  @override
+  String get venue_amenity_steam_room => 'Steam room';
+
+  @override
+  String get venue_amenity_jacuzzi => 'Jacuzzi';
+
+  @override
+  String get venue_amenity_kids_area => 'Kids area';
+
+  @override
+  String get venue_amenity_juice_bar => 'Juice bar';
+
+  @override
+  String get venue_amenity_sauna => 'Sauna';
+
+  @override
+  String get venue_amenity_water => 'Water station';
+
+  @override
+  String get venue_amenity_ice_bath => 'Ice bath';
+
+  @override
+  String get venue_amenity_valet_parking => 'Valet parking';
+
+  @override
+  String get venue_amenity_swimming_pool => 'Swimming pool';
 }

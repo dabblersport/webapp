@@ -11898,4 +11898,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get squads_err_cannot_remove_founder => 'لا يمكن إزالة المؤسس.';
+
+  @override
+  String venue_distance_km(String km) {
+    return '$km كم';
+  }
+
+  @override
+  String venue_distance_m(String m) {
+    return '$m م';
+  }
+
+  @override
+  String get venue_amenity_members_lounge => 'صالة الأعضاء';
+
+  @override
+  String get venue_amenity_cricket_nets => 'شبكات تدريب الكريكيت';
+
+  @override
+  String get venue_amenity_prayer_room => 'غرفة الصلاة';
+
+  @override
+  String get venue_amenity_pro_shop => 'متجر رياضي';
+
+  @override
+  String get venue_amenity_spa => 'سبا';
+
+  @override
+  String get venue_amenity_steam_room => 'غرفة البخار';
+
+  @override
+  String get venue_amenity_jacuzzi => 'جاكوزي';
+
+  @override
+  String get venue_amenity_kids_area => 'منطقة الأطفال';
+
+  @override
+  String get venue_amenity_juice_bar => 'بار العصائر';
+
+  @override
+  String get venue_amenity_sauna => 'ساونا';
+
+  @override
+  String get venue_amenity_water => 'محطة مياه';
+
+  @override
+  String get venue_amenity_ice_bath => 'حمام الثلج';
+
+  @override
+  String get venue_amenity_valet_parking => 'خدمة صف السيارات';
+
+  @override
+  String get venue_amenity_swimming_pool => 'حمام سباحة';
 }

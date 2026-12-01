@@ -20352,6 +20352,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The founder can\'t be removed.'**
   String get squads_err_cannot_remove_founder;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String venue_distance_km(String km);
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} m'**
+  String venue_distance_m(String m);
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Members lounge'**
+  String get venue_amenity_members_lounge;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cricket nets'**
+  String get venue_amenity_cricket_nets;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer room'**
+  String get venue_amenity_prayer_room;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro shop'**
+  String get venue_amenity_pro_shop;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Spa'**
+  String get venue_amenity_spa;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Steam room'**
+  String get venue_amenity_steam_room;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Jacuzzi'**
+  String get venue_amenity_jacuzzi;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Kids area'**
+  String get venue_amenity_kids_area;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Juice bar'**
+  String get venue_amenity_juice_bar;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sauna'**
+  String get venue_amenity_sauna;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Water station'**
+  String get venue_amenity_water;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice bath'**
+  String get venue_amenity_ice_bath;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Valet parking'**
+  String get venue_amenity_valet_parking;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming pool'**
+  String get venue_amenity_swimming_pool;
 }
 
 class _AppLocalizationsDelegate

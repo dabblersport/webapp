@@ -3854,5 +3854,21 @@
   "squads_err_requester_benched": "هذا اللاعب في وضع الاستراحة أو مجمّد، لذا لا يمكنه الانضمام الآن.",
   "squads_err_request_gone": "هذا الطلب لم يعد متاحًا.",
   "squads_err_founder_cannot_leave": "عيّن عضوًا آخر قائدًا قبل أن تغادر.",
-  "squads_err_cannot_remove_founder": "لا يمكن إزالة المؤسس."
+  "squads_err_cannot_remove_founder": "لا يمكن إزالة المؤسس.",
+  "venue_distance_km": "{km} كم",
+  "venue_distance_m": "{m} م",
+  "venue_amenity_members_lounge": "صالة الأعضاء",
+  "venue_amenity_cricket_nets": "شبكات تدريب الكريكيت",
+  "venue_amenity_prayer_room": "غرفة الصلاة",
+  "venue_amenity_pro_shop": "متجر رياضي",
+  "venue_amenity_spa": "سبا",
+  "venue_amenity_steam_room": "غرفة البخار",
+  "venue_amenity_jacuzzi": "جاكوزي",
+  "venue_amenity_kids_area": "منطقة الأطفال",
+  "venue_amenity_juice_bar": "بار العصائر",
+  "venue_amenity_sauna": "ساونا",
+  "venue_amenity_water": "محطة مياه",
+  "venue_amenity_ice_bath": "حمام الثلج",
+  "venue_amenity_valet_parking": "خدمة صف السيارات",
+  "venue_amenity_swimming_pool": "حمام سباحة"
 }

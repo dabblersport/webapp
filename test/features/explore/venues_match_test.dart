@@ -16,6 +16,7 @@ import 'package:dabbler/features/venues/presentation/providers/venues_with_sport
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:dabbler/features/venues/presentation/utils/venue_distance_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -496,7 +497,13 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text(unavailable), findsNothing);
         expect(find.textContaining(away), findsNWidgets(2));
-        expect(find.textContaining('0 m'), findsOneWidget);
+        // KAN-1072: the unit follows the locale (m / م).
+        expect(
+          find.textContaining(
+            formatVenueDistance(lookupAppLocalizations(locale), 0),
+          ),
+          findsOneWidget,
+        );
       }, variant: desktop);
 
       testWidgets('$code: nearby available distance unchanged', (tester) async {
@@ -512,8 +519,15 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text(unavailable), findsNothing);
         final AppLocalizations l = lookupAppLocalizations(locale);
-        expect(find.text(l.listing_km_away('1.5 km')), findsOneWidget);
-        expect(find.text(l.listing_km_away('0 m')), findsOneWidget);
+        // KAN-1072: km / كم, m / م by locale.
+        expect(
+          find.text(l.listing_km_away(formatVenueDistance(l, 1500))),
+          findsOneWidget,
+        );
+        expect(
+          find.text(l.listing_km_away(formatVenueDistance(l, 0))),
+          findsOneWidget,
+        );
       }, variant: desktop);
     }
   });

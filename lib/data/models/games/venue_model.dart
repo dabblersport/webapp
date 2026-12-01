@@ -1,4 +1,5 @@
 import 'package:dabbler/data/models/games/venue.dart';
+import 'package:dabbler/features/venues/domain/venue_open_hours.dart';
 
 class VenueModel extends Venue {
   const VenueModel({
@@ -18,6 +19,8 @@ class VenueModel extends Venue {
     super.website,
     required super.openingTime,
     required super.closingTime,
+    super.timeZone,
+    super.openingHours,
     required super.rating,
     required super.totalRatings,
     super.googleRating,
@@ -131,11 +134,28 @@ class VenueModel extends Venue {
       // Extract opening hours from opening_hours join (venue_id FK)
       String openingTime = '09:00';
       String closingTime = '18:00';
+      final rows = <VenueHoursRow>[];
       final hoursData =
           json['opening_hours'] ?? json['venue_opening_hours'];
       if (hoursData != null) {
         final hours = hoursData as List<dynamic>?;
         if (hours != null && hours.isNotEmpty) {
+          for (final h in hours) {
+            if (h is! Map<String, dynamic>) continue;
+            final open = _parseTime(h['open_time']);
+            final close = _parseTime(h['close_time']);
+            if (open == null || close == null) continue;
+            rows.add(
+              VenueHoursRow(
+                dayGroup: h['day_group'] as String? ?? 'weekdays',
+                open: open,
+                close: close,
+                isClosed:
+                    !(h['is_open'] as bool? ?? true) ||
+                    (h['is_closed'] as bool? ?? false),
+              ),
+            );
+          }
           // Find the first open row; fall back to first row
           final openRow = hours.firstWhere(
             (h) =>
@@ -186,6 +206,8 @@ class VenueModel extends Venue {
         website: json['website'] as String?,
         openingTime: openingTime,
         closingTime: closingTime,
+        timeZone: json['timezone'] as String? ?? kDefaultVenueTimeZone,
+        openingHours: rows,
         rating: rating,
         totalRatings: totalRatings,
         googleRating: (json['google_rating'] as num?)?.toDouble(),
@@ -398,6 +420,8 @@ class VenueModel extends Venue {
       website: venue.website,
       openingTime: venue.openingTime,
       closingTime: venue.closingTime,
+      timeZone: venue.timeZone,
+      openingHours: venue.openingHours,
       rating: venue.rating,
       totalRatings: venue.totalRatings,
       pricePerHour: venue.pricePerHour,
