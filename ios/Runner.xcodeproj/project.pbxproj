@@ -441,7 +441,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# KAN-1071: upload dSYMs to Firebase Crashlytics (firebase_crashlytics ^5). Skipped for Debug builds.\nif [ \"${CONFIGURATION}\" = \"Debug\" ]; then exit 0; fi\n\"${PODS_ROOT}/FirebaseCrashlytics/upload-symbols\" -gsp \"${PROJECT_DIR}/Runner/GoogleService-Info.plist\" -p ios \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"\n";
+			shellScript = "# KAN-1071: upload dSYMs to Firebase Crashlytics (firebase_crashlytics ^5). Skipped for Debug builds.\n# Never fails the build: Firebase may come from CocoaPods or Flutter's Swift Package Manager integration.\nif [ \"${CONFIGURATION}\" = \"Debug\" ]; then exit 0; fi\nGSP=\"${PROJECT_DIR}/Runner/GoogleService-Info.plist\"\nDSYM=\"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"\nSPM_ROOT=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics\"\nUPLOADER=\"\"\nfor c in \"${PODS_ROOT}/FirebaseCrashlytics/upload-symbols\" \"${SPM_ROOT}/upload-symbols\" \"${PODS_ROOT}/FirebaseCrashlytics/run\" \"${SPM_ROOT}/run\"; do\n  if [ -f \"$c\" ]; then UPLOADER=\"$c\"; break; fi\ndone\nif [ -z \"$UPLOADER\" ]; then\n  echo \"warning: Crashlytics upload-symbols not found (checked Pods and SPM checkouts); skipping dSYM upload.\"\n  exit 0\nfi\nchmod +x \"$UPLOADER\" 2>/dev/null || true\ncase \"$UPLOADER\" in\n  */run) \"$UPLOADER\" -gsp \"$GSP\" || echo \"warning: Crashlytics dSYM upload failed; continuing.\" ;;\n  *) \"$UPLOADER\" -gsp \"$GSP\" -p ios \"$DSYM\" || echo \"warning: Crashlytics dSYM upload failed; continuing.\" ;;\nesac\nexit 0\n";
 		};
 		4B6921016D6DD1CBCCD7815C /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
