@@ -23,7 +23,10 @@ class SquadInviteScreen extends ConsumerStatefulWidget {
 }
 
 class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
+  // KAN-1074 D2: controller and focus node live in State and the field sits
+  // above the scrollable, so result rebuilds never recreate or scroll it away.
   final TextEditingController _search = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
   String _query = '';
   final Set<String> _sent = <String>{};
   String? _sending;
@@ -31,6 +34,7 @@ class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -81,51 +85,70 @@ class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_invite_players,
         onBack: () => Navigator.of(context).maybePop(),
+        backLabel: l.auth_back,
       ),
-      body: ListView(
-        padding: EdgeInsetsDirectional.only(
-          start: DabblerSpacing.space6,
-          end: DabblerSpacing.space6,
-          top: DabblerSpacing.space4,
-          bottom: DabblerSpacing.space8 + ShellOverlayInset.of(context),
-        ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DabblerSearchField(
-            key: const ValueKey<String>('squad-invite-search'),
-            controller: _search,
-            placeholder: l.squads_invite_search,
-            onChanged: (v) => setState(() => _query = v.trim()),
-            onCleared: () => setState(() => _query = ''),
-          ),
-          const DabblerGap.v(DabblerSpacing.space6),
-          if (source == null)
-            const SquadListSkeleton()
-          else
-            source.when(
-              loading: () => const SquadListSkeleton(),
-              error: (_, __) => SquadLoadError(
-                onRetry: () => ref.invalidate(followersListProvider),
-              ),
-              data: (rows) {
-                final people = [
-                  for (final r in rows)
-                    if (_invitable(r) && !members.contains(r['id'])) r,
-                ];
-                return DabblerSection(
-                  title: _query.length >= 2 ? null : l.squads_invite_followers,
-                  compact: true,
-                  children: people.isEmpty
-                      ? [
-                          DabblerEmptyState(
-                            key: const ValueKey<String>('squad-invite-none'),
-                            icon: 'search-normal',
-                            title: l.squads_invite_none,
-                          ),
-                        ]
-                      : [for (final p in people) _row(l, p)],
-                );
-              },
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: DabblerSpacing.space6,
+              end: DabblerSpacing.space6,
+              top: DabblerSpacing.space4,
             ),
+            child: DabblerSearchField(
+              key: const ValueKey<String>('squad-invite-search'),
+              controller: _search,
+              focusNode: _searchFocus,
+              placeholder: l.squads_invite_search,
+              onChanged: (v) => setState(() => _query = v.trim()),
+              onCleared: () => setState(() => _query = ''),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsetsDirectional.only(
+                start: DabblerSpacing.space6,
+                end: DabblerSpacing.space6,
+                top: DabblerSpacing.space6,
+                bottom: DabblerSpacing.space8 + ShellOverlayInset.of(context),
+              ),
+              children: [
+                if (source == null)
+                  const SquadListSkeleton()
+                else
+                  source.when(
+                    loading: () => const SquadListSkeleton(),
+                    error: (_, __) => SquadLoadError(
+                      onRetry: () => ref.invalidate(followersListProvider),
+                    ),
+                    data: (rows) {
+                      final people = [
+                        for (final r in rows)
+                          if (_invitable(r) && !members.contains(r['id'])) r,
+                      ];
+                      return DabblerSection(
+                        title: _query.length >= 2
+                            ? null
+                            : l.squads_invite_followers,
+                        compact: true,
+                        children: people.isEmpty
+                            ? [
+                                DabblerEmptyState(
+                                  key: const ValueKey<String>(
+                                    'squad-invite-none',
+                                  ),
+                                  icon: 'search-normal',
+                                  title: l.squads_invite_none,
+                                ),
+                              ]
+                            : [for (final p in people) _row(l, p)],
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

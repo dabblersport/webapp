@@ -68,6 +68,13 @@ abstract class SquadsRepository {
     required String profileId,
   });
 
+  /// KAN-1075: the founder [actorProfileId] deletes [squadId] (soft delete);
+  /// refused with `squad_has_members` while anyone else is active.
+  Future<Result<String, Failure>> deleteSquad({
+    required String squadId,
+    required String actorProfileId,
+  });
+
   Future<Result<String, Failure>> setCaptain({
     required String squadId,
     required String profileId,

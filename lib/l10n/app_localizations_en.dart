@@ -12006,4 +12006,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get venue_sport_other => 'Sport';
+
+  @override
+  String get gd_status_upcoming => 'Upcoming';
+
+  @override
+  String get gd_status_live => 'Live';
+
+  @override
+  String get gd_status_ended => 'Ended';
+
+  @override
+  String get gd_status_cancelled => 'Cancelled';
+
+  @override
+  String gd_players_in(int count, int capacity) {
+    return '$count of $capacity players in';
+  }
+
+  @override
+  String get gd_full => 'Full';
+
+  @override
+  String gd_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left',
+      one: '1 spot left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_open_spots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open spots',
+      one: '1 open spot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_until(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get gd_free => 'Free';
+
+  @override
+  String get gd_paid => 'Paid';
+
+  @override
+  String get gd_entry => 'Entry';
+
+  @override
+  String get gd_entry_no_fees => 'Entry · No fees';
+
+  @override
+  String get gd_hosted_by => 'Hosted by';
+
+  @override
+  String get gd_host => 'Host';
+
+  @override
+  String gd_join_requests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count join requests',
+      one: '1 join request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gd_wants_to_join => 'Wants to join';
+
+  @override
+  String gd_approve(String name) {
+    return 'Approve $name';
+  }
+
+  @override
+  String gd_deny(String name) {
+    return 'Deny $name';
+  }
+
+  @override
+  String gd_remove_player(String name) {
+    return 'Remove $name from game';
+  }
+
+  @override
+  String get gd_no_players => 'No players yet — be the first to join!';
+
+  @override
+  String get gd_waitlisted => 'Waitlisted';
+
+  @override
+  String get gd_where => 'Where';
+
+  @override
+  String get gd_join_game => 'Join game';
+
+  @override
+  String get gd_join_waitlist => 'Join waitlist';
+
+  @override
+  String get gd_request_join => 'Request to join';
+
+  @override
+  String get gd_join_invited => 'Join (invited)';
+
+  @override
+  String get gd_joining => 'Joining…';
+
+  @override
+  String get gd_requesting => 'Requesting…';
+
+  @override
+  String get gd_cancelling => 'Cancelling…';
+
+  @override
+  String get gd_cancel_request => 'Cancel request';
+
+  @override
+  String get gd_not_found => 'Game not found';
+
+  @override
+  String get gd_go_back => 'Go back';
+
+  @override
+  String get gd_app_banner => 'Dabbler is better in the app';
+
+  @override
+  String get gd_open_app => 'Open app';
+
+  @override
+  String gd_duration_m(int m) {
+    return '${m}m';
+  }
+
+  @override
+  String gd_duration_h(int h) {
+    return '${h}h';
+  }
+
+  @override
+  String gd_duration_hm(int h, int m) {
+    return '${h}h ${m}m';
+  }
+
+  @override
+  String get gd_untitled_game => 'Game';
+
+  @override
+  String post_detail_views_n(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count views',
+      one: '1 view',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nav_create_action => 'Create';
+
+  @override
+  String get nav_close_menu => 'Close menu';
+
+  @override
+  String get squads_delete => 'Delete squad';
+
+  @override
+  String get squads_delete_confirm_title => 'Delete this squad?';
+
+  @override
+  String get squads_delete_confirm_body =>
+      'You are the only member. Deleting removes the squad for good.';
+
+  @override
+  String get squads_deleted => 'Squad deleted';
+
+  @override
+  String get squads_err_founder_only_member =>
+      'You are the only member. Delete the squad instead.';
+
+  @override
+  String get squads_err_has_members =>
+      'Remove the other members before deleting the squad.';
 }

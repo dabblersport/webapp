@@ -17,10 +17,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dabbler/features/games/presentation/controllers/game_view_controller.dart';
 import 'package:dabbler/features/games/presentation/controllers/join_action_toast.dart';
-import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_content.dart';
 import 'package:dabbler/features/games/data/repositories/game_host_repository.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_host_actions.dart';
+import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_labels.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_join_labels.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_series_widgets.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_entry.dart';
@@ -138,6 +138,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final state = ref.watch(gameViewControllerProvider(widget.gameId));
     final ctrl = ref.read(gameViewControllerProvider(widget.gameId).notifier);
 
@@ -151,7 +152,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     });
 
     if (state.isLoading && !state.hasGame) return _loading();
-    if (!state.hasGame) return _error(state.error ?? 'Game not found');
+    if (!state.hasGame) return _error(state.error ?? l.gd_not_found);
 
     final game = state.game!;
 
@@ -183,7 +184,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         (defaultTargetPlatform == TargetPlatform.iOS ||
             defaultTargetPlatform == TargetPlatform.android);
 
-    final where = gameWhereSection(game);
+    final where = gameWhereSection(context, game);
     return DabblerDetailPage(
       controller: _scroll,
       banner: showBanner ? _openInAppBanner(game.id) : null,
@@ -203,10 +204,10 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             ),
           ],
           chips: [
-            game.statusLabel,
-            if (game.sportNameEn != null) game.sportNameEn!,
-            if (game.variantNameEn != null) game.variantNameEn!,
-            ?_skillChip(game),
+            gameStatusLabel(l, game),
+            ?gameSportName(context, ref, game),
+            ?gameVariantName(context, game),
+            ?gameSkillChip(l, game),
           ],
           title: game.title,
           place: [
@@ -217,7 +218,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       ),
       bottomBar: _actionBar(state, ctrl),
       children: [
-        gameHeadcount(state),
+        gameHeadcount(context, state),
         ?gameCheckInEntry(game, show: ctrl.isOnRoster && !ctrl.isHost),
         AttendanceListEntry(eventId: game.id, show: ctrl.isHost),
         gameLifecycleCard(game),
@@ -265,14 +266,6 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     );
   }
 
-  /// The skill tier as the header's last chip (`Details.dc.html:68`).
-  String? _skillChip(GameView game) {
-    final tier = gamesSkillTierFor(game.minSkill, game.maxSkill);
-    return tier == null
-        ? null
-        : gamesSkillTierLabel(AppLocalizations.of(context), tier);
-  }
-
   // ── Loading / error ──────────────────────────────────────────────────────
 
   Widget _loading() {
@@ -315,7 +308,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       body: DabblerEmptyState.error(
         icon: 'warning-2',
         title: message,
-        retryLabel: 'Go back',
+        retryLabel: AppLocalizations.of(context).gd_go_back,
         onRetry: () => backOrTab(context),
       ),
     );
@@ -329,11 +322,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   /// carries one action.)
   Widget _openInAppBanner(String gameId) {
     return DabblerBanner(
-      title: 'Dabbler is better in the app',
+      title: AppLocalizations.of(context).gd_app_banner,
       icon: const DabblerIcon('flash'),
       onDismiss: () => setState(() => _bannerDismissed = true),
       action: DabblerBannerAction(
-        label: 'Open app',
+        label: AppLocalizations.of(context).gd_open_app,
         // Custom scheme: opens the installed app straight on this game; the
         // browser shows its own "open in Dabbler?" prompt. No-op if missing.
         onPressed: () => launchUrl(
@@ -354,6 +347,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     final isHost = ctrl.isHost;
     final isCancelled = game.isCancelled;
     final isEnded = game.endAt.isBefore(DateTime.now());
+    final l = AppLocalizations.of(context);
 
     final DabblerButton cta;
     if (isHost && !isCancelled && !isEnded) {
@@ -367,7 +361,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       );
     } else if (isCancelled || isEnded) {
       cta = DabblerButton(
-        label: isCancelled ? 'Cancelled' : 'Ended',
+        label: isCancelled ? l.gd_status_cancelled : l.gd_status_ended,
         icon: 'slash',
         tone: DabblerButtonTone.neutral,
         size: DabblerButtonSize.full,
@@ -375,7 +369,6 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         disabled: true,
       );
     } else if (ctrl.isOnRoster) {
-      final l = AppLocalizations.of(context);
       final ci = checkInBarActions(
         context,
         ref,
@@ -385,7 +378,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       );
       if (ci != null) {
         return DabblerActionBar(
-          price: gameEntryLabel(game),
+          price: gameEntryText(l, game),
           secondary: ci.secondary,
           primary: ci.primary,
         );
@@ -410,7 +403,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       );
     } else if (state.hasPendingRequest) {
       cta = DabblerButton(
-        label: state.isActing ? 'Cancelling…' : 'Cancel request',
+        label: state.isActing ? l.gd_cancelling : l.gd_cancel_request,
         icon: 'close-square',
         tone: DabblerButtonTone.destructive,
         size: DabblerButtonSize.full,
@@ -421,8 +414,8 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     } else {
       cta = DabblerButton(
         label: state.isActing
-            ? gameJoiningLabel(game.joinPolicy)
-            : gameJoinLabel(game),
+            ? gameJoiningText(l, game.joinPolicy)
+            : gameJoinText(l, game),
         icon: state.isActing ? null : gameJoinIcon(game.joinPolicy),
         size: DabblerButtonSize.full,
         fullWidth: true,
@@ -430,7 +423,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         onPressed: () => _join(ctrl),
       );
     }
-    return DabblerActionBar(price: gameEntryLabel(game), primary: cta);
+    return DabblerActionBar(price: gameEntryText(l, game), primary: cta);
   }
 
   /// KAN-1060: a join first makes sure the sport is in My sports.

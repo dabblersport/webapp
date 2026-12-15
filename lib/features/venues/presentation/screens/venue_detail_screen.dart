@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:dabbler/core/maps/dabbler_map.dart';
 import 'package:dabbler/data/models/games/venue.dart' as games_venue;
+import 'package:latlong2/latlong.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_profile_providers.dart'
     show currentUserIdProvider;
 import 'package:dabbler/features/games/providers/games_providers.dart'
@@ -44,6 +46,13 @@ String _labelFor(AppLocalizations l10n, String sport) =>
       'yoga' => l10n.venue_sport_yoga,
       _ => l10n.venue_sport_other,
     };
+
+/// KAN-1075 D6: the lowest listed space price for [sport] at [venue].
+double? _spacePrice(games_venue.Venue venue, String sport) {
+  final key = _sportKey(sport);
+  return venue.sportPrices[key] ??
+      (key == 'gym' ? venue.sportPrices['gym_training'] : null);
+}
 
 String _sportKey(String sport) {
   final key = sport.trim().toLowerCase();
@@ -126,6 +135,15 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       googleRating: venue.googleRating,
     );
     final sports = venue.supportedSports;
+    // KAN-1075 D11: the Arabic name in Arabic, as the listing card shows it.
+    final venueName = venue.localizedName(
+      Localizations.localeOf(context).languageCode,
+    );
+    // KAN-1075 D6: the lowest listed space price ("starting from"), the same
+    // venue_spaces data the listing card reads; null when none is listed.
+    final double? fromPrice = venue.pricePerHour > 0
+        ? venue.pricePerHour
+        : null;
     final hasHours = venueHasHours(venue);
     final address = [
       venue.addressLine1,
@@ -144,7 +162,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
             (
               icon: 'call',
               label: l10n.venue_phone,
-              value: venue.phone!,
+              // KAN-1075 D11: an LTR isolate keeps "+971 50 …" in order in RTL.
+              value: '\u2066${venue.phone!}\u2069',
               onTap: () => _callVenue(venue.phone!),
             ),
           if (venue.email?.isNotEmpty ?? false)
@@ -202,16 +221,18 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         ],
       ),
       bottomBar: DabblerActionBar(
-        price: venue.pricePerHour == 0
-            ? l10n.venue_free
-            : '${venue.currency} ${venue.pricePerHour.toStringAsFixed(0)}',
-        caption: venue.pricePerHour == 0 ? null : l10n.venue_per_hour,
+        price: fromPrice == null
+            ? '—'
+            : '${venue.currency} ${fromPrice.toStringAsFixed(0)}',
+        caption: fromPrice == null
+            ? null
+            : '${l10n.listing_starting_from} · ${l10n.venue_per_hour}',
       ),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DabblerText(venue.name, style: DabblerType.title1),
+            DabblerText(venueName, style: DabblerType.title1),
             if (address.isNotEmpty) ...[
               const DabblerGap.v(DabblerSpacing.space3),
               DabblerText(
@@ -277,16 +298,19 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                           weight: DabblerTextWeight.semibold,
                         ),
                         const DabblerGap.v(DabblerSpacing.space2),
-                        DabblerText(
-                          venue.pricePerHour == 0
-                              ? l10n.venue_free
-                              : l10n.venue_price_per_hour_value(
-                                  venue.currency,
-                                  venue.pricePerHour.toStringAsFixed(0),
-                                ),
-                          style: DabblerType.smallTight,
-                          weight: DabblerTextWeight.bold,
-                        ),
+                        // KAN-1075 D6: this sport's own lowest space price;
+                        // nothing when no price is listed (unknown, not free).
+                        if (_spacePrice(venue, sports[i]) case final price?)
+                          DabblerText(
+                            price == 0
+                                ? l10n.venue_free
+                                : l10n.venue_price_per_hour_value(
+                                    venue.currency,
+                                    price.toStringAsFixed(0),
+                                  ),
+                            style: DabblerType.smallTight,
+                            weight: DabblerTextWeight.bold,
+                          ),
                       ],
                     ),
                   ),
@@ -306,11 +330,38 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           children: [
             DabblerCard(
               padding: EdgeInsets.zero,
-              media: DabblerImage(
-                height: DabblerSizing.illustrationMd + DabblerSpacing.space11,
-                radius: BorderRadius.zero,
-                semanticLabel: l10n.venue_map_semantic,
-              ),
+              // KAN-1075 D11: the map was an empty image with no source.
+              // It is now the OSM map (tiles allowed by the CSP), pinned on
+              // the venue; a venue with no coordinates keeps the placeholder.
+              media: (venue.latitude == 0 && venue.longitude == 0)
+                  ? DabblerImage(
+                      height:
+                          DabblerSizing.illustrationMd + DabblerSpacing.space11,
+                      radius: BorderRadius.zero,
+                      semanticLabel: l10n.venue_map_semantic,
+                    )
+                  : Semantics(
+                      label: l10n.venue_map_semantic,
+                      child: SizedBox(
+                        height:
+                            DabblerSizing.illustrationMd +
+                            DabblerSpacing.space11,
+                        child: DabblerMap(
+                          showUserLocation: false,
+                          initialCenter: LatLng(
+                            venue.latitude,
+                            venue.longitude,
+                          ),
+                          initialZoom: 15,
+                          markers: [
+                            DabblerMapMarker(
+                              id: venue.id,
+                              point: LatLng(venue.latitude, venue.longitude),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
               child: Padding(
                 padding: const EdgeInsets.all(DabblerSpacing.space6),
                 child: Row(
@@ -320,7 +371,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           DabblerText(
-                            venue.name,
+                            venueName,
                             style: DabblerType.smallTight,
                             weight: DabblerTextWeight.semibold,
                           ),

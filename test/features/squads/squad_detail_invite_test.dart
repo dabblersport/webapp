@@ -3,7 +3,7 @@
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/data/models/squad_join_request.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
-    show followersListProvider, myProfileIdProvider;
+    show followersListProvider, myProfileIdProvider, searchProfilesProvider;
 import 'package:dabbler/features/squads/presentation/screens/squad_detail_screen.dart';
 import 'package:dabbler/features/squads/presentation/screens/squad_invite_screen.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -233,6 +233,46 @@ void main() {
         expect(repo.calls, ['invite:p-b']);
         expect(find.text(l.squads_invite_sent), findsWidgets);
         await tester.pumpAndSettle(const Duration(seconds: 5));
+      });
+
+      // KAN-1074 D2: typed text shows in the field, and 2+ chars search.
+      testWidgets('typing shows the text and searches people', (tester) async {
+        final repo = FakeSquadsRepo()
+          ..squads = [squad()]
+          ..members = {
+            'sq1': [member(me, myProfile, role: 'captain')],
+          };
+        await pumpSquads(
+          tester,
+          const SquadInviteScreen(squadId: 'sq1'),
+          repo: repo,
+          locale: locale,
+          extra: [
+            myProfileIdProvider.overrideWith((ref) async => myProfile),
+            followersListProvider.overrideWith((ref, id) async => []),
+            searchProfilesProvider.overrideWith(
+              (ref, p) async => [
+                {
+                  'id': 'p-z',
+                  'display_name': 'Zaid ${p.query}',
+                  'persona_type': 'player',
+                },
+              ],
+            ),
+          ],
+        );
+        final field = find.byKey(const ValueKey('squad-invite-search'));
+        await tester.tap(field);
+        await tester.enterText(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+          'za',
+        );
+        await tester.pumpAndSettle();
+        final editable = tester.widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        );
+        expect(editable.controller.text, 'za');
+        expect(find.text('Zaid za'), findsOneWidget);
       });
     });
   }

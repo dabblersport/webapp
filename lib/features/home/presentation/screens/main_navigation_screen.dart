@@ -489,6 +489,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               actionOpenIcon: 'close-circle',
               mirrorInRtl: false,
               onAction: (open) => setState(() => _createMenuOpen = open),
+              // KAN-1074 D14: the action's accessible names, localised.
+              actionLabel: l.nav_create_action,
+              closeLabel: l.nav_close_menu,
               createItems: <DabblerNavigationCreateItem>[
                 DabblerNavigationCreateItem(
                   id: _createPost,

@@ -44,6 +44,19 @@ class Venue {
   final double pricePerHour;
   final String currency;
 
+  /// KAN-1075 D11: `venues.name_ar`; the title in Arabic when set.
+  final String? nameAr;
+
+  /// KAN-1075 D6: the lowest active `venue_spaces.price_per_hour` per sport
+  /// key; a sport with no listed price is absent (unknown, not free).
+  final Map<String, double> sportPrices;
+
+  /// The name for [languageCode]: the Arabic name in Arabic when set.
+  String localizedName(String languageCode) =>
+      languageCode == 'ar' && (nameAr?.trim().isNotEmpty ?? false)
+      ? nameAr!
+      : name;
+
   // Sports and amenities
   final List<String> supportedSports;
   final List<String> amenities;
@@ -76,6 +89,8 @@ class Venue {
     this.googleRating,
     required this.pricePerHour,
     required this.currency,
+    this.nameAr,
+    this.sportPrices = const {},
     required this.supportedSports,
     required this.amenities,
     required this.createdAt,
@@ -216,6 +231,8 @@ class Venue {
       totalRatings: totalRatings ?? this.totalRatings,
       pricePerHour: pricePerHour ?? this.pricePerHour,
       currency: currency ?? this.currency,
+      nameAr: nameAr,
+      sportPrices: sportPrices,
       supportedSports: supportedSports ?? this.supportedSports,
       amenities: amenities ?? this.amenities,
       createdAt: createdAt ?? this.createdAt,

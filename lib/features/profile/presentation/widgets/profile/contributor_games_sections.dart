@@ -1,8 +1,11 @@
 import 'package:dabbler/features/games/presentation/controllers/game_counts.dart';
+import 'package:dabbler/features/social/providers/post_providers.dart'
+    show sportsProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
@@ -131,17 +134,34 @@ class ContributorGamesSections extends StatelessWidget {
           ),
           const DabblerGap.v(DabblerSpacing.space3),
           for (final GameCountRow r in rows)
-            DabblerListRow(
-              key: ValueKey<String>('contributor-game-${r.id}'),
-              title: r.title ?? '',
-              subtitle: when.format(r.startAt.toLocal()),
-              showChevron: true,
-              onTap: () => onOpenGame != null
-                  ? onOpenGame!(r.id)
-                  : context.push(RoutePaths.gameDetail(r.id)),
+            Consumer(
+              builder: (context, ref, _) => DabblerListRow(
+                key: ValueKey<String>('contributor-game-${r.id}'),
+                title: gameRowTitle(context, ref, r),
+                subtitle: DabblerType.toWesternDigits(
+                  when.format(r.startAt.toLocal()),
+                ),
+                showChevron: true,
+                onTap: () => onOpenGame != null
+                    ? onOpenGame!(r.id)
+                    : context.push(RoutePaths.gameDetail(r.id)),
+              ),
             ),
         ],
       ),
     );
   }
+}
+
+/// KAN-1074 D16a: a game's title, or its sport's name when it has none, or
+/// the word "Game" — never an empty row.
+String gameRowTitle(BuildContext context, WidgetRef ref, GameCountRow r) {
+  final title = r.title?.trim() ?? '';
+  if (title.isNotEmpty) return title;
+  if (r.sportId != null) {
+    for (final s in ref.watch(sportsProvider).valueOrNull ?? const []) {
+      if (s.id == r.sportId) return s.localizedName(context);
+    }
+  }
+  return AppLocalizations.of(context).gd_untitled_game;
 }

@@ -199,6 +199,8 @@ Future<Widget> _bootstrap() async {
     // Initialize theme service before running the app
     // Location service is now initialized on-demand in sports screen
     await ThemeService().init();
+    // KAN-1075 D7: the stored language applies from the first frame.
+    await LocaleNotifier.preload();
 
     // Always use the JWT anon key for Supabase initialisation.
     // The publishable-key format (sb_publishable_*) is not a JWT and

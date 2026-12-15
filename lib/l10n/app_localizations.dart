@@ -20730,6 +20730,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sport'**
   String get venue_sport_other;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get gd_status_upcoming;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get gd_status_live;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get gd_status_ended;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get gd_status_cancelled;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {capacity} players in'**
+  String gd_players_in(int count, int capacity);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get gd_full;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot left} other{{count} spots left}}'**
+  String gd_spots_left(int count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open spot} other{{count} open spots}}'**
+  String gd_open_spots(int count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String gd_until(String time);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get gd_free;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get gd_paid;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get gd_entry;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry · No fees'**
+  String get gd_entry_no_fees;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted by'**
+  String get gd_hosted_by;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get gd_host;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 join request} other{{count} join requests}}'**
+  String gd_join_requests(int count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to join'**
+  String get gd_wants_to_join;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {name}'**
+  String gd_approve(String name);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny {name}'**
+  String gd_deny(String name);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from game'**
+  String gd_remove_player(String name);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'No players yet — be the first to join!'**
+  String get gd_no_players;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlisted'**
+  String get gd_waitlisted;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get gd_where;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Join game'**
+  String get gd_join_game;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Join waitlist'**
+  String get gd_join_waitlist;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get gd_request_join;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Join (invited)'**
+  String get gd_join_invited;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining…'**
+  String get gd_joining;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting…'**
+  String get gd_requesting;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get gd_cancelling;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get gd_cancel_request;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Game not found'**
+  String get gd_not_found;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get gd_go_back;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Dabbler is better in the app'**
+  String get gd_app_banner;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get gd_open_app;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{m}m'**
+  String gd_duration_m(int m);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h'**
+  String gd_duration_h(int h);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h {m}m'**
+  String gd_duration_hm(int h, int m);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get gd_untitled_game;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 view} other{{count} views}}'**
+  String post_detail_views_n(int n, String count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get nav_create_action;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Close menu'**
+  String get nav_close_menu;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete squad'**
+  String get squads_delete;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this squad?'**
+  String get squads_delete_confirm_title;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only member. Deleting removes the squad for good.'**
+  String get squads_delete_confirm_body;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad deleted'**
+  String get squads_deleted;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only member. Delete the squad instead.'**
+  String get squads_err_founder_only_member;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the other members before deleting the squad.'**
+  String get squads_err_has_members;
 }
 
 class _AppLocalizationsDelegate

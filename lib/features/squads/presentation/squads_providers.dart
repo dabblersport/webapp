@@ -320,6 +320,16 @@ class SquadActions {
   /// Leaves [squadId] as the caller's own roster entry [myProfileId].
   Future<Failure?> leave(String squadId, String myProfileId) =>
       remove(squadId, myProfileId);
+
+  /// KAN-1075: the sole founder [myProfileId] deletes [squadId].
+  Future<Failure?> delete(String squadId, String myProfileId) async {
+    final r = await _repo.deleteSquad(
+      squadId: squadId,
+      actorProfileId: myProfileId,
+    );
+    _refresh(squadId);
+    return _done(r);
+  }
 }
 
 final squadActionsProvider = Provider<SquadActions>(SquadActions.new);

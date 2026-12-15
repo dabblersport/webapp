@@ -296,7 +296,7 @@ void main() {
         upcoming: _upcoming,
         inShell: true,
       );
-      await tester.tap(find.bySemanticsLabel('Create'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }

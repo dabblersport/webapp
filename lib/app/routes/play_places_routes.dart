@@ -1,3 +1,4 @@
+import 'package:dabbler/core/layout/readable_page.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_create_guard.dart';
@@ -52,10 +53,12 @@ RouteBase get sportsGamesGameIdRoute => GoRoute(
     return SharedAxisTransitionPage(
       key: state.pageKey,
       child: BackOrTabScope(
-        child: GameDetailScreen(
-          gameId: gameId,
-          focusRequests: focus == 'requests',
-          linkToken: DeepLinks.isValidId(lt) ? lt!.toLowerCase() : null,
+        child: ReadablePage(
+          child: GameDetailScreen(
+            gameId: gameId,
+            focusRequests: focus == 'requests',
+            linkToken: DeepLinks.isValidId(lt) ? lt!.toLowerCase() : null,
+          ),
         ),
       ),
       type: SharedAxisType.horizontal,
@@ -94,7 +97,7 @@ RouteBase get sportsVenuesVenueIdRoute => GoRoute(
     final venueId = state.pathParameters['venueId']!;
     return SharedAxisTransitionPage(
       key: state.pageKey,
-      child: VenueDetailScreen(venueId: venueId),
+      child: ReadablePage(child: VenueDetailScreen(venueId: venueId)),
       type: SharedAxisType.horizontal,
     );
   },

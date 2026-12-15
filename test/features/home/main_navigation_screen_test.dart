@@ -164,7 +164,7 @@ void main() {
       (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
-    await tester.tap(find.bySemanticsLabel('Create'));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
     await tester.pumpAndSettle();
     expect(find.text('Create post'), findsOneWidget);
     expect(find.text('Create game'), findsOneWidget);
@@ -208,7 +208,7 @@ void main() {
           persona: c.$2,
           meetupsOn: c.$3,
         );
-        await tester.tap(find.bySemanticsLabel('Create'));
+        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
         await tester.pumpAndSettle();
         final items = tester
             .widget<DabblerNavigationBottomBar>(
@@ -250,11 +250,11 @@ void main() {
       double turns() =>
           tester.widget<AnimatedRotation>(find.byType(AnimatedRotation)).turns;
       expect(glyph(), <String>['add']);
-      await tester.tap(find.bySemanticsLabel('Create'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
       await tester.pumpAndSettle();
       expect(glyph(), <String>['close-circle']);
       expect(turns(), 0);
-      await tester.tap(find.bySemanticsLabel('Close menu'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Close menu|إغلاق القائمة)$')));
       await tester.pumpAndSettle();
       expect(glyph(), <String>['add']);
       expect(turns(), 0);
@@ -275,7 +275,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         const key = Key('shot');
         await _pump(tester, locale: locale, boundaryKey: key, persona: c.$2);
-        await tester.tap(find.bySemanticsLabel('Create'));
+        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
         await tester.pump();
         for (var i = 0; i < 6; i++) {
           await tester.pump(const Duration(milliseconds: 100));
@@ -300,7 +300,7 @@ void main() {
       const key = Key('shot');
       await _pump(tester, locale: locale, boundaryKey: key);
       await _shoot(tester, key, 'shell-$dir');
-      await tester.tap(find.bySemanticsLabel('Create'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
       await tester.pump();
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -205,10 +207,25 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
     }
   }
 
+  // KAN-1074 D9: the guard toast always leaves after its 4 s. The design
+  // system pauses a toast while the pointer rests on it, and it rises under
+  // the chip just tapped, so on desktop it stayed over the Following chips.
+  static const String _guardToastId = 'manage-sports-guard';
+  Timer? _toastTimer;
+
   void _toast(String message) {
-    DabblerToastProvider.of(
-      context,
-    ).show(DabblerToastSpec(message: message, tone: DabblerToastTone.error));
+    final toasts = DabblerToastProvider.of(context)..dismiss(_guardToastId);
+    toasts.show(
+      DabblerToastSpec(
+        id: _guardToastId,
+        message: message,
+        tone: DabblerToastTone.error,
+      ),
+    );
+    _toastTimer?.cancel();
+    _toastTimer = Timer(DabblerToastSpec.defaultDuration, () {
+      if (!toasts.isDisposed) toasts.dismiss(_guardToastId);
+    });
   }
 
   @override

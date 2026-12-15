@@ -1,5 +1,7 @@
 // KAN-1072: the own-profile settings gear opens Settings in LTR and RTL. A
 // real tap (hit test), so anything drawn over the gear fails it.
+import 'dart:async';
+
 import 'package:dabbler/data/models/profile/profile_statistics.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
@@ -128,7 +130,11 @@ Future<_Landed> _pump(
   WidgetTester tester, {
   bool empty = false,
   Locale locale = const Locale('en'),
+  bool loading = false,
 }) async {
+  // KAN-1074: `loading` leaves the takedown check and the counts in flight.
+  Future<T> pending<T>(T v) =>
+      loading ? Completer<T>().future : Future<T>.value(v);
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -182,10 +188,10 @@ Future<_Landed> _pump(
             ),
           ]),
         ),
-        profileTakedownProvider.overrideWith((ref, id) async => false),
-        myPostsCountProvider.overrideWith((ref) async => 12),
-        followingCountProvider.overrideWith((ref, id) async => 48),
-        followersCountProvider.overrideWith((ref, id) async => 1204),
+        profileTakedownProvider.overrideWith((ref, id) => pending(false)),
+        myPostsCountProvider.overrideWith((ref) => pending(12)),
+        followingCountProvider.overrideWith((ref, id) => pending(48)),
+        followersCountProvider.overrideWith((ref, id) => pending(1204)),
         sportsProvider.overrideWith((ref) async => _sports),
         profileGameCountsProvider.overrideWith(
           (ref, args) async => _counts(empty: empty),
@@ -248,4 +254,23 @@ void main() {
         expect(l.uri?.path, '/settings');
       });
     }
+
+  for (final String code in const ['en', 'ar']) {
+    // KAN-1074 D10: the gear works while the takedown check still loads.
+    testWidgets('gear opens Settings while loading ($code)', (tester) async {
+      _persona = 'player';
+      final _Landed l = await _pump(
+        tester,
+        locale: Locale(code),
+        loading: true,
+      );
+      final Finder gear = find.byWidgetPredicate(
+        (w) => w is DabblerIcon && w.name == 'setting-2',
+      );
+      expect(gear, findsOneWidget);
+      await tester.tap(gear);
+      await _settle(tester);
+      expect(l.uri?.path, '/settings');
+    });
+  }
 }

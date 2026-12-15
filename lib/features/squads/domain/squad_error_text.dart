@@ -54,6 +54,12 @@ String squadErrorText(AppLocalizations l, Failure f) {
       return l.squads_err_request_gone;
     case 'founder_cannot_leave':
       return l.squads_err_founder_cannot_leave;
+    case 'founder_only_member':
+      return l.squads_err_founder_only_member;
+    case 'squad_has_members':
+      return l.squads_err_has_members;
+    case 'not_founder':
+      return l.squads_err_not_owner;
     case 'cannot_remove_founder':
       return l.squads_err_cannot_remove_founder;
     case 'squad_not_found':

@@ -140,6 +140,7 @@ class GameView {
     this.sportKey,
     this.sportNameEn,
     this.variantNameEn,
+    this.variantNameAr,
     this.creatorProfileId,
     this.creatorUsername,
     this.creatorDisplayName,
@@ -176,6 +177,7 @@ class GameView {
   final String? sportKey;
   final String? sportNameEn;
   final String? variantNameEn;
+  final String? variantNameAr;
   final String? creatorProfileId;
   final String? creatorUsername;
   final String? creatorDisplayName;
@@ -237,6 +239,7 @@ class GameView {
       sportKey: j['sport_key'] as String?,
       sportNameEn: j['sport_name_en'] as String?,
       variantNameEn: j['variant_name_en'] as String?,
+      variantNameAr: j['variant_name_ar'] as String?,
       creatorProfileId: j['creator_profile_id'] as String?,
       creatorUsername: j['creator_username'] as String?,
       creatorDisplayName: j['creator_display_name'] as String?,

@@ -358,6 +358,9 @@ class SupabaseConfig {
       'rpc_squad_accept_join_request';
   static const String rpcSquadDeclineJoinRequest =
       'rpc_squad_decline_join_request';
+
+  /// KAN-1075: a sole founder soft-deletes their squad.
+  static const String rpcSquadDelete = 'rpc_squad_delete';
   static const String rpcIsFollowingUserFn = 'rpc_is_following_user';
   static const String rpcTrackEventFn = 'rpc_track_event';
   static const String sendBookingRemindersFn = 'send_booking_reminders';

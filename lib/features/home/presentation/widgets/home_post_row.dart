@@ -424,7 +424,15 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
         ref.watch(hasRepostedProvider(post.id)).valueOrNull ?? false;
     final myReactions =
         ref.watch(myReactionsProvider(post.id)).valueOrNull ?? <String>{};
-    final vibes = ref.watch(vibesProvider).valueOrNull ?? const <Vibe>[];
+    final catalogueVibes =
+        ref.watch(vibesProvider).valueOrNull ?? const <Vibe>[];
+    // KAN-1075 D4: the post's own vibes label their chips while the catalogue
+    // loads; a key neither knows is not drawn (never a raw key).
+    final vibes = <Vibe>[
+      ...catalogueVibes,
+      for (final v in post.vibes)
+        if (!catalogueVibes.any((c) => c.key == v.key)) v,
+    ];
     final vibeCounts = _vibeCounts ?? homeVibeCounts(post.reactionBreakdown);
     final myVibeKeys =
         _myVibeKeys ??
@@ -453,9 +461,13 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
     final sports = ref.watch(sportsProvider).valueOrNull ?? const [];
     final matchedSport = sports.where((s) => s.id == post.sportId).firstOrNull;
     final sportKey = matchedSport?.sportKey ?? post.sport?.toLowerCase();
-    final sportLabel = (post.sport == null || post.sport!.isEmpty)
+    // KAN-1075 D4: until the catalogue resolves the sport, a raw key
+    // ("gym_training") is never shown; the pill waits instead.
+    final rawSport = post.sport;
+    final sportLabel = (rawSport == null || rawSport.isEmpty)
         ? null
-        : (matchedSport?.localizedName(context) ?? post.sport!);
+        : (matchedSport?.localizedName(context) ??
+              (RegExp(r'^[a-z0-9_]+$').hasMatch(rawSport) ? null : rawSport));
 
     // KAN-592: the header names where the author POSTED FROM (area and city,
     // or the city alone; a legacy post reads Dubai). The place the post is

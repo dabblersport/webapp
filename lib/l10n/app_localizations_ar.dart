@@ -12106,4 +12106,209 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get venue_sport_other => 'رياضة';
+
+  @override
+  String get gd_status_upcoming => 'قادمة';
+
+  @override
+  String get gd_status_live => 'جارية الآن';
+
+  @override
+  String get gd_status_ended => 'انتهت';
+
+  @override
+  String get gd_status_cancelled => 'أُلغيت';
+
+  @override
+  String gd_players_in(int count, int capacity) {
+    return '$count من $capacity لاعبين انضموا';
+  }
+
+  @override
+  String get gd_full => 'مكتملة';
+
+  @override
+  String gd_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكانًا متبقيًا',
+      few: '$count أماكن متبقية',
+      two: 'مكانان متبقيان',
+      one: 'مكان واحد متبقٍ',
+      zero: 'لا أماكن متبقية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_open_spots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكانًا شاغرًا',
+      few: '$count أماكن شاغرة',
+      two: 'مكانان شاغران',
+      one: 'مكان واحد شاغر',
+      zero: 'لا أماكن شاغرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_until(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String get gd_free => 'مجانية';
+
+  @override
+  String get gd_paid => 'مدفوعة';
+
+  @override
+  String get gd_entry => 'الدخول';
+
+  @override
+  String get gd_entry_no_fees => 'الدخول · بلا رسوم';
+
+  @override
+  String get gd_hosted_by => 'يستضيفها';
+
+  @override
+  String get gd_host => 'المضيف';
+
+  @override
+  String gd_join_requests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب انضمام',
+      few: '$count طلبات انضمام',
+      two: 'طلبا انضمام',
+      one: 'طلب انضمام واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gd_wants_to_join => 'يريد الانضمام';
+
+  @override
+  String gd_approve(String name) {
+    return 'قبول $name';
+  }
+
+  @override
+  String gd_deny(String name) {
+    return 'رفض $name';
+  }
+
+  @override
+  String gd_remove_player(String name) {
+    return 'إزالة $name من المباراة';
+  }
+
+  @override
+  String get gd_no_players => 'لا لاعبين بعد — كن أول المنضمين!';
+
+  @override
+  String get gd_waitlisted => 'في قائمة الانتظار';
+
+  @override
+  String get gd_where => 'المكان';
+
+  @override
+  String get gd_join_game => 'انضم للمباراة';
+
+  @override
+  String get gd_join_waitlist => 'انضم لقائمة الانتظار';
+
+  @override
+  String get gd_request_join => 'اطلب الانضمام';
+
+  @override
+  String get gd_join_invited => 'انضم (بدعوة)';
+
+  @override
+  String get gd_joining => 'جارٍ الانضمام…';
+
+  @override
+  String get gd_requesting => 'جارٍ إرسال الطلب…';
+
+  @override
+  String get gd_cancelling => 'جارٍ الإلغاء…';
+
+  @override
+  String get gd_cancel_request => 'إلغاء الطلب';
+
+  @override
+  String get gd_not_found => 'المباراة غير موجودة';
+
+  @override
+  String get gd_go_back => 'رجوع';
+
+  @override
+  String get gd_app_banner => 'دابلر أفضل في التطبيق';
+
+  @override
+  String get gd_open_app => 'افتح التطبيق';
+
+  @override
+  String gd_duration_m(int m) {
+    return '$m د';
+  }
+
+  @override
+  String gd_duration_h(int h) {
+    return '$h س';
+  }
+
+  @override
+  String gd_duration_hm(int h, int m) {
+    return '$h س $m د';
+  }
+
+  @override
+  String get gd_untitled_game => 'مباراة';
+
+  @override
+  String post_detail_views_n(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count مشاهدة',
+      few: '$count مشاهدات',
+      two: 'مشاهدتان',
+      one: 'مشاهدة واحدة',
+      zero: 'لا مشاهدات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nav_create_action => 'إنشاء';
+
+  @override
+  String get nav_close_menu => 'إغلاق القائمة';
+
+  @override
+  String get squads_delete => 'حذف الفريق';
+
+  @override
+  String get squads_delete_confirm_title => 'حذف هذا الفريق؟';
+
+  @override
+  String get squads_delete_confirm_body =>
+      'أنت العضو الوحيد. الحذف يزيل الفريق نهائيًا.';
+
+  @override
+  String get squads_deleted => 'تم حذف الفريق';
+
+  @override
+  String get squads_err_founder_only_member =>
+      'أنت العضو الوحيد. احذف الفريق بدلًا من المغادرة.';
+
+  @override
+  String get squads_err_has_members => 'أزل الأعضاء الآخرين قبل حذف الفريق.';
 }

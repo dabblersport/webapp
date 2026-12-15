@@ -237,6 +237,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
         ? ref.watch(profileTakedownProvider(profileId))
         : const AsyncData<bool>(false);
 
+    final topBar = ListenableBuilder(
+      // KAN-1074 D10: also while loading.
+      listenable: _collapse,
+      builder: (context, _) => DabblerNavigationTopBar.titled(
+        title: (profile?.username ?? '').isNotEmpty
+            ? '\u200E@${profile!.username!}'
+            : l10n.profile_header_fallback,
+        scrollController: _scroll,
+        titleRevealOffset: _collapse.revealOffset,
+        heroTint: true,
+        onBack: () => context.canPop() ? context.pop() : context.go('/home'),
+        backLabel: l10n.auth_back,
+        actions: [
+          DabblerNavigationAction(
+            icon: 'setting-2',
+            label: l10n.settings_header_title,
+            onPressed: () => context.push('/settings'),
+          ),
+        ],
+      ),
+    );
+
     if (profileId != null &&
         takedownAsync.maybeWhen(data: (v) => v, orElse: () => false)) {
       return DabblerPage(
@@ -251,22 +273,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
       );
     }
     if (profileId != null && takedownAsync is AsyncLoading) {
-      return const DabblerPage(body: Center(child: DabblerSpinner()));
+      return DabblerPage(
+        topBar: topBar,
+        body: const Center(child: DabblerSpinner()),
+      );
     }
 
     final postsAsync = ref.watch(myPostsCountProvider);
-    final posts = postsAsync.maybeWhen(data: (v) => v, orElse: () => 0);
     final postsFailed = postsAsync.hasError && !postsAsync.isLoading;
-    final following = profileId == null
-        ? 0
-        : ref
-              .watch(followingCountProvider(profileId))
-              .maybeWhen(data: (v) => v, orElse: () => 0);
-    final followers = profileId == null
-        ? 0
-        : ref
-              .watch(followersCountProvider(profileId))
-              .maybeWhen(data: (v) => v, orElse: () => 0);
+    final followingAsync = profileId == null
+        ? null
+        : ref.watch(followingCountProvider(profileId));
+    final followersAsync = profileId == null
+        ? null
+        : ref.watch(followersCountProvider(profileId));
 
     final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
     final byId = {for (final s in allSports) s.id: s};
@@ -307,17 +327,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
     final personaType =
         profile?.personaType ?? profile?.profileType ?? 'player';
     final sportsLoading = profileSportsLoading(sportsState, personaType);
-    final List<String> primaryNames = [
-      for (final p in sportProfiles)
-        if (p.isPrimarySport)
-          byId[p.sportId]?.localizedName(context) ?? p.sportName,
-    ];
-    final String allSub =
-        (primaryNames.isNotEmpty
-                ? primaryNames
-                : [for (final s in mySports) s.localizedName(context)])
-            .take(3)
-            .join(' · ');
+    final allSub = profileAllSportsSub(context, sportProfiles, byId, mySports);
     final isContributor =
         personaTypeOrNull(personaType) == PersonaType.contributor;
     final canOpen =
@@ -341,25 +351,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
     final bool newContributor = ownProfileIsNewContributor(countsAsync);
 
     return DabblerPage(
-      topBar: ListenableBuilder(
-        listenable: _collapse,
-        builder: (context, _) => DabblerNavigationTopBar.titled(
-          title: (profile?.username ?? '').isNotEmpty
-              ? '\u200E@${profile!.username!}'
-              : l10n.profile_header_fallback,
-          scrollController: _scroll,
-          titleRevealOffset: _collapse.revealOffset,
-          heroTint: true,
-          onBack: () => context.canPop() ? context.pop() : context.go('/home'),
-          actions: [
-            DabblerNavigationAction(
-              icon: 'setting-2',
-              label: l10n.settings_header_title,
-              onPressed: () => context.push('/settings'),
-            ),
-          ],
-        ),
-      ),
+      maxContentWidth: DabblerPage.readableWidth,
+      topBar: topBar,
       body: DabblerRefresh(
         onRefresh: _refreshProfileWithCacheClear,
         child: ListView(
@@ -373,9 +366,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
               onHeight: _collapse.measure,
               child: OwnProfileHeader(
                 profile: profile,
-                posts: posts,
-                following: following,
-                followers: followers,
+                posts: postsAsync.valueOrNull ?? 0,
+                following: followingAsync?.valueOrNull ?? 0,
+                followers: followersAsync?.valueOrNull ?? 0,
+                postsState: profileCountState(postsAsync, failed: false),
+                followingState: profileCountState(
+                  followingAsync,
+                  failed: false,
+                ),
+                followersState: profileCountState(
+                  followersAsync,
+                  failed: false,
+                ),
                 sportsCount: personaType == 'socialiser'
                     ? mySports.length
                     : null,
@@ -400,7 +402,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             const BenchProfileIndicator(),
             const DabblerGap.v(DabblerSpacing.space8),
             OwnProfileStats(
-              posts: posts,
+              posts: postsAsync.valueOrNull ?? 0,
               postsFailed: postsFailed,
               sportsCount: mySports.length,
               sportsLoading: sportsLoading,

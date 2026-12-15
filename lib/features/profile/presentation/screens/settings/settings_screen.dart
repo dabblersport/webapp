@@ -99,6 +99,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     bool searching,
   ) {
     return DabblerPage(
+      maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_header_title,
         onBack: () => context.pop(),

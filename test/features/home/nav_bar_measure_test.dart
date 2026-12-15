@@ -553,7 +553,7 @@ void main() {
       const Key key = Key('nav-shot');
       await _pump(tester, locale: locale, boundaryKey: key);
       await tester.tap(
-        find.bySemanticsLabel('Create').first,
+        find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')).first,
         warnIfMissed: false,
       );
       await _settle(tester);

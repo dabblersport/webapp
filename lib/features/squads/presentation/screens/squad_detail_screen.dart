@@ -6,6 +6,7 @@ import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/squads/domain/squad_view.dart';
 import 'package:dabbler/features/squads/presentation/squads_providers.dart';
 import 'package:dabbler/features/squads/presentation/widgets/squad_common.dart';
+import 'package:dabbler/features/squads/presentation/widgets/squad_delete_sheet.dart';
 import 'package:dabbler/features/squads/presentation/widgets/squad_member_sheet.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -61,6 +62,23 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
     squadToast(context, l.squads_left);
     return true;
   });
+
+  // KAN-1075 D19: a founder who is the only member deletes the squad.
+  Future<void> _delete(SquadDetailView v) async {
+    final ok = await showSquadDeleteSheet(context: context);
+    if (ok != true || !mounted) return;
+    await _run(() async {
+      final l = AppLocalizations.of(context);
+      final uid = ref.read(squadCurrentUserIdProvider);
+      final mine = v.roster.where((e) => e.member.userId == uid).firstOrNull;
+      if (mine == null) return false;
+      final f = await _actions.delete(widget.squadId, mine.member.profileId);
+      if (!mounted || squadToastFailure(context, f)) return false;
+      squadToast(context, l.squads_deleted);
+      if (context.canPop()) context.pop();
+      return true;
+    });
+  }
 
   Future<void> _memberOptions(SquadDetailView v, SquadRosterEntry e) async {
     final action = await showSquadMemberSheet(
@@ -297,7 +315,18 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
             onPressed: () => context.push(RoutePaths.squadInvite(v.squad.id)),
           ),
           const DabblerGap.v(DabblerSpacing.space3),
-          leave,
+          // KAN-1075 D19: a sole founder cannot leave; they delete instead.
+          if (v.role == SquadRole.founder && v.roster.length <= 1)
+            DabblerButton(
+              key: const ValueKey<String>('squad-delete'),
+              label: l.squads_delete,
+              tone: DabblerButtonTone.destructive,
+              fullWidth: true,
+              loading: _busy,
+              onPressed: () => _delete(v),
+            )
+          else
+            leave,
         ],
       );
     }

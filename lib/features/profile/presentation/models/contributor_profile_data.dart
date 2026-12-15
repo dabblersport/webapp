@@ -244,6 +244,7 @@ ContributorScope buildContributorScope({
           (ContributorEntity e) => GameCountRow(
             id: e.id,
             title: e.title,
+            sportId: e.sportId,
             startAt: e.startAt,
             isCancelled: false,
             isOrganiser: e.isOrganiser,

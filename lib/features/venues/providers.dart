@@ -64,6 +64,8 @@ Map<String, dynamic> _venueToJson(games_venue.Venue v) => {
   'googleRating': v.googleRating,
   'pricePerHour': v.pricePerHour,
   'currency': v.currency,
+  'nameAr': v.nameAr,
+  'sportPrices': v.sportPrices,
   'supportedSports': v.supportedSports,
   'amenities': v.amenities,
   'createdAt': v.createdAt.toIso8601String(),
@@ -92,6 +94,11 @@ games_venue.Venue _venueFromJson(Map<String, dynamic> j) => games_venue.Venue(
   googleRating: (j['googleRating'] as num?)?.toDouble(),
   pricePerHour: (j['pricePerHour'] as num).toDouble(),
   currency: j['currency'] as String,
+  nameAr: j['nameAr'] as String?,
+  sportPrices: {
+    for (final e in ((j['sportPrices'] as Map?) ?? const {}).entries)
+      e.key as String: (e.value as num).toDouble(),
+  },
   supportedSports: List<String>.from(j['supportedSports'] as List),
   amenities: List<String>.from(j['amenities'] as List),
   createdAt: DateTime.parse(j['createdAt'] as String),

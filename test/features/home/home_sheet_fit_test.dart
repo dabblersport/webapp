@@ -417,7 +417,7 @@ void main() {
     ) async {
       await pump(tester);
       // The app passes no `actionLabel`, so the action is the DS default.
-      await tester.tap(find.bySemanticsLabel('Create'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
       await _settle(tester);
       expect(tester.takeException(), isNull);
       expect(

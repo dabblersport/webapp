@@ -86,7 +86,12 @@ class HomeVibeChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<MapEntry<String, int>> entries = counts.entries.toList();
+    // KAN-1075 D4: a vibe the list does not know yet (still loading) is not
+    // drawn, so a raw key ("positive 2") never reaches the screen.
+    final Set<String> known = {for (final v in vibes) v.key};
+    final List<MapEntry<String, int>> entries = counts.entries
+        .where((e) => known.contains(e.key))
+        .toList();
     return SingleChildScrollView(
       key: const ValueKey<String>('home-vibe-rail'),
       scrollDirection: Axis.horizontal,

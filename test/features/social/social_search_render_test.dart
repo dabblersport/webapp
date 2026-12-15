@@ -181,7 +181,7 @@ void main() {
       await tester.tap(find.text(lookupAppLocalizations(locale).sfx_view_all).first);
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text(lookupAppLocalizations(locale).sfx_list_header(2, lookupAppLocalizations(locale).sfx_people.toLowerCase(), '\u2066foot\u2069')), findsOneWidget);
+      expect(find.text(lookupAppLocalizations(locale).sfx_list_header(2, lookupAppLocalizations(locale).sfx_people.toLowerCase(), '\u200Efoot\u200E')), findsOneWidget);
       expect(find.byType(SearchPersonRow), findsWidgets);
       await _shoot(tester, key, 'search-viewall-$dir');
     });

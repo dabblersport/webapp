@@ -188,7 +188,7 @@ class SupabaseVenuesDataSource implements VenuesRemoteDataSource {
           .from(SupabaseConfig.venuesTable)
           .select('''
         *,
-        venue_spaces(sport_id, name_en, surface_key, indoor, lighting, capacity, is_active),
+        venue_spaces(sport_id, name_en, surface_key, indoor, lighting, capacity, is_active, price_per_hour, sports(sport_key)),
         venue_rating_aggregate(composite_score, event_count, last_event_at),
         venue_photos(url, sort_order),
         opening_hours(day_group, open_time, close_time, is_open, is_closed)

@@ -27,9 +27,13 @@ class GameCountRow {
     this.isOrganiser = false,
     this.participation,
     this.title,
+    this.sportId,
   });
 
   final String id;
+
+  /// KAN-1074 D16a: the sport, so a row with no title can name its sport.
+  final String? sportId;
 
   /// The game's title, for rows that list it.
   final String? title;
@@ -80,6 +84,7 @@ GameCounts computeGameCounts(Iterable<GameCountRow> rows, {DateTime? now}) {
         : GameCountRow(
             id: r.id,
             title: seen.title ?? r.title,
+            sportId: seen.sportId ?? r.sportId,
             startAt: seen.startAt,
             isCancelled: false,
             isOrganiser: seen.isOrganiser || r.isOrganiser,

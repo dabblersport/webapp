@@ -276,7 +276,8 @@ void main() {
     expect(find.bySemanticsLabel('Share'), findsOneWidget);
     expect(find.text('2'), findsNothing, reason: 'the frame shows no count');
     expect(find.text('Dab'), findsOneWidget, reason: 'post type pill');
-    expect(find.text('hyped 4'), findsOneWidget, reason: 'KAN-963 vibe chip');
+    // KAN-1075 D4: a vibe the catalogue does not know is never a raw key.
+    expect(find.text('hyped 4'), findsNothing, reason: 'no raw vibe key');
   });
 
   testWidgets('the frame draws no view count on a post row', (tester) async {

@@ -313,8 +313,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
                 if (username != null && username.isNotEmpty) ...<Widget>[
                   const DabblerGap.v(DabblerSpacing.space1),
+                  // KAN-1074 D14: an LRM keeps "@" before the Latin handle
+                  // in an Arabic line (isolates draw as a glyph on web).
                   DabblerText(
-                    '@$username',
+                    '\u200E@$username',
                     style: DabblerType.subheadline,
                     tone: DabblerTextTone.secondary,
                     maxLines: 1,

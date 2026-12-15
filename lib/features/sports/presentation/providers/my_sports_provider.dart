@@ -110,14 +110,14 @@ final mySportsProvider = FutureProvider.autoDispose<MySports>((ref) async {
   final profile = ref.watch(profileControllerProvider.select((s) => s.profile));
   if (profile == null) return MySports.none;
   // Re-fetched whenever the profile changes (Manage Sports refreshes it).
-  final rows = await ref
-      .watch(sportProfilesRepositoryProvider)
-      .getSportIdsForProfile(profile.id);
-  final ids = <String?>[
-    ...?profile.interests,
-    ...rows.fold((_) => const <String>[], (v) => v),
-    profile.primarySport,
-  ];
+  final repo = ref.watch(sportProfilesRepositoryProvider);
+  // KAN-1075 D4: a failed read (a cold start under load) is retried once and
+  // then surfaces as an error (every section shown), never as a narrower
+  // scope that silently drops the viewer's sport cards (e.g. Meetups).
+  var rows = await repo.getSportIdsForProfile(profile.id);
+  if (!rows.isSuccess) rows = await repo.getSportIdsForProfile(profile.id);
+  final cards = rows.fold((f) => throw f, (v) => v);
+  final ids = <String?>[...?profile.interests, ...cards, profile.primarySport];
   if (ids.every((id) => id == null || id.isEmpty)) return MySports.none;
   try {
     final catalogue = await ref.watch(sportsProvider.future);

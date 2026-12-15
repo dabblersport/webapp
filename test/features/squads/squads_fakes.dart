@@ -168,6 +168,12 @@ class FakeSquadsRepo implements SquadsRepository {
   }) async => _write('remove:$profileId');
 
   @override
+  Future<Result<String, Failure>> deleteSquad({
+    required String squadId,
+    required String actorProfileId,
+  }) async => _write('delete:$actorProfileId');
+
+  @override
   Future<Result<String, Failure>> setCaptain({
     required String squadId,
     required String profileId,

@@ -426,8 +426,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
 
-  String _fullTimestamp(DateTime dt) =>
-      '${DateFormat.jm().format(dt)} · ${DateFormat.yMMMd().format(dt)}';
+  // KAN-1074 D1: the locale's time and date, Western digits.
+  String _loc() => Localizations.localeOf(context).toLanguageTag();
+  String _time(DateTime dt) =>
+      DabblerType.toWesternDigits(DateFormat.jm(_loc()).format(dt));
+  String _date(DateTime dt) =>
+      DabblerType.toWesternDigits(DateFormat.yMMMd(_loc()).format(dt));
+  String _fullTimestamp(DateTime dt) => '${_time(dt)} · ${_date(dt)}';
 
   String? _visibilityLabel(PostVisibility v) => switch (v) {
     PostVisibility.public => null,
@@ -623,13 +628,14 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       placeLabel: (post.locationName ?? '').trim().isEmpty
           ? null
           : post.locationName!.trim(),
-      timeLabel: DateFormat.jm().format(post.createdAt),
-      dateLabel: DateFormat.yMMMd().format(post.createdAt),
+      timeLabel: _time(post.createdAt),
+      dateLabel: _date(post.createdAt),
       viewsLabel: post.viewCount > 0
-          ? AppLocalizations.of(context).post_detail_views(
-              NumberFormat.decimalPattern(
-                Localizations.localeOf(context).toString(),
-              ).format(post.viewCount),
+          ? AppLocalizations.of(context).post_detail_views_n(
+              post.viewCount,
+              DabblerType.toWesternDigits(
+                NumberFormat.decimalPattern(_loc()).format(post.viewCount),
+              ),
             )
           : null,
       audienceIcon: visLabel == null

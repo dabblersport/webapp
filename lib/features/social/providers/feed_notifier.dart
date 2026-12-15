@@ -501,6 +501,18 @@ class FeedNotifier extends StateNotifier<FeedState> {
 
   // ── Private helpers ──────────────────────────────────────────────────────────
 
+  /// KAN-1075 D18: on a cold start the app fires a burst of requests and the
+  /// database can briefly stall, so a feed call occasionally hits the 8 s
+  /// statement timeout (Postgres 57014, HTTP 500). Retry such a failure once.
+  Future<dynamic> _rpcWithRetry(Map<String, dynamic> params) async {
+    try {
+      return await _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
+    } on PostgrestException catch (e) {
+      if (e.code != '57014') rethrow;
+      return _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
+    }
+  }
+
   /// [rawCount] is the number of rows the RPC returned BEFORE client-side
   /// merging drops unsupported activity types or unfetchable posts. Pagination
   /// (`hasMore`) must be judged on rawCount — a full raw page can merge down to
@@ -511,17 +523,14 @@ class FeedNotifier extends StateNotifier<FeedState> {
     if (sports != null && sports.isEmpty) {
       return (items: const <FeedItem>[], cursor: cursor, rawCount: 0);
     }
-    final response = await _db.rpc(
-      SupabaseConfig.getHomeFeedFn,
-      params: {
-        'p_limit': _pageSize,
-        // KAN-966: the 3-part keyset (feed_at, cursor_id, item_kind).
-        ...?cursor?.params,
-        if (cursor == null) 'p_cursor': null,
-        // KAN-962: only sent with My sports; absent = every sport.
-        if (sports != null) 'p_sport_ids': sports,
-      },
-    );
+    final response = await _rpcWithRetry({
+      'p_limit': _pageSize,
+      // KAN-966: the 3-part keyset (feed_at, cursor_id, item_kind).
+      ...?cursor?.params,
+      if (cursor == null) 'p_cursor': null,
+      // KAN-962: only sent with My sports; absent = every sport.
+      if (sports != null) 'p_sport_ids': sports,
+    });
 
     final rows = (response as List<dynamic>)
         .map((e) => Map<String, dynamic>.from(e as Map))
