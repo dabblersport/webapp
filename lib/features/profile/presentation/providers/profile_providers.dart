@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/sync/settings_sync.dart';
 import 'package:dabbler/core/sync/settings_sync_handlers.dart';
@@ -704,19 +705,8 @@ final myProfileIdProvider = FutureProvider<String?>((ref) async {
 
   final activeType = ref.watch(activeProfileTypeProvider);
 
-  var query = Supabase.instance.client
-      .from(SupabaseConfig.usersTable)
-      .select('id')
-      .eq('user_id', userId)
-      .eq('is_active', true);
-
-  if (activeType != null) {
-    query = query.eq('persona_type', activeType);
-  }
-
-  final response = await query.order('created_at', ascending: true).limit(1);
-  if ((response as List).isEmpty) return null;
-  return response.first['id'] as String?;
+  // KAN-1078: one shared, de-duplicated lookup per persona per session.
+  return ActiveProfileIdResolver.instance.resolve(personaType: activeType);
 });
 
 /// Look up a profile ID from an auth user_id.
@@ -726,15 +716,7 @@ final profileIdByUserIdProvider = FutureProvider.family<String?, String>((
   ref,
   userId,
 ) async {
-  final response = await Supabase.instance.client
-      .from(SupabaseConfig.usersTable)
-      .select('id')
-      .eq('user_id', userId)
-      .eq('is_active', true)
-      .order('created_at', ascending: true)
-      .limit(1);
-  if ((response as List).isEmpty) return null;
-  return response.first['id'] as String?;
+  return ActiveProfileIdResolver.instance.resolve(userId: userId);
 });
 
 // =============================================================================

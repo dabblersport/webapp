@@ -80,6 +80,9 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerInputRow), findsWidgets);
       await _shoot(tester, _key, 'settings-root-$dir');
+      // KAN-1078: the build's version, not a hand-typed constant.
+      expect(find.textContaining('1.7.18'), findsWidgets);
+      expect(find.textContaining('1.7.10'), findsNothing);
 
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
       await _settle(tester);

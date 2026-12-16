@@ -350,7 +350,9 @@ class SquadActions {
       squadId: squadId,
       actorProfileId: myProfileId,
     );
-    _refresh(squadId);
+    // KAN-1078: on success the detail is NOT re-read (it would render "This
+    // squad isn't available." under the leaving screen); the list is.
+    _refresh(r.fold((_) => squadId, (_) => null));
     return _done(r);
   }
 }

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/app/profile_existence_cache.dart';
 import 'package:dabbler/core/sync/pending_settings_store.dart';
 import 'package:dabbler/core/cache/offline_cache.dart';
@@ -354,6 +355,7 @@ class AuthService {
   Future<void> signOut() async {
     // KAN-1077: the router's profile answer belongs to the signed-in user.
     ProfileExistenceCache.instance.reset();
+    ActiveProfileIdResolver.instance.clear();
     try {
       // Bounded (KAN-603): a dead network must not hold sign-out.
       await PushNotificationService.instance.revokeToken().timeout(

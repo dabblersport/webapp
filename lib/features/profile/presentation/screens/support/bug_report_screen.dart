@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/app_version_provider.dart';
 import 'dart:io' show Platform;
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -288,7 +289,7 @@ class _BugReportScreenState extends ConsumerState<BugReportScreen> {
     );
   }
 
-  static const String _appVersion = '1.7.8';
+  String get _appVersion => ref.watch(appVersionProvider).valueOrNull ?? '';
 
   String _getPlatformName(AppLocalizations l10n) {
     try {

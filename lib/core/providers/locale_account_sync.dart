@@ -50,6 +50,6 @@ final localeAccountSyncProvider = Provider<void>((ref) {
     if (saved == null) return;
     ref
         .read(localeProvider.notifier)
-        .hydrateFromLanguage(saved.language, profileId: saved.profileId);
+        .hydrateFromAccount(saved.language, profileId: saved.profileId);
   });
 });

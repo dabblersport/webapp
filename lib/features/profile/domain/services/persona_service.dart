@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -217,6 +218,7 @@ class PersonaServiceNotifier extends StateNotifier<PersonaState> {
   /// Deactivate a profile (for conversion flow)
   Future<bool> deactivateProfile(String profileId) async {
     try {
+      ActiveProfileIdResolver.instance.clear();
       final userId = _client.auth.currentUser?.id;
       if (userId == null) return false;
 

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'dart:async';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -64,13 +65,10 @@ class SupabaseGamesDataSource implements GamesRemoteDataSource {
   /// Returns the first active profile's id for the user
   Future<String> _getProfileId(String userId) async {
     try {
-      final response = await _supabaseClient
-          .from(SupabaseConfig.usersTable)
-          .select('id')
-          .eq('user_id', userId)
-          .eq('is_active', true)
-          .limit(1)
-          .maybeSingle();
+      final response = await ActiveProfileIdResolver.instance.resolve(
+        userId: userId,
+        client: _supabaseClient,
+      );
 
       if (response == null) {
         throw GameServerException(
@@ -78,7 +76,7 @@ class SupabaseGamesDataSource implements GamesRemoteDataSource {
         );
       }
 
-      return response['id'] as String;
+      return response;
     } on PostgrestException catch (e) {
       throw GameServerException('Failed to get profile: ${e.message}');
     } catch (e) {

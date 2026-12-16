@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'dart:math' as math;
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
@@ -342,30 +343,19 @@ class PostRepositoryImpl extends BaseRepository implements PostRepository {
   /// - returns the oldest matching active profile
   Future<String> _profileId({String? personaType}) async {
     final uid = svc.authUserId()!;
-
-    Future<List<dynamic>> fetch({String? personaTypeFilter}) async {
-      var query = _db
-          .from(SupabaseConfig.usersTable)
-          .select('id')
-          .eq('user_id', uid)
-          .eq('is_active', true);
-      if (personaTypeFilter != null) {
-        query = query.eq('persona_type', personaTypeFilter);
-      }
-      return await query.order('created_at', ascending: true).limit(1);
+    // KAN-1078: shared, de-duplicated session lookup.
+    var id = await ActiveProfileIdResolver.instance.resolve(
+      personaType: personaType,
+      userId: uid,
+      client: _db,
+    );
+    if (id == null && personaType != null) {
+      id = await ActiveProfileIdResolver.instance.resolve(userId: uid, client: _db);
     }
-
-    var rows = await fetch(personaTypeFilter: personaType);
-    if (rows.isEmpty && personaType != null) {
-      rows = await fetch();
-    }
-
-    if (rows.isEmpty) {
+    if (id == null) {
       throw Exception('No active profile found for current user');
     }
-
-    final row = rows.first;
-    return row['id'] as String;
+    return id;
   }
 
   // ── Feeds ──────────────────────────────────────────────────────────
@@ -425,15 +415,12 @@ class PostRepositoryImpl extends BaseRepository implements PostRepository {
     // follows count.
     final persona = activePersonaType;
     if (persona == null || persona.isEmpty) return const <Post>[];
-    final profileRows = await _db
-        .from(SupabaseConfig.usersTable)
-        .select('id')
-        .eq('user_id', userId)
-        .eq('is_active', true)
-        .eq('persona_type', persona)
-        .limit(1);
-    if (profileRows.isEmpty) return const <Post>[];
-    final myProfileId = profileRows.first['id'] as String;
+    final myProfileId = await ActiveProfileIdResolver.instance.resolve(
+      personaType: persona,
+      userId: userId,
+      client: _db,
+    );
+    if (myProfileId == null) return const <Post>[];
 
     // Fetch followed profile IDs from the profile_follows table.
     final followRows = await _db

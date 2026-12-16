@@ -80,8 +80,35 @@ class LocaleNotifier extends StateNotifier<Locale> {
 
   /// Hydrate locale from a loaded profile. Tracks the active profile id so
   /// future setLocale calls write back to the right row.
-  Future<void> hydrateFromProfile(UserProfile? profile) =>
-      hydrateFromLanguage(profile?.language, profileId: profile?.id);
+  ///
+  /// KAN-1078: the profile here can be the device's cached copy, older than
+  /// the language stored on this device. Until the account's own row has been
+  /// read ([hydrateFromLanguage] from `localeAccountSyncProvider`), a profile
+  /// that disagrees with the stored choice does not switch the language, so a
+  /// reload in Arabic never flashes English first.
+  Future<void> hydrateFromProfile(UserProfile? profile) async {
+    final lang = profile?.language;
+    if (!_serverApplied && lang != null) {
+      String? stored;
+      try {
+        stored = (await SharedPreferences.getInstance()).getString(_kLangKey);
+      } catch (_) {}
+      if (stored != null && _kSupported.contains(stored) && stored != lang) {
+        _activeProfileId = profile?.id;
+        return;
+      }
+    }
+    return hydrateFromLanguage(lang, profileId: profile?.id);
+  }
+
+  /// Set once the account's own row (not a cached copy) has been applied.
+  bool _serverApplied = false;
+
+  /// The account's saved language, read from the server row.
+  Future<void> hydrateFromAccount(String? lang, {String? profileId}) {
+    _serverApplied = true;
+    return hydrateFromLanguage(lang, profileId: profileId);
+  }
 
   /// Apply the language saved on the account (`profiles.language`). This is
   /// the account's source of truth; local storage only seeds the first frame.

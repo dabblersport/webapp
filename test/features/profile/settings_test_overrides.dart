@@ -5,6 +5,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:dabbler/core/services/app_version_provider.dart';
 import 'package:dabbler/data/models/profile/privacy_settings.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/selected_country_provider.dart';
 import 'package:dabbler/features/notifications/data/models/notification_settings.dart';
@@ -64,6 +65,8 @@ class _FakePersona extends PersonaServiceNotifier {
 
 /// All the overrides, with the country the tile shows.
 List<Override> settingsDataOverrides({String country = 'Egypt'}) => [
+  // KAN-1078: the version shown is the build's (package_info_plus).
+  appVersionProvider.overrideWith((ref) async => '1.7.18'),
   privacyControllerProvider.overrideWith((ref) => _FakePrivacy()),
   notificationSettingsControllerProvider.overrideWith(
     (ref) => FakeNotificationSettings(

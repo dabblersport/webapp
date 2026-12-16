@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 
@@ -21,13 +22,11 @@ class PublicActivityRepositoryImpl implements PublicActivityRepository {
           final userId = _db.auth.currentUser?.id;
           if (userId == null) return const <PublicActivity>[];
 
-          final profileRows = await _db
-              .from(SupabaseConfig.usersTable)
-              .select('id')
-              .eq('user_id', userId)
-              .limit(1) as List;
-          if (profileRows.isEmpty) return const <PublicActivity>[];
-          final myProfileId = profileRows.first['id'] as String;
+          final myProfileId = await ActiveProfileIdResolver.instance.resolve(
+            userId: userId,
+            client: _db,
+          );
+          if (myProfileId == null) return const <PublicActivity>[];
 
           final followRows = await _db
               .from(SupabaseConfig.profileFollowsTable)

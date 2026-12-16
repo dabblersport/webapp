@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/app_version_provider.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
@@ -37,7 +38,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   final FocusNode _searchFocus = FocusNode();
   late final HeaderCollapseController _collapse;
   String _searchQuery = '';
-  final String _appVersion = '1.7.10';
+  String get _appVersion => ref.watch(appVersionProvider).valueOrNull ?? '';
 
   @override
   void initState() {

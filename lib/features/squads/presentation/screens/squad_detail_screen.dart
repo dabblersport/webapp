@@ -75,7 +75,9 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
       final f = await _actions.delete(widget.squadId, mine.member.profileId);
       if (!mounted || squadToastFailure(context, f)) return false;
       squadToast(context, l.squads_deleted);
-      if (context.canPop()) context.pop();
+      // KAN-1078: back to the Squads list (refreshed by the action), also
+      // when this screen was opened from a link with nothing to pop to.
+      context.go(RoutePaths.squads);
       return true;
     });
   }
