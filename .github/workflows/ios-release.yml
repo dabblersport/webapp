@@ -118,7 +118,7 @@ jobs:
       confirm_submit: ${{ steps.resolve.outputs.confirm_submit }}
     steps:
       - name: Checkout the requested ref
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
@@ -213,7 +213,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout the resolved commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prepare.outputs.sha }}
 
@@ -249,7 +249,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout the resolved commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prepare.outputs.sha }}
 
@@ -474,7 +474,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout (release tooling)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prepare.outputs.sha }}
 
@@ -521,7 +521,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout (release tooling)
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prepare.outputs.sha }}
 
