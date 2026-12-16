@@ -1,0 +1,8 @@
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Your location is used to show nearby games and venues even when the app is in the background.";
+"NSLocationWhenInUseUsageDescription" = "Your location is used to show nearby games and venues.";
+"NSCameraUsageDescription" = "Dabbler uses your camera to set a profile photo or share game moments.";
+"NSPhotoLibraryUsageDescription" = "Dabbler accesses your photo library to let you set a profile photo or share game moments.";
+"NSPhotoLibraryAddUsageDescription" = "Dabbler saves photos to your library.";
+"NSUserNotificationUsageDescription" = "Dabbler uses notifications to keep you updated about games, bookings, and friend activity.";
+"NSMicrophoneUsageDescription" = "Dabbler uses the microphone when you record audio or video for game moments.";
+"NSContactsUsageDescription" = "Dabbler can use your contacts to help you find friends who play sports.";

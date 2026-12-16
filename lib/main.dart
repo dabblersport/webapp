@@ -2,7 +2,9 @@ import 'package:dabbler/core/sync/settings_sync.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'dart:async';
 import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
+import 'package:dabbler/core/providers/locale_account_sync.dart';
 import 'package:dabbler/core/providers/locale_provider.dart';
+import 'package:dabbler/core/providers/time_format_provider.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -11,6 +13,7 @@ import 'package:dabbler/core/config/environment.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/core/errors/request_timeout.dart';
 import 'package:dabbler/core/widgets/bootstrap_error_app.dart';
+import 'package:dabbler/core/feedback/notification_popup_presenter.dart';
 import 'package:dabbler/core/feedback/shell_toast_bridge.dart';
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/core/services/theme_service.dart';
@@ -23,6 +26,10 @@ import 'package:dabbler/services/notifications/push_notification_service.dart'
     as push_facade;
 import 'package:dabbler/services/notifications/push_notification_service_mobile.dart'
     as push_mobile;
+import 'package:dabbler/services/notifications/push_app_wiring.dart';
+import 'package:dabbler/services/live_activity/live_activity_providers.dart';
+import 'package:dabbler/services/notifications/push_background.dart';
+import 'package:dabbler/features/notifications/data/notification_settings_timezone.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'firebase_options.dart';
@@ -33,6 +40,7 @@ import 'package:dabbler/features/app_boot/min_build/min_build_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'url_strategy_stub.dart' if (dart.library.html) 'url_strategy_web.dart';
 import 'app/app_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -44,10 +52,14 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Background messages run in their own isolate — Firebase must be
   // initialized here independently of the main isolate.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Handle background messages here
-  // You can show local notifications, update badge counts, etc.
-  // Note: Avoid heavy processing here
   debugPrint('Background message received: ${message.messageId}');
+  // KAN-1016: a data-only push (RSVP, waitlist, message on Android) is drawn
+  // here, on its channel with its actions; FCM draws the rest itself.
+  try {
+    await drawBackgroundPush(message);
+  } catch (e) {
+    debugPrint('Background push draw failed: $e');
+  }
 }
 
 /// Navigate to a notification's deep-link route, waiting for the navigator to
@@ -124,6 +136,10 @@ Future<void> main() async {
         print('FlutterError: ${details.exceptionAsString()}');
         // ignore: avoid_print
         print(details.stack);
+        // KAN-1068: report to Crashlytics on iOS/Android once Firebase is up.
+        if (!kIsWeb && Firebase.apps.isNotEmpty) {
+          FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+        }
       };
 
       PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
@@ -131,6 +147,9 @@ Future<void> main() async {
         print('Uncaught platform error: $error');
         // ignore: avoid_print
         print(stack);
+        if (!kIsWeb && Firebase.apps.isNotEmpty) {
+          FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        }
         return true;
       };
 
@@ -168,6 +187,10 @@ Future<Widget> _bootstrap() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     if (!kIsWeb) {
+      // KAN-1068: crash reports from release builds only.
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+        !kDebugMode,
+      );
       FirebaseMessaging.onBackgroundMessage(
         _firebaseMessagingBackgroundHandler,
       );
@@ -176,6 +199,8 @@ Future<Widget> _bootstrap() async {
     // Initialize theme service before running the app
     // Location service is now initialized on-demand in sports screen
     await ThemeService().init();
+    // KAN-1075 D7: the stored language applies from the first frame.
+    await LocaleNotifier.preload();
 
     // Always use the JWT anon key for Supabase initialisation.
     // The publishable-key format (sb_publishable_*) is not a JWT and
@@ -205,6 +230,13 @@ Future<Widget> _bootstrap() async {
     // bounded by a short timeout; any uncertainty resolves to "not blocked".
     final container = ProviderContainer();
     final minBuildCheck = container.read(minBuildStatusProvider.future);
+    // KAN-977: the push registration carries the app locale; it is sent again
+    // whenever the locale changes.
+    container.listen<Locale>(localeProvider, (_, next) {
+      unawaited(
+        push_facade.PushNotificationService.instance.updateLocale(next),
+      );
+    }, fireImmediately: true);
     // Bounded (KAN-603): on a dead network the launch carries on with the
     // theme already stored on the device instead of waiting on the account.
     try {
@@ -219,14 +251,27 @@ Future<Widget> _bootstrap() async {
     if (!kIsWeb) {
       push_mobile.PushNotificationService.instance.onNotificationTap =
           _pushNotificationRoute;
+      // KAN-992: the open chat, the app-icon badge, notification actions and
+      // the target-state sheet for a push whose target is gone.
+      wirePushToApp(
+        container: container,
+        router: appRouter,
+        openRoute: _pushNotificationRoute,
+      );
       // Init push service (Firebase, foreground listener, onMessageOpenedApp, etc.)
       unawaited(push_mobile.PushNotificationService.instance.init());
+      // KAN-1005: Live Activities (flag-gated, best-effort, never awaited).
+      wireLiveActivities(container);
     } else {
       // Web push: wires token save + refresh if permission is already
       // granted; the permission prompt itself comes from the Home drawer
       // or onboarding. Taps deep-link via the service worker (URL).
       unawaited(push_facade.PushNotificationService.instance.init());
     }
+
+    // KAN-991: the notification time zone follows the device (now, on
+    // sign-in and on resume).
+    NotificationSettingsTimezoneSync.instance.start();
 
     // Log the Supabase authorization token (JWT) after initialization and sign-in
     final authService = Supabase.instance.client.auth;
@@ -273,6 +318,12 @@ Future<Widget> _bootstrap() async {
   }
 }
 
+/// The location on top of the router's stack (a pushed route included).
+String _routerLocation() {
+  final config = appRouter.routerDelegate.currentConfiguration;
+  return config.isEmpty ? '/' : config.last.matchedLocation;
+}
+
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
@@ -286,7 +337,10 @@ class MyApp extends ConsumerWidget {
     ref.watch(connectivityProvider);
     // KAN-608: the offline settings queue lives as long as the app.
     ref.watch(settingsSyncProvider.notifier);
+    // KAN-1058: the saved account language drives the locale from app start.
+    ref.watch(localeAccountSyncProvider);
     final locale = ref.watch(localeProvider);
+    final hourFormat = ref.watch(hourFormatProvider);
     ref.listen<UserProfile?>(currentUserProfileProvider, (prev, next) {
       if (next == null) return;
       ref.read(localeProvider.notifier).hydrateFromProfile(next);
@@ -317,15 +371,27 @@ class MyApp extends ConsumerWidget {
             // Arabic), bundled by `dabbler_design_system`.
             // One toast queue for the whole app, mounted above the router, and
             // the design system's page ground behind every route.
-            return Theme(
-              data: DabblerDesignSystemTheme.withFonts(base, locale: locale),
-              child: Builder(
-                builder: (context) => SystemChromeSync(
-                  child: ColoredBox(
-                    color: DabblerColors.of(context).bgPrimary,
-                    // Shell-aware: on the main shell a toast is presented by
-                    // the Action Area; elsewhere it is the standard toast.
-                    child: ShellAwareToastProvider(child: child),
+            // The user's 12/24-hour choice, for every clock on every route.
+            return MediaQuery(
+              data: applyHourFormat(MediaQuery.of(context), hourFormat),
+              child: Theme(
+                data: DabblerDesignSystemTheme.withFonts(base, locale: locale),
+                child: Builder(
+                  builder: (context) => SystemChromeSync(
+                    child: ColoredBox(
+                      color: DabblerColors.of(context).bgPrimary,
+                      // Shell-aware: on the main shell a toast is presented by
+                      // the Action Area; elsewhere it is the standard toast.
+                      child: ShellAwareToastProvider(
+                        // KAN-993: the in-app pop-up for a notification that
+                        // arrives while the app is open.
+                        child: NotificationPopupPresenter(
+                          currentLocation: _routerLocation,
+                          openRoute: (String route) => appRouter.push(route),
+                          child: child,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/setting_sync_hint.dart';
@@ -98,6 +99,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     bool searching,
   ) {
     return DabblerPage(
+      maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_header_title,
         onBack: () => context.pop(),
@@ -128,7 +130,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   onTap: () => context.push('/settings/account'),
                   leading: DabblerAvatar(
                     seed: avatarName.isNotEmpty ? avatarName : 'User',
-                    imageUrl: activeProfile?.avatarUrl,
+                    imageUrl: avatarImageUrl(activeProfile?.avatarUrl),
                     size: DabblerAvatarSize.md,
                   ),
                   title: email.isEmpty
@@ -281,6 +283,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
         label: l10n.settings_item_language_title,
         path: l10n.settings_tile_language_region,
         terms: const ['locale', 'arabic', 'english'],
+        onTap: () => showSettingsLanguageRegionSheet(context, ref),
+      ),
+      SettingsSearchEntry(
+        icon: 'clock',
+        label: l10n.settings_time_format_title,
+        path: l10n.settings_tile_language_region,
+        terms: const ['time', 'clock', '12', '24', 'hour'],
         onTap: () => showSettingsLanguageRegionSheet(context, ref),
       ),
       SettingsSearchEntry(

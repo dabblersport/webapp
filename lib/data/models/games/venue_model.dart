@@ -1,4 +1,5 @@
 import 'package:dabbler/data/models/games/venue.dart';
+import 'package:dabbler/features/venues/domain/venue_open_hours.dart';
 
 class VenueModel extends Venue {
   const VenueModel({
@@ -18,10 +19,15 @@ class VenueModel extends Venue {
     super.website,
     required super.openingTime,
     required super.closingTime,
+    super.timeZone,
+    super.openingHours,
     required super.rating,
     required super.totalRatings,
+    super.googleRating,
     required super.pricePerHour,
     required super.currency,
+    super.nameAr,
+    super.sportPrices,
     required super.supportedSports,
     required super.amenities,
     required super.createdAt,
@@ -92,9 +98,7 @@ class VenueModel extends Venue {
       }
       if (totalRatings == 0) {
         totalRatings =
-            json['total_ratings'] as int? ??
-            json['rating_count'] as int? ??
-            0;
+            json['total_ratings'] as int? ?? json['rating_count'] as int? ?? 0;
       }
 
       // Extract amenities from venue_amenities join or amenities array
@@ -127,14 +131,46 @@ class VenueModel extends Venue {
         }
       }
 
+      // KAN-1075 D6: lowest active space price per sport key.
+      final sportPrices = <String, double>{};
+      final spaces = json['venue_spaces'];
+      if (spaces is List) {
+        for (final sp in spaces) {
+          if (sp is! Map) continue;
+          if (sp['is_active'] == false) continue;
+          final price = (sp['price_per_hour'] as num?)?.toDouble();
+          final sport = sp['sports'];
+          final key = sport is Map ? sport['sport_key'] as String? : null;
+          if (price == null || key == null || key.isEmpty) continue;
+          final cur = sportPrices[key];
+          if (cur == null || price < cur) sportPrices[key] = price;
+        }
+      }
+
       // Extract opening hours from opening_hours join (venue_id FK)
       String openingTime = '09:00';
       String closingTime = '18:00';
-      final hoursData =
-          json['opening_hours'] ?? json['venue_opening_hours'];
+      final rows = <VenueHoursRow>[];
+      final hoursData = json['opening_hours'] ?? json['venue_opening_hours'];
       if (hoursData != null) {
         final hours = hoursData as List<dynamic>?;
         if (hours != null && hours.isNotEmpty) {
+          for (final h in hours) {
+            if (h is! Map<String, dynamic>) continue;
+            final open = _parseTime(h['open_time']);
+            final close = _parseTime(h['close_time']);
+            if (open == null || close == null) continue;
+            rows.add(
+              VenueHoursRow(
+                dayGroup: h['day_group'] as String? ?? 'weekdays',
+                open: open,
+                close: close,
+                isClosed:
+                    !(h['is_open'] as bool? ?? true) ||
+                    (h['is_closed'] as bool? ?? false),
+              ),
+            );
+          }
           // Find the first open row; fall back to first row
           final openRow = hours.firstWhere(
             (h) =>
@@ -165,10 +201,7 @@ class VenueModel extends Venue {
         addressLine2:
             json['address_line2'] as String? ??
             json['address_line_2'] as String?,
-        city:
-            json['city'] as String? ??
-            json['area'] as String? ??
-            '',
+        city: json['city'] as String? ?? json['area'] as String? ?? '',
         state: json['district'] as String? ?? json['state'] as String? ?? '',
         country: json['country'] as String? ?? '',
         postalCode: json['postal_code'] as String? ?? '',
@@ -185,10 +218,21 @@ class VenueModel extends Venue {
         website: json['website'] as String?,
         openingTime: openingTime,
         closingTime: closingTime,
+        timeZone: json['timezone'] as String? ?? kDefaultVenueTimeZone,
+        openingHours: rows,
         rating: rating,
         totalRatings: totalRatings,
-        pricePerHour: (json['price_per_hour'] as num?)?.toDouble() ?? 0.0,
+        googleRating: (json['google_rating'] as num?)?.toDouble(),
+        // KAN-1075 D6: `venues` has no price column; the price is the lowest
+        // active space price, the same data the listing card reads.
+        pricePerHour:
+            (json['price_per_hour'] as num?)?.toDouble() ??
+            (sportPrices.isEmpty
+                ? 0.0
+                : sportPrices.values.reduce((a, b) => a < b ? a : b)),
         currency: json['currency'] as String? ?? 'AED',
+        nameAr: json['name_ar'] as String?,
+        sportPrices: sportPrices,
         supportedSports: sports,
         amenities: amenitiesList,
         createdAt: DateTime.parse(json['created_at'] as String),
@@ -396,10 +440,14 @@ class VenueModel extends Venue {
       website: venue.website,
       openingTime: venue.openingTime,
       closingTime: venue.closingTime,
+      timeZone: venue.timeZone,
+      openingHours: venue.openingHours,
       rating: venue.rating,
       totalRatings: venue.totalRatings,
       pricePerHour: venue.pricePerHour,
       currency: venue.currency,
+      nameAr: venue.nameAr,
+      sportPrices: venue.sportPrices,
       supportedSports: venue.supportedSports,
       amenities: venue.amenities,
       createdAt: venue.createdAt,
@@ -455,6 +503,8 @@ class VenueModel extends Venue {
       totalRatings: totalRatings ?? this.totalRatings,
       pricePerHour: pricePerHour ?? this.pricePerHour,
       currency: currency ?? this.currency,
+      nameAr: nameAr,
+      sportPrices: sportPrices,
       supportedSports: supportedSports ?? this.supportedSports,
       amenities: amenities ?? this.amenities,
       createdAt: createdAt ?? this.createdAt,

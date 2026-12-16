@@ -5,6 +5,9 @@
 // KAN-420: back + title + trailing actions is the DS titled top bar; the
 // notifications/activity switch is a segmented DabblerTabs under it; "mark all
 // read" is a trailing top-bar action (it lived in the unread counter row).
+//
+// KAN-989 (W1-F3, NC-07 / D-2): the bar carries Refresh on both tabs; Mark all
+// read and the unread count are on the Notifications tab only.
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -21,11 +24,12 @@ class TopBar extends StatelessWidget {
   final ViewMode mode;
   final ValueChanged<ViewMode>? onModeChanged;
 
-  /// When non-null a "mark all read" action shows at the end of the bar.
+  /// Enables "mark all read" (Notifications tab only; dimmed when null).
   final VoidCallback? onMarkAllRead;
 
-  /// Opens the "What reaches you" preferences sheet.
-  final VoidCallback onOpenSettings;
+  /// Refreshes the tab's list; [refreshing] shows its spinner.
+  final VoidCallback? onRefresh;
+  final bool refreshing;
 
   const TopBar({
     super.key,
@@ -33,44 +37,74 @@ class TopBar extends StatelessWidget {
     required this.mode,
     required this.onModeChanged,
     this.onMarkAllRead,
-    required this.onOpenSettings,
+    this.onRefresh,
+    this.refreshing = false,
   });
+
+  bool get _isNotifications => mode == ViewMode.notifications;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final router = GoRouter.maybeOf(context);
+    final canBack = router?.canPop() ?? false;
+    // KAN-1028: design A header — display title, Refresh, and a text
+    // "Mark all read" (Notifications tab only). No settings glyph (settings
+    // live under Profile > Settings > Notifications) and no bottom border.
+    // Back shows only when the route was pushed.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DabblerNavigationTopBar.titled(
-          title: title,
-          safeArea: false,
-          border: true,
-          onBack: () => context.canPop() ? context.pop() : context.go('/home'),
-          actions: [
-            DabblerNavigationAction(
-              icon: 'tick-circle',
-              label: l10n.notif_mark_all_read,
-              // Brand while something is unread, subtle once nothing is.
-              tone: onMarkAllRead != null
-                  ? DabblerNavigationActionTone.brand
-                  : DabblerNavigationActionTone.subtle,
-              onPressed: onMarkAllRead,
-            ),
-            DabblerNavigationAction(
-              icon: 'setting-2',
-              label: l10n.settings_header_title,
-              onPressed: onOpenSettings,
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            DabblerSpacing.space6,
+            DabblerSpacing.space1,
+            DabblerSpacing.space4,
+            DabblerSpacing.space3,
+          ),
+          child: Row(
+            children: [
+              if (canBack)
+                DabblerButton.icon(
+                  key: const ValueKey<String>('notif-header-back'),
+                  icon: DabblerNavigationTopBar.backIcon,
+                  semanticLabel: l10n.notif_back,
+                  tone: DabblerButtonTone.text,
+                  mirrorInRtl: true,
+                  onPressed: () => router!.pop(),
+                ),
+              Expanded(
+                child: DabblerText(
+                  title,
+                  key: const ValueKey<String>('notif-header-title'),
+                  style: DabblerType.displaySection,
+                  maxLines: 1,
+                ),
+              ),
+              DabblerButton.icon(
+                key: const ValueKey<String>('notif-header-refresh'),
+                icon: 'refresh',
+                semanticLabel: l10n.notif_refresh,
+                tone: DabblerButtonTone.text,
+                loading: refreshing,
+                onPressed: onRefresh,
+              ),
+              if (_isNotifications)
+                DabblerTextLink(
+                  key: const ValueKey<String>('notif-mark-all-read'),
+                  label: l10n.notif_mark_all_read,
+                  underline: false,
+                  onPressed: onMarkAllRead,
+                ),
+            ],
+          ),
         ),
         if (onModeChanged != null)
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              DabblerSpacing.space6,
-              DabblerSpacing.space2,
-              DabblerSpacing.space6,
-              DabblerSpacing.space3,
+            padding: const EdgeInsetsDirectional.only(
+              start: DabblerSpacing.space6,
+              end: DabblerSpacing.space6,
+              bottom: DabblerSpacing.space3,
             ),
             child: ModeToggle(mode: mode, onChanged: onModeChanged!),
           ),
@@ -95,12 +129,10 @@ class ModeToggle extends StatelessWidget {
         DabblerTabItem(
           id: ViewMode.notifications.name,
           label: l10n.notif_title_notifications,
-          icon: const DabblerIcon('notification'),
         ),
         DabblerTabItem(
           id: ViewMode.activity.name,
           label: l10n.notif_title_activity_log,
-          icon: const DabblerIcon('activity'),
         ),
       ],
       onChanged: (id) => onChanged(

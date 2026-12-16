@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_intention.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
@@ -294,7 +295,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           DabblerAvatar(
             size: DabblerAvatarSize.lg,
             seed: name,
-            imageUrl: avatarUrl,
+            imageUrl: avatarImageUrl(avatarUrl),
           ),
           const DabblerGap.h(DabblerSpacing.space5),
           Expanded(
@@ -312,8 +313,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
                 if (username != null && username.isNotEmpty) ...<Widget>[
                   const DabblerGap.v(DabblerSpacing.space1),
+                  // KAN-1074 D14: an LRM keeps "@" before the Latin handle
+                  // in an Arabic line (isolates draw as a glyph on web).
                   DabblerText(
-                    '@$username',
+                    '\u200E@$username',
                     style: DabblerType.subheadline,
                     tone: DabblerTextTone.secondary,
                     maxLines: 1,

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:dabbler/features/venues/domain/venue_open_hours.dart';
+
 class Venue {
   final String id;
   final String name;
@@ -26,11 +28,34 @@ class Venue {
   final String openingTime; // Format: "HH:mm"
   final String closingTime; // Format: "HH:mm"
 
+  /// KAN-1072: the venue's IANA zone (`venues.timezone`); open/closed is
+  /// judged on its clock, never the device's.
+  final String timeZone;
+
+  /// KAN-1072: the `opening_hours` rows; when present, today's row decides.
+  final List<VenueHoursRow> openingHours;
+
   // Rating and pricing
   final double rating;
   final int totalRatings;
+
+  /// KAN-1067: the venue's Google rating, shown only when Dabbler has none.
+  final double? googleRating;
   final double pricePerHour;
   final String currency;
+
+  /// KAN-1075 D11: `venues.name_ar`; the title in Arabic when set.
+  final String? nameAr;
+
+  /// KAN-1075 D6: the lowest active `venue_spaces.price_per_hour` per sport
+  /// key; a sport with no listed price is absent (unknown, not free).
+  final Map<String, double> sportPrices;
+
+  /// The name for [languageCode]: the Arabic name in Arabic when set.
+  String localizedName(String languageCode) =>
+      languageCode == 'ar' && (nameAr?.trim().isNotEmpty ?? false)
+      ? nameAr!
+      : name;
 
   // Sports and amenities
   final List<String> supportedSports;
@@ -57,10 +82,15 @@ class Venue {
     this.website,
     required this.openingTime,
     required this.closingTime,
+    this.timeZone = kDefaultVenueTimeZone,
+    this.openingHours = const [],
     required this.rating,
     required this.totalRatings,
+    this.googleRating,
     required this.pricePerHour,
     required this.currency,
+    this.nameAr,
+    this.sportPrices = const {},
     required this.supportedSports,
     required this.amenities,
     required this.createdAt,
@@ -85,25 +115,15 @@ class Venue {
     return '$addressLine1, $city';
   }
 
-  /// Check if venue is open at a specific time
-  bool isOpenAt(DateTime dateTime) {
-    final timeOfDay =
-        '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
-
-    // Handle venues that close after midnight
-    if (_isTimeAfterMidnight(closingTime) &&
-        _isTimeAfterMidnight(openingTime)) {
-      // Both times are after midnight (unusual case)
-      return _isTimeBetween(timeOfDay, openingTime, closingTime);
-    } else if (_isTimeAfterMidnight(closingTime)) {
-      // Venue closes after midnight (e.g., 22:00 - 02:00)
-      return _isTimeBetween(timeOfDay, openingTime, '23:59') ||
-          _isTimeBetween(timeOfDay, '00:00', closingTime);
-    } else {
-      // Normal operating hours (e.g., 08:00 - 22:00)
-      return _isTimeBetween(timeOfDay, openingTime, closingTime);
-    }
-  }
+  /// Whether the venue is open at [dateTime], on the venue's clock
+  /// ([isVenueOpenAt], the rule the venue card's `is_open_now` follows).
+  bool isOpenAt(DateTime dateTime) => isVenueOpenAt(
+    now: dateTime,
+    timeZone: timeZone,
+    rows: openingHours,
+    open: openingTime,
+    close: closingTime,
+  );
 
   /// Calculate distance from given coordinates in kilometers
   double distanceFrom(double lat, double lon) {
@@ -134,24 +154,6 @@ class Venue {
   }
 
   // Private helper methods
-  bool _isTimeAfterMidnight(String time) {
-    final hour = int.parse(time.split(':')[0]);
-    return hour < 12;
-  }
-
-  bool _isTimeBetween(String current, String start, String end) {
-    final currentMinutes = _timeToMinutes(current);
-    final startMinutes = _timeToMinutes(start);
-    final endMinutes = _timeToMinutes(end);
-
-    return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
-  }
-
-  int _timeToMinutes(String time) {
-    final parts = time.split(':');
-    return int.parse(parts[0]) * 60 + int.parse(parts[1]);
-  }
-
   /// Calculate distance using Haversine formula
   double _calculateHaversineDistance(
     double lat1,
@@ -223,10 +225,14 @@ class Venue {
       website: website ?? this.website,
       openingTime: openingTime ?? this.openingTime,
       closingTime: closingTime ?? this.closingTime,
+      timeZone: timeZone,
+      openingHours: openingHours,
       rating: rating ?? this.rating,
       totalRatings: totalRatings ?? this.totalRatings,
       pricePerHour: pricePerHour ?? this.pricePerHour,
       currency: currency ?? this.currency,
+      nameAr: nameAr,
+      sportPrices: sportPrices,
       supportedSports: supportedSports ?? this.supportedSports,
       amenities: amenities ?? this.amenities,
       createdAt: createdAt ?? this.createdAt,

@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
-import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/features/profile/domain/services/sport_removal.dart';
+import 'package:dabbler/features/profile/presentation/providers/sport_profiles_providers.dart';
+import 'package:dabbler/features/sports/data/my_sports_rpc.dart';
+import 'package:dabbler/features/profile/domain/services/sport_selection.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,10 +16,13 @@ import 'package:dabbler/features/profile/presentation/providers/profile_provider
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show activeSportsByProfileCountryProvider;
 
-/// Bottom sheet for adding/removing sports from the user's profile.
+/// Bottom sheet for the profile's sports, in two sections (KAN-1061):
 ///
-/// Updates both the profile `interests` array and the corresponding
-/// `sport_profiles` / `organiser` records in the database.
+/// * **My sports**: the active `sport_profiles` cards (`hidden_at IS NULL`).
+///   Adding calls `rpc_add_my_sport`, removing `rpc_remove_my_sport` (the card
+///   is hidden, never deleted).
+/// * **Following**: the profile's `interests`, through `rpc_follow_sport` /
+///   `rpc_unfollow_sport`.
 class ManageSportsSheet extends ConsumerStatefulWidget {
   const ManageSportsSheet({super.key, required this.saving});
 
@@ -26,12 +35,15 @@ class ManageSportsSheet extends ConsumerStatefulWidget {
     final ValueNotifier<bool> saving = ValueNotifier<bool>(false);
     return showAppSheet<void>(
       context: context,
-      title: 'Manage Sports',
+      title: AppLocalizations.of(context).manage_sports_title,
       detent: DabblerSheetDetent.content,
       titleWidget: Row(
         children: [
-          const Expanded(
-            child: DabblerText('Manage Sports', style: DabblerType.title3),
+          Expanded(
+            child: DabblerText(
+              AppLocalizations.of(context).manage_sports_title,
+              style: DabblerType.title3,
+            ),
           ),
           ValueListenableBuilder<bool>(
             valueListenable: saving,
@@ -50,13 +62,17 @@ class ManageSportsSheet extends ConsumerStatefulWidget {
 }
 
 class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
-  /// Currently selected sport IDs (UUIDs).
-  Set<String> _selectedIds = {};
+  /// Active cards (My sports).
+  SportSelection _mine = SportSelection(const []);
+
+  /// The profile's `interests` (Following).
+  SportSelection _following = SportSelection(const []);
   bool _isSaving = false;
   String? _profileId;
   String? _profileType;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  String? _primarySport;
 
   @override
   void initState() {
@@ -66,9 +82,20 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
 
   void _loadCurrent() {
     final profile = ref.read(profileControllerProvider).profile;
-    _selectedIds = Set<String>.from(profile?.interests ?? []);
+    _following = SportSelection(profile?.interests ?? const []);
+    _mine = SportSelection(const []);
     _profileId = profile?.id;
+    _primarySport = profile?.primarySport;
     _profileType = profile?.personaType ?? profile?.profileType ?? 'player';
+    final id = _profileId;
+    if (id == null) return;
+    ref.read(sportProfilesRepositoryProvider).getSportIdsForProfile(id).then((
+      r,
+    ) {
+      final ids = r.fold((_) => const <String>[], (v) => v);
+      if (!mounted || ids.isEmpty) return;
+      setState(() => _mine.mergeFromProvider(ids));
+    });
   }
 
   @override
@@ -80,118 +107,131 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
   bool get _isOrganiserType =>
       _profileType == 'organiser' || _profileType == 'business';
 
-  Future<void> _toggle(Sport sport) async {
+  /// The client pre-check for instant feedback; the RPC checks again.
+  SportOutcome? _preCheck(Sport sport, {required bool mine}) {
+    if (sport.id == _primarySport) return SportOutcome.blockedPrimary;
+    if (!mine && _mine.isTicked(sport.id)) {
+      return SportOutcome.blockedInMySports;
+    }
+    final block = sportRemovalBlock(
+      sportId: sport.id,
+      selectedCount: (mine ? _mine : _following).count,
+      profileType: _profileType ?? 'player',
+      primarySport: _primarySport,
+    );
+    return block == null ? null : SportOutcome.blockedLast;
+  }
+
+  Future<void> _toggle(Sport sport, {required bool mine}) async {
     final supabase = Supabase.instance.client;
     final userId = supabase.auth.currentUser?.id;
-    if (userId == null || _profileId == null) return;
+    final profileId = _profileId;
+    if (userId == null || profileId == null || _isSaving) return;
 
-    final sportKey =
-        (sport.sportKey ?? sport.nameEn.toLowerCase().replaceAll(' ', '_'))
-            .toLowerCase();
+    final selection = mine ? _mine : _following;
+    if (selection.isPending(sport.id)) return;
+    final isAdding = !selection.isTicked(sport.id);
 
-    final isAdding = !_selectedIds.contains(sport.id);
-
-    // Prevent removing the last sport.
-    if (!isAdding && _selectedIds.length <= 1) {
-      if (mounted) {
-        _toast('You must have at least one sport');
-      }
+    final block = isAdding ? null : _preCheck(sport, mine: mine);
+    if (block != null) {
+      final message = manageSportsOutcomeMessage(
+        block,
+        AppLocalizations.of(context),
+      );
+      if (message != null) _toast(message);
       return;
     }
 
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      isAdding ? selection.startAdd(sport.id) : selection.startRemove(sport.id);
+    });
     widget.saving.value = true;
+    var ok = false;
 
     try {
-      if (isAdding) {
-        // 1. Add UUID to interests array.
-        final newInterests = {..._selectedIds, sport.id}.toList();
-        await supabase
-            .from(SupabaseConfig.usersTable)
-            .update({'interests': newInterests})
-            .eq('id', _profileId!);
-
-        // 2. Create sport_profile / organiser record.
-        if (!_isOrganiserType) {
-          await supabase.from(SupabaseConfig.sportProfilesTable).upsert({
-            'profile_id': _profileId,
-            'sport': sportKey,
-            'skill_level': 1,
-          }, onConflict: 'profile_id,sport');
-        } else {
-          await supabase.from(SupabaseConfig.organiserTable).upsert({
-            'profile_id': _profileId,
-            'sport': sportKey,
-            'organiser_level': 1,
-            'commission_type': 'percent',
-            'commission_value': 0.0,
-            'is_verified': false,
-            'is_active': true,
-          }, onConflict: 'profile_id,sport');
+      final rpc = MySportsRpc(supabase);
+      final result = await (mine
+          ? (isAdding
+                ? rpc.add(profileId, sport.id)
+                : rpc.remove(profileId, sport.id))
+          : (isAdding
+                ? rpc.follow(profileId, sport.id)
+                : rpc.unfollow(profileId, sport.id)));
+      final outcome = result.fold((_) => SportOutcome.invalid, (o) => o);
+      ok = outcome == SportOutcome.done || outcome == SportOutcome.unchanged;
+      if (!ok) {
+        if (mounted) {
+          final l10n = AppLocalizations.of(context);
+          _toast(
+            manageSportsOutcomeMessage(outcome, l10n) ??
+                (isAdding
+                    ? l10n.manage_sports_add_failed
+                    : l10n.manage_sports_remove_failed),
+          );
         }
-
-        setState(() => _selectedIds.add(sport.id));
-      } else {
-        // 1. Remove UUID from interests array.
-        final newInterests = _selectedIds
-            .where((id) => id != sport.id)
-            .toList();
-        await supabase
-            .from(SupabaseConfig.usersTable)
-            .update({'interests': newInterests})
-            .eq('id', _profileId!);
-
-        // 2. Delete sport_profile / organiser record.
-        if (!_isOrganiserType) {
-          await supabase
-              .from(SupabaseConfig.sportProfilesTable)
-              .delete()
-              .eq('profile_id', _profileId!)
-              .eq('sport', sportKey);
-        } else {
-          await supabase
-              .from(SupabaseConfig.organiserTable)
-              .delete()
-              .eq('profile_id', _profileId!)
-              .eq('sport', sportKey);
-        }
-
-        setState(() => _selectedIds.remove(sport.id));
+        return;
+      }
+      // rpc_add_my_sport follows the sport too.
+      if (mine && isAdding) {
+        _following.finish(sport.id, removing: false, ok: true);
       }
 
       // Refresh the relevant controller so the profile screen updates.
       if (!_isOrganiserType) {
         await ref
             .read(sportsProfileControllerProvider.notifier)
-            .loadSportsProfiles(userId, profileId: _profileId);
+            .loadSportsProfiles(userId, profileId: profileId);
       } else {
         await ref
             .read(organiserProfileControllerProvider.notifier)
-            .loadOrganiserProfiles(userId, profileId: _profileId);
+            .loadOrganiserProfiles(userId, profileId: profileId);
       }
 
       // Refresh profile so interests list updates in the UI.
       await ref.read(profileControllerProvider.notifier).refreshProfile();
     } catch (e) {
-      if (mounted) {
-        _toast('Failed to update sport: $e');
+      // The write landed when ok is set: a refresh failure is not shown.
+      if (mounted && !ok) {
+        final l10n = AppLocalizations.of(context);
+        _toast(
+          isAdding
+              ? l10n.manage_sports_add_failed
+              : l10n.manage_sports_remove_failed,
+        );
       }
     } finally {
       widget.saving.value = false;
+      selection.finish(sport.id, removing: !isAdding, ok: ok);
       if (mounted) setState(() => _isSaving = false);
     }
   }
 
+  // KAN-1074 D9: the guard toast always leaves after its 4 s. The design
+  // system pauses a toast while the pointer rests on it, and it rises under
+  // the chip just tapped, so on desktop it stayed over the Following chips.
+  static const String _guardToastId = 'manage-sports-guard';
+  Timer? _toastTimer;
+
   void _toast(String message) {
-    DabblerToastProvider.of(
-      context,
-    ).show(DabblerToastSpec(message: message, tone: DabblerToastTone.error));
+    final toasts = DabblerToastProvider.of(context)..dismiss(_guardToastId);
+    toasts.show(
+      DabblerToastSpec(
+        id: _guardToastId,
+        message: message,
+        tone: DabblerToastTone.error,
+      ),
+    );
+    _toastTimer?.cancel();
+    _toastTimer = Timer(DabblerToastSpec.defaultDuration, () {
+      if (!toasts.isDisposed) toasts.dismiss(_guardToastId);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = DabblerColors.of(context);
     final sportsAsync = ref.watch(activeSportsByProfileCountryProvider);
+    final l10n = AppLocalizations.of(context);
 
     // The DabblerSheet body is already a scroll view, so this shrink-wraps
     // (the old DraggableScrollableSheet hosted its own list).
@@ -200,7 +240,7 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DabblerText(
-          'Tap a sport to add or remove it from your profile.',
+          l10n.manage_sports_subtitle,
           style: DabblerType.subheadline,
           tone: DabblerTextTone.secondary,
         ),
@@ -208,7 +248,7 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
         DabblerSearchField(
           controller: _searchController,
           enabled: !_isSaving,
-          placeholder: 'Search sports',
+          placeholder: l10n.manage_sports_search,
           onChanged: (value) {
             setState(() => _searchQuery = value.trim().toLowerCase());
           },
@@ -216,6 +256,7 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
         ),
         const DabblerGap.v(DabblerSpacing.space4),
         sportsAsync.when(
+          skipLoadingOnReload: true,
           data: (sports) {
             final filteredSports = _searchQuery.isEmpty
                 ? sports
@@ -223,6 +264,10 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
                       .where(
                         (sport) =>
                             sport.nameEn.toLowerCase().contains(_searchQuery) ||
+                            sport
+                                .localizedName(context)
+                                .toLowerCase()
+                                .contains(_searchQuery) ||
                             (sport.emoji?.contains(_searchQuery) ?? false),
                       )
                       .toList();
@@ -231,7 +276,7 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
               return Padding(
                 padding: const EdgeInsets.all(DabblerSpacing.space8),
                 child: DabblerText(
-                  'No sports match your search',
+                  l10n.manage_sports_no_match,
                   textAlign: TextAlign.center,
                   style: DabblerType.subheadline,
                   tone: DabblerTextTone.secondary,
@@ -242,13 +287,13 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final sport in filteredSports)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      bottom: DabblerSpacing.space2,
-                    ),
-                    child: _sportRow(sport, colors),
-                  ),
+                _section(l10n.manage_sports_section_mine, filteredSports, true),
+                const DabblerGap.v(DabblerSpacing.space5),
+                _section(
+                  l10n.manage_sports_section_following,
+                  filteredSports,
+                  false,
+                ),
               ],
             );
           },
@@ -259,7 +304,7 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
           error: (e, _) => Padding(
             padding: const EdgeInsets.all(DabblerSpacing.space8),
             child: DabblerText(
-              'Failed to load sports',
+              l10n.manage_sports_load_failed,
               textAlign: TextAlign.center,
               style: DabblerType.subheadline,
               tone: DabblerTextTone.secondary,
@@ -271,23 +316,43 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
     );
   }
 
-  Widget _sportRow(Sport sport, DabblerColors colors) {
-    final isSelected = _selectedIds.contains(sport.id);
-    final key = (sport.sportKey ?? sport.nameEn.toLowerCase())
-        .toLowerCase()
-        .replaceAll('_', '-')
-        .replaceAll(' ', '-');
-    return DabblerInputRow(
-      // The sport emoji is replaced by the DS sport glyph.
-      leading: DabblerSportIcon.fromKey(key),
-      title: sport.nameEn,
-      trailing: DabblerIcon(
-        isSelected ? 'tick-circle' : 'record',
-        weight: isSelected ? DabblerIconWeight.bold : DabblerIconWeight.linear,
-        color: isSelected ? colors.brandPrimary : colors.textTertiary,
+  Widget _section(String title, List<Sport> sports, bool mine) {
+    final selection = mine ? _mine : _following;
+    return Column(
+      key: ValueKey<String>(
+        mine ? 'manage-sports-mine' : 'manage-sports-following',
       ),
-      enabled: !_isSaving,
-      onTap: () => _toggle(sport),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DabblerText(title, style: DabblerType.headline),
+        const DabblerGap.v(DabblerSpacing.space3),
+        Wrap(
+          spacing: DabblerSpacing.space2,
+          runSpacing: DabblerSpacing.space2,
+          children: [
+            for (final sport in sports)
+              DabblerChip(
+                label: sport.localizedName(context),
+                selected: selection.isTicked(sport.id),
+                // The primary sport is marked in My sports.
+                leadingIcon: mine && sport.id == _primarySport
+                    ? const DabblerIcon('star', weight: DabblerIconWeight.bold)
+                    : null,
+                onTap: () => _toggle(sport, mine: mine),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
+
+/// The message for a blocked or failed [outcome], or null when it landed.
+String? manageSportsOutcomeMessage(SportOutcome outcome, AppLocalizations l) =>
+    switch (outcome) {
+      SportOutcome.done || SportOutcome.unchanged => null,
+      SportOutcome.blockedPrimary => l.manage_sports_remove_primary,
+      SportOutcome.blockedLast => l.manage_sports_last_sport,
+      SportOutcome.blockedInMySports => l.manage_sports_unfollow_in_my_sports,
+      SportOutcome.invalid => null,
+    };

@@ -7,14 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:dabbler/core/maps/dabbler_map.dart';
 import 'package:dabbler/data/models/games/venue.dart' as games_venue;
+import 'package:latlong2/latlong.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_profile_providers.dart'
     show currentUserIdProvider;
 import 'package:dabbler/features/games/providers/games_providers.dart'
     as games_providers;
 import 'package:dabbler/core/utils/sport_background_assets.dart';
+import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/providers.dart';
 import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart';
+import 'package:dabbler/features/venues/presentation/widgets/venue_hours_tile.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -29,21 +33,26 @@ import 'package:dabbler/utils/helpers/share_links.dart';
 /// and are not built. Same providers, favourite toggle and directions / call /
 /// website actions as before.
 
-const _sportLabels = <String, String>{
-  'football': 'Football',
-  'soccer': 'Football',
-  'basketball': 'Basketball',
-  'tennis': 'Tennis',
-  'padel': 'Padel',
-  'cricket': 'Cricket',
-  'swimming': 'Swimming',
-  'running': 'Running',
-  'gym': 'Gym',
-  'yoga': 'Yoga',
-};
+String _labelFor(AppLocalizations l10n, String sport) =>
+    switch (sport.trim().toLowerCase()) {
+      'football' || 'soccer' => l10n.venue_sport_football,
+      'basketball' => l10n.venue_sport_basketball,
+      'tennis' => l10n.venue_sport_tennis,
+      'padel' => l10n.venue_sport_padel,
+      'cricket' => l10n.venue_sport_cricket,
+      'swimming' => l10n.venue_sport_swimming,
+      'running' => l10n.venue_sport_running,
+      'gym' => l10n.venue_sport_gym,
+      'yoga' => l10n.venue_sport_yoga,
+      _ => l10n.venue_sport_other,
+    };
 
-String _labelFor(String sport) =>
-    _sportLabels[sport.trim().toLowerCase()] ?? 'Sport';
+/// KAN-1075 D6: the lowest listed space price for [sport] at [venue].
+double? _spacePrice(games_venue.Venue venue, String sport) {
+  final key = _sportKey(sport);
+  return venue.sportPrices[key] ??
+      (key == 'gym' ? venue.sportPrices['gym_training'] : null);
+}
 
 String _sportKey(String sport) {
   final key = sport.trim().toLowerCase();
@@ -119,10 +128,23 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
   );
 
   Widget _content(games_venue.Venue venue, bool isFavorited) {
+    final l10n = AppLocalizations.of(context);
+    final ratingDisplay = VenueRatingDisplay.resolve(
+      dabblerAverage: venue.rating,
+      dabblerCount: venue.totalRatings,
+      googleRating: venue.googleRating,
+    );
     final sports = venue.supportedSports;
-    final isOpen = venue.isOpenAt(DateTime.now());
-    final hasHours =
-        venue.openingTime.isNotEmpty && venue.closingTime.isNotEmpty;
+    // KAN-1075 D11: the Arabic name in Arabic, as the listing card shows it.
+    final venueName = venue.localizedName(
+      Localizations.localeOf(context).languageCode,
+    );
+    // KAN-1075 D6: the lowest listed space price ("starting from"), the same
+    // venue_spaces data the listing card reads; null when none is listed.
+    final double? fromPrice = venue.pricePerHour > 0
+        ? venue.pricePerHour
+        : null;
+    final hasHours = venueHasHours(venue);
     final address = [
       venue.addressLine1,
       venue.city,
@@ -139,8 +161,9 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           if (venue.phone?.isNotEmpty ?? false)
             (
               icon: 'call',
-              label: 'Phone',
-              value: venue.phone!,
+              label: l10n.venue_phone,
+              // KAN-1075 D11: an LTR isolate keeps "+971 50 …" in order in RTL.
+              value: '\u2066${venue.phone!}\u2069',
               onTap: () => _callVenue(venue.phone!),
             ),
           if (venue.email?.isNotEmpty ?? false)
@@ -153,7 +176,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           if (venue.website?.isNotEmpty ?? false)
             (
               icon: 'global',
-              label: 'Website',
+              label: l10n.venue_website,
               value: venue.website!,
               onTap: () => _openWebsite(venue.website!),
             ),
@@ -167,7 +190,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           else
             for (final s in sports)
               DabblerGallerySlide(
-                label: _labelFor(s),
+                label: _labelFor(l10n, s),
                 child: DabblerSportIcon.fromKey(
                   _sportKey(s),
                   size: DabblerSizing.illustrationMd,
@@ -184,7 +207,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                 : DabblerIconWeight.linear,
             color: isFavorited ? DabblerColors.of(context).error.base : null,
             selected: isFavorited,
-            semanticLabel: isFavorited ? 'Unsave venue' : 'Save venue',
+            semanticLabel: isFavorited ? l10n.venue_unsave : l10n.venue_save,
             onPressed: _favoriteBusy
                 ? null
                 : () => _toggleFavorite(isFavorited),
@@ -192,22 +215,24 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           DabblerOnColorIconButton(
             onSurface: true,
             icon: 'share',
-            semanticLabel: 'Share venue',
+            semanticLabel: l10n.venue_share,
             onPressed: _shareVenue,
           ),
         ],
       ),
       bottomBar: DabblerActionBar(
-        price: venue.pricePerHour == 0
-            ? 'Free'
-            : '${venue.currency} ${venue.pricePerHour.toStringAsFixed(0)}',
-        caption: venue.pricePerHour == 0 ? null : 'per hour',
+        price: fromPrice == null
+            ? '—'
+            : '${venue.currency} ${fromPrice.toStringAsFixed(0)}',
+        caption: fromPrice == null
+            ? null
+            : '${l10n.listing_starting_from} · ${l10n.venue_per_hour}',
       ),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DabblerText(venue.name, style: DabblerType.title1),
+            DabblerText(venueName, style: DabblerType.title1),
             if (address.isNotEmpty) ...[
               const DabblerGap.v(DabblerSpacing.space3),
               DabblerText(
@@ -225,40 +250,34 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
               size: DabblerStatTileSize.detail,
               tone: DabblerStatTileTone.amber,
               icon: const DabblerIcon('star', size: DabblerSizing.iconSm),
-              value: venue.totalRatings == 0
-                  ? '—'
-                  : venue.rating.toStringAsFixed(1),
-              label: venue.totalRatings == 0
-                  ? 'No ratings yet'
-                  : '${venue.totalRatings} ratings',
+              // KAN-1067: Dabbler's rating, else Google's, else none.
+              value: ratingDisplay.starsLabel ?? '—',
+              label: switch (ratingDisplay) {
+                VenueRatingDabbler(:final count) => l10n.venue_rating_count(
+                  count,
+                ),
+                VenueRatingGoogle() => l10n.venue_rating_google,
+                VenueRatingNone() => l10n.venue_rating_none,
+              },
             ),
             DabblerStatTile(
               size: DabblerStatTileSize.detail,
               tone: DabblerStatTileTone.brand,
               icon: const DabblerIcon('building', size: DabblerSizing.iconSm),
-              value: sports.isNotEmpty ? '${sports.length} spaces' : '—',
-              label: 'Bookable areas',
+              value: sports.isNotEmpty
+                  ? l10n.venue_spaces_count(sports.length)
+                  : '—',
+              label: l10n.venue_bookable_areas,
               fitValue: true,
             ),
-            if (hasHours)
-              DabblerStatTile(
-                size: DabblerStatTileSize.detail,
-                tone: isOpen
-                    ? DabblerStatTileTone.success
-                    : DabblerStatTileTone.danger,
-                icon: const DabblerIcon('clock', size: DabblerSizing.iconSm),
-                value: isOpen ? 'Open until ${venue.closingTime}' : 'Closed',
-                label: 'Daily ${venue.openingTime} – ${venue.closingTime}',
-                span: 6,
-                fitValue: true,
-              ),
+            if (hasHours) venueHoursTile(context, venue),
           ],
         ),
         if (sports.isNotEmpty)
           DabblerSection(
             style: DabblerSectionStyle.label,
-            title: 'Spaces',
-            subtitle: '${sports.length} bookable areas',
+            title: l10n.venue_spaces_title,
+            subtitle: l10n.venue_spaces_subtitle(sports.length),
             children: [
               SizedBox(
                 height: DabblerSizing.heroCoverHeight - DabblerSpacing.space11,
@@ -274,18 +293,24 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         DabblerText(
-                          _labelFor(sports[i]),
+                          _labelFor(l10n, sports[i]),
                           style: DabblerType.smallTight,
                           weight: DabblerTextWeight.semibold,
                         ),
                         const DabblerGap.v(DabblerSpacing.space2),
-                        DabblerText(
-                          venue.pricePerHour == 0
-                              ? 'Free'
-                              : '${venue.currency} ${venue.pricePerHour.toStringAsFixed(0)} / hour',
-                          style: DabblerType.smallTight,
-                          weight: DabblerTextWeight.bold,
-                        ),
+                        // KAN-1075 D6: this sport's own lowest space price;
+                        // nothing when no price is listed (unknown, not free).
+                        if (_spacePrice(venue, sports[i]) case final price?)
+                          DabblerText(
+                            price == 0
+                                ? l10n.venue_free
+                                : l10n.venue_price_per_hour_value(
+                                    venue.currency,
+                                    price.toStringAsFixed(0),
+                                  ),
+                            style: DabblerType.smallTight,
+                            weight: DabblerTextWeight.bold,
+                          ),
                       ],
                     ),
                   ),
@@ -296,20 +321,47 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         if (venue.amenities.isNotEmpty)
           DabblerSection(
             style: DabblerSectionStyle.label,
-            title: 'Facilities',
+            title: l10n.venue_facilities,
             children: [VenueAmenityChips(amenities: venue.amenities)],
           ),
         DabblerSection(
           style: DabblerSectionStyle.label,
-          title: 'Where',
+          title: l10n.venue_where,
           children: [
             DabblerCard(
               padding: EdgeInsets.zero,
-              media: DabblerImage(
-                height: DabblerSizing.illustrationMd + DabblerSpacing.space11,
-                radius: BorderRadius.zero,
-                semanticLabel: 'Map of the venue',
-              ),
+              // KAN-1075 D11: the map was an empty image with no source.
+              // It is now the OSM map (tiles allowed by the CSP), pinned on
+              // the venue; a venue with no coordinates keeps the placeholder.
+              media: (venue.latitude == 0 && venue.longitude == 0)
+                  ? DabblerImage(
+                      height:
+                          DabblerSizing.illustrationMd + DabblerSpacing.space11,
+                      radius: BorderRadius.zero,
+                      semanticLabel: l10n.venue_map_semantic,
+                    )
+                  : Semantics(
+                      label: l10n.venue_map_semantic,
+                      child: SizedBox(
+                        height:
+                            DabblerSizing.illustrationMd +
+                            DabblerSpacing.space11,
+                        child: DabblerMap(
+                          showUserLocation: false,
+                          initialCenter: LatLng(
+                            venue.latitude,
+                            venue.longitude,
+                          ),
+                          initialZoom: 15,
+                          markers: [
+                            DabblerMapMarker(
+                              id: venue.id,
+                              point: LatLng(venue.latitude, venue.longitude),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
               child: Padding(
                 padding: const EdgeInsets.all(DabblerSpacing.space6),
                 child: Row(
@@ -319,13 +371,13 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           DabblerText(
-                            venue.name,
+                            venueName,
                             style: DabblerType.smallTight,
                             weight: DabblerTextWeight.semibold,
                           ),
                           DabblerText(
                             fullAddress.isEmpty
-                                ? 'Address unavailable'
+                                ? l10n.venue_address_unavailable
                                 : fullAddress,
                             style: DabblerType.footnote,
                             tone: DabblerTextTone.secondary,
@@ -334,7 +386,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                       ),
                     ),
                     DabblerTextLink(
-                      label: 'Open map',
+                      label: l10n.venue_open_map,
                       onPressed: _getDirections,
                     ),
                   ],
@@ -397,14 +449,15 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
   }
 
   Widget _error() {
+    final l10n = AppLocalizations.of(context);
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: DabblerEmptyState.error(
-        title: 'Failed to load venue',
-        text: 'Please check your connection and try again.',
-        retryLabel: 'Retry',
+        title: l10n.venue_load_failed,
+        text: l10n.venue_load_failed_text,
+        retryLabel: l10n.venue_retry,
         onRetry: () => ref.refresh(venueDetailProvider(widget.venueId)),
       ),
     );
@@ -414,7 +467,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     if (_favoriteBusy) return;
     final userId = ref.read(currentUserIdProvider);
     if (userId == null || userId.isEmpty) {
-      _snack('Sign in to save venues');
+      _snack(AppLocalizations.of(context).venue_sign_in_to_save);
       return;
     }
     setState(() {
@@ -488,14 +541,14 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     try {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (_) {
-      if (mounted) _snack('Could not open link');
+      if (mounted) _snack(AppLocalizations.of(context).venue_link_failed);
     }
   }
 
   Future<void> _launchPhoneDialer(String phone) async {
     final normalized = _normalizePhone(phone);
     if (normalized.isEmpty) {
-      _snack('Phone number not available');
+      _snack(AppLocalizations.of(context).venue_phone_unavailable);
       return;
     }
     try {
@@ -503,9 +556,11 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         Uri(scheme: 'tel', path: normalized),
         mode: LaunchMode.externalApplication,
       );
-      if (!launched && mounted) _snack('Calling not supported on this device');
+      if (!launched && mounted) {
+        _snack(AppLocalizations.of(context).venue_call_unsupported);
+      }
     } catch (_) {
-      if (mounted) _snack('Could not open phone dialer');
+      if (mounted) _snack(AppLocalizations.of(context).venue_dialer_failed);
     }
   }
 

@@ -115,7 +115,8 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
           .select(
             'sport, skill_level, matches_played, primary_position, rating_total, rating_count, profile_id',
           )
-          .eq('profile_id', resolvedProfileId);
+          .eq('profile_id', resolvedProfileId)
+          .isFilter('hidden_at', null);
 
       final profiles = rows
           .map(
@@ -563,6 +564,10 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
 
   /// Convert error to user-friendly message
   String _getErrorMessage(dynamic error) {
+    // Never surface raw database errors (PostgrestException) to the user.
+    if (error is PostgrestException) {
+      return 'Something went wrong. Please try again.';
+    }
     if (error is Exception) {
       return error.toString().replaceAll('Exception: ', '');
     }

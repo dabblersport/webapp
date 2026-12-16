@@ -1,22 +1,30 @@
+import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
+import 'package:dabbler/features/attendance/presentation/check_in_bar.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
+import 'package:dabbler/features/attendance/presentation/attendance_list_entry.dart';
+import 'package:dabbler/features/post_activity/presentation/post_activity_entry.dart';
 import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dabbler/features/games/presentation/controllers/game_view_controller.dart';
 import 'package:dabbler/features/games/presentation/controllers/join_action_toast.dart';
-import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_content.dart';
+import 'package:dabbler/features/games/data/repositories/game_host_repository.dart';
+import 'package:dabbler/features/games/presentation/screens/join_game/game_host_actions.dart';
+import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_labels.dart';
+import 'package:dabbler/features/games/presentation/screens/join_game/game_join_labels.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_series_widgets.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_entry.dart';
+import 'package:dabbler/features/sports/presentation/join_gate.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 
@@ -32,12 +40,16 @@ class GameDetailScreen extends ConsumerStatefulWidget {
     super.key,
     required this.gameId,
     this.focusRequests = false,
+    this.linkToken,
   });
   final String gameId;
 
   /// When true (join-request notification deep link), auto-scrolls to the
   /// squad section once the game has loaded.
   final bool focusRequests;
+
+  /// KAN-939: the share URL's join token (`?lt=`), for the read and the join.
+  final String? linkToken;
 
   @override
   ConsumerState<GameDetailScreen> createState() => _GameDetailScreenState();
@@ -59,7 +71,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     // notification tap). Reload so this entry never shows stale data.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(gameViewControllerProvider(widget.gameId).notifier).refresh();
+        final ctrl = ref.read(
+          gameViewControllerProvider(widget.gameId).notifier,
+        );
+        if (widget.linkToken != null) ctrl.linkToken = widget.linkToken;
+        ctrl.refresh();
       }
     });
   }
@@ -88,7 +104,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     );
   }
 
-  void _shareGame(GameView game) {
+  Future<void> _shareGame(GameView game) async {
     final when = DateFormat('EEE, MMM d · h:mm a').format(game.startAt);
     final where = [
       game.venueName,
@@ -102,22 +118,27 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     // share_plus: uri and text are mutually exclusive — sharing the uri makes
     // the game link a first-class URL attachment (rich preview in messengers)
     // instead of plain text. The headline rides along as title/subject.
-    SharePlus.instance.share(
-      ShareParams(
-        uri: Uri.parse(
-          RoutePaths.gameLink(
-            game.id,
-            sharerProfileId: ref.read(myProfileIdProvider).valueOrNull,
-          ),
-        ),
-        title: headline,
-        subject: headline,
+    final failed = AppLocalizations.of(context).game_share_link_failed;
+    final ctrl = ref.read(gameViewControllerProvider(widget.gameId).notifier);
+    final link = await buildGameShareLink(
+      game: game,
+      isHost: ctrl.isHost,
+      repo: ref.read(gameHostRepositoryProvider),
+      arrivedToken: widget.linkToken,
+      sharerProfileId: ref.read(myProfileIdProvider).valueOrNull,
+    );
+    if (!mounted) return;
+    link.fold(
+      (_) => _toast(failed, isError: true),
+      (url) => SharePlus.instance.share(
+        ShareParams(uri: Uri.parse(url), title: headline, subject: headline),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final state = ref.watch(gameViewControllerProvider(widget.gameId));
     final ctrl = ref.read(gameViewControllerProvider(widget.gameId).notifier);
 
@@ -131,7 +152,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     });
 
     if (state.isLoading && !state.hasGame) return _loading();
-    if (!state.hasGame) return _error(state.error ?? 'Game not found');
+    if (!state.hasGame) return _error(state.error ?? l.gd_not_found);
 
     final game = state.game!;
 
@@ -163,7 +184,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         (defaultTargetPlatform == TargetPlatform.iOS ||
             defaultTargetPlatform == TargetPlatform.android);
 
-    final where = gameWhereSection(game);
+    final where = gameWhereSection(context, game);
     return DabblerDetailPage(
       controller: _scroll,
       banner: showBanner ? _openInAppBanner(game.id) : null,
@@ -173,7 +194,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             icon: 'arrow-circle-left',
             mirrorInRtl: true,
             semanticLabel: AppLocalizations.of(context).auth_back,
-            onPressed: () => context.pop(),
+            onPressed: () => backOrTab(context),
           ),
           actions: [
             DabblerOnColorIconButton(
@@ -183,10 +204,10 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             ),
           ],
           chips: [
-            game.statusLabel,
-            if (game.sportNameEn != null) game.sportNameEn!,
-            if (game.variantNameEn != null) game.variantNameEn!,
-            ?_skillChip(game),
+            gameStatusLabel(l, game),
+            ?gameSportName(context, ref, game),
+            ?gameVariantName(context, game),
+            ?gameSkillChip(l, game),
           ],
           title: game.title,
           place: [
@@ -197,7 +218,15 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       ),
       bottomBar: _actionBar(state, ctrl),
       children: [
-        gameHeadcount(state),
+        gameHeadcount(context, state),
+        ?gameCheckInEntry(game, show: ctrl.isOnRoster && !ctrl.isHost),
+        AttendanceListEntry(eventId: game.id, show: ctrl.isHost),
+        gameLifecycleCard(game),
+        PostActivityEntry(
+          eventId: game.id,
+          title: game.title,
+          endAt: game.endAt,
+        ),
         // KAN-516: the one flag-gated game-chat entry; absent while any
         // messaging flag is false.
         GameChatEntry(
@@ -217,6 +246,14 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             fullWidth: true,
             onPressed: () => _openCancelSeries(game, ctrl),
           ),
+        ?gameCancelEntry(
+          context,
+          game: game,
+          isHost: ctrl.isHost,
+          repo: ref.read(gameHostRepositoryProvider),
+          onDone: ctrl.refresh,
+          toast: (m, err) => _toast(m, isError: err),
+        ),
         ...gameSquadSections(
           context,
           state: state,
@@ -227,14 +264,6 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         ?where,
       ],
     );
-  }
-
-  /// The skill tier as the header's last chip (`Details.dc.html:68`).
-  String? _skillChip(GameView game) {
-    final tier = gamesSkillTierFor(game.minSkill, game.maxSkill);
-    return tier == null
-        ? null
-        : gamesSkillTierLabel(AppLocalizations.of(context), tier);
   }
 
   // ── Loading / error ──────────────────────────────────────────────────────
@@ -275,12 +304,12 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
 
   Widget _error(String message) {
     return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(onBack: () => context.pop()),
+      topBar: DabblerNavigationTopBar.titled(onBack: () => backOrTab(context)),
       body: DabblerEmptyState.error(
         icon: 'warning-2',
         title: message,
-        retryLabel: 'Go back',
-        onRetry: () => context.pop(),
+        retryLabel: AppLocalizations.of(context).gd_go_back,
+        onRetry: () => backOrTab(context),
       ),
     );
   }
@@ -293,15 +322,18 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   /// carries one action.)
   Widget _openInAppBanner(String gameId) {
     return DabblerBanner(
-      title: 'Dabbler is better in the app',
+      title: AppLocalizations.of(context).gd_app_banner,
       icon: const DabblerIcon('flash'),
       onDismiss: () => setState(() => _bannerDismissed = true),
       action: DabblerBannerAction(
-        label: 'Open app',
+        label: AppLocalizations.of(context).gd_open_app,
         // Custom scheme: opens the installed app straight on this game; the
         // browser shows its own "open in Dabbler?" prompt. No-op if missing.
         onPressed: () => launchUrl(
-          Uri.parse('${RoutePaths.deepLinkPrefix}/game/$gameId'),
+          Uri.parse(
+            '${RoutePaths.deepLinkPrefix}/game/$gameId'
+            '${widget.linkToken == null ? '' : '?lt=${widget.linkToken}'}',
+          ),
           mode: LaunchMode.externalApplication,
         ),
       ),
@@ -315,6 +347,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     final isHost = ctrl.isHost;
     final isCancelled = game.isCancelled;
     final isEnded = game.endAt.isBefore(DateTime.now());
+    final l = AppLocalizations.of(context);
 
     final DabblerButton cta;
     if (isHost && !isCancelled && !isEnded) {
@@ -328,7 +361,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       );
     } else if (isCancelled || isEnded) {
       cta = DabblerButton(
-        label: isCancelled ? 'Cancelled' : 'Ended',
+        label: isCancelled ? l.gd_status_cancelled : l.gd_status_ended,
         icon: 'slash',
         tone: DabblerButtonTone.neutral,
         size: DabblerButtonSize.full,
@@ -336,8 +369,22 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         disabled: true,
       );
     } else if (ctrl.isOnRoster) {
+      final ci = checkInBarActions(
+        context,
+        ref,
+        eventId: game.id,
+        leaveLabel: state.isActing ? l.game_leaving : l.game_leave,
+        onLeave: state.isActing ? null : _confirmLeave,
+      );
+      if (ci != null) {
+        return DabblerActionBar(
+          price: gameEntryText(l, game),
+          secondary: ci.secondary,
+          primary: ci.primary,
+        );
+      }
       cta = DabblerButton(
-        label: state.isActing ? 'Leaving…' : 'Leave game',
+        label: state.isActing ? l.game_leaving : l.game_leave,
         icon: 'logout',
         tone: DabblerButtonTone.outlined,
         size: DabblerButtonSize.full,
@@ -356,7 +403,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       );
     } else if (state.hasPendingRequest) {
       cta = DabblerButton(
-        label: state.isActing ? 'Cancelling…' : 'Cancel request',
+        label: state.isActing ? l.gd_cancelling : l.gd_cancel_request,
         icon: 'close-square',
         tone: DabblerButtonTone.destructive,
         size: DabblerButtonSize.full,
@@ -367,35 +414,30 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     } else {
       cta = DabblerButton(
         label: state.isActing
-            ? _joiningLabel(game.joinPolicy)
-            : _joinLabel(game),
-        icon: state.isActing ? null : _joinIcon(game.joinPolicy),
+            ? gameJoiningText(l, game.joinPolicy)
+            : gameJoinText(l, game),
+        icon: state.isActing ? null : gameJoinIcon(game.joinPolicy),
         size: DabblerButtonSize.full,
         fullWidth: true,
         loading: state.isActing,
-        onPressed: ctrl.joinGame,
+        onPressed: () => _join(ctrl),
       );
     }
-    return DabblerActionBar(price: gameEntryLabel(game), primary: cta);
+    return DabblerActionBar(price: gameEntryText(l, game), primary: cta);
   }
 
-  String _joinLabel(GameView game) {
-    if (game.isFull && game.allowsWaitlist) return 'Join waitlist';
-    switch (game.joinPolicy) {
-      case 'request':
-        return 'Request to join';
-      case 'invite':
-        return 'Join (invited)';
-      default:
-        return 'Join game';
-    }
+  /// KAN-1060: a join first makes sure the sport is in My sports.
+  Future<void> _join(GameViewController ctrl) async {
+    final game = ref.read(gameViewControllerProvider(widget.gameId)).game;
+    final bool go = await confirmSportForJoin(
+      context: context,
+      ref: ref,
+      sportId: game?.sportId,
+      sportKey: game?.sportKey,
+      sportName: game?.sportNameEn,
+    );
+    if (go && mounted) await ctrl.joinGame();
   }
-
-  String _joiningLabel(String policy) =>
-      policy == 'request' ? 'Requesting…' : 'Joining…';
-
-  String _joinIcon(String policy) =>
-      policy == 'request' ? 'send' : 'tick-circle';
 
   Future<void> _openEditGame(String gameId, GameViewController ctrl) async {
     final game = ref.read(gameViewControllerProvider(widget.gameId)).game;
@@ -424,24 +466,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   }
 
   Future<void> _confirmLeave() async {
-    final confirmed = await showDabblerDialog<bool>(
-      context: context,
-      builder: (ctx) => DabblerDialog(
-        title: 'Leave game?',
-        description: 'You will lose your spot and may not be able to rejoin.',
-        destructive: true,
-        onClose: () => Navigator.pop(ctx, false),
-        secondaryAction: DabblerDialogAction(
-          label: AppLocalizations.of(context).composer_cancel,
-          onPressed: () => Navigator.pop(ctx, false),
-        ),
-        primaryAction: DabblerDialogAction(
-          label: 'Leave',
-          onPressed: () => Navigator.pop(ctx, true),
-        ),
-      ),
-    );
-    if (confirmed == true && mounted) {
+    if (await confirmLeaveGame(context) && mounted) {
       ref.read(gameViewControllerProvider(widget.gameId).notifier).leaveGame();
     }
   }
@@ -450,25 +475,19 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     GameViewController ctrl,
     GameRosterEntry player,
   ) async {
-    final confirmed = await showDabblerDialog<bool>(
+    final choice = await showRemoveWithBanSheet(
       context: context,
-      builder: (ctx) => DabblerDialog(
-        title: 'Remove ${player.displayName}?',
-        description:
-            'They will lose their spot and be notified. If the game has a '
-            'waitlist, the first player in line takes their place.',
-        destructive: true,
-        onClose: () => Navigator.pop(ctx, false),
-        secondaryAction: DabblerDialogAction(
-          label: AppLocalizations.of(context).composer_cancel,
-          onPressed: () => Navigator.pop(ctx, false),
-        ),
-        primaryAction: DabblerDialogAction(
-          label: AppLocalizations.of(context).sports_prefs_remove,
-          onPressed: () => Navigator.pop(ctx, true),
-        ),
-      ),
+      name: player.displayName,
+      description: AppLocalizations.of(context).ban_remove_game_body,
+      isSeries:
+          ref.read(gameViewControllerProvider(widget.gameId)).game?.seriesId !=
+          null,
     );
-    if (confirmed == true) await ctrl.removePlayer(player.profileId);
+    if (choice == null) return;
+    await ctrl.removePlayer(
+      player.profileId,
+      banScope: choice.scope,
+      reason: choice.reason,
+    );
   }
 }

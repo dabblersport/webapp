@@ -21,10 +21,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../location/manual_location_surfaces_support.dart';
+import '../attendance/attendance_fakes.dart';
 
 /// A recording fake of the meetup repository.
 class FakeMeetupRepository implements MeetupRepository {
   List<MeetupListItem> list = <MeetupListItem>[];
+
+  /// The `limit` of every list fetch, in order (KAN-932 paging).
+  final List<int> listLimits = <int>[];
   Object? listError;
   Completer<void>? listGate;
   MeetupCard card = const MeetupCard(id: 'm1');
@@ -50,6 +54,7 @@ class FakeMeetupRepository implements MeetupRepository {
   final List<(String, String, String)> decideCalls =
       <(String, String, String)>[];
   final List<(String, String)> removeCalls = <(String, String)>[];
+  final List<String> removeScopes = <String>[];
   final List<String> cancelCalls = <String>[];
   Failure? manageFailure;
   final List<(String, RsvpAction)> rsvpCalls = <(String, RsvpAction)>[];
@@ -60,6 +65,7 @@ class FakeMeetupRepository implements MeetupRepository {
     int limit = 20,
     int offset = 0,
   }) async {
+    listLimits.add(limit);
     await listGate?.future;
     if (listError != null) return Err(Failure(message: '$listError'));
     return Ok(list);
@@ -152,9 +158,12 @@ class FakeMeetupRepository implements MeetupRepository {
   @override
   Future<Result<RsvpStatus, Failure>> removeAttendee(
     String meetupId,
-    String userId,
-  ) async {
+    String userId, {
+    String banScope = 'none',
+    String? reason,
+  }) async {
     removeCalls.add((meetupId, userId));
+    removeScopes.add(banScope);
     if (manageFailure != null) return Err(manageFailure!);
     return const Ok(RsvpStatus.cancelled);
   }
@@ -240,14 +249,16 @@ Future<void> pumpMeetups(
   bool denied = false,
   FollowLog? follow,
   List<Override> overrides = const <Override>[],
+  Size size = const Size(393, 852),
 }) async {
   final log = follow ?? FollowLog();
-  tester.view.physicalSize = const Size(393, 852);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        noCheckInOverride,
         fakeCatalogOverride,
         fakeCountryOverride,
         meetupRepositoryProvider.overrideWithValue(repo),

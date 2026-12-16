@@ -11,11 +11,13 @@ import 'package:dabbler/core/cache/offline_cache.dart';
 import 'package:dabbler/core/errors/request_timeout.dart';
 import 'package:dabbler/data/models/feed/feed_item.dart';
 import 'package:dabbler/data/models/social/post.dart';
-import 'package:dabbler/data/repositories/following_sport_filter.dart';
 import 'package:dabbler/data/repositories/post_repository.dart';
-import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
-    show activePersonaProvider;
+import 'package:dabbler/features/home/presentation/providers/home_feed_scopes.dart'
+    show forYouSportIdsProvider;
+import 'home_feed_cursor.dart';
 import 'post_providers.dart';
+
+export 'home_feed_cursor.dart';
 
 // =============================================================================
 // FEED STATE
@@ -87,8 +89,8 @@ final class FeedData extends FeedState {
   @override
   final bool hasNewPosts;
 
-  /// Cursor for next page — `created_at` of last fetched row from the RPC.
-  final DateTime? cursor;
+  /// Cursor for next page — the last fetched row's keyset (KAN-966).
+  final HomeFeedCursor? cursor;
 
   @override
   final bool loadMoreFailed;
@@ -107,7 +109,7 @@ final class FeedData extends FeedState {
       loadingMore: loadingMore ?? this.loadingMore,
       hasNewPosts: hasNewPosts ?? this.hasNewPosts,
       loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
-      cursor: cursor == _sentinel ? this.cursor : cursor as DateTime?,
+      cursor: cursor == _sentinel ? this.cursor : cursor as HomeFeedCursor?,
     );
   }
 
@@ -118,6 +120,8 @@ final class FeedData extends FeedState {
 // FEED NOTIFIER
 // =============================================================================
 
+typedef _Page = ({List<FeedItem> items, HomeFeedCursor? cursor, int rawCount});
+
 /// Manages the home feed using the `get_home_feed` RPC with cursor pagination.
 ///
 /// On instantiation it:
@@ -126,14 +130,18 @@ final class FeedData extends FeedState {
 class FeedNotifier extends StateNotifier<FeedState> {
   /// [cache] / [accountId] (KAN-605): the first page is shown from the
   /// on-device cache at once, then [load] refreshes it in the background.
+  /// [sportIds] (KAN-962): the For you "My sports" filter, read on every
+  /// page; null is "All sports", empty is "follows none" (no call, no rows).
+  /// Only the unfiltered feed is cached.
   FeedNotifier(
     this._repo,
     this._db, {
-    this.activePersonaType,
     OfflineCache? cache,
     String? accountId,
+    List<String>? Function()? sportIds,
   }) : _cache = cache,
        _accountId = accountId,
+       _sportIds = sportIds ?? (() => null),
        super(const FeedLoading()) {
     _subscribeRealtime();
     _hydrate();
@@ -142,33 +150,41 @@ class FeedNotifier extends StateNotifier<FeedState> {
 
   final OfflineCache? _cache;
   final String? _accountId;
+  final List<String>? Function() _sportIds;
   static const String _cacheKey = 'feed.foryou';
 
-  bool get _cacheOn => _cache != null && _accountId != null;
+  bool get _cacheOn =>
+      _cache != null && _accountId != null && _sportIds() == null;
 
   Future<void> _hydrate() async {
     if (!_cacheOn) return;
     final hit = await _cache!.read(_accountId!, _cacheKey);
-    if (hit == null || !mounted || state is FeedData) return;
+    // KAN-962: My sports picked meanwhile makes the unfiltered cache stale.
+    if (hit == null || !mounted || state is FeedData || _sportIds() != null) {
+      return;
+    }
     try {
       final map = hit.payload as Map;
-      final items = <FeedItem>[
+      final items = <FeedItem?>[
         for (final e in (map['items'] as List))
           switch ((e as Map)['k']) {
             'n' => FeedNewsItem.fromJson(
+              Map<String, dynamic>.from(e['v'] as Map),
+            ),
+            // KAN-966: an Active card; a shape that no longer parses drops.
+            'a' => FeedActiveItem.fromHomeFeedRow(
               Map<String, dynamic>.from(e['v'] as Map),
             ),
             _ => FeedPostItem(
               Post.fromJson(Map<String, dynamic>.from(e['v'] as Map)),
             ),
           },
-      ];
+      ].nonNulls.toList();
       if (items.isEmpty) return;
-      final cursorRaw = map['cursor'] as String?;
       state = FeedData(
         items: items,
         hasMore: map['hasMore'] as bool? ?? true,
-        cursor: cursorRaw == null ? null : DateTime.tryParse(cursorRaw),
+        cursor: HomeFeedCursor.fromCache(map['cursor']),
       );
     } catch (_) {
       // A cached shape that no longer parses is the same as no cache.
@@ -183,21 +199,23 @@ class FeedNotifier extends StateNotifier<FeedState> {
           if (i is FeedPostItem)
             {'k': 'p', 'v': i.post.toJson()}
           else if (i is FeedNewsItem)
-            {'k': 'n', 'v': i.toCacheJson()},
+            {'k': 'n', 'v': i.toCacheJson()}
+          else if (i is FeedActiveItem)
+            {'k': 'a', 'v': i.toCacheJson()},
       ],
       'hasMore': data.hasMore,
-      'cursor': data.cursor?.toUtc().toIso8601String(),
+      'cursor': data.cursor?.toJson(),
     }, requestStartedAt: started);
   }
 
   final PostRepository _repo;
   final SupabaseClient _db;
-
-  /// KAN-593: active persona whose Following filters 'For you'.
-  final String? activePersonaType;
   RealtimeChannel? _channel;
 
   static const int _pageSize = 20;
+  // KAN-955: first page fills to about a screenful, at most 4 extra pages.
+  static const int _firstPageFill = 10;
+  static const int _firstPageWalkCap = 4;
   bool _channelReady = false;
 
   /// Bumped by every [load]; a next page that lands after a reload started
@@ -281,19 +299,18 @@ class FeedNotifier extends StateNotifier<FeedState> {
     final result = await _repo.getPostsByIds([postId]);
     if (!mounted) return;
 
-    // KAN-593: a realtime insert into 'For you' obeys the Following filter.
-    final followed = await loadViewerFollowedSportIds(
-      _db,
-      personaType: activePersonaType,
-    );
-    if (!mounted) return;
-    result.fold((_) => null, (fetched) {
-      final posts = filterByFollowedSports(
-        fetched,
-        followed,
-        (Post p) => p.sportId,
-      );
+    // KAN-955: 'For you' shows every recent post; no followed-sports filter.
+    // KAN-962: with My sports, only new posts in those sports arrive (a
+    // repost by its original's sport, as get_home_feed's p_sport_ids).
+    result.fold((_) => null, (posts) {
       if (posts.isEmpty) return;
+      final sports = _sportIds();
+      final p = posts.first;
+      if (sports != null &&
+          !sports.contains(p.sportId) &&
+          !sports.contains(p.originalPost?.sportId)) {
+        return;
+      }
       final data = state;
       if (data is! FeedData) return;
       state = data.copyWith(
@@ -357,10 +374,12 @@ class FeedNotifier extends StateNotifier<FeedState> {
     try {
       final page = await _fetchPage(cursor: null).timeout(kRequestTimeout);
       if (!mounted || generation != _generation) return false;
+      final first = await _fillFirstPage(page, generation);
+      if (!mounted || generation != _generation) return false;
       final data = FeedData(
-        items: page.items,
-        hasMore: page.rawCount >= _pageSize,
-        cursor: page.cursor,
+        items: first.items,
+        hasMore: first.hasMore,
+        cursor: first.cursor,
         hasNewPosts: false,
       );
       state = data;
@@ -377,6 +396,14 @@ class FeedNotifier extends StateNotifier<FeedState> {
       }
       return false;
     }
+  }
+
+  /// KAN-959 / KAN-962: the sport filter changed. The rows on screen belong to the old
+  /// filter, so the feed goes back to loading and reloads from page 1.
+  Future<bool> refilter() {
+    if (!mounted) return Future<bool>.value(false);
+    state = const FeedLoading();
+    return load();
   }
 
   Future<void> loadMore() async {
@@ -437,6 +464,34 @@ class FeedNotifier extends StateNotifier<FeedState> {
     }
   }
 
+  /// KAN-955: a full raw page can merge down to too few items to scroll, so
+  /// [loadMore] would never fire. Walk the cursor as [loadMore] does; a failed
+  /// extra page keeps what was read and the next scroll resumes.
+  Future<({List<FeedItem> items, HomeFeedCursor? cursor, bool hasMore})>
+  _fillFirstPage(_Page page, int generation) async {
+    final items = [...page.items];
+    var cursor = page.cursor;
+    var hasMore = page.rawCount >= _pageSize;
+    for (
+      var walk = 0;
+      walk < _firstPageWalkCap && hasMore && items.length < _firstPageFill;
+      walk++
+    ) {
+      final _Page next;
+      try {
+        next = await _fetchPage(cursor: cursor).timeout(kRequestTimeout);
+      } catch (_) {
+        break;
+      }
+      if (!mounted || generation != _generation) break;
+      final seen = _itemIds(items);
+      items.addAll(next.items.where((i) => !seen.contains(_itemId(i))));
+      cursor = next.cursor;
+      hasMore = next.rawCount >= _pageSize;
+    }
+    return (items: items, cursor: cursor, hasMore: hasMore);
+  }
+
   void clearNewPostsBadge() {
     final data = state;
     if (data is FeedData && data.hasNewPosts) {
@@ -446,20 +501,36 @@ class FeedNotifier extends StateNotifier<FeedState> {
 
   // ── Private helpers ──────────────────────────────────────────────────────────
 
+  /// KAN-1075 D18: on a cold start the app fires a burst of requests and the
+  /// database can briefly stall, so a feed call occasionally hits the 8 s
+  /// statement timeout (Postgres 57014, HTTP 500). Retry such a failure once.
+  Future<dynamic> _rpcWithRetry(Map<String, dynamic> params) async {
+    try {
+      return await _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
+    } on PostgrestException catch (e) {
+      if (e.code != '57014') rethrow;
+      return _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
+    }
+  }
+
   /// [rawCount] is the number of rows the RPC returned BEFORE client-side
   /// merging drops unsupported activity types or unfetchable posts. Pagination
   /// (`hasMore`) must be judged on rawCount — a full raw page can merge down to
   /// fewer visible items without meaning the feed is exhausted.
-  Future<({List<FeedItem> items, DateTime? cursor, int rawCount})> _fetchPage({
-    required DateTime? cursor,
-  }) async {
-    final response = await _db.rpc(
-      SupabaseConfig.getHomeFeedFn,
-      params: {
-        'p_limit': _pageSize,
-        'p_cursor': cursor?.toUtc().toIso8601String(),
-      },
-    );
+  Future<_Page> _fetchPage({required HomeFeedCursor? cursor}) async {
+    final sports = _sportIds();
+    // KAN-962: My sports with no followed sport has no rows; no call.
+    if (sports != null && sports.isEmpty) {
+      return (items: const <FeedItem>[], cursor: cursor, rawCount: 0);
+    }
+    final response = await _rpcWithRetry({
+      'p_limit': _pageSize,
+      // KAN-966: the 3-part keyset (feed_at, cursor_id, item_kind).
+      ...?cursor?.params,
+      if (cursor == null) 'p_cursor': null,
+      // KAN-962: only sent with My sports; absent = every sport.
+      if (sports != null) 'p_sport_ids': sports,
+    });
 
     final rows = (response as List<dynamic>)
         .map((e) => Map<String, dynamic>.from(e as Map))
@@ -469,11 +540,8 @@ class FeedNotifier extends StateNotifier<FeedState> {
       return (items: const <FeedItem>[], cursor: cursor, rawCount: 0);
     }
 
-    // Advance cursor from the last row.
-    final lastCreatedAt = rows.last['created_at'];
-    final newCursor = lastCreatedAt != null
-        ? DateTime.tryParse(lastCreatedAt.toString())
-        : null;
+    // Advance cursor from the last row (a post or a card, KAN-966).
+    final newCursor = HomeFeedCursor.fromRow(rows.last);
 
     // Partition activity IDs by type.
     final postIds = <String>[];
@@ -481,7 +549,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
 
     for (final row in rows) {
       final activityId = row['activity_id'] as String?;
-      if (activityId == null) continue;
+      if (activityId == null || row['item_kind'] == 'active') continue;
       switch (row['activity_type'] as String?) {
         case 'post':
         case 'repost':
@@ -495,18 +563,9 @@ class FeedNotifier extends StateNotifier<FeedState> {
     final postsById = <String, FeedPostItem>{};
     if (postIds.isNotEmpty) {
       final result = await _repo.getPostsByIds(postIds);
-      // KAN-593: 'For you' is a discovery feed — apply the Following filter
-      // here, not in getPostsByIds (which also serves direct links).
-      final followed = await loadViewerFollowedSportIds(
-        _db,
-        personaType: activePersonaType,
-      );
+      // KAN-955: 'For you' is unfiltered — every recent post shows.
       result.fold((_) => null, (posts) {
-        for (final p in filterByFollowedSports(
-          posts,
-          followed,
-          (Post p) => p.sportId,
-        )) {
+        for (final p in posts) {
           postsById[p.id] = FeedPostItem(p);
         }
       });
@@ -532,9 +591,15 @@ class FeedNotifier extends StateNotifier<FeedState> {
       } catch (_) {}
     }
 
-    // Merge in RPC order; skip unsupported activity types.
+    // Merge in RPC order (the server ranks and spaces the cards; KAN-966 never
+    // re-sorts); skip unsupported activity types.
     final result = <FeedItem>[];
     for (final row in rows) {
+      if (row['item_kind'] == 'active') {
+        final card = FeedActiveItem.fromHomeFeedRow(row);
+        if (card != null) result.add(card);
+        continue;
+      }
       final activityId = row['activity_id'] as String?;
       if (activityId == null) continue;
       switch (row['activity_type'] as String?) {
@@ -572,6 +637,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
   static String? _itemId(FeedItem item) {
     if (item is FeedPostItem) return item.post.id;
     if (item is FeedNewsItem) return item.newsId;
+    if (item is FeedActiveItem) return 'active:${item.item.id}';
     return null;
   }
 
@@ -597,13 +663,18 @@ final feedNotifierProvider = StateNotifierProvider<FeedNotifier, FeedState>((
 ) {
   final repo = ref.watch(postRepositoryProvider);
   final db = Supabase.instance.client;
-  // KAN-593: rebuilt (and so reloaded) when the active persona switches.
-  final persona = ref.watch(activePersonaProvider)?.name;
-  return FeedNotifier(
+  final notifier = FeedNotifier(
     repo,
     db,
-    activePersonaType: persona,
     cache: ref.watch(offlineCacheProvider),
     accountId: ref.watch(cacheAccountIdProvider),
+    sportIds: () => ref.read(forYouSportIdsProvider),
   );
+  ref.listen<List<String>?>(forYouSportIdsProvider, (prev, next) {
+    final same = prev == null
+        ? next == null
+        : next != null && listEquals(prev, next);
+    if (!same) notifier.refilter();
+  });
+  return notifier;
 });

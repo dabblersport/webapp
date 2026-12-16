@@ -17,13 +17,16 @@ import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/data/models/venue_with_sport_model.dart';
-import 'package:dabbler/features/venues/data/models/nearby_venue_model.dart'
-    show formatDistanceMeters;
+import 'package:dabbler/features/venues/presentation/utils/venue_distance_label.dart';
+import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart'
+    show amenityLabel;
 import 'package:dabbler/features/venues/domain/venue_listing_filters.dart';
 import 'package:dabbler/features/venues/presentation/providers/nearby_venues_provider.dart';
 import 'package:dabbler/features/venues/presentation/providers/venues_with_sports_providers.dart';
 import 'package:dabbler/providers.dart' hide nearbyVenuesProvider;
+import 'package:dabbler/features/sports/presentation/widgets/browse_all_sports.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -53,10 +56,26 @@ class VenuesScreen extends ConsumerWidget {
           ),
         ),
       ),
-      data: (sports) => _VenuesTabScreen(
-        key: ValueKey(sports.map((s) => s.id).join()),
-        sports: sports,
-      ),
+      data: (catalogue) {
+        // KAN-1052: tabs for any of the viewer's sports, unless "Browse all
+        // sports" is on (or they have none).
+        final mine = ref.watch(mySportsNowProvider);
+        final sports = mine.scope(
+          catalogue,
+          SportSection.venues,
+          (s) => s.id,
+          browseAll: ref.watch(browseAllSportsProvider(SportSection.venues)),
+        );
+        return _VenuesTabScreen(
+          key: ValueKey(sports.map((s) => s.id).join()),
+          sports: sports,
+          hasMoreSports: mine.hasMore(
+            catalogue,
+            SportSection.venues,
+            (s) => s.id,
+          ),
+        );
+      },
     );
   }
 }
@@ -66,9 +85,16 @@ class VenuesScreen extends ConsumerWidget {
 // =============================================================================
 
 class _VenuesTabScreen extends ConsumerStatefulWidget {
-  const _VenuesTabScreen({super.key, required this.sports});
+  const _VenuesTabScreen({
+    super.key,
+    required this.sports,
+    this.hasMoreSports = false,
+  });
 
   final List<Sport> sports;
+
+  /// Whether sports outside the viewer's list exist ("Browse all sports").
+  final bool hasMoreSports;
 
   @override
   ConsumerState<_VenuesTabScreen> createState() => _VenuesTabScreenState();
@@ -150,6 +176,17 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
     ];
 
     final denied = activeLocationNeedsManualChange(locState);
+    final browseAllChip = browseAllSportsRailItem(
+      context,
+      ref,
+      SportSection.venues,
+    );
+    final browseAllAction = browseAllSportsAction(
+      context,
+      ref,
+      SportSection.venues,
+      hasMore: widget.hasMoreSports,
+    );
 
     return SetLocationWhenDenied(
       child: DabblerPage(
@@ -166,6 +203,7 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
                       ? showSetLocationDrawer(context)
                       : HomeLocationPickerSheet.show(context),
                   actions: <DabblerPageHeaderAction>[
+                    ?browseAllAction,
                     if (isOrganiser)
                       DabblerPageHeaderAction(
                         icon: 'add',
@@ -200,7 +238,7 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
                       label: sport.localizedName(context),
                     ),
                 ],
-                filters: active,
+                filters: [?browseAllChip, ...active],
                 clearAllLabel: l.listing_clear_all,
                 onClearAll: _resetFilters,
                 pages: [
@@ -405,12 +443,13 @@ class _AllVenuesList extends ConsumerWidget {
                         // KAN-446: missing coordinates read as unavailable.
                         distanceLabel: v.latitude == null || v.longitude == null
                             ? null
-                            : v.distanceLabel,
+                            : formatVenueDistance(l, v.distanceMeters),
                         sports: _sportNames(isArabic, v.sports, v.sportsAr),
                         amenities: v.amenities,
                         coverUrl: v.coverUrl,
                         rating: v.rating,
                         ratingCount: v.ratingCount,
+                        googleRating: v.googleRating,
                         isVerified: v.isVerified,
                         isOpenNow: v.isOpenNow,
                         favoriteCount: v.favoriteCount,
@@ -496,12 +535,13 @@ class _AllVenuesList extends ConsumerWidget {
               area: v.area,
               pricePerHour: v.pricePerHour,
               isIndoor: v.isIndoor,
-              distanceLabel: m == null ? null : formatDistanceMeters(m),
+              distanceLabel: m == null ? null : formatVenueDistance(l, m),
               sports: _sportNames(isArabic, v.sports, v.sportsAr),
               amenities: v.amenities,
               coverUrl: v.coverUrl,
               rating: v.rating,
               ratingCount: v.ratingCount,
+              googleRating: v.googleRating,
               isVerified: v.isVerified,
               isOpenNow: v.isOpenNow,
               favoriteCount: v.favoriteCount,
@@ -622,6 +662,7 @@ class _VenueCardData {
     this.coverUrl,
     this.rating,
     this.ratingCount = 0,
+    this.googleRating,
     this.isVerified = false,
     this.isOpenNow = false,
     this.favoriteCount = 0,
@@ -651,6 +692,9 @@ class _VenueCardData {
   /// Aggregate rating (null: not rated yet) and its review count.
   final double? rating;
   final int ratingCount;
+
+  /// KAN-1067: shown, labelled Google, only when Dabbler has no rating.
+  final double? googleRating;
   final bool isVerified;
   final bool isOpenNow;
 
@@ -736,8 +780,11 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
           data: (c) => c,
           orElse: () => const <String, VenueAmenityLabel>{},
         );
-    final rating = venue.rating;
-    final rated = rating != null && venue.ratingCount > 0;
+    final ratingDisplay = VenueRatingDisplay.resolve(
+      dabblerAverage: venue.rating,
+      dabblerCount: venue.ratingCount,
+      googleRating: venue.googleRating,
+    );
 
     final locationLine = [
       if (venue.area?.isNotEmpty == true) venue.area!,
@@ -770,12 +817,19 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
               ? l.listing_distance_unavailable
               : l.listing_km_away(venue.distanceLabel!),
         ),
-        if (rated)
+        if (ratingDisplay case VenueRatingDabbler(:final count))
           DabblerCardVenue.rating(
-            rating: rating.toStringAsFixed(1),
-            reviews: l.listing_reviews_count(venue.ratingCount.toString()),
+            rating: ratingDisplay.starsLabel!,
+            reviews: l.venue_rating_count(count),
+          )
+        else if (ratingDisplay is VenueRatingGoogle)
+          DabblerCardVenue.rating(
+            rating: ratingDisplay.starsLabel!,
+            reviews: l.venue_rating_google,
           ),
-        if (rated && rating >= kVenueTopRated)
+        if (ratingDisplay case VenueRatingDabbler(
+          :final average,
+        ) when average >= kVenueTopRated)
           DabblerBadge(
             label: l.listing_badge_top_rated,
             status: colors.warning,
@@ -808,9 +862,10 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
           if (kVenueAmenityIcons[key] != null)
             DabblerCardVenue.facility(
               icon: kVenueAmenityIcons[key]!,
-              label: isArabic
-                  ? (catalog[key]?.ar ?? catalog[key]?.en ?? key)
-                  : (catalog[key]?.en ?? key),
+              // KAN-1072: the catalog's label for the locale, else the ARB
+              // label (also while the catalog loads), never the raw key.
+              label: (isArabic ? catalog[key]?.ar : catalog[key]?.en) ??
+                  amenityLabel(l, key),
             ),
       ],
       // The heart alone (Listings 2026-10-08b `:795-799`): no chip, no count,

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/data/models/social/post_enums.dart';
+import 'package:dabbler/data/models/social/vibe.dart';
 import 'package:dabbler/features/moderation/presentation/widgets/report_dialog.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/block_providers.dart';
@@ -19,7 +21,8 @@ import 'package:dabbler/features/social/domain/posted_from.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 
-import 'home_feed_parts.dart';
+import 'home_post_display.dart';
+import 'home_post_vibes.dart';
 import 'home_reaction_sheet.dart';
 
 /// Home's post row — the design's feed row, built from design-system parts.
@@ -90,6 +93,11 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
   late int _localLikeCount;
   bool? _optimisticLiked;
 
+  /// KAN-963: the vibe tally and the viewer's vibe after a tap, until the
+  /// server's copy of the post replaces them. Null reads the server's.
+  Map<String, int>? _vibeCounts;
+  Set<String>? _myVibeKeys;
+
   @override
   void initState() {
     super.initState();
@@ -101,6 +109,37 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
     super.didUpdateWidget(old);
     if (old.post.likeCount != widget.post.likeCount) {
       _localLikeCount = widget.post.likeCount;
+    }
+    if (!identical(old.post, widget.post)) {
+      _vibeCounts = null;
+      _myVibeKeys = null;
+    }
+  }
+
+  // ── Vibes (KAN-963) ─────────────────────────────────────────────────
+
+  /// Joins or leaves [vibe] at once, then asks the server; a refusal puts the
+  /// chips back as they were. The refreshed post then replaces the tally.
+  Future<void> _toggleVibe(
+    Vibe vibe,
+    Map<String, int> counts,
+    Set<String> mine,
+  ) async {
+    final leaving = mine.contains(vibe.key);
+    final next = homeVibeToggle(counts, mine, vibe.key);
+    setState(() {
+      _vibeCounts = next.counts;
+      _myVibeKeys = next.mine;
+    });
+    final actions = ref.read(postActionsProvider.notifier);
+    final ok = leaving
+        ? await actions.removeReaction(post.id, vibe.id)
+        : await actions.reactToPost(post.id, vibe.id);
+    if (!ok && mounted) {
+      setState(() {
+        _vibeCounts = counts;
+        _myVibeKeys = mine;
+      });
     }
   }
 
@@ -117,72 +156,6 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
         '${RoutePaths.userProfile}/${p.authorUserId}?profileId=${p.authorProfileId}',
       );
     }
-  }
-
-  // ── Reactions ───────────────────────────────────────────────────────
-
-  List<MapEntry<dynamic, dynamic>> _reactionBreakdownEntries(Post post) {
-    final rawBreakdown = post.reactionBreakdown['breakdown'];
-    if (rawBreakdown is Map) {
-      return rawBreakdown.entries
-          .where((e) => e.value is int && (e.value as int) > 0)
-          .toList();
-    }
-    return [];
-  }
-
-  /// The reaction-breakdown chips: tapping one toggles that vibe, as before.
-  /// KAN-642: the vibe the author posted with, in the viewer's language; the
-  /// first pill of the post row's pill row (the same pill as sport and venue).
-  /// Null when the post has no vibe.
-  String? _postVibeLabel(Post post) {
-    final vibe = post.vibes.firstOrNull;
-    if (vibe == null) return null;
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    return ar && vibe.labelAr.isNotEmpty
-        ? vibe.labelAr
-        : (vibe.labelEn.isNotEmpty ? vibe.labelEn : vibe.key);
-  }
-
-  Widget? _reactionSummary(Post post, Set<String> myReactions) {
-    final entries = widget.showActions
-        ? _reactionBreakdownEntries(post)
-        : const <MapEntry<dynamic, dynamic>>[];
-    if (entries.isEmpty) return null;
-    final vibes = ref.watch(vibesProvider).valueOrNull ?? const [];
-    return Wrap(
-      spacing: DabblerSpacing.space2,
-      runSpacing: DabblerSpacing.space1,
-      children: [
-        for (final entry in entries.take(5))
-          Builder(
-            builder: (context) {
-              final vibeKey = entry.key.toString();
-              final count = entry.value as int;
-              final matched = vibes.where((v) => v.key == vibeKey).firstOrNull;
-              final mine = matched != null && myReactions.contains(matched.id);
-              final label = matched == null
-                  ? vibeKey
-                  : (matched.labelEn.isNotEmpty
-                        ? matched.labelEn
-                        : matched.key);
-              return DabblerChip(
-                label: '$label $count',
-                selected: mine,
-                onTap: () {
-                  if (matched == null) return;
-                  final actions = ref.read(postActionsProvider.notifier);
-                  if (mine) {
-                    actions.removeReaction(post.id, matched.id);
-                  } else {
-                    actions.reactToPost(post.id, matched.id);
-                  }
-                },
-              );
-            },
-          ),
-      ],
-    );
   }
 
   // ── Badges (type / kind, origin, moderation, expiry) ────────────────
@@ -243,8 +216,8 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
     final labels = <Widget>[
       if (originLabel != null) DabblerBadge(label: originLabel),
       if (post.requiresModeration)
-        const DabblerBadge(
-          label: 'Pending review',
+        DabblerBadge(
+          label: l10n.home_post_pending_review,
           tone: DabblerBadgeTone.warning,
         ),
       if (expiry != null)
@@ -451,6 +424,26 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
         ref.watch(hasRepostedProvider(post.id)).valueOrNull ?? false;
     final myReactions =
         ref.watch(myReactionsProvider(post.id)).valueOrNull ?? <String>{};
+    final catalogueVibes =
+        ref.watch(vibesProvider).valueOrNull ?? const <Vibe>[];
+    // KAN-1075 D4: the post's own vibes label their chips while the catalogue
+    // loads; a key neither knows is not drawn (never a raw key).
+    final vibes = <Vibe>[
+      ...catalogueVibes,
+      for (final v in post.vibes)
+        if (!catalogueVibes.any((c) => c.key == v.key)) v,
+    ];
+    final vibeCounts = _vibeCounts ?? homeVibeCounts(post.reactionBreakdown);
+    final myVibeKeys =
+        _myVibeKeys ??
+        {
+          for (final v in vibes)
+            if (myReactions.contains(v.id)) v.key,
+        };
+    final myVibeIds = {
+      for (final v in vibes)
+        if (myVibeKeys.contains(v.key)) v.id,
+    };
     final myProfileId = ref.watch(myProfileIdProvider).valueOrNull;
     final isAuthor = myProfileId != null && post.authorProfileId == myProfileId;
 
@@ -468,9 +461,13 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
     final sports = ref.watch(sportsProvider).valueOrNull ?? const [];
     final matchedSport = sports.where((s) => s.id == post.sportId).firstOrNull;
     final sportKey = matchedSport?.sportKey ?? post.sport?.toLowerCase();
-    final sportLabel = (post.sport == null || post.sport!.isEmpty)
+    // KAN-1075 D4: until the catalogue resolves the sport, a raw key
+    // ("gym_training") is never shown; the pill waits instead.
+    final rawSport = post.sport;
+    final sportLabel = (rawSport == null || rawSport.isEmpty)
         ? null
-        : (matchedSport?.localizedName(context) ?? post.sport!);
+        : (matchedSport?.localizedName(context) ??
+              (RegExp(r'^[a-z0-9_]+$').hasMatch(rawSport) ? null : rawSport));
 
     // KAN-592: the header names where the author POSTED FROM (area and city,
     // or the city alone; a legacy post reads Dubai). The place the post is
@@ -488,7 +485,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
           metrics: widget.metrics,
           name: authorLabel,
           seed: authorLabel,
-          imageUrl: post.authorAvatarUrl,
+          imageUrl: avatarImageUrl(post.authorAvatarUrl),
           onAuthorTap: author.isEmpty
               ? null
               : () => _navigateToAuthorProfile(context, post),
@@ -514,11 +511,10 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
                   }
                 }
               : null,
-          reactions: _reactionSummary(post, myReactions),
           showActions: widget.showActions,
-          time: homeRelativeTime(post.createdAt),
+          time: homePostAge(context, post.createdAt),
           place: place,
-          segments: _segments(post),
+          segments: homePostSegments(post),
           sportLabel: sportLabel,
           onSportTap: sportLabel == null
               ? null
@@ -527,18 +523,20 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
                   post,
                   currentSportId: widget.currentSportId,
                 ),
-          vibeTagLabel: _postVibeLabel(post),
           placeTagLabel: placeTag,
           placeTagLeading: placeTag == null
               ? null
               : DabblerIcon('location', size: DabblerSizing.iconXs),
-          sportLeading: sportKey == null
+          // The design's sport emoji (`p.sportEmoji`) before the label.
+          sportEmoji: sportLabel == null
               ? null
-              : DabblerSportIcon.fromKey(sportKey, size: DabblerSizing.iconXs),
+              : homeSportEmoji(sportKey ?? post.sport),
           likes: _localLikeCount,
           replies: post.commentCount,
           liked: hasLiked,
-          vibed: myReactions.isNotEmpty,
+          vibed: _myVibeKeys == null
+              ? myReactions.isNotEmpty
+              : myVibeKeys.isNotEmpty,
           divider: !widget.isEmbedded,
           onTap: () =>
               context.push('${RoutePaths.socialPostDetail}/${post.id}'),
@@ -546,26 +544,34 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
           onVibe: () => showHomeReactionSheet(
             context,
             postId: post.id,
-            myReactions: myReactions,
+            myReactions: _myVibeKeys == null ? myReactions : myVibeIds,
+            onPick: (v) => _toggleVibe(v, vibeCounts, myVibeKeys),
           ),
+          // KAN-963: one chip per vibe people added, under the post.
+          reactions: !widget.showActions || vibeCounts.isEmpty
+              ? null
+              : HomeVibeChips(
+                  counts: vibeCounts,
+                  mine: myVibeKeys,
+                  vibes: vibes,
+                  metrics: widget.metrics,
+                  onToggle: (v) => _toggleVibe(v, vibeCounts, myVibeKeys),
+                ),
           onComment: () =>
               context.push('${RoutePaths.socialPostDetail}/${post.id}'),
           onMore: () =>
               _showMoreMenu(isAuthor: isAuthor, authorName: authorLabel),
+          likeLabel: l10n.home_post_action_like,
+          vibeLabel: l10n.home_post_action_vibe,
+          commentLabel: l10n.home_post_action_reply,
+          shareLabel: l10n.home_post_action_share,
+          moreLabel: l10n.home_post_action_more,
         ),
         if (post.commentCount > 0)
           HomeThreadPreview(postId: post.id, isEmbedded: widget.isEmbedded),
       ],
     );
   }
-
-  /// The body as runs: the text, then the post's hashtags as links.
-  List<DabblerPostSegment> _segments(Post post) => <DabblerPostSegment>[
-    if (post.body != null && post.body!.trim().isNotEmpty)
-      DabblerPostSegment(post.body!),
-    for (final tag in post.tags.skip(1))
-      DabblerPostSegment(' #$tag', link: true),
-  ];
 }
 
 /// Opens the shared report form.
@@ -617,7 +623,7 @@ class HomeRepostRow extends ConsumerWidget {
     return DabblerRepostRow(
       name: authorLabel,
       seed: authorLabel,
-      imageUrl: post.authorAvatarUrl,
+      imageUrl: avatarImageUrl(post.authorAvatarUrl),
       onAuthorTap: isAnonymous ? null : openAuthor,
       badge: post.personaTypeSnapshot == null
           ? null
@@ -627,7 +633,7 @@ class HomeRepostRow extends ConsumerWidget {
                   : l10n.post_card_persona_player,
             ),
       repostedLabel:
-          '${l10n.post_card_kind_repost} · ${homeRelativeTime(post.createdAt)}',
+          '${l10n.post_card_kind_repost} · ${homePostAge(context, post.createdAt)}',
       quote: post.body,
       original: original != null
           ? HomePostRow(post: original, isEmbedded: true)
@@ -677,7 +683,7 @@ class HomeThreadPreview extends ConsumerWidget {
             children: [
               DabblerAvatar(
                 seed: name,
-                imageUrl: comment.authorAvatarUrl,
+                imageUrl: avatarImageUrl(comment.authorAvatarUrl),
                 size: DabblerAvatarSize.xs,
               ),
               const SizedBox(width: DabblerSpacing.space3),
@@ -698,7 +704,7 @@ class HomeThreadPreview extends ConsumerWidget {
                         ),
                         const SizedBox(width: DabblerSpacing.space2),
                         DabblerText(
-                          homeRelativeTime(comment.createdAt),
+                          homePostAge(context, comment.createdAt),
                           style: DabblerType.caption1,
                           tone: DabblerTextTone.secondary,
                         ),

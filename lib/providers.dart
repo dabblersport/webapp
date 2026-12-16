@@ -1,12 +1,26 @@
 library;
 
 export 'core/providers/locale_provider.dart';
+export 'core/providers/locale_account_sync.dart';
+export 'core/providers/time_format_provider.dart';
 export 'core/services/analytics/analytics_service.dart';
 export 'core/services/connectivity_service.dart';
 export 'core/offline/cached_read.dart';
 export 'core/offline/game_codec.dart';
 export 'core/analytics/analytics_helpers.dart';
 export 'features/app_boot/providers.dart';
+export 'features/attendance/data/attendance_repository.dart';
+export 'features/attendance/presentation/check_in_controller.dart';
+export 'features/attendance/data/attendance_review_repository.dart';
+export 'features/attendance/presentation/attendance_list_controller.dart';
+export 'features/attendance/presentation/no_show_controller.dart';
+export 'features/lifecycle/data/lifecycle_repository.dart';
+export 'features/lifecycle/presentation/lifecycle_controller.dart';
+export 'features/ongoing/data/ongoing_repository.dart';
+export 'features/ongoing/presentation/ongoing_controller.dart';
+export 'features/post_activity/data/post_activity_repository.dart';
+export 'features/post_activity/presentation/post_activity_controller.dart';
+export 'features/post_activity/presentation/result_approval_controller.dart';
 export 'features/app_boot/schema_guard.dart';
 export 'features/app_boot/min_build/min_build_providers.dart';
 export 'features/app_boot/min_build/min_build_repository.dart';
@@ -22,9 +36,15 @@ export 'features/social/circles_providers.dart';
 export 'features/social/providers.dart';
 export 'features/social/providers/post_providers.dart';
 export 'features/social/providers/post_composer_providers.dart';
+export 'features/social/presentation/providers/hashtag_follow_providers.dart';
 export 'features/social/providers/tab_feed_notifier.dart';
 export 'features/social/providers/active_feed_notifier.dart';
+export 'features/social/providers/feed_impressions.dart';
 export 'features/social/providers/public_activity_providers.dart';
+// KAN-962: Home tab tags and the feed scopes they derive.
+export 'features/home/presentation/widgets/home_tab_tags.dart'
+    show homeTabPicksProvider;
+export 'features/home/presentation/providers/home_feed_scopes.dart';
 // KAN-852: Home bell → Activity log (merged personal log).
 export 'features/activities/presentation/providers/activity_providers.dart'
     show activityLogControllerProvider;
@@ -43,6 +63,7 @@ export 'features/explore/providers/feed_providers.dart';
 // Games
 export 'features/games/providers/game_history_providers.dart';
 export 'features/games/data/repositories/game_series_repository.dart';
+export 'features/games/data/repositories/game_host_repository.dart';
 
 // News
 export 'features/meetups/presentation/providers/meetup_providers.dart';
@@ -51,6 +72,7 @@ export 'features/news/providers/news_actions_provider.dart';
 export 'features/news/providers/news_comments_provider.dart';
 
 // Messaging (KAN-507; repository defaults to the in-memory fake)
+export 'features/messaging/presentation/providers/meetup_chat_providers.dart';
 export 'features/messaging/presentation/providers/messaging_providers.dart';
 export 'features/messaging/presentation/providers/messaging_realtime_providers.dart';
 
@@ -60,3 +82,8 @@ export 'core/feedback/feedback_intent.dart';
 export 'core/feedback/presentation_context.dart';
 export 'features/sports/presentation/providers/sport_overview_providers.dart';
 export 'features/bench/presentation/providers/bench_providers.dart';
+export 'features/showup_rate/providers/showup_rate_providers.dart';
+export 'services/live_activity/live_activity_providers.dart';
+export 'features/sports/presentation/providers/my_sports_provider.dart';
+export 'features/squads/presentation/squads_providers.dart';
+export 'features/squads/data/squad_people_source.dart';

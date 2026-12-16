@@ -17,6 +17,7 @@ import 'package:dabbler/features/meetups/presentation/screens/meetup_composer_sc
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/core/services/app_lifecycle_manager.dart';
 import 'package:dabbler/features/rewards/controllers/check_in_controller.dart';
@@ -364,6 +365,18 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     ref.watch(initializeProfileDataProvider);
 
     final l = AppLocalizations.of(context);
+    // KAN-1052: Games and Meetups follow the viewer's sports; a hidden branch
+    // that is current (e.g. its last sport was just removed) falls back Home.
+    // KAN-1056: null while loading; the gated tabs wait for the data.
+    final mySports = ref.watch(mySportsNavProvider);
+    final branch = NavigationBranch.values[_currentIndex];
+    if (mySports != null &&
+        ((branch == NavigationBranch.games && !mySports.showsGames) ||
+            (branch == NavigationBranch.meetups && !mySports.showsMeetups))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _goBranch(NavigationBranch.home);
+      });
+    }
     final canCreateMeetup = ref.watch(canOfferCreateMeetupProvider);
     // Create game follows the persona rule alone (unknown persona: hidden).
     final canCreateGame = canCreateGameOrMeetup(
@@ -449,12 +462,14 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                   icon: 'location',
                   label: l.nav_venues,
                 ),
-                DabblerNavigationItem(
-                  id: _idGames,
-                  icon: 'game',
-                  label: l.nav_games,
-                ),
-                if (FeatureFlags.enableMeetups)
+                if (mySports?.showsGames ?? false)
+                  DabblerNavigationItem(
+                    id: _idGames,
+                    icon: 'game',
+                    label: l.nav_games,
+                  ),
+                if (FeatureFlags.enableMeetups &&
+                    (mySports?.showsMeetups ?? false))
                   DabblerNavigationItem(
                     id: _idMeetups,
                     icon: 'calendar-1',
@@ -474,6 +489,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               actionOpenIcon: 'close-circle',
               mirrorInRtl: false,
               onAction: (open) => setState(() => _createMenuOpen = open),
+              // KAN-1074 D14: the action's accessible names, localised.
+              actionLabel: l.nav_create_action,
+              closeLabel: l.nav_close_menu,
               createItems: <DabblerNavigationCreateItem>[
                 DabblerNavigationCreateItem(
                   id: _createPost,

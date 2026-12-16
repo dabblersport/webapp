@@ -1,4 +1,6 @@
+import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
+import 'package:dabbler/features/squads/presentation/widgets/profile_squads_entry.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +17,8 @@ import 'package:dabbler/features/profile/presentation/widgets/profile/own_profil
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_stats.dart';
 import 'package:dabbler/features/ratings/presentation/widgets/rating_summary.dart';
+import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_section.dart';
+import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import '../../../../../app/app_router.dart';
 import '../../providers/profile_providers.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
@@ -27,6 +31,7 @@ import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/header_collapse.dart';
+import 'package:dabbler/features/profile/presentation/screens/profile/profile_sports_loading.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// Provider that checks if a profile is under takedown
@@ -126,6 +131,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
 
       // Invalidate dependent providers to refresh their data
       ref.invalidate(myPostsCountProvider);
+      ref.invalidate(showUpRateProvider(user.id));
       ref.invalidate(
         sportProfileHeaderProvider((userId: user.id, profileId: null)),
       );
@@ -148,48 +154,40 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
       final activeType = ref.read(activeProfileTypeProvider);
       final typeToLoad = profileType ?? activeType ?? _selectedProfileType;
 
+      // KAN-1064: start the cards alongside the profile refresh when the id
+      // is already known, instead of only after the full profile fetch.
+      final earlyId = earlyCardsProfileId(
+        ref.read(profileControllerProvider).profile,
+        user.id,
+        typeToLoad,
+      );
+      final earlyCards = earlyId == null
+          ? null
+          : sportsController.loadSportsProfiles(user.id, profileId: earlyId);
+      Future<void> loadCards(String id) => earlyCards != null && earlyId == id
+          ? earlyCards
+          : sportsController.loadSportsProfiles(user.id, profileId: id);
+
       await profileController.loadProfile(user.id, profileType: typeToLoad);
 
-      // Update selected profile type based on loaded profile's persona_type
-      final profileState = ref.read(profileControllerProvider);
-      final profile = profileState.profile;
+      final profile = ref.read(profileControllerProvider).profile;
       if (profile != null) {
         final effectiveType = profile.personaType ?? profile.profileType;
         _selectedProfileType = effectiveType;
         ref.read(activeProfileTypeProvider.notifier).state = effectiveType;
 
-        // Load profile-specific data using profile_id
         final profileId = profile.id;
-        if (effectiveType == 'organiser') {
+        // A Contributor holds both extensions on the one profile.
+        if (effectiveType == 'organiser' ||
+            personaTypeOrNull(effectiveType) == PersonaType.contributor) {
           await organiserController.loadOrganiserProfiles(
-            user.id,
-            profileId: profileId,
-          );
-        } else if (personaTypeOrNull(effectiveType) ==
-            PersonaType.contributor) {
-          // A Contributor holds both extensions on the one profile.
-          await organiserController.loadOrganiserProfiles(
-            user.id,
-            profileId: profileId,
-          );
-          await sportsController.loadSportsProfiles(
-            user.id,
-            profileId: profileId,
-          );
-        } else {
-          await sportsController.loadSportsProfiles(
             user.id,
             profileId: profileId,
           );
         }
+        if (effectiveType != 'organiser') await loadCards(profileId);
       }
-
-      await _loadAverageRating();
     }
-  }
-
-  Future<void> _loadAverageRating() async {
-    // Rating data loading (not displayed in top section)
   }
 
   void _openSportProfile(UserProfile? profile, dynamic sport) {
@@ -239,6 +237,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
         ? ref.watch(profileTakedownProvider(profileId))
         : const AsyncData<bool>(false);
 
+    final topBar = ListenableBuilder(
+      // KAN-1074 D10: also while loading.
+      listenable: _collapse,
+      builder: (context, _) => DabblerNavigationTopBar.titled(
+        title: (profile?.username ?? '').isNotEmpty
+            ? '\u200E@${profile!.username!}'
+            : l10n.profile_header_fallback,
+        scrollController: _scroll,
+        titleRevealOffset: _collapse.revealOffset,
+        heroTint: true,
+        onBack: () => context.canPop() ? context.pop() : context.go('/home'),
+        backLabel: l10n.auth_back,
+        actions: [
+          DabblerNavigationAction(
+            icon: 'setting-2',
+            label: l10n.settings_header_title,
+            onPressed: () => context.push('/settings'),
+          ),
+        ],
+      ),
+    );
+
     if (profileId != null &&
         takedownAsync.maybeWhen(data: (v) => v, orElse: () => false)) {
       return DabblerPage(
@@ -253,26 +273,39 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
       );
     }
     if (profileId != null && takedownAsync is AsyncLoading) {
-      return const DabblerPage(body: Center(child: DabblerSpinner()));
+      return DabblerPage(
+        topBar: topBar,
+        body: const Center(child: DabblerSpinner()),
+      );
     }
 
     final postsAsync = ref.watch(myPostsCountProvider);
-    final posts = postsAsync.maybeWhen(data: (v) => v, orElse: () => 0);
     final postsFailed = postsAsync.hasError && !postsAsync.isLoading;
-    final following = profileId == null
-        ? 0
-        : ref
-              .watch(followingCountProvider(profileId))
-              .maybeWhen(data: (v) => v, orElse: () => 0);
-    final followers = profileId == null
-        ? 0
-        : ref
-              .watch(followersCountProvider(profileId))
-              .maybeWhen(data: (v) => v, orElse: () => 0);
+    final followingAsync = profileId == null
+        ? null
+        : ref.watch(followingCountProvider(profileId));
+    final followersAsync = profileId == null
+        ? null
+        : ref.watch(followersCountProvider(profileId));
 
     final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
     final byId = {for (final s in allSports) s.id: s};
-    final mySports = [
+    // KAN-1061: My sports are the active cards (sport_profiles with
+    // hidden_at IS NULL, loaded by the sports profile controller), never the
+    // interests. Following (interests) is only the socialiser's labelled row.
+    // A card's `sportId` is the sport's text key (`sport_profiles.sport`,
+    // e.g. "football"), not its UUID, so cards resolve by key or id.
+    final byKey = {
+      for (final s in allSports)
+        if (s.sportKey != null) s.sportKey!.toLowerCase(): s,
+    };
+    final mySports = <Sport>[
+      for (final key in {
+        for (final p in sportsState.profiles) p.sportId.toLowerCase(),
+      })
+        if ((byKey[key] ?? byId[key]) case final Sport s) s,
+    ];
+    final followedSports = [
       for (final id in profile?.interests ?? const <String>[])
         if (byId.containsKey(id)) byId[id]!,
     ];
@@ -284,19 +317,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
     final sportProfiles = sportsState.profiles;
     final shown = selected == null
         ? sportProfiles
-        : sportProfiles.where((p) => p.sportId == selected.id).toList();
+        : sportProfiles
+              .where(
+                (p) =>
+                    p.sportId == selected.id ||
+                    p.sportId.toLowerCase() == selected.sportKey?.toLowerCase(),
+              )
+              .toList();
     final personaType =
         profile?.personaType ?? profile?.profileType ?? 'player';
-    final List<String> primaryNames = [
-      for (final p in sportProfiles)
-        if (p.isPrimarySport) p.sportName,
-    ];
-    final String allSub =
-        (primaryNames.isNotEmpty
-                ? primaryNames
-                : [for (final s in mySports) s.nameEn])
-            .take(3)
-            .join(' · ');
+    final sportsLoading = profileSportsLoading(sportsState, personaType);
+    final allSub = profileAllSportsSub(context, sportProfiles, byId, mySports);
     final isContributor =
         personaTypeOrNull(personaType) == PersonaType.contributor;
     final canOpen =
@@ -320,25 +351,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
     final bool newContributor = ownProfileIsNewContributor(countsAsync);
 
     return DabblerPage(
-      topBar: ListenableBuilder(
-        listenable: _collapse,
-        builder: (context, _) => DabblerNavigationTopBar.titled(
-          title: (profile?.username ?? '').isNotEmpty
-              ? '\u200E@${profile!.username!}'
-              : l10n.profile_header_fallback,
-          scrollController: _scroll,
-          titleRevealOffset: _collapse.revealOffset,
-          heroTint: true,
-          onBack: () => context.canPop() ? context.pop() : context.go('/home'),
-          actions: [
-            DabblerNavigationAction(
-              icon: 'setting-2',
-              label: l10n.settings_header_title,
-              onPressed: () => context.push('/settings'),
-            ),
-          ],
-        ),
-      ),
+      maxContentWidth: DabblerPage.readableWidth,
+      topBar: topBar,
       body: DabblerRefresh(
         onRefresh: _refreshProfileWithCacheClear,
         child: ListView(
@@ -352,9 +366,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
               onHeight: _collapse.measure,
               child: OwnProfileHeader(
                 profile: profile,
-                posts: posts,
-                following: following,
-                followers: followers,
+                posts: postsAsync.valueOrNull ?? 0,
+                following: followingAsync?.valueOrNull ?? 0,
+                followers: followersAsync?.valueOrNull ?? 0,
+                postsState: profileCountState(postsAsync, failed: false),
+                followingState: profileCountState(
+                  followingAsync,
+                  failed: false,
+                ),
+                followersState: profileCountState(
+                  followersAsync,
+                  failed: false,
+                ),
                 sportsCount: personaType == 'socialiser'
                     ? mySports.length
                     : null,
@@ -379,9 +402,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             const BenchProfileIndicator(),
             const DabblerGap.v(DabblerSpacing.space8),
             OwnProfileStats(
-              posts: posts,
+              posts: postsAsync.valueOrNull ?? 0,
               postsFailed: postsFailed,
               sportsCount: mySports.length,
+              sportsLoading: sportsLoading,
               organised: counts?.organised,
               upcoming: counts?.upcoming,
               countsFailed: countsFailed,
@@ -402,9 +426,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
               minutesPlayed: personaType == 'player' && !isContributor
                   ? ((profile?.statistics.totalHoursPlayed ?? 0) * 60).round()
                   : null,
-              reliability: personaType == 'player' && !isContributor
-                  ? profile?.statistics.getReliabilityScore().round()
-                  : null,
               primarySports: sportProfiles
                   .where((p) => p.isPrimarySport)
                   .length,
@@ -418,7 +439,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
               newContributor: newContributor && selected == null,
               heroLabel: selected == null
                   ? null
-                  : l10n.profile_stat_sport_matches(selected.nameEn),
+                  : l10n.profile_stat_sport_matches(
+                      selected.localizedName(context),
+                    ),
               heroSub: selected == null
                   ? (allSub.isEmpty ? null : allSub)
                   : (shown.isEmpty ? null : shown.first.getSkillLevelName()),
@@ -442,9 +465,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                   : null,
             ),
             const DabblerGap.v(DabblerSpacing.space8),
+            ShowUpRateSection(userId: profile?.userId, own: true),
             RatingSummary(userId: profile?.userId),
+            const ProfileSquadsEntry(),
             if (personaType == 'socialiser')
-              OwnProfileFollowedSports(sports: mySports)
+              OwnProfileFollowedSports(sports: followedSports)
+            else if (sportsLoading)
+              const ProfileSportsSkeleton()
             else
               OwnProfileSportPicker(
                 sports: mySports,

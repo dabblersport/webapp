@@ -343,7 +343,9 @@ class _FullList extends StatelessWidget {
       padding: _gutter,
       children: [
         DabblerText(
-          l10n.sfx_list_header(count, label.toLowerCase(), '\u2066$q\u2069'),
+          // KAN-1074 D15: LRMs, not U+2066/U+2069 isolates, which the web
+          // font drew as a stray glyph beside the count.
+          l10n.sfx_list_header(count, label.toLowerCase(), '\u200E$q\u200E'),
           style: DabblerType.footnote,
           tone: DabblerTextTone.secondary,
         ),

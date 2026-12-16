@@ -24,6 +24,10 @@ class SupabaseConfig {
   static const String searchMatchesFunction = 'search_matches';
   static const String toggleFavoriteRpc = 'toggle_favorite';
 
+  /// KAN-595 / KAN-957: the Home Active stream, filtered by event type and
+  /// city on the server, paged by (event_at, event_type, entity_id).
+  static const String activeStreamRpc = 'active_stream';
+
   /// Per game, how many people the viewer follows are in it (count only).
   static const String gamesFollowingJoinedRpc = 'rpc_games_following_joined';
 
@@ -139,7 +143,10 @@ class SupabaseConfig {
   /// `id == game.id`.
   static const String eventsTable = 'events';
   static const String friendEdgesTable = 'friend_edges';
-  static const String friendshipsTable = 'friendships';
+
+  /// KAN-950: Realtime nudge per game listing change; `games` itself never
+  /// delivers Realtime (RLS, no policy).
+  static const String gameListingNudgesTable = 'game_listing_nudges';
   static const String gameRatingAggregateTable = 'game_rating_aggregate';
   static const String gamesTable = 'games';
   static const String geoLocationsTable = 'geo_locations';
@@ -156,6 +163,7 @@ class SupabaseConfig {
   static const String payoutsTable = 'payouts';
   static const String postCirclesTable = 'post_circles';
   static const String postHashtagsTable = 'post_hashtags';
+  static const String userHashtagPreferencesTable = 'user_hashtag_preferences';
   static const String postMediaTable = 'post_media';
   static const String postRepostsTable = 'post_reposts';
   static const String postSquadsTable = 'post_squads';
@@ -213,9 +221,6 @@ class SupabaseConfig {
   static const String canCurrentUserRsvpMeetupFn =
       'can_current_user_rsvp_meetup';
   static const String rpcCircleListFn = 'rpc_circle_list';
-  static const String rpcFriendRequestsInboxFn = 'rpc_friend_requests_inbox';
-  static const String rpcFriendRequestsOutboxFn = 'rpc_friend_requests_outbox';
-  static const String rpcFriendUnfriendFn = 'rpc_friend_unfriend';
   static const String rpcUnblockUserFn = 'rpc_unblock_user';
 
   // ---- P4-1 (batch 2): additional table constants ----
@@ -280,6 +285,12 @@ class SupabaseConfig {
   static const String deleteMyAccountFn = 'delete_my_account';
   static const String getDataSourceMetricsFn = 'get_data_source_metrics';
   static const String getHomeFeedFn = 'get_home_feed';
+  // KAN-966: records the For you Active cards the viewer has seen
+  // (`p_items` = [{entity_type, entity_id, feed_at}], at most 200; returns the count
+  // newly recorded) in `home_feed_impressions`.
+  static const String markFeedImpressionsFn = 'rpc_mark_feed_impressions';
+  static const String homeFeedImpressionsTable = 'home_feed_impressions';
+  static const int markFeedImpressionsMaxItems = 200;
   // KAN-103: SECURITY DEFINER wrappers over auth.audit_log_entries /
   // auth.identities, scoped to auth.uid() — see
   // 20260901170000_kan103_login_history_and_linked_identities_wrappers.sql
@@ -303,10 +314,26 @@ class SupabaseConfig {
   static const String rpcEditGameSeriesFutureFn = 'rpc_edit_game_series_future';
   static const String rpcCancelGameSeriesFn = 'rpc_cancel_game_series';
   static const String rpcCreateSportProfileFn = 'rpc_create_sport_profile';
+  // KAN-1059 sports model: follow (interests) vs my sports (active cards).
+  static const String rpcFollowSportFn = 'rpc_follow_sport';
+  static const String rpcUnfollowSportFn = 'rpc_unfollow_sport';
+  static const String rpcAddMySportFn = 'rpc_add_my_sport';
+  static const String rpcRemoveMySportFn = 'rpc_remove_my_sport';
+  static const String rpcSetSportLevelFn = 'rpc_set_sport_level';
 
   /// KAN-678/KAN-680: the 5-argument overload that carries the sport key.
   static const String rpcChallengeCreateFn = 'rpc_challenge_create';
   static const String rpcJoinGameFn = 'rpc_join_game';
+
+  /// KAN-937: host cancels one game (p_game_id, p_reason; reason may be null).
+  static const String rpcCancelGameFn = 'rpc_cancel_game';
+
+  /// KAN-939: host mints a join-link token for a link-policy game.
+  static const String rpcMintJoinLinkFn = 'rpc_mint_join_link';
+
+  /// KAN-939: the game card for a holder of a valid link token (zero rows
+  /// otherwise) — the detail read when v_game_card hides the game.
+  static const String rpcGameCardByLinkFn = 'rpc_game_card_by_link';
 
   /// KAN-621/KAN-622: the Sport Overview aggregates (followers, city-scoped counts).
   static const String rpcSportOverviewFn = 'rpc_sport_overview';
@@ -319,7 +346,21 @@ class SupabaseConfig {
   static const String rpcUpdateGameFn = 'rpc_update_game';
   static const String rpcDecideJoinRequestFn = 'rpc_decide_join_request';
   static const String rpcRemovePlayerFn = 'rpc_remove_player';
+  // KAN-1014: organiser bans. Removal RPCs take p_ban_scope 'none'|'event'|'organiser'.
+  static const String organiserBansTable = 'organiser_bans';
+  static const String rpcListMyBansFn = 'rpc_list_my_bans';
+  static const String rpcLiftBanFn = 'rpc_lift_ban';
   static const String rpcUnfollowUserFn = 'rpc_unfollow_user';
+
+  /// KAN-1065: a squad captain accepts / declines a join request.
+  static const String rpcActorIsPlayer = 'actor_is_player';
+  static const String rpcSquadAcceptJoinRequest =
+      'rpc_squad_accept_join_request';
+  static const String rpcSquadDeclineJoinRequest =
+      'rpc_squad_decline_join_request';
+
+  /// KAN-1075: a sole founder soft-deletes their squad.
+  static const String rpcSquadDelete = 'rpc_squad_delete';
   static const String rpcIsFollowingUserFn = 'rpc_is_following_user';
   static const String rpcTrackEventFn = 'rpc_track_event';
   static const String sendBookingRemindersFn = 'send_booking_reminders';
@@ -339,4 +380,126 @@ class SupabaseConfig {
   // an Edge Function secret; caller must be authenticated and `to` must
   // match the caller's own auth email (self-serve only, not a mailer).
   static const String sendExportEmailFn = 'send-export-email';
+
+  // ---- Notifications v2 (KAN-973) ----
+  /// KAN-977: registers or refreshes this installation's FCM token (one row
+  /// per installation in `fcm_tokens`). Returns the row id.
+  static const String rpcRegisterPushToken = 'rpc_register_push_token';
+
+  /// KAN-977: removes this installation's row; called before sign-out.
+  static const String rpcUnregisterPushToken = 'rpc_unregister_push_token';
+
+  // KAN-978 (W0-5): every other table and RPC name of the Epic, so the Wave 1
+  // tickets read one place. Existing: notificationsTable,
+  // notificationKindsTable, notificationSettingsTable (above).
+  /// KAN-974: the v2 sender (server side; listed for reference and tests).
+  static const String notifyV2Fn = 'notify_v2';
+
+  /// KAN-975: the viewer's settings, read and written through these RPCs.
+  static const String rpcGetMyNotificationSettings =
+      'rpc_get_my_notification_settings';
+  static const String rpcUpdateMyNotificationSettings =
+      'rpc_update_my_notification_settings';
+  static const String rpcSetMyNotificationTimezone =
+      'rpc_set_my_notification_timezone';
+
+  /// KAN-976: the event change outbox and the event's timezone.
+  static const String eventChangesTable = 'event_changes';
+  static const String eventTimezoneFn = 'event_timezone';
+
+  /// W1-B1 / W1-B2 / W1-B5: delivery rows, grouped rows, reminder jobs.
+  static const String notificationDeliveriesTable = 'notification_deliveries';
+  static const String notificationAggregatesTable = 'notification_aggregates';
+  static const String notificationJobsTable = 'notification_jobs';
+
+  /// KAN-1045: notification channels (groups = category) and per-user channel mutes.
+  static const String notificationChannelsTable = 'notification_channels';
+  static const String notificationChannelMutesTable =
+      'notification_channel_mutes';
+  static const String rpcListNotificationChannels =
+      'rpc_list_notification_channels';
+  static const String rpcSetNotificationChannelMuted =
+      'rpc_set_notification_channel_muted';
+  static const String rpcSetNotificationGroupMuted =
+      'rpc_set_notification_group_muted';
+
+  /// KAN-990: the viewer's personal Activity log.
+  static const String rpcGetActivityFeed = 'rpc_get_activity_feed';
+
+  /// KAN-998 (G-04): the player's own check-in state, and the check-in.
+  static const String rpcAttendanceMyFn = 'rpc_attendance_my';
+  static const String rpcAttendanceCheckInFn = 'rpc_attendance_check_in';
+
+  /// KAN-999 (G-05, G-06): the organiser's list, correction, finalize and
+  /// review decision; the player's review request.
+  static const String rpcAttendanceListFn = 'rpc_attendance_list';
+  static const String rpcAttendanceCorrectFn = 'rpc_attendance_correct';
+  static const String rpcAttendanceFinalizeFn = 'rpc_attendance_finalize';
+  static const String rpcAttendanceRequestReviewFn =
+      'rpc_attendance_request_review';
+  static const String rpcAttendanceDecideReviewFn =
+      'rpc_attendance_decide_review';
+
+  /// KAN-1002 (W2-F5): the organiser's optional Start and the end
+  /// confirmation (`played` / `did_not_happen`), KAN-995.
+  static const String rpcEventStartFn = 'rpc_event_start';
+  static const String rpcEventConfirmEndFn = 'rpc_event_confirm_end';
+
+  /// KAN-1002: the lifecycle state an attendee or organiser sees.
+  static const String rpcEventLifecycleReadFn = 'rpc_event_lifecycle_read';
+
+  /// KAN-1008: the caller's ongoing/imminent events for the in-app ongoing card.
+  static const String rpcMyOngoingEventsFn = 'rpc_my_ongoing_events';
+
+  /// KAN-968: MVP vote (cast/change) and my vote + candidates.
+  static const String rpcMvpVoteFn = 'rpc_mvp_vote';
+  static const String rpcMvpGetFn = 'rpc_mvp_get';
+
+  /// KAN-1000 (G-02, G-03): results (KAN-996) and ratings (KAN-997).
+  static const String rpcResultGetFn = 'rpc_result_get';
+  static const String rpcResultSubmitFn = 'rpc_result_submit';
+  static const String rpcResultApproveFn = 'rpc_result_approve';
+  static const String rpcResultSetFinalFn = 'rpc_result_set_final';
+  static const String rpcRatingGetFn = 'rpc_rating_get';
+  static const String rpcRatePlayerFn = 'rpc_rate_player';
+  static const String rpcRateOrganiserFn = 'rpc_rate_organiser';
+  static const String rpcRateVenueFn = 'rpc_rate_venue';
+  static const String rpcRatingSubmitFn = 'rpc_rating_submit';
+  static const String rpcRatingDismissFn = 'rpc_rating_dismiss';
+  static const String reputationDimensionsTable = 'reputation_dimensions';
+  static const String venueRatingDimensionsTable = 'venue_rating_dimensions';
+
+  /// KAN-1003 (W2-F6, backend KAN-985): the sign-in ledger read, "This was
+  /// me" and "Not me" (signs out that one device).
+  static const String rpcSecuritySignInsFn = 'rpc_security_sign_ins';
+  static const String rpcSecurityConfirmSignInFn =
+      'rpc_security_confirm_sign_in';
+  static const String rpcSecurityNotMeFn = 'rpc_security_not_me';
+  static const String rpcSecurityRegisterSignInFn =
+      'rpc_security_register_sign_in';
+
+  /// KAN-983: the 09:00 "confirm your attendance" answer (`going` /
+  /// `not_going`), also the push's Going / Not going actions (KAN-992).
+  static const String rpcAnswerMeetupAttendance =
+      'rpc_answer_meetup_attendance';
+
+  /// KAN-982: gives up a waitlist-promoted place with no penalty; the push's
+  /// Cancel my place action (KAN-992).
+  static const String rpcCancelWaitlistPlace = 'rpc_cancel_waitlist_place';
+
+  /// KAN-1001: a user's show-up rate from settled attendance (KAN-994).
+  static const String rpcShowUpRate = 'rpc_showup_rate';
+
+  /// KAN-1004/1005: Live Activity sessions of this installation.
+  static const String rpcLiveActivitySessions = 'rpc_live_activity_sessions';
+
+  /// KAN-1004/1005: a started activity's push token or notification id.
+  static const String rpcLiveActivityRegister = 'rpc_live_activity_register';
+
+  /// KAN-1004b/1005: the iOS 17.2+ push-to-start token of this installation.
+  static const String rpcLiveActivityRegisterPushToStart =
+      'rpc_live_activity_register_push_to_start';
+
+  /// KAN-1004/1005: Live Activities on or off for this installation.
+  static const String rpcLiveActivityOptOut = 'rpc_live_activity_opt_out';
 }

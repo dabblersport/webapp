@@ -242,11 +242,6 @@ const List<GateAllow> allowList = [
     'Domain duration literal',
   ], _domainDurationReason),
   GateAllow(
-    'lib/features/activities/presentation/widgets/activity_event_card.dart',
-    ['Domain duration literal'],
-    _domainDurationReason,
-  ),
-  GateAllow(
     'lib/features/auth_onboarding/presentation/screens/create_user_information.dart',
     ['Domain duration literal'],
     _domainDurationReason,
@@ -254,11 +249,6 @@ const List<GateAllow> allowList = [
   GateAllow('lib/features/games/data/datasources/venues_datasource.dart', [
     'Domain duration literal',
   ], _domainDurationReason),
-  GateAllow(
-    'lib/features/games/data/repositories/bookings_repository_impl.dart',
-    ['Domain duration literal'],
-    _domainDurationReason,
-  ),
   GateAllow(
     'lib/features/games/data/repositories/venues_repository_impl.dart',
     ['Domain duration literal'],
@@ -299,16 +289,6 @@ const List<GateAllow> allowList = [
   GateAllow('lib/features/profile/services/data_retention_service.dart', [
     'Domain duration literal',
   ], _domainDurationReason),
-  GateAllow(
-    'lib/features/social/presentation/controllers/friend_requests_controller.dart',
-    ['Domain duration literal'],
-    _domainDurationReason,
-  ),
-  GateAllow(
-    'lib/features/social/presentation/controllers/friends_controller.dart',
-    ['Domain duration literal'],
-    _domainDurationReason,
-  ),
   GateAllow(
     'lib/features/social/presentation/screens/post_composer_screen.dart',
     ['Domain duration literal'],

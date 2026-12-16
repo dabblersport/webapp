@@ -27,8 +27,14 @@ import 'package:dabbler/utils/constants/route_constants.dart';
 import 'routes/home_shell_route.dart';
 import 'routes/identity_routes.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
+import 'routes/check_in_routes.dart';
+import 'routes/attendance_routes.dart';
+import 'routes/post_activity_routes.dart';
+import 'routes/security_routes.dart';
 import 'routes/meetups_routes.dart';
+import 'routes/squads_routes.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
+import 'package:dabbler/features/messaging/presentation/meetup_chat_route.dart';
 import 'package:dabbler/features/messaging/presentation/messages_list_route.dart';
 import 'package:dabbler/features/messaging/presentation/dm_thread_route.dart';
 import 'routes/notification_routes.dart';
@@ -448,8 +454,17 @@ class AppRouter {
     homeShellRoute,
     sportsGamesGameIdRoute,
     if (FeatureFlags.enableMeetups) meetupDetailRoute,
+    if (FeatureFlags.enableMeetups) legacyMeetupRedirectRoute,
     if (FeatureFlags.enableMeetups) meetupManageRoute,
     if (FeatureFlags.enableMeetups) meetupEditRoute,
+    if (FeatureFlags.playerCheckIn) checkInRoute,
+    if (FeatureFlags.organiserAttendance) attendanceRoute,
+    if (FeatureFlags.organiserAttendance) noShowRoute,
+    if (FeatureFlags.postActivity) postActivityRoute,
+    if (FeatureFlags.postActivity) resultApprovalRoute,
+    if (FeatureFlags.postActivity) resultFinalRoute,
+    if (FeatureFlags.securityScreens) securityReviewRoute,
+    if (FeatureFlags.securityScreens) securitySignInsRoute,
     newsNewsIdRoute,
     sportsVenuesVenueIdRoute,
     favouritesRoute,
@@ -504,6 +519,8 @@ class AppRouter {
     socialOnboardingNotificationsRoute,
     socialOnboardingCompleteRoute,
     socialFriendsRoute,
+    // KAN-1065: Squads.
+    ...squadsRoutes,
     followingProfileIdRoute,
     followersProfileIdRoute,
     socialNotificationsRoute,
@@ -512,6 +529,8 @@ class AppRouter {
     // KAN-507: game chat skeleton; always registered, its redirect sends
     // to home unless messaging AND enableMessagingGameChat are on.
     gameChatRoute(parentNavigatorKey: rootNavigatorKey),
+    // KAN-928: the meetup chat; unavailable state unless the flags are on.
+    meetupChatRoute(parentNavigatorKey: rootNavigatorKey),
     // KAN-549: Messages list; shows the unavailable state unless messaging
     // AND enableMessagingGameChat are on.
     messagesListRoute(parentNavigatorKey: rootNavigatorKey),

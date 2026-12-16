@@ -1,11 +1,13 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/features/attendance/presentation/check_in_entry.dart';
+import 'package:dabbler/features/lifecycle/presentation/event_lifecycle_card.dart';
 import 'package:dabbler/features/games/presentation/controllers/game_view_controller.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
+import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_labels.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 
@@ -23,24 +25,9 @@ String? _photoFor(String? avatarUrl) => resolveAvatarUrl(avatarUrl);
 void _openProfile(BuildContext context, String userId, String profileId) =>
     context.push('${RoutePaths.userProfile}/$userId?profileId=$profileId');
 
-/// What the entry costs, in words: `Free` or the cost-cover rule.
-String gameEntryLabel(GameView game) =>
-    game.isFree ? 'Free' : _capitalize(game.costCover.replaceAll('_', ' '));
-
-String _capitalize(String s) =>
-    s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
-
-/// `1h 30m` for a length in minutes.
-String _duration(int m) {
-  if (m <= 0) return '—';
-  if (m < 60) return '${m}m';
-  final h = m ~/ 60;
-  final r = m % 60;
-  return r == 0 ? '${h}h' : '${h}h ${r}m';
-}
-
 /// Who is in, the headline count and the fill bar (`:79-91`).
-Widget gameHeadcount(GameViewState state) {
+Widget gameHeadcount(BuildContext context, GameViewState state) {
+  final l = AppLocalizations.of(context);
   final game = state.game!;
   final shown = state.roster.take(5).toList();
   final extra = game.rosterCount - shown.length;
@@ -54,10 +41,9 @@ Widget gameHeadcount(GameViewState state) {
             imageUrls: [for (final p in shown) _photoFor(p.avatarUrl)],
             overflow: extra > 0 ? extra : 0,
           ),
-    headline: '${game.rosterCount} of ${game.capacity} players in',
-    caption: game.isFull
-        ? 'Full'
-        : '${game.spotsLeft} ${game.spotsLeft == 1 ? 'spot' : 'spots'} left',
+    // KAN-1074 D3: one string with placeholders, so RTL keeps its order.
+    headline: l.gd_players_in(game.rosterCount, game.capacity),
+    caption: game.isFull ? l.gd_full : l.gd_spots_left(game.spotsLeft),
     progress: game.capacity > 0 ? game.rosterCount / game.capacity : 0,
     critical: game.isFull,
   );
@@ -77,24 +63,24 @@ Widget gameFactTiles(BuildContext context, GameView game) {
         size: DabblerStatTileSize.detail,
         tone: DabblerStatTileTone.amber,
         icon: glyph('clock'),
-        value: DateFormat('h:mm a').format(game.startAt),
-        label: DateFormat('EEEE, d MMM').format(game.startAt),
+        value: gameClock(context, game.startAt),
+        label: gameDay(context, game.startAt),
         fitValue: true,
       ),
       DabblerStatTile(
         size: DabblerStatTileSize.detail,
         tone: DabblerStatTileTone.info,
         icon: glyph('timer'),
-        value: _duration(mins),
-        label: 'Until ${DateFormat('h:mm a').format(game.endAt)}',
+        value: gameDuration(l, mins),
+        label: l.gd_until(gameClock(context, game.endAt)),
         fitValue: true,
       ),
       DabblerStatTile(
         size: DabblerStatTileSize.detail,
         tone: DabblerStatTileTone.ink,
         icon: glyph('ticket-2'),
-        value: gameEntryLabel(game),
-        label: game.isFree ? 'Entry · No fees' : 'Entry',
+        value: gameEntryText(l, game),
+        label: game.isFree ? l.gd_entry_no_fees : l.gd_entry,
         span: hasSkill ? 3 : 6,
         fitValue: true,
       ),
@@ -113,9 +99,15 @@ Widget gameFactTiles(BuildContext context, GameView game) {
   );
 }
 
+/// KAN-998: the check-in row, for a player on the roster (not the host). The
+/// game's id is its events.id.
+Widget? gameCheckInEntry(GameView game, {required bool show}) =>
+    show ? CheckInEntry(eventId: game.id) : null;
+
 /// The host card (`:101-114`): avatar, "Hosted by", name — opens the profile.
 Widget gameHostCard(BuildContext context, GameView game) {
-  final name = game.creatorDisplayName ?? game.creatorUsername ?? 'Creator';
+  final l = AppLocalizations.of(context);
+  final name = game.creatorDisplayName ?? game.creatorUsername ?? l.gd_host;
   final creatorProfileId = game.creatorProfileId;
   return DabblerListGroup(
     tone: DabblerListGroupTone.info,
@@ -126,7 +118,7 @@ Widget gameHostCard(BuildContext context, GameView game) {
           imageUrl: _photoFor(game.creatorAvatarUrl),
           size: DabblerAvatarSize.md,
         ),
-        overline: 'Hosted by',
+        overline: l.gd_hosted_by,
         title: name,
         // The view exposes only creator_profile_id (KAN-87): pass it in both
         // the path slot and the profileId query param so downstream consumers
@@ -159,7 +151,7 @@ Widget _playerRow(
       size: DabblerAvatarSize.sm,
     ),
     title: name,
-    subtitle: note ?? (isHost ? 'Host' : null),
+    subtitle: note ?? (isHost ? AppLocalizations.of(context).gd_host : null),
     trailing: (isMe || tag != null || isHost || onRemove != null)
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -181,7 +173,9 @@ Widget _playerRow(
                 const DabblerGap.h(DabblerSpacing.space3),
                 DabblerButton.icon(
                   icon: 'trash',
-                  semanticLabel: 'Remove $name from game',
+                  semanticLabel: AppLocalizations.of(
+                    context,
+                  ).gd_remove_player(name),
                   tone: DabblerButtonTone.neutral,
                   size: DabblerButtonSize.small,
                   onPressed: onRemove,
@@ -203,6 +197,7 @@ List<Widget> gameSquadSections(
   required Key sectionKey,
   required Future<void> Function(GameRosterEntry) onRemove,
 }) {
+  final l = AppLocalizations.of(context);
   final roster = state.roster;
   final waitlist = state.waitlist;
   final game = state.game!;
@@ -220,8 +215,7 @@ List<Widget> gameSquadSections(
     if (requests.isNotEmpty)
       DabblerSection(
         style: DabblerSectionStyle.label,
-        title:
-            '${requests.length} join ${requests.length == 1 ? 'request' : 'requests'}',
+        title: l.gd_join_requests(requests.length),
         children: [
           DabblerListGroup(
             children: [
@@ -233,7 +227,7 @@ List<Widget> gameSquadSections(
                     size: DabblerAvatarSize.sm,
                   ),
                   title: r.displayName,
-                  subtitle: 'Wants to join',
+                  subtitle: l.gd_wants_to_join,
                   // Avatar + name open the requester's profile so the host
                   // can vet them before deciding.
                   onTap: () => _openProfile(context, r.userId, r.profileId),
@@ -242,7 +236,7 @@ List<Widget> gameSquadSections(
                     children: [
                       DabblerButton.icon(
                         icon: 'tick-circle',
-                        semanticLabel: 'Approve ${r.displayName}',
+                        semanticLabel: l.gd_approve(r.displayName),
                         tone: DabblerButtonTone.primary,
                         size: DabblerButtonSize.small,
                         disabled: state.isActing,
@@ -253,7 +247,7 @@ List<Widget> gameSquadSections(
                       const DabblerGap.h(DabblerSpacing.space3),
                       DabblerButton.icon(
                         icon: 'close-circle',
-                        semanticLabel: 'Deny ${r.displayName}',
+                        semanticLabel: l.gd_deny(r.displayName),
                         tone: DabblerButtonTone.neutral,
                         size: DabblerButtonSize.small,
                         disabled: state.isActing,
@@ -275,9 +269,7 @@ List<Widget> gameSquadSections(
         title: AppLocalizations.of(context).composer_vis_squad,
         children: [
           if (roster.isEmpty && waitlist.isEmpty && game.spotsLeft == 0)
-            const DabblerEmptyState(
-              title: 'No players yet — be the first to join!',
-            )
+            DabblerEmptyState(title: l.gd_no_players)
           else
             DabblerListGroup(
               children: [
@@ -301,8 +293,7 @@ List<Widget> gameSquadSections(
                       tone: DabblerIconTileTone.amber,
                       size: DabblerSizing.iconXl,
                     ),
-                    title:
-                        '${game.spotsLeft} open ${game.spotsLeft == 1 ? 'spot' : 'spots'}',
+                    title: l.gd_open_spots(game.spotsLeft),
                   ),
               ],
             ),
@@ -326,7 +317,7 @@ List<Widget> gameSquadSections(
                   isHost: false,
                   isMe: w.userId == ctrl.currentUserId,
                   tag: '#${w.position}',
-                  note: 'Waitlisted',
+                  note: l.gd_waitlisted,
                 ),
             ],
           ),
@@ -336,7 +327,7 @@ List<Widget> gameSquadSections(
 }
 
 /// Where it is played (`:150-168`): the space and the venue, and the area.
-Widget? gameWhereSection(GameView game) {
+Widget? gameWhereSection(BuildContext context, GameView game) {
   final title = [
     game.venueSpaceName,
     game.venueName,
@@ -344,7 +335,7 @@ Widget? gameWhereSection(GameView game) {
   if (title.isEmpty && game.areaName == null) return null;
   return DabblerSection(
     style: DabblerSectionStyle.label,
-    title: 'Where',
+    title: AppLocalizations.of(context).gd_where,
     children: [
       DabblerListGroup(
         children: [
@@ -356,4 +347,30 @@ Widget? gameWhereSection(GameView game) {
       ),
     ],
   );
+}
+
+/// KAN-1002 (W2-F5): the lifecycle card; the server's is_organiser gates the controls.
+Widget gameLifecycleCard(GameView game) => EventLifecycleCard(eventId: game.id);
+
+/// The "Leave game?" confirm; true when the player confirms.
+Future<bool> confirmLeaveGame(BuildContext context) async {
+  final l = AppLocalizations.of(context);
+  final confirmed = await showDabblerDialog<bool>(
+    context: context,
+    builder: (ctx) => DabblerDialog(
+      title: l.game_leave_title,
+      description: l.game_leave_body,
+      destructive: true,
+      onClose: () => Navigator.pop(ctx, false),
+      secondaryAction: DabblerDialogAction(
+        label: l.composer_cancel,
+        onPressed: () => Navigator.pop(ctx, false),
+      ),
+      primaryAction: DabblerDialogAction(
+        label: l.game_leave_confirm,
+        onPressed: () => Navigator.pop(ctx, true),
+      ),
+    ),
+  );
+  return confirmed == true;
 }

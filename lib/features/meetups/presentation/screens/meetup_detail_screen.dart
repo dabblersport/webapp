@@ -1,8 +1,14 @@
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
+import 'package:dabbler/features/attendance/presentation/check_in_bar.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart'
     show gamesSkillTierFor, gamesSkillTierLabel;
+import 'package:dabbler/features/attendance/presentation/check_in_entry.dart';
+import 'package:dabbler/features/lifecycle/presentation/event_lifecycle_card.dart';
+import 'package:dabbler/features/post_activity/presentation/post_activity_entry.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_enums.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_filters.dart';
@@ -67,7 +73,11 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     final result = await ref
         .read(meetupActionsProvider)
         .rsvp(widget.meetupId, action);
-    result.fold((f) => showMeetupFailure(toasts, l, f), (_) {});
+    result.fold((f) => showMeetupFailure(toasts, l, f), (status) {
+      if (rsvpBecameRequest(action, status)) {
+        showMeetupRequested(toasts, l);
+      }
+    });
     if (mounted) setState(() => _busy = false);
   }
 
@@ -107,7 +117,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final card = ref.watch(meetupCardProvider(widget.meetupId));
-    final back = widget.onBack ?? () => context.pop();
+    final back = widget.onBack ?? () => backOrTab(context);
     return card.when(
       loading: () => DabblerDetailPage(
         header: SystemChromeSurface.detailHeader(
@@ -240,6 +250,15 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             going: c.counts.going,
           );
     final loadingCta = !c.isCancelled && elig.valueOrNull == null;
+    final checkIn = !c.isHost && !c.isCancelled && c.myStatus == 'going'
+        ? checkInBarActions(
+            context,
+            ref,
+            eventId: c.eventId ?? c.id,
+            leaveLabel: l.meetups_cant_make_it,
+            onLeave: _busy ? null : () => _press(DabblerRsvpCtaState.going, c),
+          )
+        : null;
     final hostName = c.host?.displayName ?? c.host?.username;
     final distance = ref.watch(meetupDistancesProvider)[c.id];
     // The vibe tag comes from the list row (`v_meetup_list.vibe_key`); a deep
@@ -284,7 +303,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             ?vibeLabel,
           ],
           title: c.title ?? '',
-          place: c.locationName,
+          place: c.locationName ?? c.venueName,
           meta: distance == null
               ? null
               : l.meetups_km_away((distance / 1000).toStringAsFixed(1)),
@@ -296,12 +315,15 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
       bottomBar: DabblerActionBar(
         price: l.listing_free,
         caption: l.meetups_free_note,
-        primary: DabblerRsvpCta(
-          state: state,
-          label: rsvpLabel(l, state),
-          loading: _busy || loadingCta,
-          onPressed: () => _press(state, c),
-        ),
+        secondary: checkIn?.secondary,
+        primary:
+            checkIn?.primary ??
+            DabblerRsvpCta(
+              state: state,
+              label: rsvpLabel(l, state),
+              loading: _busy || loadingCta,
+              onPressed: () => _press(state, c),
+            ),
       ),
       children: <Widget>[
         DabblerHeadcount(
@@ -311,7 +333,9 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                   people: <String>[
                     for (final a in shown) a.displayName ?? a.avatarUrl ?? '',
                   ],
-                  imageUrls: <String?>[for (final a in shown) a.avatarUrl],
+                  imageUrls: <String?>[
+                    for (final a in shown) avatarImageUrl(a.avatarUrl),
+                  ],
                   overflow: c.counts.going > shown.length
                       ? c.counts.going - shown.length
                       : 0,
@@ -321,6 +345,14 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             if (c.capacity != null) l.meetups_max(c.capacity!),
             if (faces.isNotEmpty) _names(l, faces, c.counts.going),
           ].join(' · '),
+        ),
+        EventLifecycleCard(eventId: c.eventId ?? c.id),
+        if (!c.isHost && c.myStatus == 'going')
+          CheckInEntry(eventId: c.eventId ?? c.id),
+        PostActivityEntry(
+          eventId: c.eventId ?? c.id,
+          title: c.title,
+          endAt: c.endAt,
         ),
         DabblerStatGrid(
           rowExtent: DabblerStatGrid.detailsRowHeight,
@@ -346,22 +378,40 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
               label: l.meetups_tile_entry,
               fitValue: true,
             ),
-            if (c.locationName != null)
+            if ((c.locationName ?? c.venueName) != null)
               DabblerStatTile(
                 size: DabblerStatTileSize.detail,
                 tone: DabblerStatTileTone.amber,
                 icon: glyph('location'),
-                value: c.locationName!,
+                value: (c.locationName ?? c.venueName)!,
                 label: l.meetups_tile_meeting_point,
                 span: 6,
                 fitValue: true,
               ),
           ],
         ),
+        // KAN-932: the organiser's description, when there is one.
+        if (c.description?.trim().isNotEmpty ?? false)
+          DabblerSection(
+            style: DabblerSectionStyle.label,
+            title: l.meetups_about,
+            children: <Widget>[
+              DabblerText(
+                c.description!.trim(),
+                style: DabblerType.footnoteRelaxed,
+                tone: DabblerTextTone.secondary,
+              ),
+            ],
+          ),
         if (hostName != null) _HostSection(host: c.host!, name: hostName),
         // KAN-559: the one meetup-chat entry; draws nothing unless every
         // messaging flag is on and the viewer is the organiser or going.
-        MeetupChatEntry(meetupId: c.id, isHost: c.isHost, myStatus: c.myStatus),
+        MeetupChatEntry(
+          meetupId: c.id,
+          isHost: c.isHost,
+          myStatus: c.myStatus,
+          title: c.title,
+        ),
         if (c.isHost)
           DabblerActionRow(
             icon: 'setting-2',
@@ -401,7 +451,7 @@ class _HostSection extends ConsumerWidget {
         : null;
     return DabblerHostCard(
       name: name,
-      imageUrl: host.avatarUrl,
+      imageUrl: avatarImageUrl(host.avatarUrl),
       caption: l.meetups_host_caption,
       actionLabel: !canFollow || following == null
           ? null

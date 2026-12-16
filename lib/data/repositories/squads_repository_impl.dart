@@ -395,6 +395,23 @@ class SquadsRepositoryImpl implements SquadsRepository {
     }
   }
 
+  /// KAN-1075: `rpc_squad_delete` (founder only, no other active member).
+  @override
+  Future<Result<String, Failure>> deleteSquad({
+    required String squadId,
+    required String actorProfileId,
+  }) async {
+    try {
+      final response = await _db.rpc(
+        SupabaseConfig.rpcSquadDelete,
+        params: {'p_squad_id': squadId, 'p_actor_profile_id': actorProfileId},
+      );
+      return Ok(response is String ? response : 'deleted');
+    } catch (error) {
+      return Err(svc.mapPostgrestError(error));
+    }
+  }
+
   /// Relies on RLS policy `squad_members_owner_captain_write` via RPC.
   @override
   Future<Result<String, Failure>> setCaptain({

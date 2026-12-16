@@ -6,6 +6,8 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dabbler/features/home/presentation/widgets/active_event_card.dart';
+
 import 'home_measure_cases.dart';
 import 'home_measure_data.dart';
 import 'home_measure_support.dart';
@@ -19,19 +21,22 @@ void addTabItemRows(MeasureTable t, WidgetTester tester, {required bool rtl}) {
     of: find.byType(DabblerTabs),
     matching: find.byType(DabblerExpandedHitArea),
   );
+  // KAN-959 (`homefeed2`, line 262): For you and Active carry the filter
+  // pill after the label — a 4 gap and a 22 pill (12 glyph + 5/5 padding) —
+  // so both are 26 wider and every tab after them moves 26.
   final List<Rect> ltr = <Rect>[
-    rc(18, 290, 42.53, 33),
-    rc(81.53, 290, 53.63, 33),
-    rc(156.16, 290, 41.94, 33),
-    rc(219.09, 290, 35.09, 33),
-    rc(275.19, 290, 31.83, 33),
+    rc(18, 290, 68.53, 33),
+    rc(107.53, 290, 53.63, 33),
+    rc(182.16, 290, 41.94, 33),
+    rc(245.09, 290, 61.09, 33),
+    rc(327.19, 290, 31.83, 33),
   ];
   final List<Rect> rtlR = <Rect>[
-    rc(358.39, 290, 16.61, 36),
-    rc(297.28, 290, 40.11, 36),
-    rc(243.06, 290, 33.22, 36),
-    rc(194.84, 290, 27.22, 36),
-    rc(150.67, 290, 23.17, 36),
+    rc(332.39, 290, 42.61, 36),
+    rc(271.28, 290, 40.11, 36),
+    rc(217.06, 290, 33.22, 36),
+    rc(142.84, 290, 53.22, 36),
+    rc(98.67, 290, 23.17, 36),
   ];
   const List<String> names = <String>[
     'For you',
@@ -54,8 +59,8 @@ void addTabItemRows(MeasureTable t, WidgetTester tester, {required bool rtl}) {
     t,
     s,
     'active underline (3px, brand)',
-    ltr: rc(18, 320, 42.53, 3),
-    rtl: rc(358.39, 323, 16.61, 3),
+    ltr: rc(18, 320, 68.53, 3),
+    rtl: rc(332.39, 323, 42.61, 3),
     app: () => _r(
       tester,
       find.descendant(
@@ -182,22 +187,22 @@ void addNewsRows(MeasureTable t, WidgetTester tester, {required bool rtl}) {
   );
 }
 
-/// The system-kind activity card of the Active tab (section 7b), measured
-/// from the card's own top-left; the design's data (distance, a count, a Live
-/// badge, group headings) has no counterpart in the app.
+/// KAN-957 / KAN-964 / KAN-965: the Active card (`ActivityCard.dc.html`),
+/// measured from the card's own top-left against the design's numbers, with
+/// no exception: the card, the 120 mark (`inset-inline-end:-18px; top:-12px`),
+/// the kicker's 12 bold family glyph (18 card padding + 8 pill start, 18 + 4
+/// pill top + 0.5 centring in the 13 line) and the 56x62 date tile (18 in,
+/// below the 21 kicker row and the 12 gap), and the title3 event headline.
 void addActiveRows(MeasureTable t, WidgetTester tester, {required bool rtl}) {
-  const String s = 'Active tab (system-kind card)';
-  final Finder row0 = find.byType(DabblerActivityRow).first;
-  final Finder card = find
-      .descendant(of: row0, matching: find.byType(DabblerFeedTappable))
-      .first;
-  final Rect cardApp = tester.getRect(card);
-  Finder inRow(Finder f) => find.descendant(of: row0, matching: f);
+  const String s = 'Active tab (activity card)';
+  final Finder card0 = find.byType(ActiveEventCard).first;
+  final Rect cardApp = tester.getRect(find.byType(DabblerActivityCard).first);
+  Finder inCard(Finder f) => find.descendant(of: card0, matching: f);
   Rect rel(Rect r) => r.shift(-cardApp.topLeft);
   row(
     t,
     s,
-    'card (x and width; radius 24)',
+    'card (x and width; radius 18)',
     ltr: rc(18, 0, 357, 0),
     rtl: rc(18, 0, 357, 0),
     app: () => Rect.fromLTWH(cardApp.left, 0, cardApp.width, 0),
@@ -205,32 +210,58 @@ void addActiveRows(MeasureTable t, WidgetTester tester, {required bool rtl}) {
   row(
     t,
     s,
-    'system tile 42x42',
-    ltr: rc(13, 13, 42, 42),
-    rtl: rc(302, 13, 42, 42),
-    app: () => rel(_r(tester, inRow(find.byType(DabblerActivitySystemTile)))),
+    'mark 120x120 (end -18, top -12)',
+    ltr: rc(255, -12, 120, 120),
+    rtl: rc(-18, -12, 120, 120),
+    app: () => rel(
+      _r(
+        tester,
+        inCard(find.byKey(const ValueKey<String>('activity-card-mark'))),
+      ),
+    ),
   );
   row(
     t,
     s,
-    'text column start',
-    ltr: rc(67, 13, 0, 20),
-    rtl: rc(290, 13, 0, 23),
+    'kicker family glyph 12x12',
+    ltr: rc(26, 22.5, 12, 12),
+    rtl: rc(319, 22.5, 12, 12),
+    app: () => rel(
+      _r(
+        tester,
+        inCard(
+          find.descendant(
+            of: find.byType(DabblerActivityKicker),
+            matching: find.byType(DabblerIcon),
+          ),
+        ),
+      ),
+    ),
+  );
+  row(
+    t,
+    s,
+    'date tile 56x62 (18 inside the card)',
+    ltr: rc(18, 51, 56, 62),
+    rtl: rc(283, 51, 56, 62),
+    app: () => rel(
+      _r(
+        tester,
+        inCard(find.byKey(const ValueKey<String>('active-date-tile'))),
+      ),
+    ),
+  );
+  // CEO 2026-11-16 (KAN-965): the headline is title3, 20/25 (the design
+  // draws 22/28). Beside the tile (18 + 56 + 12 = 86), its 20/25 line over
+  // the 3 gap and the 18 sub, centred on the 62 tile: 51 + (62 - 46) / 2.
+  row(
+    t,
+    s,
+    'event headline line 20/25 (title3)',
+    ltr: rc(86, 59, 253, 25),
+    rtl: rc(18, 59, 253, 25),
     basis: Basis.line,
-    app: () => rel(_r(tester, inRow(find.textContaining('is open')))),
-  );
-  row(
-    t,
-    s,
-    'action pill (start edge, height 35)',
-    ltr: rc(67, 0, 0, 35),
-    rtl: rc(290, 0, 0, 35),
-    basis: Basis.box,
-    app: () {
-      final Rect r = rel(
-        _r(tester, inRow(find.byType(DabblerExpandedHitArea))),
-      );
-      return Rect.fromLTWH(rtl ? r.right : r.left, 0, 0, r.height);
-    },
+    token: 'DabblerType.title3',
+    app: () => rel(_r(tester, inCard(find.text(FrameData.of(rtl).gameTitle)))),
   );
 }

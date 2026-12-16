@@ -162,7 +162,20 @@ Future<_Landed> _pump(WidgetTester tester, {bool empty = false}) async {
           (ref) => _Profile(ProfileState(profile: _me())),
         ),
         sportsProfileControllerProvider.overrideWith(
-          (ref) => _Sports(const <SportProfile>[]),
+          // KAN-1061: My sports are active cards, so the contributor plays
+          // the sports the hero can open.
+          (ref) => _Sports(const <SportProfile>[
+            SportProfile(
+              sportId: 'sport-football',
+              sportName: 'Football',
+              skillLevel: SkillLevel.intermediate,
+            ),
+            SportProfile(
+              sportId: 'sport-padel',
+              sportName: 'Padel',
+              skillLevel: SkillLevel.intermediate,
+            ),
+          ]),
         ),
         profileTakedownProvider.overrideWith((ref, id) async => false),
         myPostsCountProvider.overrideWith((ref) async => 12),

@@ -20,6 +20,10 @@ class FeatureFlags {
   /// heart). Read-only apart from removing a favourite.
   static const bool enableFavourites = true;
 
+  /// KAN-1065: Squads screens (My squads, create, detail, invite, invites)
+  /// and their Profile entry. ON for the 2026-12-16 public launch.
+  static const bool enableSquads = true;
+
   /// Bench mode (KAN-706): the Settings row, the Bench screen route and the
   /// Home / Profile benched indicators.
   static const bool benchMode = true;
@@ -90,10 +94,10 @@ class FeatureFlags {
   // genuinely missing from the schema and are their own future sprint.
   // Until then, silently omitting categories from a PDPL export is exactly
   // the advertised-affordance-that-does-nothing pattern this flag family
-  // exists to hide (same rule as `messaging` above). Keep false until the
-  // export is actually complete. Gates the Settings export entry point in
+  // exists to hide (same rule as `messaging` above). KAN-1068 (launch): on; the
+  // export runs through the send-export-email edge function. Gates the Settings export entry point in
   // account_management_screen.dart.
-  static const bool enableDataExport = false;
+  static const bool enableDataExport = true;
 
   /// KAN-697: the Repeat control in the game composer (recurring series via
   /// `rpc_create_game_series`, KAN-693).
@@ -113,6 +117,11 @@ class FeatureFlags {
 
   /// Payments & Bookings
   static const bool enablePayments = false;
+
+  /// KAN-1010 (F-12): booking and payment notification cards. Off: booking
+  /// and payments are not live, so no such card shows (and there is no
+  /// Booking chip, category or settings row either way).
+  static const bool bookingNotifications = false;
 
   /// Community tab (RealFriendsScreen) in the compact mobile bottom-nav pill.
   /// The pill redesign (KAN-41 audit finding, 2223e77) only has room for two
@@ -135,6 +144,34 @@ class FeatureFlags {
   static const bool organiserProfile = true;
   static const bool venuesBooking = true; // venues remain read-only
   static const bool enableBookingFlow = true;
+
+  /// KAN-998 (G-04): the player check-in screen and its entries in the game
+  /// and meetup details. Off hides the entries and the route.
+  static const bool playerCheckIn = true;
+
+  /// KAN-999 (G-05, G-06): the organiser's attendance list and the no-show
+  /// review screens, and their entries. Off hides the entries and routes.
+  static const bool organiserAttendance = true;
+
+  /// KAN-1002 (W2-F5): the lifecycle card in the game and meetup details
+  /// (Start, Confirm end, Did not happen, the end-of-activity states).
+  static const bool eventLifecycle = true;
+
+  /// KAN-1008 (W3-F1): the pinned ongoing-activity card on Home (above the
+  /// feed, never inside it) and at the top of the Notification Center.
+  static const bool ongoingCard = true;
+
+  /// KAN-1000 (G-02, G-03): the post-activity flow, the organiser's result
+  /// approval and the final score screens, and their notice routes.
+  static const bool postActivity = true;
+
+  /// KAN-1003 (W2-F6): the sign-in review and the sign-in list screens, and
+  /// their links from the account screen, the inbox and the Activity log.
+  static const bool securityScreens = true;
+
+  /// KAN-1005 (W3-N1): the Live Activity bridge (iOS ActivityKit, Android
+  /// Live Update). KAN-1066: on; the iOS sender is enabled server-side.
+  static const bool liveActivities = true;
 
   // ============================================================================
   // SPORT CONFIGURATION

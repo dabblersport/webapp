@@ -13,8 +13,15 @@ class RoutePaths {
   static const String webLinkBase = 'https://app.dabbler.pro';
 
   /// The production origin; share links use [ShareLinks] (KAN-597), which picks the running environment's origin.
-  static String gameLink(String gameId, {String? sharerProfileId}) =>
-      ShareLinks.game(gameId, sharerProfileId: sharerProfileId);
+  static String gameLink(
+    String gameId, {
+    String? sharerProfileId,
+    String? linkToken,
+  }) => ShareLinks.game(
+    gameId,
+    sharerProfileId: sharerProfileId,
+    linkToken: linkToken,
+  );
 
   /// The public link to a meetup; the same host serves /meetups/:id, which the
   /// router opens (behind FeatureFlags.enableMeetups).
@@ -100,6 +107,58 @@ class RoutePaths {
   static String meetupEdit(String meetupId) => '/meetups/$meetupId/edit';
   static String venueDetail(String venueId) => '/sports/venues/$venueId';
 
+  /// KAN-998 (G-04): the player check-in screen of one event (games.id and
+  /// meetups.id are their events.id). The screen reads the title and venue
+  /// from the server (rpc_attendance_my), not from the URL.
+  static String checkIn(String eventId) => '/check-in/$eventId';
+
+  /// KAN-999 (G-05): the organiser's attendance list of one event.
+  static String attendance(String eventId, {String? title}) => Uri(
+    path: '/attendance/$eventId',
+    queryParameters: title == null || title.isEmpty ? null : {'title': title},
+  ).toString();
+
+  /// KAN-999 (G-06): the player's no-show and review state for one event.
+  static String noShow(String eventId, {String? title}) => Uri(
+    path: '/no-show/$eventId',
+    queryParameters: title == null || title.isEmpty ? null : {'title': title},
+  ).toString();
+
+  /// KAN-1000 (G-02): the post-activity flow of one event.
+  static String postActivity(String eventId, {String? title}) =>
+      _evt('/post-activity/$eventId', title);
+
+  /// KAN-1000 (G-03): the result tally and the organiser's approval.
+  static String resultApproval(String eventId, {String? title}) =>
+      _evt('/result/$eventId', title);
+
+  /// KAN-1000 (G-03): the organiser's final score entry.
+  static String resultFinal(String eventId, {String? title}) =>
+      _evt('/result/$eventId/final', title);
+
+  static String _evt(String path, String? title) => Uri(
+    path: path,
+    queryParameters: title == null || title.isEmpty ? null : {'title': title},
+  ).toString();
+  /// KAN-1003 (W2-F6): the review of one security notice ([kind] is
+  /// `new_signin`, `password_changed` or `email_changed`; [signInId] the
+  /// ledger row of a new sign-in) and the sign-in list.
+  static String securityReview(String kind, {String? signInId, String? at}) {
+    final q = <String, String>{
+      if (signInId != null && signInId.isNotEmpty) 'id': signInId,
+      if (at != null && at.isNotEmpty) 'at': at,
+    };
+    return Uri(
+      path: '/security/review/$kind',
+      queryParameters: q.isEmpty ? null : q,
+    ).toString();
+  }
+
+  static const String securitySignIns = '/security/sign-ins';
+
+  /// The account screen with the password change sheet open.
+  static const String settingsAccountPassword = '/settings/account?password=1';
+
   // News detail (root-level, no shell)
   static String newsDetail(String newsId) => '/news/$newsId';
 
@@ -122,6 +181,13 @@ class RoutePaths {
   static const String followers = '/followers';
   static const String socialNotifications = '/social-notifications';
   static const String socialSearch = '/social-search';
+
+  /// KAN-1065: Squads. `squadDetail` / `squadInvite` take the squad id.
+  static const String squads = '/squads';
+  static const String squadCreate = '/squads/create';
+  static const String squadInvites = '/squads/invites';
+  static String squadDetail(String id) => '/squads/$id';
+  static String squadInvite(String id) => '/squads/$id/invite';
 
   /// The Favourites screen; `?tab=venue|game|meetup` picks the tab.
   static const String favourites = '/favourites';
@@ -182,6 +248,14 @@ class RouteNames {
   static const String meetupDetail = 'meetup-detail';
   static const String meetupManage = 'meetup-manage';
   static const String meetupEdit = 'meetup-edit';
+  static const String checkIn = 'check-in';
+  static const String attendance = 'attendance';
+  static const String noShow = 'no-show';
+  static const String postActivity = 'post-activity';
+  static const String resultApproval = 'result-approval';
+  static const String resultFinal = 'result-final';
+  static const String securityReview = 'security-review';
+  static const String securitySignIns = 'security-sign-ins';
 
   // Game Creation Routes
   static const String locationIntro = 'location-intro';
@@ -212,6 +286,11 @@ class RouteNames {
   static const String followers = 'followers';
   static const String socialNotifications = 'social-notifications';
   static const String socialSearch = 'social-search';
+  static const String squads = 'squads';
+  static const String squadCreate = 'squad-create';
+  static const String squadInvites = 'squad-invites';
+  static const String squadDetail = 'squad-detail';
+  static const String squadInvite = 'squad-invite';
   static const String favourites = 'favourites';
   static const String settingsBench = 'settings-bench';
   static const String hashtagFeed = 'hashtag-feed';

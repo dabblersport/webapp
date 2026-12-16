@@ -74,10 +74,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share moments, dabs, and kick-ins with your community.';
 
   @override
+  String get feed_following_empty_title =>
+      'No posts from people you follow yet';
+
+  @override
+  String get feed_following_empty_hint =>
+      'Follow players to see their posts here.';
+
+  @override
   String get feed_could_not_load => 'Could not load feed';
 
   @override
   String get feed_retry => 'Retry';
+
+  @override
+  String get feed_all_caught_up => 'You\'re all caught up';
 
   @override
   String get news_empty_title => 'No news right now.';
@@ -877,10 +888,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get set_password_validate_password_required => 'Password is required';
-
-  @override
-  String get set_password_validate_password_min =>
-      'Password must be at least 6 characters';
 
   @override
   String get set_password_validate_confirm_required =>
@@ -2409,9 +2416,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get user_profile_stat_sports => 'Sports played';
 
   @override
-  String get user_profile_stat_reliability => 'Reliability';
-
-  @override
   String get user_profile_stat_activity => 'Activity';
 
   @override
@@ -2504,6 +2508,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notif_action_see_circle => 'See circle';
 
   @override
+  String get notif_action_accept => 'Accept';
+
+  @override
+  String get notif_action_approve => 'Approve';
+
+  @override
+  String get notif_action_reject => 'Reject';
+
+  @override
+  String get notif_action_going => 'Going';
+
+  @override
+  String get notif_action_not_going => 'Not going';
+
+  @override
+  String get notif_action_check_in => 'Check in';
+
+  @override
+  String get notif_action_request_review => 'Ask for a review';
+
+  @override
+  String get notif_action_keep_decision => 'Keep my decision';
+
+  @override
+  String get notif_action_confirm_end => 'Confirm end';
+
+  @override
+  String get notif_action_enter_score => 'Enter score';
+
+  @override
+  String get notif_action_rate => 'Rate';
+
+  @override
+  String get notif_action_this_was_me => 'This was me';
+
+  @override
+  String get notif_action_not_me => 'Not me';
+
+  @override
   String get notif_load_older => 'Load older';
 
   @override
@@ -2570,6 +2613,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activity_day_streak => 'day streak';
+
+  @override
+  String get activity_stat_events => 'Events';
+
+  @override
+  String get activity_stat_rewards => 'Rewards';
+
+  @override
+  String activity_group_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+    );
+    return '$_temp0';
+  }
 
   @override
   String activity_participants_count(int count) {
@@ -2954,7 +3014,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acct_password_new => 'New password';
 
   @override
-  String get acct_password_new_helper => 'At least 6 characters';
+  String get acct_password_new_helper => 'At least 8 characters';
 
   @override
   String get acct_password_confirm => 'Confirm new password';
@@ -2986,7 +3046,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acct_password_err_short =>
-      'Password must be at least 6 characters long';
+      'Password must be at least 8 characters long';
 
   @override
   String get acct_password_err_mismatch => 'Passwords do not match';
@@ -3912,6 +3972,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_post_block => 'Block user';
 
   @override
+  String home_post_age_seconds(int n) {
+    return '${n}s';
+  }
+
+  @override
+  String home_post_age_minutes(int n) {
+    return '${n}m';
+  }
+
+  @override
+  String home_post_age_hours(int n) {
+    return '${n}h';
+  }
+
+  @override
+  String home_post_age_days(int n) {
+    return '${n}d';
+  }
+
+  @override
+  String get home_post_action_like => 'Like';
+
+  @override
+  String get home_post_action_vibe => 'Vibe';
+
+  @override
+  String get home_post_action_reply => 'Reply';
+
+  @override
+  String get home_post_action_share => 'Share';
+
+  @override
+  String get home_post_action_more => 'More options';
+
+  @override
+  String get home_post_pending_review => 'Pending review';
+
+  @override
   String get home_vibe_title => 'What\'s the vibe?';
 
   @override
@@ -4142,6 +4240,209 @@ class AppLocalizationsEn extends AppLocalizations {
   String notif_settings_update_failed(String error) {
     return 'Could not update settings: $error';
   }
+
+  @override
+  String get notif_settings_categories_header => 'What reaches you';
+
+  @override
+  String get notif_settings_channel_in_app => 'In-app';
+
+  @override
+  String get notif_settings_channel_push => 'Push';
+
+  @override
+  String get notif_settings_cat_social => 'Social';
+
+  @override
+  String get notif_settings_cat_social_sub =>
+      'New followers, likes, comments and mentions';
+
+  @override
+  String get notif_settings_cat_messages => 'Messages';
+
+  @override
+  String get notif_settings_cat_messages_sub => 'Direct and group chats';
+
+  @override
+  String get notif_settings_cat_games => 'Games';
+
+  @override
+  String get notif_settings_cat_games_sub =>
+      'Invites, changes, waitlist and results';
+
+  @override
+  String get notif_settings_cat_meetups => 'Meetups';
+
+  @override
+  String get notif_settings_cat_meetups_sub => 'RSVPs, requests and changes';
+
+  @override
+  String get notif_settings_cat_system => 'Rewards & announcements';
+
+  @override
+  String get notif_settings_cat_system_sub => 'Shown in the app only';
+
+  @override
+  String get notif_settings_cat_security => 'Security';
+
+  @override
+  String get notif_settings_cat_security_sub =>
+      'Sign-ins and account changes. Always on.';
+
+  @override
+  String get notif_settings_always_on => 'Always on';
+
+  @override
+  String get notif_settings_os_denied_title =>
+      'Notifications are off for Dabbler';
+
+  @override
+  String get notif_settings_os_denied_body =>
+      'Turn them on in your phone\'s settings to get push notifications. In-app notifications still work.';
+
+  @override
+  String get notif_settings_open_settings => 'Open settings';
+
+  @override
+  String get notif_settings_preview_header => 'Message previews';
+
+  @override
+  String get notif_settings_preview_full => 'Sender name + message';
+
+  @override
+  String get notif_settings_preview_name => 'Sender name only';
+
+  @override
+  String get notif_settings_preview_sample => 'Sample push';
+
+  @override
+  String get notif_settings_preview_sample_sender => 'Layla';
+
+  @override
+  String get notif_settings_preview_sample_message =>
+      'Running 5 min late, save me a bib';
+
+  @override
+  String get notif_settings_preview_sample_hidden => 'New message';
+
+  @override
+  String get notif_settings_preview_note =>
+      'Your phone\'s lock-screen setting still applies. If it hides previews, you\'ll see “Dabbler · Notification”.';
+
+  @override
+  String get notif_settings_quiet_toggle_off =>
+      'Off · notifications arrive as normal';
+
+  @override
+  String notif_settings_quiet_toggle_on(String start, String end) {
+    return '$start – $end · pushes arrive silently';
+  }
+
+  @override
+  String get notif_settings_quiet_from => 'From';
+
+  @override
+  String get notif_settings_quiet_to => 'To';
+
+  @override
+  String get notif_settings_quiet_note =>
+      'Uses your phone\'s time zone and time format. Pushes arrive silently. These still alert you: a cancellation, a time or venue change, being removed, a waitlist promotion, reminders and security notices. Likes, comments and other social updates never break through.';
+
+  @override
+  String get notif_settings_quiet_invalid =>
+      'Start and end can\'t be the same time.';
+
+  @override
+  String get notif_settings_quiet_save => 'Save';
+
+  @override
+  String get notif_settings_quiet_saved => 'Quiet hours saved';
+
+  @override
+  String get notif_settings_reminders_header => 'Reminders';
+
+  @override
+  String get notif_settings_reminders_going =>
+      'Games and meetups you\'re going to';
+
+  @override
+  String get notif_settings_reminders_going_sub =>
+      'Times use the event\'s local time.';
+
+  @override
+  String get notif_settings_reminders_interested =>
+      'Meetups you\'re interested in';
+
+  @override
+  String get notif_settings_reminders_interested_sub =>
+      'Same reminders as Going. They stop if you choose Not going.';
+
+  @override
+  String get notif_settings_rung_24h => '24 hours before';
+
+  @override
+  String notif_settings_rung_morning(String time) {
+    return '$time on the day';
+  }
+
+  @override
+  String get notif_settings_rung_morning_sub =>
+      'Only when it is more than 2 hours before the start';
+
+  @override
+  String get notif_settings_rung_morning_interested_sub =>
+      '“Confirm your attendance”';
+
+  @override
+  String get notif_settings_rung_2h => '2 hours before';
+
+  @override
+  String get notif_settings_rung_30m => '30 minutes before';
+
+  @override
+  String get notif_settings_muted_header => 'Muted';
+
+  @override
+  String get notif_settings_muted_kinds => 'Notification types';
+
+  @override
+  String get notif_settings_muted_conversations => 'Conversations';
+
+  @override
+  String get notif_settings_muted_empty_title => 'Nothing muted';
+
+  @override
+  String get notif_settings_muted_empty_body =>
+      'What you turn off from a notification or a conversation shows up here.';
+
+  @override
+  String get notif_settings_muted_kind_sub =>
+      'From “Turn off notifications like this”';
+
+  @override
+  String get notif_settings_muted_kind_other => 'Other notifications';
+
+  @override
+  String get notif_settings_muted_conversation_fallback => 'Conversation';
+
+  @override
+  String get notif_settings_unmute => 'Unmute';
+
+  @override
+  String notif_settings_unmuted(String name) {
+    return '$name unmuted';
+  }
+
+  @override
+  String get notif_settings_undo => 'Undo';
+
+  @override
+  String get notif_settings_security_mute_refused =>
+      'Security notices can\'t be turned off.';
+
+  @override
+  String get notif_settings_save_rejected =>
+      'That change wasn\'t saved. Your previous setting is back.';
 
   @override
   String get game_prefs_title => 'Game preferences';
@@ -5651,6 +5952,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get game_error_not_editable => 'This game can no longer be edited.';
 
   @override
+  String get game_error_stale_update =>
+      'Someone else changed this game. The latest version is loaded: check it and save again.';
+
+  @override
+  String get game_join_err_closed => 'This game isn\'t taking players.';
+
+  @override
+  String get game_join_err_started => 'This game has already started.';
+
+  @override
+  String get game_join_err_cancelled => 'This game was cancelled.';
+
+  @override
+  String get game_join_err_not_visible => 'This game isn\'t available to you.';
+
+  @override
+  String get game_join_err_invite_only => 'This game is invite-only.';
+
+  @override
+  String get game_join_err_circle_only =>
+      'Only the host\'s circle can join this game.';
+
+  @override
+  String get game_join_err_squad_only =>
+      'Only the host\'s squad can join this game.';
+
+  @override
+  String get game_join_err_link =>
+      'You need a valid invite link to join this game.';
+
+  @override
+  String get game_join_err_requested => 'You already asked to join this game.';
+
+  @override
+  String get game_join_err_joined => 'You\'re already in this game.';
+
+  @override
+  String get game_join_err_host => 'You\'re the host of this game.';
+
+  @override
+  String get game_join_request_sent => 'Join request sent.';
+
+  @override
+  String get game_join_waitlisted => 'Added to waitlist.';
+
+  @override
   String get game_error_player_range =>
       'Min players cannot exceed max players.';
 
@@ -5857,6 +6204,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meetups_load_detail_failed => 'Couldn\'t load this meetup';
 
   @override
+  String get meetups_about => 'About';
+
+  @override
+  String get meetups_load_more => 'Load more';
+
+  @override
   String get meetups_back => 'Back';
 
   @override
@@ -5963,6 +6316,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get game_err_create_refused =>
       'You can\'t create a game right now. Try again later.';
+
+  @override
+  String get game_err_auth_required => 'Sign in to create a game.';
+
+  @override
+  String get game_err_series_invalid =>
+      'This repeat schedule can\'t be used. Check the date and the repeat option.';
+
+  @override
+  String get game_err_paid_space_price =>
+      'This venue space is paid. Enter a price above 0.';
+
+  @override
+  String get game_create_as => 'Create as';
 
   @override
   String get meetups_err_create_refused =>
@@ -6436,6 +6803,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get messaging_chat_empty_body =>
       'Say hello to the players in this game.';
+
+  @override
+  String get messaging_meetup_chat_empty =>
+      'Say hello to the people in this meetup.';
 
   @override
   String get messaging_chat_composer_hint => 'Write a message';
@@ -7397,7 +7768,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sport_overview_follow_note(String sport) {
-    return '$sport posts, games and news will show in your feed. This doesn’t add $sport to your sports profile.';
+    return 'Follow to see $sport posts and games.';
   }
 
   @override
@@ -8485,4 +8856,3349 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get update_required_action_reload => 'Reload';
+
+  @override
+  String get game_cancel_action => 'Cancel game';
+
+  @override
+  String get game_cancel_title => 'Cancel this game?';
+
+  @override
+  String get game_cancel_body =>
+      'Everyone who joined is told the game is off. This cannot be undone.';
+
+  @override
+  String get game_cancel_reason_label => 'Reason (optional)';
+
+  @override
+  String get game_cancel_reason_placeholder => 'Let players know why';
+
+  @override
+  String get game_cancel_confirm => 'Cancel game';
+
+  @override
+  String get game_cancel_keep => 'Keep game';
+
+  @override
+  String get game_cancel_failed => 'Could not cancel the game. Try again.';
+
+  @override
+  String get game_cancelled_toast => 'Game cancelled';
+
+  @override
+  String get game_share_link_failed =>
+      'Could not create the invite link. Try again.';
+
+  @override
+  String get act_filter_all => 'All';
+
+  @override
+  String get act_filter_games => 'Games';
+
+  @override
+  String get act_filter_meetups => 'Meetups';
+
+  @override
+  String get act_filter_venues => 'Venues';
+
+  @override
+  String get act_filter_players => 'Players';
+
+  @override
+  String get act_city_all => 'All cities';
+
+  @override
+  String get act_city_sheet_title => 'Filter by city';
+
+  @override
+  String get act_city_sheet_note => 'Pick a city to narrow the stream.';
+
+  @override
+  String get act_city_sheet_loading_failed => 'Couldn\'t load cities.';
+
+  @override
+  String get act_reset_filters => 'Reset filters';
+
+  @override
+  String act_summary(String filters) {
+    return 'Showing $filters';
+  }
+
+  @override
+  String get act_group_today => 'Today';
+
+  @override
+  String get act_group_yesterday => 'Yesterday';
+
+  @override
+  String get act_empty_title => 'No activity yet';
+
+  @override
+  String get act_empty_text =>
+      'Games, meetups and new venues show up here as they happen.';
+
+  @override
+  String get act_empty_refresh => 'Refresh';
+
+  @override
+  String get act_empty_filtered_title => 'No activity for these filters';
+
+  @override
+  String get act_empty_filtered_text => 'Try another city or activity type.';
+
+  @override
+  String get act_error_title => 'Couldn\'t load activity';
+
+  @override
+  String get act_error_text => 'Check your connection and try again.';
+
+  @override
+  String get act_error_retry => 'Try again';
+
+  @override
+  String get home_sport_all => 'All sports';
+
+  @override
+  String get act_city_sheet_note_gps =>
+      'Only changes this stream. Your location stays the same.';
+
+  @override
+  String get home_tag_my_sports => 'My sports';
+
+  @override
+  String get home_tag_city => 'My city';
+
+  @override
+  String get home_tag_country => 'My country';
+
+  @override
+  String get home_tag_anywhere => 'Anywhere';
+
+  @override
+  String get home_tag_news_following => 'Following';
+
+  @override
+  String get home_tag_news_all => 'All news';
+
+  @override
+  String get home_no_followed_sports => 'You don\'t follow any sports yet';
+
+  @override
+  String get home_no_followed_sports_hint =>
+      'Add sports to your profile to see their posts and news here.';
+
+  @override
+  String get act_kicker_player_joined => 'New player';
+
+  @override
+  String get act_kicker_venue_added => 'New on Dabbler';
+
+  @override
+  String get act_kicker_game_created => 'New game';
+
+  @override
+  String get act_kicker_meetup_created => 'New meetup';
+
+  @override
+  String get act_kicker_live => 'Happening now';
+
+  @override
+  String get act_kicker_game_ended => 'Final whistle';
+
+  @override
+  String get act_kicker_meetup_completed => 'That\'s a wrap';
+
+  @override
+  String get act_cta_follow => 'Follow';
+
+  @override
+  String get act_cta_view_venue => 'View venue';
+
+  @override
+  String get act_cta_join_game => 'Join game';
+
+  @override
+  String get act_cta_join_meetup => 'Join meetup';
+
+  @override
+  String get act_cta_join_in => 'Join in';
+
+  @override
+  String get act_cta_see_results => 'See results';
+
+  @override
+  String get act_cta_see_recap => 'See recap';
+
+  @override
+  String act_welcome(String name) {
+    return 'Say welcome to $name';
+  }
+
+  @override
+  String act_plays(String sports) {
+    return 'Plays $sports';
+  }
+
+  @override
+  String act_by(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String get act_list_and => ' and ';
+
+  @override
+  String get act_list_comma => ', ';
+
+  @override
+  String act_stat_players_of(int count, int capacity) {
+    String _temp0 = intl.Intl.pluralLogic(
+      capacity,
+      locale: localeName,
+      other: '$count/$capacity players',
+      one: '$count/$capacity player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_stat_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left',
+      one: '1 spot left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get act_stat_full => 'Full';
+
+  @override
+  String act_stat_players(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_stat_played(int count) {
+    return '$count played';
+  }
+
+  @override
+  String act_stat_going(int count) {
+    return '$count going';
+  }
+
+  @override
+  String act_stat_went(int count) {
+    return '$count went';
+  }
+
+  @override
+  String act_venue_spaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courts',
+      one: '1 court',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_time_minutes(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String get act_filter_trending => 'Trending';
+
+  @override
+  String get act_kicker_trending_sport => 'Trending sport';
+
+  @override
+  String get act_kicker_trending_hashtag => 'Trending hashtag';
+
+  @override
+  String get act_kicker_player_week => 'Player of the week';
+
+  @override
+  String get act_kicker_player_month => 'Player of the month';
+
+  @override
+  String get act_kicker_venue_week => 'Venue of the week';
+
+  @override
+  String get act_kicker_venue_month => 'Venue of the month';
+
+  @override
+  String get act_kicker_venue_rating => 'New venue rating';
+
+  @override
+  String get act_kicker_venue_day => 'Recommended · venue of the day';
+
+  @override
+  String get act_cta_see_games => 'See games';
+
+  @override
+  String get act_cta_see_posts => 'See posts';
+
+  @override
+  String get act_cta_view_profile => 'View profile';
+
+  @override
+  String get act_cta_book_court => 'Book a court';
+
+  @override
+  String get act_cta_read_reviews => 'Read reviews';
+
+  @override
+  String get act_cta_book_now => 'Book now';
+
+  @override
+  String get act_time_now => 'Now';
+
+  @override
+  String act_week(int week) {
+    return 'Week $week';
+  }
+
+  @override
+  String act_metric_games_growth(int pct) {
+    return '+$pct% games this week';
+  }
+
+  @override
+  String act_metric_players_growth(int pct) {
+    return '+$pct% players';
+  }
+
+  @override
+  String act_metric_posts_today(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posts today',
+      one: '1 post today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_metric_posts_yesterday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count posts yesterday',
+      one: '1 post yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get act_stat_label_games => 'Games';
+
+  @override
+  String get act_stat_label_bookings => 'Bookings';
+
+  @override
+  String get act_stat_label_hosted => 'Hosted';
+
+  @override
+  String get act_stat_label_mvp_votes => 'MVP votes';
+
+  @override
+  String get act_stat_label_wins => 'Wins';
+
+  @override
+  String get act_stat_label_rating => 'Rating';
+
+  @override
+  String act_rating_reviews(String rating, int count) {
+    return '$rating · $count reviews';
+  }
+
+  @override
+  String act_rating_label(String rating) {
+    return 'Rated $rating out of 5';
+  }
+
+  @override
+  String act_rating_from(String rating, int count) {
+    return '$rating from $count ratings';
+  }
+
+  @override
+  String act_played_here(String day) {
+    return 'Played here on $day';
+  }
+
+  @override
+  String act_km_from_you(String km) {
+    return '$km km from you';
+  }
+
+  @override
+  String act_reason_free_from(String time) {
+    return 'Courts free from $time';
+  }
+
+  @override
+  String act_reason_km(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String act_reason_price(String price) {
+    return 'AED $price per court';
+  }
+
+  @override
+  String get notif_t_arena_payment_required =>
+      'Payment required for your booking';
+
+  @override
+  String get notif_b_arena_payment_required =>
+      'Complete the payment to keep your booking.';
+
+  @override
+  String notif_t_booking_pending(String venue) {
+    return 'Booking request sent to $venue';
+  }
+
+  @override
+  String get notif_b_booking_pending => 'We\'ll tell you when they confirm.';
+
+  @override
+  String notif_t_booking_confirmed(String venue) {
+    return 'Booking confirmed by $venue';
+  }
+
+  @override
+  String notif_b_booking_confirmed(String slot) {
+    return 'See your booking for $slot.';
+  }
+
+  @override
+  String notif_t_booking_rejected(String venue) {
+    return '$venue couldn\'t take your booking';
+  }
+
+  @override
+  String get notif_b_booking_rejected => 'Find another slot.';
+
+  @override
+  String notif_t_booking_hold_expiring(String venue, String when) {
+    return 'Your hold at $venue ends $when';
+  }
+
+  @override
+  String get notif_b_booking_hold_expiring =>
+      'Complete your booking to keep the slot.';
+
+  @override
+  String notif_t_booking_changed(String venue) {
+    return 'Your booking at $venue changed';
+  }
+
+  @override
+  String notif_b_booking_changed(String oldValue, String newValue) {
+    return 'Was $oldValue, now $newValue.';
+  }
+
+  @override
+  String notif_t_booking_cancelled(String venue) {
+    return 'Your booking at $venue was cancelled';
+  }
+
+  @override
+  String get notif_b_booking_cancelled => 'Any refund is shown separately.';
+
+  @override
+  String notif_t_venue_feedback_request(String venue) {
+    return 'How was $venue?';
+  }
+
+  @override
+  String get notif_b_venue_feedback_request => 'Rate your visit.';
+
+  @override
+  String notif_t_payment_pending(String amount) {
+    return 'Payment needed for your booking · $amount';
+  }
+
+  @override
+  String get notif_b_payment_pending =>
+      'Complete the payment to keep your booking.';
+
+  @override
+  String notif_t_payment_succeeded(String amount) {
+    return 'Payment received · $amount';
+  }
+
+  @override
+  String get notif_b_payment_succeeded => 'Your booking is paid.';
+
+  @override
+  String notif_t_payment_failed(String amount) {
+    return 'Payment didn\'t go through · $amount';
+  }
+
+  @override
+  String get notif_b_payment_failed => 'Try again or get help.';
+
+  @override
+  String notif_t_refund_processing(String amount) {
+    return 'Refund on its way · $amount';
+  }
+
+  @override
+  String get notif_b_refund_processing => 'Banks can take a few days.';
+
+  @override
+  String notif_t_refund_completed(String amount) {
+    return 'Refund completed · $amount';
+  }
+
+  @override
+  String get notif_b_refund_completed => 'It\'s back on your payment method.';
+
+  @override
+  String notif_t_refund_failed(String amount) {
+    return 'We couldn\'t refund $amount';
+  }
+
+  @override
+  String get notif_b_refund_failed => 'Get help to sort it out.';
+
+  @override
+  String get notif_t_auth_welcome => 'Welcome to Dabbler';
+
+  @override
+  String get notif_b_auth_welcome =>
+      'Set up your profile to find games near you.';
+
+  @override
+  String notif_t_friend_accepted(String actor) {
+    return '$actor followed you back';
+  }
+
+  @override
+  String get notif_b_friend_accepted => 'Tap to see their profile.';
+
+  @override
+  String notif_t_friend_requested(String actor) {
+    return '$actor wants to connect';
+  }
+
+  @override
+  String get notif_b_friend_requested => 'Tap to see their profile.';
+
+  @override
+  String notif_t_game_invited(String actor) {
+    return '$actor invited you to a game';
+  }
+
+  @override
+  String get notif_b_game_invited => 'Tap to see the game and reply.';
+
+  @override
+  String get notif_t_game_join_accepted => 'Your request to join was accepted';
+
+  @override
+  String get notif_b_game_join_accepted => 'You\'re in. See the game details.';
+
+  @override
+  String notif_t_game_join_request(String actor) {
+    return '$actor wants to join your game';
+  }
+
+  @override
+  String get notif_b_game_join_request => 'Review the request.';
+
+  @override
+  String notif_t_game_player_joined(String actor) {
+    return '$actor joined your game';
+  }
+
+  @override
+  String get notif_b_game_player_joined => 'See who\'s playing.';
+
+  @override
+  String get rem_t_game_reminder => 'Your game starts soon';
+
+  @override
+  String get rem_b_game_reminder => 'Get ready and check the time and venue.';
+
+  @override
+  String get notif_t_game_removed => 'You were removed from a game';
+
+  @override
+  String get notif_b_game_removed => 'Tap to see the details.';
+
+  @override
+  String get notif_t_game_updated => 'A game you joined was updated';
+
+  @override
+  String get notif_b_game_updated => 'Tap to see what changed.';
+
+  @override
+  String get notif_t_game_waitlist_promoted =>
+      'You\'ve been promoted from the waitlist';
+
+  @override
+  String get notif_b_game_waitlist_promoted =>
+      'You have a place in the game now.';
+
+  @override
+  String get notif_t_meetup_cancelled =>
+      'A meet-up you signed up for was cancelled';
+
+  @override
+  String get notif_b_meetup_cancelled => 'Tap to see the details.';
+
+  @override
+  String notif_t_meetup_invited(String actor) {
+    return '$actor invited you to a meet-up';
+  }
+
+  @override
+  String get notif_b_meetup_invited => 'Tap to see the meet-up and reply.';
+
+  @override
+  String notif_t_meetup_player_joined(String actor) {
+    return '$actor joined your meet-up';
+  }
+
+  @override
+  String get notif_b_meetup_player_joined => 'See who\'s coming.';
+
+  @override
+  String get notif_t_meetup_request_approved =>
+      'Your request to join a meet-up was approved';
+
+  @override
+  String get notif_b_meetup_request_approved =>
+      'You\'re in. See the meet-up details.';
+
+  @override
+  String get notif_t_meetup_request_declined =>
+      'Your request to join a meet-up was declined';
+
+  @override
+  String get notif_b_meetup_request_declined =>
+      'Find another meet-up near you.';
+
+  @override
+  String notif_t_meetup_request_received(String actor) {
+    return '$actor asked to join your meet-up';
+  }
+
+  @override
+  String get notif_b_meetup_request_received => 'Review the request.';
+
+  @override
+  String notif_t_meetup_rsvp_received(String actor) {
+    return '$actor is going to your meet-up';
+  }
+
+  @override
+  String get notif_b_meetup_rsvp_received => 'See who\'s coming.';
+
+  @override
+  String notif_t_message_received(String actor) {
+    return 'New message from $actor';
+  }
+
+  @override
+  String get notif_b_message_received => 'Open the chat to read it.';
+
+  @override
+  String get notif_t_moderation_report_submitted => 'New content report';
+
+  @override
+  String get notif_b_moderation_report_submitted =>
+      'Review it in the moderation queue.';
+
+  @override
+  String get notif_t_moderation_user_blocked => 'User block recorded';
+
+  @override
+  String get notif_b_moderation_user_blocked => 'A user blocked another user.';
+
+  @override
+  String get notif_t_reward_badge_awarded => 'You earned a new badge!';
+
+  @override
+  String get notif_b_reward_badge_awarded => 'See it on your rewards page.';
+
+  @override
+  String notif_t_social_circle_joined(String actor) {
+    return '$actor joined your circle';
+  }
+
+  @override
+  String get notif_b_social_circle_joined => 'Say hello.';
+
+  @override
+  String notif_t_social_comment_liked(String actor) {
+    return '$actor liked your comment';
+  }
+
+  @override
+  String get notif_b_social_comment_liked => 'Tap to see the comment.';
+
+  @override
+  String notif_t_social_followed(String actor) {
+    return '$actor started following you';
+  }
+
+  @override
+  String get notif_b_social_followed => 'Tap to see their profile.';
+
+  @override
+  String notif_t_social_friend_accepted(String actor) {
+    return '$actor followed you back';
+  }
+
+  @override
+  String get notif_b_social_friend_accepted => 'Tap to see their profile.';
+
+  @override
+  String notif_t_social_friend_request(String actor) {
+    return '$actor wants to connect';
+  }
+
+  @override
+  String get notif_b_social_friend_request => 'Tap to see their profile.';
+
+  @override
+  String notif_t_social_mentioned_in_comment(String actor) {
+    return '$actor mentioned you in a comment';
+  }
+
+  @override
+  String get notif_b_social_mentioned_in_comment => 'Tap to see the comment.';
+
+  @override
+  String notif_t_social_mentioned_in_post(String actor) {
+    return '$actor mentioned you in a post';
+  }
+
+  @override
+  String get notif_b_social_mentioned_in_post => 'Tap to see the post.';
+
+  @override
+  String notif_t_social_post_commented(String actor) {
+    return '$actor commented on your post';
+  }
+
+  @override
+  String get notif_b_social_post_commented => 'Tap to read the comment.';
+
+  @override
+  String notif_t_social_post_liked(String actor) {
+    return '$actor liked your post';
+  }
+
+  @override
+  String get notif_b_social_post_liked => 'Tap to see the post.';
+
+  @override
+  String notif_t_social_post_reacted(String actor) {
+    return '$actor reacted to your post';
+  }
+
+  @override
+  String get notif_b_social_post_reacted => 'Tap to see the post.';
+
+  @override
+  String notif_t_squad_invited(String actor) {
+    return '$actor invited you to a squad';
+  }
+
+  @override
+  String get notif_b_squad_invited => 'Tap to see the squad and reply.';
+
+  @override
+  String get notif_t_system_announcement => 'Announcement from Dabbler';
+
+  @override
+  String get notif_b_system_announcement => 'Tap to read it.';
+
+  @override
+  String notif_t_game_join_declined(String title) {
+    return 'Your request to join $title was declined';
+  }
+
+  @override
+  String get notif_b_game_join_declined => 'Find another game near you.';
+
+  @override
+  String notif_t_game_invite_accepted(String actor, String title) {
+    return '$actor accepted your invite to $title';
+  }
+
+  @override
+  String get notif_b_game_invite_accepted => 'See who\'s playing.';
+
+  @override
+  String notif_t_game_invite_declined(String actor, String title) {
+    return '$actor declined your invite to $title';
+  }
+
+  @override
+  String get notif_b_game_invite_declined => 'You can invite someone else.';
+
+  @override
+  String notif_t_game_invite_withdrawn(String title) {
+    return 'Your invite to $title was withdrawn';
+  }
+
+  @override
+  String get notif_b_game_invite_withdrawn =>
+      'The organiser withdrew the invite.';
+
+  @override
+  String notif_t_game_invite_expired(String title) {
+    return 'Your invite to $title expired';
+  }
+
+  @override
+  String get notif_b_game_invite_expired => 'The invite is no longer valid.';
+
+  @override
+  String notif_t_game_player_left(String actor, String title) {
+    return '$actor left $title';
+  }
+
+  @override
+  String get notif_b_game_player_left => 'A place is open in your game.';
+
+  @override
+  String notif_t_game_full(String title) {
+    return '$title is full';
+  }
+
+  @override
+  String get notif_b_game_full => 'Every place in your game is taken.';
+
+  @override
+  String notif_t_game_waitlist_joined(String title) {
+    return 'You\'re on the waitlist for $title';
+  }
+
+  @override
+  String get notif_b_game_waitlist_joined =>
+      'We\'ll tell you if a place opens.';
+
+  @override
+  String notif_t_game_waitlist_position_changed(String title) {
+    return 'You moved up the waitlist for $title';
+  }
+
+  @override
+  String notif_b_game_waitlist_position_changed(String position) {
+    return 'You\'re now number $position.';
+  }
+
+  @override
+  String notif_t_meetup_removed(String title) {
+    return 'You were removed from $title';
+  }
+
+  @override
+  String notif_b_meetup_removed(String organiser, String reason) {
+    return '$organiser removed you: $reason';
+  }
+
+  @override
+  String notif_t_meetup_player_left(String actor, String title) {
+    return '$actor left $title';
+  }
+
+  @override
+  String get notif_b_meetup_player_left => 'A place is open in your meet-up.';
+
+  @override
+  String notif_t_meetup_rsvp_interested(String actor, String title) {
+    return '$actor is interested in $title';
+  }
+
+  @override
+  String get notif_b_meetup_rsvp_interested => 'See who\'s interested.';
+
+  @override
+  String notif_t_meetup_wants_to_join_full(String actor, String title) {
+    return '$actor asked to come to $title, but it\'s full';
+  }
+
+  @override
+  String get notif_b_meetup_wants_to_join_full =>
+      'They\'ll get a place if one opens.';
+
+  @override
+  String notif_t_game_cancelled(String title) {
+    return '$title was cancelled';
+  }
+
+  @override
+  String get notif_b_game_cancelled => 'The organiser cancelled this game.';
+
+  @override
+  String notif_t_game_time_changed(String title) {
+    return '$title has a new time';
+  }
+
+  @override
+  String notif_b_game_time_changed(String oldValue, String newValue) {
+    return 'Was $oldValue, now $newValue.';
+  }
+
+  @override
+  String notif_t_game_venue_changed(String title) {
+    return '$title has a new venue';
+  }
+
+  @override
+  String notif_b_game_venue_changed(String oldValue, String newValue) {
+    return 'Was $oldValue, now $newValue.';
+  }
+
+  @override
+  String notif_t_game_details_changed(String title) {
+    return '$title was updated';
+  }
+
+  @override
+  String notif_b_game_details_changed(
+    String field,
+    String oldValue,
+    String newValue,
+  ) {
+    return '$field changed from $oldValue to $newValue.';
+  }
+
+  @override
+  String notif_t_game_occurrence_cancelled(String title, String when) {
+    return '$title on $when was cancelled';
+  }
+
+  @override
+  String get notif_b_game_occurrence_cancelled =>
+      'Only this date is cancelled. The series continues.';
+
+  @override
+  String notif_t_game_series_changed(String title) {
+    return 'The $title series was updated';
+  }
+
+  @override
+  String get notif_b_game_series_changed =>
+      'Tap to see what changed in the upcoming dates.';
+
+  @override
+  String notif_t_game_series_cancelled(String title) {
+    return 'All upcoming $title games were cancelled';
+  }
+
+  @override
+  String get notif_b_game_series_cancelled =>
+      'The organiser cancelled the whole series.';
+
+  @override
+  String notif_t_meetup_time_changed(String title) {
+    return '$title has a new time';
+  }
+
+  @override
+  String notif_b_meetup_time_changed(String oldValue, String newValue) {
+    return 'Was $oldValue, now $newValue.';
+  }
+
+  @override
+  String notif_t_meetup_venue_changed(String title) {
+    return '$title has a new venue';
+  }
+
+  @override
+  String notif_b_meetup_venue_changed(String oldValue, String newValue) {
+    return 'Was $oldValue, now $newValue.';
+  }
+
+  @override
+  String notif_t_meetup_details_changed(String title) {
+    return '$title was updated';
+  }
+
+  @override
+  String notif_b_meetup_details_changed(
+    String field,
+    String oldValue,
+    String newValue,
+  ) {
+    return '$field changed from $oldValue to $newValue.';
+  }
+
+  @override
+  String notif_t_meetup_occurrence_cancelled(String title, String when) {
+    return '$title on $when was cancelled';
+  }
+
+  @override
+  String get notif_b_meetup_occurrence_cancelled =>
+      'Only this date is cancelled. The series continues.';
+
+  @override
+  String notif_t_meetup_series_changed(String title) {
+    return 'The $title series was updated';
+  }
+
+  @override
+  String get notif_b_meetup_series_changed =>
+      'Tap to see what changed in the upcoming dates.';
+
+  @override
+  String rem_t_meetup_reminder(String title, String when) {
+    return '$title starts $when';
+  }
+
+  @override
+  String get rem_b_meetup_reminder => 'Tap to see the details and get ready.';
+
+  @override
+  String rem_t_meetup_confirm_attendance(String title, String time) {
+    return '$title is today at $time';
+  }
+
+  @override
+  String get rem_b_meetup_confirm_attendance => 'Are you going?';
+
+  @override
+  String att_t_activity_checkin_open(String title) {
+    return 'Check-in is open for $title';
+  }
+
+  @override
+  String att_b_activity_checkin_open(String closeTime) {
+    return 'Check in before $closeTime.';
+  }
+
+  @override
+  String att_t_activity_checkin_closing(String title) {
+    return 'Check-in for $title closes soon';
+  }
+
+  @override
+  String get att_b_activity_checkin_closing =>
+      'Check in now so you\'re counted.';
+
+  @override
+  String att_t_activity_checked_in(String title) {
+    return 'You checked in to $title';
+  }
+
+  @override
+  String get att_b_activity_checked_in => 'Have a great game.';
+
+  @override
+  String att_t_activity_attendance_corrected(String title) {
+    return 'Your attendance for $title was updated';
+  }
+
+  @override
+  String att_b_activity_attendance_corrected(String organiser, String status) {
+    return '$organiser changed it to $status.';
+  }
+
+  @override
+  String att_t_activity_no_show_pending(String title) {
+    return 'You were marked as not attended at $title';
+  }
+
+  @override
+  String get att_b_activity_no_show_pending =>
+      'This confirms in 48h unless you ask for a review.';
+
+  @override
+  String att_t_activity_review_requested(String actor, String title) {
+    return '$actor asked to review their attendance at $title';
+  }
+
+  @override
+  String get att_b_activity_review_requested =>
+      'Accept the correction or keep your decision.';
+
+  @override
+  String att_t_activity_review_accepted(String title) {
+    return 'Your attendance at $title was corrected';
+  }
+
+  @override
+  String get att_b_activity_review_accepted =>
+      'The organiser accepted your review request.';
+
+  @override
+  String att_t_activity_review_kept(String title) {
+    return 'Your no-show at $title stands';
+  }
+
+  @override
+  String get att_b_activity_review_kept =>
+      'The organiser kept the original decision.';
+
+  @override
+  String att_t_activity_no_show_confirmed(String title) {
+    return 'Your no-show at $title is confirmed';
+  }
+
+  @override
+  String get att_b_activity_no_show_confirmed =>
+      'It now counts toward your show-up rate.';
+
+  @override
+  String att_t_activity_showup_rate_updated(String rate) {
+    return 'Your show-up rate is now $rate%';
+  }
+
+  @override
+  String att_b_activity_showup_rate_updated(String count) {
+    return 'Based on $count confirmed games and meet-ups.';
+  }
+
+  @override
+  String res_t_activity_confirm_end(String title) {
+    return 'Did $title end?';
+  }
+
+  @override
+  String get res_b_activity_confirm_end =>
+      'Confirm the end so players can submit results.';
+
+  @override
+  String res_t_activity_confirm_end_reminder(String title) {
+    return 'Reminder: confirm $title has ended';
+  }
+
+  @override
+  String get res_b_activity_confirm_end_reminder =>
+      'Otherwise it closes as \"scheduled time ended\".';
+
+  @override
+  String res_t_activity_auto_closed(String title) {
+    return '$title closed';
+  }
+
+  @override
+  String get res_b_activity_auto_closed => 'The scheduled time ended.';
+
+  @override
+  String res_t_activity_ended(String title) {
+    return '$title has ended';
+  }
+
+  @override
+  String get res_b_activity_ended => 'Thanks for playing.';
+
+  @override
+  String res_t_activity_post_activity(String title) {
+    return 'How did $title go?';
+  }
+
+  @override
+  String get res_b_activity_post_activity =>
+      'Enter the score and rate the players. Closes in 48h.';
+
+  @override
+  String res_t_activity_result_ready(String title) {
+    return 'Approve the result for $title';
+  }
+
+  @override
+  String res_b_activity_result_ready(String score) {
+    return 'Most players said $score. Approve or reject within 24h.';
+  }
+
+  @override
+  String res_t_activity_result_enter_final(String title) {
+    return 'Enter the final score for $title';
+  }
+
+  @override
+  String get res_b_activity_result_enter_final =>
+      'Players didn\'t agree on a score. You have 24h.';
+
+  @override
+  String res_t_activity_result_confirmed(String title, String score) {
+    return 'Final result for $title: $score';
+  }
+
+  @override
+  String get res_b_activity_result_confirmed => 'Tap to see the result.';
+
+  @override
+  String res_t_activity_result_corrected(String title, String score) {
+    return 'The organiser set the final result for $title: $score';
+  }
+
+  @override
+  String get res_b_activity_result_corrected => 'Tap to see the result.';
+
+  @override
+  String res_t_activity_result_closed(String title) {
+    return '$title closed with no result';
+  }
+
+  @override
+  String get res_b_activity_result_closed =>
+      'No final score was entered in time.';
+
+  @override
+  String res_t_activity_rating_reminder(String title) {
+    return 'Rate $title before it closes';
+  }
+
+  @override
+  String get res_b_activity_rating_reminder =>
+      'Your ratings help everyone. The window closes soon.';
+
+  @override
+  String res_t_activity_summary(String title) {
+    return 'Your summary for $title is ready';
+  }
+
+  @override
+  String get res_b_activity_summary => 'See your result and ratings.';
+
+  @override
+  String get sec_t_security_new_signin => 'New sign-in to your Dabbler account';
+
+  @override
+  String get sec_b_security_new_signin => 'Was this you? Tap to review.';
+
+  @override
+  String get sec_t_security_password_changed => 'Your password was changed';
+
+  @override
+  String get sec_b_security_password_changed =>
+      'Wasn\'t you? Secure your account now.';
+
+  @override
+  String get sec_t_security_email_changed => 'Your email address was changed';
+
+  @override
+  String get sec_b_security_email_changed =>
+      'Wasn\'t you? Secure your account now.';
+
+  @override
+  String notif_t_social_comment_replied(String actor) {
+    return '$actor replied to your comment';
+  }
+
+  @override
+  String get notif_b_social_comment_replied => 'Tap to read the reply.';
+
+  @override
+  String notif_t_social_post_reposted(String actor) {
+    return '$actor reposted your post';
+  }
+
+  @override
+  String get notif_b_social_post_reposted => 'Tap to see the post.';
+
+  @override
+  String get notif_back => 'Back';
+
+  @override
+  String get notif_refresh => 'Refresh';
+
+  @override
+  String notif_unread_count(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String get notif_chip_unread => 'Unread';
+
+  @override
+  String get notif_chip_needs_action => 'Needs action';
+
+  @override
+  String get notif_chip_messages => 'Messages';
+
+  @override
+  String get notif_chip_meetups => 'Meetups';
+
+  @override
+  String get notif_chip_system => 'System';
+
+  @override
+  String get notif_section_this_week => 'Earlier this week';
+
+  @override
+  String get notif_highlight_label => 'Activity';
+
+  @override
+  String get notif_empty_hint =>
+      'Invitations, replies and game updates will show up here.';
+
+  @override
+  String notif_empty_filter_title(String filter) {
+    return 'Nothing in $filter';
+  }
+
+  @override
+  String get notif_empty_filter_hint =>
+      'Try another filter or show everything.';
+
+  @override
+  String get notif_show_all => 'Show all';
+
+  @override
+  String notif_offline_banner(String time) {
+    return 'You\'re offline. Showing notifications saved at $time. Actions are unavailable.';
+  }
+
+  @override
+  String get notif_offline_banner_unsaved =>
+      'You\'re offline. Actions are unavailable.';
+
+  @override
+  String get notif_refresh_failed =>
+      'Couldn\'t refresh. Showing your earlier list.';
+
+  @override
+  String get notif_load_failed_title => 'Couldn\'t load notifications';
+
+  @override
+  String get notif_load_failed_hint => 'Check your connection and try again.';
+
+  @override
+  String get notif_try_again => 'Try again';
+
+  @override
+  String get notif_refreshing => 'Refreshing';
+
+  @override
+  String get notif_load_earlier => 'Load earlier notifications';
+
+  @override
+  String get notif_loading => 'Loading';
+
+  @override
+  String get notif_all_caught_up => 'You\'re all caught up';
+
+  @override
+  String get notif_target_back => 'Back to notifications';
+
+  @override
+  String get notif_target_deleted_title => 'This is no longer available';
+
+  @override
+  String get notif_target_deleted_hint =>
+      'It was deleted after this notification was sent.';
+
+  @override
+  String get notif_target_cancelled_title => 'This was cancelled';
+
+  @override
+  String get notif_target_cancelled_hint =>
+      'The organiser cancelled it. Pending actions no longer apply.';
+
+  @override
+  String get notif_target_expired_title => 'This has expired';
+
+  @override
+  String get notif_target_expired_hint => 'The time to respond has passed.';
+
+  @override
+  String get notif_target_no_access_title => 'You don\'t have access';
+
+  @override
+  String get notif_target_no_access_hint =>
+      'You can no longer view this. No details are shown.';
+
+  @override
+  String get notif_target_resolved_title => 'Already handled';
+
+  @override
+  String get notif_target_resolved_hint =>
+      'You responded to this on another device.';
+
+  @override
+  String get notif_target_failed_title => 'Couldn\'t open this';
+
+  @override
+  String get notif_target_failed_hint => 'Check your connection and try again.';
+
+  @override
+  String notif_bell_unread(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String get notif_action_decline => 'Decline';
+
+  @override
+  String get notif_action_cancel_place => 'Cancel my place (no penalty)';
+
+  @override
+  String get notif_menu_more => 'More options';
+
+  @override
+  String get notif_menu_mark_read => 'Mark as read';
+
+  @override
+  String get notif_menu_mark_unread => 'Mark as unread';
+
+  @override
+  String get notif_menu_mute_kind => 'Turn off notifications like this';
+
+  @override
+  String get notif_menu_mute_conversation => 'Mute this conversation';
+
+  @override
+  String get notif_res_muted => 'You won’t get notifications like this.';
+
+  @override
+  String get notif_res_conversation_muted => 'Conversation muted.';
+
+  @override
+  String get notif_res_undo => 'Undo';
+
+  @override
+  String get notif_res_retry => 'Retry';
+
+  @override
+  String get notif_pending_sending => 'Sending…';
+
+  @override
+  String get notif_pending_declining => 'Declining…';
+
+  @override
+  String get notif_res_failed => 'Couldn’t do that. Check your connection.';
+
+  @override
+  String get notif_res_elsewhere => 'Already handled on another device';
+
+  @override
+  String get notif_res_refused => 'Couldn’t do that here. Open it to continue.';
+
+  @override
+  String get notif_res_unavailable => 'Not available yet';
+
+  @override
+  String notif_res_following(String name) {
+    return 'Following $name';
+  }
+
+  @override
+  String get notif_res_mutual => 'You follow each other';
+
+  @override
+  String notif_res_approved(String name) {
+    return '$name is in';
+  }
+
+  @override
+  String get notif_res_request_declined => 'Request declined';
+
+  @override
+  String get notif_res_invite_declined => 'Invitation declined';
+
+  @override
+  String get notif_res_going => 'You’re going · normal reminders continue';
+
+  @override
+  String get notif_res_not_going => 'Not going · reminders stopped';
+
+  @override
+  String get notif_res_place_given_up =>
+      'Place given up · no penalty. The next person gets it.';
+
+  @override
+  String get notif_res_gone => 'This is no longer available';
+
+  @override
+  String get notif_res_expired => 'This has started';
+
+  @override
+  String notif_people_see_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See all $count people',
+      one: 'See 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notif_people_hide => 'Hide people';
+
+  @override
+  String notif_actor_and_others(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$name and $_temp0';
+  }
+
+  @override
+  String get notif_urgent_action => 'Action needed';
+
+  @override
+  String get notif_change_time => 'Time';
+
+  @override
+  String get notif_change_venue => 'Venue';
+
+  @override
+  String get notif_change_position => 'Position';
+
+  @override
+  String get notif_ex_your_post => 'Your post';
+
+  @override
+  String get notif_ex_your_comment => 'Your comment';
+
+  @override
+  String notif_meta_mutual(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mutual followers',
+      one: '1 mutual follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notif_meta_players(int count, int capacity) {
+    return '$count/$capacity players';
+  }
+
+  @override
+  String get notif_action_reply => 'Reply';
+
+  @override
+  String get notif_push_cancel_place_title => 'Give up your place?';
+
+  @override
+  String get notif_push_cancel_place_hint =>
+      'No penalty. The next player on the waitlist gets it.';
+
+  @override
+  String get notif_push_cancel_place_confirm => 'Give up my place';
+
+  @override
+  String get notif_push_keep_place => 'Keep my place';
+
+  @override
+  String get showup_rate_title => 'Show-up rate';
+
+  @override
+  String showup_rate_percent(int rate) {
+    return '$rate%';
+  }
+
+  @override
+  String showup_rate_basis(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count confirmed games',
+      one: '1 confirmed game',
+    );
+    return 'from $_temp0';
+  }
+
+  @override
+  String get showup_rate_not_enough => 'Not enough games yet';
+
+  @override
+  String get showup_rate_how_counted => 'How it\'s counted';
+
+  @override
+  String get showup_rate_rule =>
+      'Your rate is the share of your confirmed games and meetups you attended. Cancelled events, excused withdrawals and events that did not happen are not counted. It shows after 3 confirmed games or meetups.';
+
+  @override
+  String get g04_title => 'Check in';
+
+  @override
+  String get g04_cta => 'Check in';
+
+  @override
+  String get g04_submitting => 'Checking in…';
+
+  @override
+  String g04_opens(String time) {
+    return 'Opens $time';
+  }
+
+  @override
+  String g04_open_until(String time) {
+    return 'Open until $time';
+  }
+
+  @override
+  String g04_starts(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get g04_before_body => 'Check-in opens 30 minutes before the start.';
+
+  @override
+  String get g04_open_body => 'Here already? Check in so the organiser knows.';
+
+  @override
+  String get g04_checked_in => 'You\'re checked in';
+
+  @override
+  String g04_checked_in_at(String time) {
+    return 'Checked in at $time';
+  }
+
+  @override
+  String get g04_closed => 'Check-in is closed';
+
+  @override
+  String g04_closed_body(String time) {
+    return 'Check-in ran until $time. The organiser can still mark you as attended.';
+  }
+
+  @override
+  String get g04_not_eligible => 'You\'re not on the roster';
+
+  @override
+  String get g04_not_eligible_body =>
+      'Only confirmed players can check in. Players on the waitlist can\'t.';
+
+  @override
+  String get g04_cancelled => 'This was cancelled';
+
+  @override
+  String get g04_load_failed => 'Couldn\'t load check-in';
+
+  @override
+  String get g04_failed => 'Couldn\'t check in. Try again.';
+
+  @override
+  String get g05_title => 'Attendance';
+
+  @override
+  String get g05_entry_note => 'Check-ins, corrections and reviews';
+
+  @override
+  String g05_during_window(String time) {
+    return 'Check-in is open until $time. You can correct attendance after it closes.';
+  }
+
+  @override
+  String get g05_after_window =>
+      'Check-in closed. Tap a player to correct their attendance, then finalize.';
+
+  @override
+  String get g05_finalized =>
+      'Attendance is final. Players marked as no-show have 48h to ask for a review.';
+
+  @override
+  String get g05_auto_finalized =>
+      'Finalized automatically 24h after the end. Check-ins count as recorded; nobody was marked as no-show.';
+
+  @override
+  String get g05_status_checked_in => 'Checked in';
+
+  @override
+  String get g05_status_not => 'Not checked in';
+
+  @override
+  String get g05_status_corrected_attended => 'Corrected: attended';
+
+  @override
+  String get g05_status_corrected_no_show => 'Corrected: no-show';
+
+  @override
+  String get g05_status_attended => 'Attended';
+
+  @override
+  String get g05_status_pending_review => 'Pending review';
+
+  @override
+  String get g05_status_review_requested => 'Review requested';
+
+  @override
+  String get g05_status_no_show_confirmed => 'No-show confirmed';
+
+  @override
+  String get g05_status_not_recorded => 'Not recorded';
+
+  @override
+  String g05_reason_line(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get g05_finalize => 'Finalize';
+
+  @override
+  String get g05_finalized_toast => 'Attendance finalized';
+
+  @override
+  String get g05_edit_title => 'Change attendance';
+
+  @override
+  String get g05_mark_attended => 'Mark attended';
+
+  @override
+  String get g05_mark_no_show => 'Mark no-show';
+
+  @override
+  String get g05_reason_label => 'Reason';
+
+  @override
+  String get g05_reason_hint => 'Shown to the player';
+
+  @override
+  String get g05_reason_required => 'Add a reason';
+
+  @override
+  String get g05_save => 'Save';
+
+  @override
+  String get g05_saved => 'Attendance updated';
+
+  @override
+  String get g05_failed => 'Couldn\'t update attendance. Try again.';
+
+  @override
+  String get g05_load_failed => 'Couldn\'t load attendance';
+
+  @override
+  String get g05_not_organiser => 'Only the organiser can see attendance';
+
+  @override
+  String get g05_empty => 'No players on the roster';
+
+  @override
+  String get g05_err_window_not_closed =>
+      'Check-in is still open. Try again after it closes.';
+
+  @override
+  String get g05_err_finalized => 'Attendance is already final.';
+
+  @override
+  String get g05_err_not_participant =>
+      'This player is no longer on the roster.';
+
+  @override
+  String get g05_err_cancelled => 'This was cancelled.';
+
+  @override
+  String get g05_unknown_player => 'Player';
+
+  @override
+  String get g06_review_verb => 'asked to review their attendance';
+
+  @override
+  String get g06_note_label => 'Note';
+
+  @override
+  String get g06_accept => 'Accept correction';
+
+  @override
+  String get g06_keep => 'Keep';
+
+  @override
+  String g06_review_due(int hours) {
+    return 'Decide within ${hours}h, or it\'s accepted';
+  }
+
+  @override
+  String g06_accepted_result(String name) {
+    return 'Marked as attended. $name was told.';
+  }
+
+  @override
+  String g06_kept_result(String name) {
+    return 'No-show kept. $name was told.';
+  }
+
+  @override
+  String get g06_sending => 'Sending…';
+
+  @override
+  String get g06_marked => 'Marked as not attended';
+
+  @override
+  String g06_confirms_in(int hours) {
+    return 'Confirms in ${hours}h unless you ask for a review';
+  }
+
+  @override
+  String get g06_request => 'Request review';
+
+  @override
+  String get g06_sheet_title => 'Request a review';
+
+  @override
+  String get g06_sheet_body =>
+      'The organiser sees your request and decides. If they don\'t answer in 48h, it\'s accepted.';
+
+  @override
+  String get g06_note_optional => 'Note (optional)';
+
+  @override
+  String get g06_send => 'Send request';
+
+  @override
+  String get g06_requested => 'Review requested';
+
+  @override
+  String g06_requested_body(int hours) {
+    return 'The organiser decides within ${hours}h. If they don\'t, it\'s accepted.';
+  }
+
+  @override
+  String get g06_accepted => 'Counted as attended';
+
+  @override
+  String get g06_accepted_body => 'The organiser accepted your review.';
+
+  @override
+  String get g06_expired_body =>
+      'The organiser didn\'t answer in 48h, so it counts as attended.';
+
+  @override
+  String get g06_kept => 'No-show kept';
+
+  @override
+  String get g06_kept_body => 'The organiser reviewed it and kept the no-show.';
+
+  @override
+  String get g06_confirmed => 'No-show confirmed';
+
+  @override
+  String get g06_confirmed_body => '48 hours passed without a review request.';
+
+  @override
+  String get g06_not_recorded => 'Not recorded';
+
+  @override
+  String get g06_not_recorded_body =>
+      'Attendance was finalized automatically. This doesn\'t count for or against you.';
+
+  @override
+  String get g06_none => 'Nothing to review';
+
+  @override
+  String get g06_failed => 'Couldn\'t send the request. Try again.';
+
+  @override
+  String get g06_err_closed => 'The 48 hours to ask for a review have passed.';
+
+  @override
+  String get g06_err_no_pending => 'There\'s no no-show to review.';
+
+  @override
+  String g06_organiser_reason(String reason) {
+    return 'Organiser\'s reason: $reason';
+  }
+
+  @override
+  String get g05_err_did_not_happen =>
+      'This didn\'t take place, so there\'s no attendance to finalize.';
+
+  @override
+  String get g06_err_already_decided => 'This review was already decided.';
+
+  @override
+  String lc_scheduled_until(String time) {
+    return 'Scheduled until $time';
+  }
+
+  @override
+  String lc_started_at(String time) {
+    return 'Started $time';
+  }
+
+  @override
+  String get lc_start => 'Start';
+
+  @override
+  String lc_awaiting(String time) {
+    return 'Scheduled to end $time';
+  }
+
+  @override
+  String get lc_awaiting_body_host =>
+      'Confirm the end, or mark it as did not happen.';
+
+  @override
+  String get lc_awaiting_body_guest =>
+      'Waiting for the organiser to confirm the end.';
+
+  @override
+  String get lc_confirm_end => 'Confirm end';
+
+  @override
+  String get lc_did_not_happen => 'Did not happen';
+
+  @override
+  String lc_confirmed(String time) {
+    return 'Ended $time';
+  }
+
+  @override
+  String get lc_time_ended => 'Scheduled time ended';
+
+  @override
+  String get lc_failed => 'Couldn\'t update. Try again.';
+
+  @override
+  String get lc_already_closed => 'This activity is already closed.';
+
+  @override
+  String get lc_not_started_yet =>
+      'You can start once the scheduled time begins.';
+
+  @override
+  String get lc_cancelled => 'This activity was cancelled';
+
+  @override
+  String lc_auto_close_at(String time) {
+    return 'Closes automatically at $time';
+  }
+
+  @override
+  String get lc_load_failed => 'Couldn\'t load the activity status.';
+
+  @override
+  String get lc_scheduled => 'Scheduled';
+
+  @override
+  String get g02_title => 'How did it go?';
+
+  @override
+  String g02_closes_in(int hours) {
+    return 'Closes in ${hours}h';
+  }
+
+  @override
+  String g02_step_of(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get g02_step_score => 'Score';
+
+  @override
+  String get g02_step_players => 'Players';
+
+  @override
+  String get g02_step_organiser => 'Organiser';
+
+  @override
+  String get g02_step_venue => 'Venue';
+
+  @override
+  String get g02_score_hint =>
+      'Enter the final score and the side you played on.';
+
+  @override
+  String get g02_side_a => 'Side A';
+
+  @override
+  String get g02_side_b => 'Side B';
+
+  @override
+  String get g02_my_side => 'I played on';
+
+  @override
+  String g02_score_final(String score) {
+    return 'Final score: $score';
+  }
+
+  @override
+  String get g02_score_locked =>
+      'The result is final, so the score can\'t be changed.';
+
+  @override
+  String get g02_players_hint =>
+      'Rate the players you played with. Each one is optional.';
+
+  @override
+  String get g02_organiser_hint => 'Rate the organiser.';
+
+  @override
+  String get g02_venue_hint => 'Rate the venue.';
+
+  @override
+  String get g02_next => 'Next';
+
+  @override
+  String get g02_skip => 'Skip step';
+
+  @override
+  String get g02_submit => 'Submit';
+
+  @override
+  String get g02_back => 'Back';
+
+  @override
+  String get g02_submitted => 'Submitted · waiting for others';
+
+  @override
+  String g02_submitted_count(int done, int total) {
+    return '$done of $total have entered the score';
+  }
+
+  @override
+  String get g02_submitted_body => 'Thanks. Your ratings are in.';
+
+  @override
+  String get g02_closed => 'Closed';
+
+  @override
+  String get g02_closed_body => 'The 48 hours are over. This is what you gave.';
+
+  @override
+  String get g02_not_eligible => 'Not eligible';
+
+  @override
+  String get g02_not_eligible_body =>
+      'Your attendance for this activity wasn\'t recorded as attended, so there\'s nothing to rate.';
+
+  @override
+  String get g02_not_open => 'Not open yet';
+
+  @override
+  String get g02_not_open_body =>
+      'This opens once the organiser finalizes attendance.';
+
+  @override
+  String get g02_load_failed => 'Couldn\'t load this.';
+
+  @override
+  String get g02_unnamed => 'Player';
+
+  @override
+  String get g02_err_window_closed => 'The 48 hours are over.';
+
+  @override
+  String get g02_err_not_eligible => 'You\'re not eligible for this activity.';
+
+  @override
+  String get g02_err_result_final => 'The result is already final.';
+
+  @override
+  String get g02_score_not_ended =>
+      'The score opens when the organiser confirms the game ended. You can rate the organiser and venue now.';
+
+  @override
+  String get g02_err_not_ended => 'This activity hasn\'t ended yet.';
+
+  @override
+  String get g02_err_cancelled => 'This activity was cancelled.';
+
+  @override
+  String get g02_step_mvp => 'MVP';
+
+  @override
+  String get g02_mvp_hint => 'Who was the best player? Pick one, or skip.';
+
+  @override
+  String get g02_err_mvp_self => 'You can\'t vote for yourself.';
+
+  @override
+  String get g02_err_mvp_player =>
+      'That player can\'t be voted for. Pick another.';
+
+  @override
+  String get g02_err_generic => 'Couldn\'t save. Try again.';
+
+  @override
+  String get g03_title => 'Result';
+
+  @override
+  String get g03_waiting => 'Waiting for scores';
+
+  @override
+  String g03_waiting_body(int done, int total) {
+    return '$done of $total players have entered the score.';
+  }
+
+  @override
+  String g03_majority(int votes, int total, String score) {
+    return '$votes of $total said $score';
+  }
+
+  @override
+  String g03_confirms_in(int hours) {
+    return 'Confirms automatically in ${hours}h';
+  }
+
+  @override
+  String get g03_spread => 'Other scores';
+
+  @override
+  String g03_spread_row(String score, int votes) {
+    return '$score · $votes';
+  }
+
+  @override
+  String get g03_approve => 'Approve';
+
+  @override
+  String get g03_reject => 'Reject';
+
+  @override
+  String get g03_approved => 'Approved';
+
+  @override
+  String get g03_rejected => 'Final score entered';
+
+  @override
+  String get g03_auto => 'Confirmed after 24h';
+
+  @override
+  String g03_final_body(String score) {
+    return 'Final score $score.';
+  }
+
+  @override
+  String get g03_closed_no_result => 'Closed with no result';
+
+  @override
+  String get g03_closed_no_result_body =>
+      'No final score was entered within 24h.';
+
+  @override
+  String get g03_tie => 'Tie: no majority';
+
+  @override
+  String g03_tie_body(int hours) {
+    return 'The votes are tied. Enter the final score within ${hours}h, or it closes with no result.';
+  }
+
+  @override
+  String get g03_enter_final => 'Enter final score';
+
+  @override
+  String get g03_player_note => 'The organiser has the last word.';
+
+  @override
+  String get g03_non_competitive => 'No score for this activity';
+
+  @override
+  String get g03_approved_toast => 'Result approved';
+
+  @override
+  String get g03_err_no_majority => 'There\'s no majority score to approve.';
+
+  @override
+  String get g03_err_no_submissions => 'No one has entered a score yet.';
+
+  @override
+  String get g03_err_not_organiser => 'Only the organiser can do this.';
+
+  @override
+  String get g03f_title => 'Final score';
+
+  @override
+  String get g03f_body => 'Enter the final score. It\'s final for everyone.';
+
+  @override
+  String g03f_deadline(String time) {
+    return 'Enter by $time';
+  }
+
+  @override
+  String get g03f_confirm => 'Confirm final score';
+
+  @override
+  String get g03f_saved => 'Final score saved';
+
+  @override
+  String get g03f_err_invalid => 'Enter a valid score.';
+
+  @override
+  String g02_closes_in_min(int minutes) {
+    return 'Closes in $minutes min';
+  }
+
+  @override
+  String get g02_score_load_failed => 'Couldn\'t load the score.';
+
+  @override
+  String get g02_dismiss => 'Don\'t ask again';
+
+  @override
+  String get g02_dismissed_title => 'Dismissed';
+
+  @override
+  String get g02_dismissed => 'You won\'t be asked about this activity again.';
+
+  @override
+  String get g03f_organiser_only => 'Only the organiser sets the final score';
+
+  @override
+  String get g03f_organiser_only_body =>
+      'You\'ll see the result once it\'s confirmed.';
+
+  @override
+  String get g03f_waiting => 'Waiting for players\' scores';
+
+  @override
+  String get g03f_waiting_body =>
+      'You can set the final score once players have sent theirs.';
+
+  @override
+  String get pa_entry_rate => 'Rate and score';
+
+  @override
+  String get pa_entry_rate_note => 'Open for 48 hours after the activity';
+
+  @override
+  String get pa_entry_review => 'Review result';
+
+  @override
+  String get pa_entry_review_note => 'Approve it or set the final score';
+
+  @override
+  String get notif_action_dismiss => 'Dismiss';
+
+  @override
+  String get notif_res_rating_dismissed => 'Dismissed';
+
+  @override
+  String get sec6_review_title => 'Review sign-in';
+
+  @override
+  String get sec6_list_title => 'Sign-ins and devices';
+
+  @override
+  String get sec6_new_signin => 'New sign-in';
+
+  @override
+  String sec6_at(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String get sec6_place_unknown => 'Approximate city unavailable';
+
+  @override
+  String get sec6_device_unknown => 'Unknown device';
+
+  @override
+  String get sec6_secure => 'Secure my account';
+
+  @override
+  String get sec6_wasnt_you => 'Wasn\'t you? Secure your account';
+
+  @override
+  String get sec6_confirmed => 'You confirmed this was you';
+
+  @override
+  String get sec6_secured =>
+      'That device was signed out. Change your password next.';
+
+  @override
+  String get sec6_change_password => 'Change password';
+
+  @override
+  String get sec6_confirm_elsewhere =>
+      'Confirm this from another device you use.';
+
+  @override
+  String get sec6_current_note => 'This is the device you\'re using now.';
+
+  @override
+  String get sec6_failed => 'Couldn\'t send your answer. Try again.';
+
+  @override
+  String get sec6_already => 'This sign-in was already handled.';
+
+  @override
+  String get sec6_load_failed => 'Couldn\'t load your sign-ins.';
+
+  @override
+  String get sec6_not_found => 'This sign-in is no longer in your list.';
+
+  @override
+  String get sec6_sending => 'Sending…';
+
+  @override
+  String sec6_changed_at(String when) {
+    return 'Changed $when';
+  }
+
+  @override
+  String get sec6_change_hint =>
+      'If you made this change, there\'s nothing to do.';
+
+  @override
+  String get sec6_active => 'Signed in now';
+
+  @override
+  String get sec6_recent => 'Recent sign-ins';
+
+  @override
+  String get sec6_this_device => 'This device';
+
+  @override
+  String get sec6_sign_out => 'Sign out';
+
+  @override
+  String get sec6_signed_out => 'Signed out';
+
+  @override
+  String sec6_signed_out_toast(String device) {
+    return 'Signed out of $device';
+  }
+
+  @override
+  String get sec6_empty => 'No sign-ins yet';
+
+  @override
+  String get sec6_always_on =>
+      'Security notices are always on and can\'t be muted.';
+
+  @override
+  String get sec6_acct_row => 'Sign-ins and devices';
+
+  @override
+  String get sec6_acct_row_sub => 'See where your account is signed in';
+
+  @override
+  String sec6_last_sign_in(String when, String device) {
+    return 'Last sign-in · $when · $device';
+  }
+
+  @override
+  String get sec6_review_sign_ins => 'Review sign-ins';
+
+  @override
+  String get sec6_known => 'Known device, nothing to do';
+
+  @override
+  String oc_starts_in(int minutes) {
+    return 'Starts in $minutes min';
+  }
+
+  @override
+  String get oc_starting_now => 'Starting now';
+
+  @override
+  String get oc_time_running => 'Scheduled time running';
+
+  @override
+  String oc_changed(String old, String now) {
+    return 'Changed: $old → $now';
+  }
+
+  @override
+  String oc_more(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get oc_sheet_title => 'Your activities now';
+
+  @override
+  String get oc_game => 'Game';
+
+  @override
+  String get oc_meetup => 'Meetup';
+
+  @override
+  String get oc_organiser => 'You\'re organising';
+
+  @override
+  String get oc_ended => 'Ended';
+
+  @override
+  String get g02_organiser_title => 'You organised this activity';
+
+  @override
+  String get g02_organiser_body =>
+      'Players rate it; you can review the result.';
+
+  @override
+  String get g02_organiser_body_no_result => 'Players can rate it.';
+
+  @override
+  String get g02_organiser_result => 'Review the result';
+
+  @override
+  String get game_leave => 'Leave game';
+
+  @override
+  String get game_leaving => 'Leaving…';
+
+  @override
+  String get game_leave_title => 'Leave game?';
+
+  @override
+  String get game_leave_body =>
+      'You will lose your spot and may not be able to rejoin.';
+
+  @override
+  String get game_leave_confirm => 'Leave';
+
+  @override
+  String get meetups_cant_make_it => 'Can\'t make it';
+
+  @override
+  String get g04_confirm_title => 'Check in now?';
+
+  @override
+  String get g04_confirm_yes => 'Yes, check in';
+
+  @override
+  String get g04_confirm_no => 'No';
+
+  @override
+  String get hc_under_way => 'Under way';
+
+  @override
+  String hc_under_way_until(String time) {
+    return 'Under way · until $time';
+  }
+
+  @override
+  String get hc_checked_in => 'Checked in';
+
+  @override
+  String hc_time_range(String start, String end) {
+    return '$start until $end';
+  }
+
+  @override
+  String get hc_check_in_available => 'Check in available';
+
+  @override
+  String get hc_check_in_closed => 'Check in closed';
+
+  @override
+  String get settings_time_format_title => 'Time format';
+
+  @override
+  String get settings_time_format_system => 'System';
+
+  @override
+  String get settings_time_format_12 => '12-hour';
+
+  @override
+  String get settings_time_format_24 => '24-hour';
+
+  @override
+  String get hashtag_follow => 'Follow';
+
+  @override
+  String get hashtag_following => 'Following';
+
+  @override
+  String get hashtag_follow_failed =>
+      'Couldn\'t update this hashtag. Try again.';
+
+  @override
+  String get hashtag_follow_retry => 'Retry';
+
+  @override
+  String ban_remove_title(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get ban_remove_game_body =>
+      'They will lose their spot and be notified. If the game has a waitlist, the first player in line takes their place.';
+
+  @override
+  String get ban_remove_only => 'Remove only';
+
+  @override
+  String get ban_remove_event => 'Remove and ban from this event';
+
+  @override
+  String get ban_remove_series => 'Remove and ban from this series';
+
+  @override
+  String get ban_remove_all => 'Remove and ban from all my events';
+
+  @override
+  String get ban_reason_label => 'Reason (optional)';
+
+  @override
+  String get ban_remove_confirm => 'Remove';
+
+  @override
+  String get ban_join_refused => 'You can\'t join this event.';
+
+  @override
+  String get ban_list_title => 'Banned people';
+
+  @override
+  String get ban_list_sub => 'People you banned from your events';
+
+  @override
+  String get ban_list_empty => 'You haven\'t banned anyone.';
+
+  @override
+  String get ban_list_load_failed => 'Couldn\'t load banned people.';
+
+  @override
+  String get ban_scope_all => 'All your events';
+
+  @override
+  String ban_scope_event(String title) {
+    return 'Event: $title';
+  }
+
+  @override
+  String ban_scope_series(String title) {
+    return 'Series: $title';
+  }
+
+  @override
+  String get ban_scope_one_event => 'One event';
+
+  @override
+  String get ban_unknown_person => 'Unknown';
+
+  @override
+  String get ban_unban => 'Unban';
+
+  @override
+  String ban_unban_title(String name) {
+    return 'Unban $name?';
+  }
+
+  @override
+  String get ban_unban_body => 'They will be able to join again.';
+
+  @override
+  String get ban_unbanned => 'Ban lifted';
+
+  @override
+  String get ban_unban_failed => 'Couldn\'t lift the ban. Try again.';
+
+  @override
+  String get notif_channels_group_games => 'Games';
+
+  @override
+  String get notif_channels_group_meetups => 'Meet-ups';
+
+  @override
+  String get notif_channels_group_activities => 'Check-in & results';
+
+  @override
+  String get notif_channels_group_messages => 'Messages';
+
+  @override
+  String get notif_channels_group_social => 'Social';
+
+  @override
+  String get notif_channels_group_booking => 'Bookings';
+
+  @override
+  String get notif_channels_group_security => 'Account & security';
+
+  @override
+  String get notif_channels_group_system => 'Dabbler';
+
+  @override
+  String notif_channels_all(String group) {
+    return 'All \'$group\'';
+  }
+
+  @override
+  String get notif_channels_locked_note =>
+      'Security alerts protect your account and cannot be turned off.';
+
+  @override
+  String get notif_channels_update_failed =>
+      'Couldn\'t save that change. Try again.';
+
+  @override
+  String get manage_sports_add_failed => 'Couldn\'t add this sport. Try again.';
+
+  @override
+  String get manage_sports_remove_failed =>
+      'Couldn\'t remove this sport. Try again.';
+
+  @override
+  String get manage_sports_remove_primary =>
+      'Your primary sport can\'t be removed. Change your primary sport first.';
+
+  @override
+  String get manage_sports_title => 'Manage Sports';
+
+  @override
+  String get manage_sports_subtitle =>
+      'Tap a sport to add or remove it from your profile.';
+
+  @override
+  String get manage_sports_search => 'Search sports';
+
+  @override
+  String get manage_sports_no_match => 'No sports match your search';
+
+  @override
+  String get manage_sports_load_failed => 'Failed to load sports';
+
+  @override
+  String get manage_sports_last_sport => 'You must have at least one sport';
+
+  @override
+  String get manage_sports_section_mine => 'My sports';
+
+  @override
+  String get manage_sports_section_following => 'Following';
+
+  @override
+  String get manage_sports_unfollow_in_my_sports =>
+      'Remove it from your sports first';
+
+  @override
+  String get sports_browse_all => 'Browse all sports';
+
+  @override
+  String get sports_show_mine => 'Show only my sports';
+
+  @override
+  String get notif_perm_title => 'Stay Updated';
+
+  @override
+  String get notif_perm_body =>
+      'Get notified about game invites, squad updates, and messages. Never miss out on the action!';
+
+  @override
+  String get notif_perm_enable => 'Enable Notifications';
+
+  @override
+  String get notif_perm_remind_later => 'Remind Me Later';
+
+  @override
+  String get notif_perm_no_thanks => 'No Thanks';
+
+  @override
+  String get notif_perm_enabled_toast => 'Notifications enabled!';
+
+  @override
+  String get sport_overview_unfollow_in_my_sports =>
+      'Remove it from your sports first';
+
+  @override
+  String get sport_overview_add_to_my_sports => 'Add to my sports';
+
+  @override
+  String get sport_overview_in_my_sports => 'In my sports';
+
+  @override
+  String sport_overview_remove_from_my_sports_title(String sport) {
+    return 'Remove $sport from your sports?';
+  }
+
+  @override
+  String sport_overview_remove_from_my_sports_text(String sport) {
+    return 'Your $sport card is hidden and its stats are kept. You still follow $sport.';
+  }
+
+  @override
+  String get sport_overview_remove_from_my_sports_confirm => 'Remove';
+
+  @override
+  String get sport_overview_added_to_my_sports => 'Added to your sports';
+
+  @override
+  String get sport_overview_removed_from_my_sports =>
+      'Removed from your sports';
+
+  @override
+  String get sport_overview_my_sports_failed =>
+      'Couldn\'t update your sports. Try again.';
+
+  @override
+  String get sport_overview_remove_last =>
+      'This is your last sport, so you can\'t remove it.';
+
+  @override
+  String get sport_overview_remove_primary =>
+      'This is your primary sport, so you can\'t remove it.';
+
+  @override
+  String sport_overview_players_label(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Players',
+      one: 'Player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sport_overview_join_add_title(String sport) {
+    return 'Add $sport to your sports';
+  }
+
+  @override
+  String sport_overview_join_level_title(String sport) {
+    return 'Set your $sport level';
+  }
+
+  @override
+  String get sport_overview_join_level_text =>
+      'Pick your level to join. You can change it later.';
+
+  @override
+  String get sport_overview_join_add_confirm => 'Add and join';
+
+  @override
+  String get sport_overview_join_level_confirm => 'Save and join';
+
+  @override
+  String get sport_overview_join_failed =>
+      'Couldn\'t save your sport, so you haven\'t joined. Try again.';
+
+  @override
+  String get squads_title => 'Squads';
+
+  @override
+  String get squads_profile_row_sub => 'Your squads, invites and requests';
+
+  @override
+  String get squads_create => 'Create squad';
+
+  @override
+  String get squads_empty_title => 'No squads yet';
+
+  @override
+  String get squads_empty_text =>
+      'Create a squad for one of your sports and invite players.';
+
+  @override
+  String get squads_badge_captain => 'Captain';
+
+  @override
+  String get squads_badge_founder => 'Founder';
+
+  @override
+  String get squads_invites_title => 'Squad invites';
+
+  @override
+  String get squads_invites_empty => 'No pending invites';
+
+  @override
+  String get squads_accept => 'Accept';
+
+  @override
+  String get squads_decline => 'Decline';
+
+  @override
+  String get squads_accepted => 'You joined the squad';
+
+  @override
+  String get squads_declined => 'Invite declined';
+
+  @override
+  String get squads_load_failed => 'Couldn\'t load squads.';
+
+  @override
+  String get squads_retry => 'Try again';
+
+  @override
+  String get squads_field_name => 'Squad name';
+
+  @override
+  String get squads_field_sport => 'Sport';
+
+  @override
+  String get squads_field_city => 'City or area';
+
+  @override
+  String get squads_field_max => 'Max members (optional)';
+
+  @override
+  String get squads_name_invalid => 'Use 3 to 60 characters.';
+
+  @override
+  String get squads_sport_required => 'Pick a sport.';
+
+  @override
+  String get squads_max_invalid => 'Enter a number from 2 to 200.';
+
+  @override
+  String get squads_no_sports => 'Add a sport to your profile first.';
+
+  @override
+  String get squads_created => 'Squad created';
+
+  @override
+  String get squads_roster => 'Roster';
+
+  @override
+  String get squads_role_founder => 'You founded this squad';
+
+  @override
+  String get squads_role_captain => 'You\'re a captain';
+
+  @override
+  String get squads_role_member => 'You\'re a member';
+
+  @override
+  String get squads_role_none => 'You\'re not in this squad';
+
+  @override
+  String get squads_invite_players => 'Invite players';
+
+  @override
+  String get squads_leave => 'Leave squad';
+
+  @override
+  String get squads_left => 'You left the squad';
+
+  @override
+  String get squads_request_join => 'Request to join';
+
+  @override
+  String get squads_request_pending => 'Request sent';
+
+  @override
+  String get squads_make_captain => 'Make captain';
+
+  @override
+  String get squads_remove_captain => 'Remove captain role';
+
+  @override
+  String get squads_remove_member => 'Remove from squad';
+
+  @override
+  String get squads_requests_title => 'Join requests';
+
+  @override
+  String get squads_saved => 'Done';
+
+  @override
+  String get squads_not_found => 'This squad isn\'t available.';
+
+  @override
+  String get squads_invite_search => 'Search players by name or username';
+
+  @override
+  String get squads_invite_followers => 'Your followers';
+
+  @override
+  String get squads_invite_send => 'Invite';
+
+  @override
+  String get squads_invite_sent => 'Invited';
+
+  @override
+  String get squads_invite_none => 'No players found.';
+
+  @override
+  String get squads_unknown_player => 'Player';
+
+  @override
+  String get squads_err_not_player => 'Only player profiles can do this.';
+
+  @override
+  String get squads_err_benched =>
+      'Your account is on the bench or frozen, so you can\'t do this now.';
+
+  @override
+  String get squads_err_founder_limit =>
+      'You already founded a squad for this sport.';
+
+  @override
+  String get squads_err_invalid_sport => 'That sport isn\'t available.';
+
+  @override
+  String get squads_err_not_authorized =>
+      'Only the squad\'s captains can do this.';
+
+  @override
+  String get squads_err_not_owner => 'Only the founder can change captains.';
+
+  @override
+  String get squads_err_full => 'This squad is full.';
+
+  @override
+  String get squads_err_invite_only => 'This squad is invite only.';
+
+  @override
+  String get squads_err_closed => 'This squad isn\'t taking new members.';
+
+  @override
+  String get squads_err_invite_gone => 'This invite is no longer available.';
+
+  @override
+  String get squads_err_not_member => 'That player isn\'t in the squad.';
+
+  @override
+  String get squads_err_generic => 'Something went wrong. Try again.';
+
+  @override
+  String squads_members_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String venue_rating_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count ratings)',
+      one: '(1 rating)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get venue_rating_google => 'Google';
+
+  @override
+  String get venue_rating_none => 'No ratings yet';
+
+  @override
+  String get squads_decline_request_done => 'Request declined';
+
+  @override
+  String get squads_err_requester_benched =>
+      'This player is on the bench or frozen, so they can\'t join now.';
+
+  @override
+  String get squads_err_request_gone => 'This request is no longer available.';
+
+  @override
+  String get squads_err_founder_cannot_leave =>
+      'Make another member captain before you leave.';
+
+  @override
+  String get squads_err_cannot_remove_founder =>
+      'The founder can\'t be removed.';
+
+  @override
+  String venue_distance_km(String km) {
+    return '$km km';
+  }
+
+  @override
+  String venue_distance_m(String m) {
+    return '$m m';
+  }
+
+  @override
+  String get venue_amenity_members_lounge => 'Members lounge';
+
+  @override
+  String get venue_amenity_cricket_nets => 'Cricket nets';
+
+  @override
+  String get venue_amenity_prayer_room => 'Prayer room';
+
+  @override
+  String get venue_amenity_pro_shop => 'Pro shop';
+
+  @override
+  String get venue_amenity_spa => 'Spa';
+
+  @override
+  String get venue_amenity_steam_room => 'Steam room';
+
+  @override
+  String get venue_amenity_jacuzzi => 'Jacuzzi';
+
+  @override
+  String get venue_amenity_kids_area => 'Kids area';
+
+  @override
+  String get venue_amenity_juice_bar => 'Juice bar';
+
+  @override
+  String get venue_amenity_sauna => 'Sauna';
+
+  @override
+  String get venue_amenity_water => 'Water station';
+
+  @override
+  String get venue_amenity_ice_bath => 'Ice bath';
+
+  @override
+  String get venue_amenity_valet_parking => 'Valet parking';
+
+  @override
+  String get venue_amenity_swimming_pool => 'Swimming pool';
+
+  @override
+  String get venue_hours_closed => 'Closed';
+
+  @override
+  String venue_hours_open_until(String time) {
+    return 'Open until $time';
+  }
+
+  @override
+  String get venue_hours_open_until_midnight => 'Open until midnight';
+
+  @override
+  String get venue_hours_open_24h => 'Open 24 hours';
+
+  @override
+  String get venue_hours_daily => 'Daily';
+
+  @override
+  String get venue_hours_group_weekdays => 'Weekdays';
+
+  @override
+  String get venue_hours_group_fri => 'Friday';
+
+  @override
+  String get venue_hours_group_sat => 'Saturday';
+
+  @override
+  String get venue_hours_group_sun => 'Sunday';
+
+  @override
+  String venue_hours_group_range(String days, String open, String close) {
+    return '$days $open – $close';
+  }
+
+  @override
+  String venue_hours_group_closed(String days) {
+    return '$days: closed';
+  }
+
+  @override
+  String venue_hours_group_all_day(String days) {
+    return '$days: 24 hours';
+  }
+
+  @override
+  String venue_spaces_count(int count) {
+    return '$count spaces';
+  }
+
+  @override
+  String get venue_bookable_areas => 'Bookable areas';
+
+  @override
+  String get venue_spaces_title => 'Spaces';
+
+  @override
+  String venue_spaces_subtitle(int count) {
+    return '$count bookable areas';
+  }
+
+  @override
+  String get venue_free => 'Free';
+
+  @override
+  String venue_price_per_hour_value(String currency, String price) {
+    return '$currency $price / hour';
+  }
+
+  @override
+  String get venue_per_hour => 'per hour';
+
+  @override
+  String get venue_facilities => 'Facilities';
+
+  @override
+  String get venue_where => 'Where';
+
+  @override
+  String get venue_map_semantic => 'Map of the venue';
+
+  @override
+  String get venue_address_unavailable => 'Address unavailable';
+
+  @override
+  String get venue_open_map => 'Open map';
+
+  @override
+  String get venue_phone => 'Phone';
+
+  @override
+  String get venue_website => 'Website';
+
+  @override
+  String get venue_save => 'Save venue';
+
+  @override
+  String get venue_unsave => 'Unsave venue';
+
+  @override
+  String get venue_share => 'Share venue';
+
+  @override
+  String get venue_load_failed => 'Failed to load venue';
+
+  @override
+  String get venue_load_failed_text =>
+      'Please check your connection and try again.';
+
+  @override
+  String get venue_retry => 'Retry';
+
+  @override
+  String get venue_sign_in_to_save => 'Sign in to save venues';
+
+  @override
+  String get venue_link_failed => 'Could not open link';
+
+  @override
+  String get venue_phone_unavailable => 'Phone number not available';
+
+  @override
+  String get venue_call_unsupported => 'Calling not supported on this device';
+
+  @override
+  String get venue_dialer_failed => 'Could not open phone dialer';
+
+  @override
+  String get venue_sport_football => 'Football';
+
+  @override
+  String get venue_sport_basketball => 'Basketball';
+
+  @override
+  String get venue_sport_tennis => 'Tennis';
+
+  @override
+  String get venue_sport_padel => 'Padel';
+
+  @override
+  String get venue_sport_cricket => 'Cricket';
+
+  @override
+  String get venue_sport_swimming => 'Swimming';
+
+  @override
+  String get venue_sport_running => 'Running';
+
+  @override
+  String get venue_sport_gym => 'Gym';
+
+  @override
+  String get venue_sport_yoga => 'Yoga';
+
+  @override
+  String get venue_sport_other => 'Sport';
+
+  @override
+  String get gd_status_upcoming => 'Upcoming';
+
+  @override
+  String get gd_status_live => 'Live';
+
+  @override
+  String get gd_status_ended => 'Ended';
+
+  @override
+  String get gd_status_cancelled => 'Cancelled';
+
+  @override
+  String gd_players_in(int count, int capacity) {
+    return '$count of $capacity players in';
+  }
+
+  @override
+  String get gd_full => 'Full';
+
+  @override
+  String gd_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left',
+      one: '1 spot left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_open_spots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open spots',
+      one: '1 open spot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_until(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get gd_free => 'Free';
+
+  @override
+  String get gd_paid => 'Paid';
+
+  @override
+  String get gd_entry => 'Entry';
+
+  @override
+  String get gd_entry_no_fees => 'Entry · No fees';
+
+  @override
+  String get gd_hosted_by => 'Hosted by';
+
+  @override
+  String get gd_host => 'Host';
+
+  @override
+  String gd_join_requests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count join requests',
+      one: '1 join request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gd_wants_to_join => 'Wants to join';
+
+  @override
+  String gd_approve(String name) {
+    return 'Approve $name';
+  }
+
+  @override
+  String gd_deny(String name) {
+    return 'Deny $name';
+  }
+
+  @override
+  String gd_remove_player(String name) {
+    return 'Remove $name from game';
+  }
+
+  @override
+  String get gd_no_players => 'No players yet — be the first to join!';
+
+  @override
+  String get gd_waitlisted => 'Waitlisted';
+
+  @override
+  String get gd_where => 'Where';
+
+  @override
+  String get gd_join_game => 'Join game';
+
+  @override
+  String get gd_join_waitlist => 'Join waitlist';
+
+  @override
+  String get gd_request_join => 'Request to join';
+
+  @override
+  String get gd_join_invited => 'Join (invited)';
+
+  @override
+  String get gd_joining => 'Joining…';
+
+  @override
+  String get gd_requesting => 'Requesting…';
+
+  @override
+  String get gd_cancelling => 'Cancelling…';
+
+  @override
+  String get gd_cancel_request => 'Cancel request';
+
+  @override
+  String get gd_not_found => 'Game not found';
+
+  @override
+  String get gd_go_back => 'Go back';
+
+  @override
+  String get gd_app_banner => 'Dabbler is better in the app';
+
+  @override
+  String get gd_open_app => 'Open app';
+
+  @override
+  String gd_duration_m(int m) {
+    return '${m}m';
+  }
+
+  @override
+  String gd_duration_h(int h) {
+    return '${h}h';
+  }
+
+  @override
+  String gd_duration_hm(int h, int m) {
+    return '${h}h ${m}m';
+  }
+
+  @override
+  String get gd_untitled_game => 'Game';
+
+  @override
+  String post_detail_views_n(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count views',
+      one: '1 view',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nav_create_action => 'Create';
+
+  @override
+  String get nav_close_menu => 'Close menu';
+
+  @override
+  String get squads_delete => 'Delete squad';
+
+  @override
+  String get squads_delete_confirm_title => 'Delete this squad?';
+
+  @override
+  String get squads_delete_confirm_body =>
+      'You are the only member. Deleting removes the squad for good.';
+
+  @override
+  String get squads_deleted => 'Squad deleted';
+
+  @override
+  String get squads_err_founder_only_member =>
+      'You are the only member. Delete the squad instead.';
+
+  @override
+  String get squads_err_has_members =>
+      'Remove the other members before deleting the squad.';
 }

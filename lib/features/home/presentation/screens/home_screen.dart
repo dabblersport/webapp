@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
@@ -8,6 +9,7 @@ import 'package:dabbler/features/location/presentation/set_location_when_denied.
 import 'package:dabbler/data/models/feed/feed_item.dart';
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/rendering.dart' show RenderSliver;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,9 +22,15 @@ import 'package:dabbler/features/social/providers/feed_notifier.dart';
 import 'package:dabbler/features/social/providers/tab_feed_notifier.dart';
 import 'package:dabbler/features/social/providers/active_feed_notifier.dart';
 import 'package:dabbler/features/home/presentation/models/feed_tab.dart';
-import 'package:dabbler/features/home/presentation/widgets/active_event_card.dart';
+import 'package:dabbler/features/home/presentation/widgets/active_feed_list.dart';
+import 'package:dabbler/features/home/presentation/widgets/active_filter_panel.dart';
+import 'package:dabbler/features/home/presentation/widgets/home_feed_scroll.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_news_rows.dart';
+import 'package:dabbler/features/home/presentation/widgets/home_for_you_card.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_post_row.dart';
+import 'package:dabbler/features/home/presentation/widgets/home_tab_filters.dart';
+import 'package:dabbler/features/home/presentation/widgets/home_tab_tags.dart';
+import 'package:dabbler/features/home/presentation/providers/home_feed_scopes.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_upcoming.dart';
 import 'package:dabbler/widgets/connection_banner.dart';
 import 'package:dabbler/services/notifications/push_notification_service.dart';
@@ -37,10 +45,8 @@ import 'package:dabbler/features/location/providers/active_location_provider.dar
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/news/providers/news_providers.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notifications_providers.dart';
-import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/social/providers/public_activity_providers.dart';
 import 'package:dabbler/data/models/social/public_activity.dart';
-import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/features/messaging/presentation/messages_list_route.dart';
@@ -64,22 +70,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   int _activeIndex = 0;
   static const List<FeedTab> _tabs = FeedTab.values;
 
-  // One scroll controller per tab for independent pagination.
-  late final List<ScrollController> _scrollControllers;
+  // KAN-956: the one feed scroll area (`feed-scroll`) holds the upcoming
+  // strip, the tab rail and the active tab's list, so one controller drives
+  // load-more for whichever tab is showing and the header's fold.
+  final ScrollController _scrollController = ScrollController();
+
+  /// Whether the header is unfolded; driven by the feed's scroll direction.
+  final ValueNotifier<bool> _headerShown = ValueNotifier<bool>(true);
+
+  /// Finds the tab rail's sliver, whose scroll offset tab switches return to.
+  final GlobalKey _railKey = GlobalKey();
 
   FeedTab get _activeTab => _tabs[_activeIndex];
+
+  /// KAN-959: whether the showing tab's filter row is open. Closed by
+  /// default; a re-tap on the selected tab toggles it, a switch closes it.
+  bool _filtersOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _scrollControllers = List.generate(_tabs.length, (_) => ScrollController());
-
-    // Attach pagination listeners to each scroll controller.
-    for (var i = 0; i < _tabs.length; i++) {
-      final tab = _tabs[i];
-      final sc = _scrollControllers[i];
-      sc.addListener(() => _onScroll(tab, sc));
-    }
+    _scrollController.addListener(_onFeedScroll);
 
     _loadUserProfile();
     _checkNotificationPermission();
@@ -101,9 +112,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
 
   @override
   void dispose() {
-    for (final sc in _scrollControllers) {
-      sc.dispose();
-    }
+    _scrollController.dispose();
+    _headerShown.dispose();
     AppRouter.routeObserver.unsubscribe(this);
     super.dispose();
   }
@@ -145,7 +155,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   Future<void> _showNotificationDrawer() async {
     final didTakeAction = await showAppSheet<bool>(
       context: context,
-      title: 'Stay Updated',
+      title: AppLocalizations.of(context).notif_perm_title,
       detent: DabblerSheetDetent.content,
       builder: (context) {
         return NotificationPermissionDrawer(
@@ -164,7 +174,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
               if (!mounted) return;
               DabblerToastProvider.of(
                 this.context,
-              ).show(const DabblerToastSpec(message: 'Notifications enabled!'));
+              ).show(
+                DabblerToastSpec(
+                  message: AppLocalizations.of(
+                    this.context,
+                  ).notif_perm_enabled_toast,
+                ),
+              );
             } else {
               // Don't mark as "allow" unless permission is actually granted.
               // Also avoid re-prompting immediately.
@@ -231,7 +247,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
 
   /// A tab became visible — remember it and lazily load it the first time.
   void _onTabChanged(int index) {
-    setState(() => _activeIndex = index);
+    setState(() {
+      _activeIndex = index;
+      _filtersOpen = false;
+    });
     final tab = _activeTab;
     // Lazily load each tab the first time it is shown.
     switch (tab) {
@@ -250,6 +269,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         ref.read(activeFeedProvider.notifier).ensureLoaded();
       case FeedTab.news:
         ref.read(newsTabFeedProvider.notifier).ensureLoaded();
+    }
+  }
+
+  void _onFeedScroll() {
+    _onScroll(_activeTab, _scrollController);
+    final shown = homeHeaderShownFor(_scrollController.position);
+    if (shown != null) _headerShown.value = shown;
+  }
+
+  /// A tab on the rail was tapped. The rail scrolls with the feed, so it is on
+  /// screen: the new tab's list starts right under it (the rail stays where
+  /// the finger left it, or comes to the top if it was partly scrolled off),
+  /// and the header shows.
+  void _onTabSelected(String id) {
+    final index = _tabs.indexWhere((t) => t.name == id);
+    if (index < 0) return;
+    if (index == _activeIndex) {
+      // KAN-959: the selected tab again — open or close its filter row.
+      if (feedTabHasFilters(_activeTab)) {
+        setState(() => _filtersOpen = !_filtersOpen);
+      }
+      return;
+    }
+    final rail = _railKey.currentContext?.findRenderObject();
+    final railTop = rail is RenderSliver
+        ? rail.constraints.precedingScrollExtent
+        : null;
+    _onTabChanged(index);
+    _headerShown.value = true;
+    if (railTop != null &&
+        _scrollController.hasClients &&
+        _scrollController.offset > railTop) {
+      _scrollController.jumpTo(railTop);
     }
   }
 
@@ -355,17 +407,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
     final l = AppLocalizations.of(context);
     final forYouState = ref.watch(feedNotifierProvider);
 
+    // KAN-956 (`Home Feed.dc.html`): the status bar and the header stay above
+    // one scroll area; the header folds away on a scroll down and comes back
+    // on a scroll up or at the top. The bottom bar floats over the feed from
+    // the shell (MainNavigationScreen).
     return DabblerPage(
-      topBar: _buildHeader(),
+      topBar: ValueListenableBuilder<bool>(
+        valueListenable: _headerShown,
+        builder: (_, shown, header) =>
+            HomeCollapsingHeader(shown: shown, child: header!),
+        child: _buildHeader(),
+      ),
       body: Column(
         children: [
-          // KAN-610: sits under the header, above reminders and tabs, in
-          // normal flow; collapses to nothing when online.
+          // KAN-610: sits under the header, in normal flow; collapses to
+          // nothing when online.
           const ConnectionBanner(),
-          // KAN-706: on-bench strip with Manage; nothing when not benched.
-          const BenchHomeStrip(),
-          const HomeUpcoming(),
-          if (forYouState.hasNewPosts && _activeIndex == 0)
+          if (forYouState.hasNewPosts && _activeTab == FeedTab.forYou)
             Center(
               child: DabblerButton(
                 label: 'New posts',
@@ -373,7 +431,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                 size: DabblerButtonSize.small,
                 onPressed: () {
                   ref.read(feedNotifierProvider.notifier).clearNewPostsBadge();
-                  _scrollControllers[0].animateTo(
+                  _scrollController.animateTo(
                     0,
                     duration: DabblerMotion.durationOf(
                       context,
@@ -385,58 +443,66 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
               ),
             ),
           Expanded(
-            // The rows carry no gutter of their own; the tab rail keeps its
-            // hairline edge to edge and starts its tabs at the gutter.
-            child: DabblerTabPager(
-              variant: DabblerTabsVariant.feed,
-              scrollable: true,
-              tabsPadding: DabblerInsets.feedScreen,
-              onChanged: _onTabChanged,
-              items: <DabblerTabItem>[
-                for (final tab in _tabs)
-                  DabblerTabItem(id: tab.name, label: tab.label(l)),
-              ],
-              pages: <Widget>[
-                _ForYouTabBody(
-                  state: forYouState,
-                  scrollController: _scrollControllers[0],
-                  onRefresh: _handleRefresh,
-                  onRetry: () => ref.read(feedNotifierProvider.notifier).load(),
-                  onLoadMore: () =>
-                      ref.read(feedNotifierProvider.notifier).loadMore(),
-                  onClearBadge: () => ref
-                      .read(feedNotifierProvider.notifier)
-                      .clearNewPostsBadge(),
-                ),
-                _FollowingFeedTabBody(
-                  scrollController: _scrollControllers[1],
-                  onRefresh: _handleRefresh,
-                  onRetry: () {
-                    ref.read(followingFeedProvider.notifier).load();
-                    ref.read(followingActivitiesProvider.notifier).load();
-                  },
-                ),
-                _NearbyFeedTabBody(
-                  state: ref.watch(nearbyFeedProvider),
-                  scrollController: _scrollControllers[2],
-                  onRefresh: _handleRefresh,
-                  onRetry: () => ref.read(nearbyFeedProvider.notifier).load(),
-                  onLoadMore: () =>
-                      ref.read(nearbyFeedProvider.notifier).loadMore(),
-                ),
-                _ActiveFeedTabBody(
-                  state: ref.watch(activeFeedProvider),
-                  scrollController: _scrollControllers[3],
-                  onRefresh: _handleRefresh,
-                  onRetry: () => ref.read(activeFeedProvider.notifier).load(),
-                ),
-                _NewsFeedTabBody(
-                  state: ref.watch(newsTabFeedProvider),
-                  scrollController: _scrollControllers[4],
-                  onRefresh: _handleRefresh,
-                  onRetry: () => ref.read(newsTabFeedProvider.notifier).load(),
-                ),
-              ].map(_gutter).toList(),
+            child: DabblerRefresh(
+              onRefresh: _handleRefresh,
+              child: CustomScrollView(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: <Widget>[
+                  // KAN-706: on-bench strip with Manage; nothing when not
+                  // benched.
+                  const SliverToBoxAdapter(child: BenchHomeStrip()),
+                  const SliverToBoxAdapter(child: HomeUpcoming()),
+                  // Not sticky: the rail scrolls away with the feed. It keeps
+                  // its hairline edge to edge and starts its tabs at the
+                  // gutter.
+                  SliverToBoxAdapter(
+                    key: _railKey,
+                    child: DabblerTabs(
+                      variant: DabblerTabsVariant.feed,
+                      scrollable: true,
+                      padding: DabblerInsets.feedScreen,
+                      value: _activeTab.name,
+                      onChanged: _onTabSelected,
+                      items: <DabblerTabItem>[
+                        for (final tab in _tabs)
+                          DabblerTabItem(
+                            id: tab.name,
+                            label: tab.label(l),
+                            // KAN-962: the pill shows on the selected tab
+                            // only (`hasFilter = on && TAGS[label]`).
+                            badge: tab == _activeTab && feedTabHasFilters(tab)
+                                ? HomeTabFilterPill(
+                                    key: ValueKey<String>(
+                                      'home-tab-filter-${tab.name}',
+                                    ),
+                                    count: watchFeedTabFilterCount(ref, tab),
+                                  )
+                                : null,
+                          ),
+                      ],
+                    ),
+                  ),
+                  // KAN-957 / KAN-959: the showing tab's filter row, only
+                  // while open, scrolls with the feed between the rail and
+                  // the list.
+                  if (_filtersOpen && homeTabTags(_activeTab).isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: HomeTabTagRail(
+                        key: ValueKey<String>(
+                          'home-tag-row-${_activeTab.name}',
+                        ),
+                        tab: _activeTab,
+                      ),
+                    ),
+                  if (_filtersOpen && _activeTab == FeedTab.active)
+                    const SliverToBoxAdapter(child: ActiveFilterPanel()),
+                  SliverPadding(
+                    padding: _listPadding,
+                    sliver: _buildActiveList(forYouState),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -444,10 +510,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
     );
   }
 
-  /// The feed pages carry the Home gutter; the tab rail above keeps its hairline
-  /// edge to edge.
-  static Widget _gutter(Widget page) =>
-      Padding(padding: DabblerInsets.feedScreen, child: page);
+  /// The rows carry the Home gutter and end clear of the floating bar.
+  static final EdgeInsets _listPadding = DabblerInsets.feedScreen.copyWith(
+    bottom: DabblerInsets.feedBottom.bottom,
+  );
+
+  /// The showing tab's list, as a sliver of the one feed scroll area.
+  Widget _buildActiveList(FeedState forYouState) {
+    switch (_activeTab) {
+      case FeedTab.forYou:
+        return _ForYouTabBody(
+          state: forYouState,
+          onRetry: () => ref.read(feedNotifierProvider.notifier).load(),
+          onLoadMore: () => ref.read(feedNotifierProvider.notifier).loadMore(),
+        );
+      case FeedTab.following:
+        return _FollowingFeedTabBody(
+          onRetry: () {
+            ref.read(followingFeedProvider.notifier).load();
+            ref.read(followingActivitiesProvider.notifier).load();
+          },
+        );
+      case FeedTab.nearby:
+        return _NearbyFeedTabBody(
+          state: ref.watch(nearbyFeedProvider),
+          onRetry: () => ref.read(nearbyFeedProvider.notifier).load(),
+          onLoadMore: () => ref.read(nearbyFeedProvider.notifier).loadMore(),
+        );
+      case FeedTab.active:
+        return ActiveFeedSliver(
+          state: ref.watch(activeFeedProvider),
+          onRetry: () => ref.read(activeFeedProvider.notifier).load(),
+        );
+      case FeedTab.news:
+        return _NewsFeedTabBody(
+          state: ref.watch(newsTabFeedProvider),
+          onRetry: () => ref.read(newsTabFeedProvider.notifier).load(),
+        );
+    }
+  }
 } // end _HomeScreenState
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -456,21 +557,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
 class _ForYouTabBody extends ConsumerWidget {
   const _ForYouTabBody({
     required this.state,
-    required this.scrollController,
-    required this.onRefresh,
     required this.onRetry,
     required this.onLoadMore,
-    required this.onClearBadge,
   });
 
   final FeedState state;
-  final ScrollController scrollController;
-  final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
 
   /// Retries the next page after a failed one (KAN-606).
   final VoidCallback onLoadMore;
-  final VoidCallback onClearBadge;
 
   Future<void> _confirmUnsubscribe(BuildContext context, WidgetRef ref) async {
     final confirmed = await showAppSheet<bool>(
@@ -498,12 +593,23 @@ class _ForYouTabBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final showNews = ref.watch(newsEnabledProvider);
+    final l = AppLocalizations.of(context);
+
+    // KAN-962: "My sports" with no followed sport has nothing to ask for.
+    final mySports = ref.watch(forYouSportIdsProvider);
+    if (mySports != null && mySports.isEmpty) {
+      return _EmptyView(
+        key: const ValueKey<String>('for-you-no-sports'),
+        iconName: 'medal-star',
+        message: l.home_no_followed_sports,
+        hint: l.home_no_followed_sports_hint,
+      );
+    }
 
     if (state.isLoading && state.items.isEmpty) {
       return const _FeedSkeletonList();
     }
 
-    final l = AppLocalizations.of(context);
     if (state.error != null && state.items.isEmpty) {
       return _ErrorView(message: l.feed_could_not_load, onRetry: onRetry);
     }
@@ -516,47 +622,51 @@ class _ForYouTabBody extends ConsumerWidget {
       );
     }
 
-    final feedItems = state.items
-        .where((item) => item is! FeedNewsItem || showNews)
-        .toList();
+    // KAN-966: the server's order, with Active cards between posts; a card
+    // never sits next to a card, and has no divider above or below it.
+    final feedItems = spaceForYouCards(
+      state.items.where((item) => item is! FeedNewsItem || showNews).toList(),
+    );
     final itemCount =
         feedItems.length +
         (state.isLoadingMore || state.loadMoreFailed ? 1 : 0);
 
-    return DabblerRefresh(
-      onRefresh: onRefresh,
-      child: ListView.separated(
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: DabblerInsets.feedBottom,
-        itemCount: itemCount,
-        separatorBuilder: (_, index) => const DabblerDivider(),
-        itemBuilder: (_, index) {
-          if (index == feedItems.length) {
-            if (state.loadMoreFailed) {
-              return _LoadMoreFailedRow(onRetry: onLoadMore);
-            }
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: DabblerSpacing.space5),
-              child: Center(child: DabblerSpinner()),
-            );
+    return SliverList.separated(
+      itemCount: itemCount,
+      separatorBuilder: (_, index) =>
+          feedItems[index] is FeedActiveItem ||
+              (index + 1 < feedItems.length &&
+                  feedItems[index + 1] is FeedActiveItem)
+          ? const SizedBox.shrink()
+          : const DabblerDivider(),
+      itemBuilder: (_, index) {
+        if (index == feedItems.length) {
+          if (state.loadMoreFailed) {
+            return _LoadMoreFailedRow(onRetry: onLoadMore);
           }
-          final item = feedItems[index];
-          if (item is FeedPostItem) {
-            return HomePostRow.resolve(
-              item.post,
-              metrics: DabblerFeedMetrics.drawn,
-            );
-          }
-          if (item is FeedNewsItem) {
-            return HomeNewsCard(
-              item: item,
-              onDismiss: () => _confirmUnsubscribe(context, ref),
-            );
-          }
-          return const SizedBox.shrink();
-        },
-      ),
+          return const _LoadingMoreRow();
+        }
+        final item = feedItems[index];
+        if (item is FeedActiveItem) {
+          return HomeForYouCard(
+            key: ValueKey<String>('for-you-card-${item.item.id}'),
+            card: item,
+          );
+        }
+        if (item is FeedPostItem) {
+          return HomePostRow.resolve(
+            item.post,
+            metrics: DabblerFeedMetrics.drawn,
+          );
+        }
+        if (item is FeedNewsItem) {
+          return HomeNewsCard(
+            item: item,
+            onDismiss: () => _confirmUnsubscribe(context, ref),
+          );
+        }
+        return const SizedBox.shrink();
+      },
     );
   }
 }
@@ -620,14 +730,8 @@ class _NewsUnsubscribeSheet extends StatelessWidget {
 }
 
 class _FollowingFeedTabBody extends ConsumerWidget {
-  const _FollowingFeedTabBody({
-    required this.scrollController,
-    required this.onRefresh,
-    required this.onRetry,
-  });
+  const _FollowingFeedTabBody({required this.onRetry});
 
-  final ScrollController scrollController;
-  final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
 
   @override
@@ -650,10 +754,11 @@ class _FollowingFeedTabBody extends ConsumerWidget {
       if (postState.error != null) {
         return _ErrorView(message: postState.error!, onRetry: onRetry);
       }
-      return const _EmptyView(
+      final l = AppLocalizations.of(context);
+      return _EmptyView(
         iconName: 'document-text',
-        message: 'No posts from people you follow yet.',
-        hint: 'Follow more people to see their posts here.',
+        message: l.feed_following_empty_title,
+        hint: l.feed_following_empty_hint,
       );
     }
 
@@ -661,39 +766,30 @@ class _FollowingFeedTabBody extends ConsumerWidget {
     final loadMoreFailed = postState.loadMoreFailed;
     final itemCount = merged.length + (isLoadingMore || loadMoreFailed ? 1 : 0);
 
-    return DabblerRefresh(
-      onRefresh: onRefresh,
-      child: ListView.separated(
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: DabblerInsets.feedBottom,
-        itemCount: itemCount,
-        separatorBuilder: (_, __) => const DabblerDivider(),
-        itemBuilder: (_, index) {
-          if (index == merged.length) {
-            if (loadMoreFailed) {
-              return _LoadMoreFailedRow(
-                onRetry: () =>
-                    ref.read(followingFeedProvider.notifier).loadMore(),
-              );
-            }
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: DabblerSpacing.space5),
-              child: Center(child: DabblerSpinner()),
+    return SliverList.separated(
+      itemCount: itemCount,
+      separatorBuilder: (_, __) => const DabblerDivider(),
+      itemBuilder: (_, index) {
+        if (index == merged.length) {
+          if (loadMoreFailed) {
+            return _LoadMoreFailedRow(
+              onRetry: () =>
+                  ref.read(followingFeedProvider.notifier).loadMore(),
             );
           }
-          final entry = merged[index];
-          return switch (entry) {
-            _ActivityEntry(:final activity) => HomeActivityRow(
-              activity: activity,
-            ),
-            _PostEntry(:final post) => HomePostRow.resolve(
-              post,
-              metrics: DabblerFeedMetrics.drawn,
-            ),
-          };
-        },
-      ),
+          return const _LoadingMoreRow();
+        }
+        final entry = merged[index];
+        return switch (entry) {
+          _ActivityEntry(:final activity) => HomeActivityRow(
+            activity: activity,
+          ),
+          _PostEntry(:final post) => HomePostRow.resolve(
+            post,
+            metrics: DabblerFeedMetrics.drawn,
+          ),
+        };
+      },
     );
   }
 }
@@ -722,82 +818,17 @@ final class _ActivityEntry extends _MergedEntry {
 // ────────────────────────────────────────────────────────────────────────────
 // Active feed tab — event-type-routed cards
 // ────────────────────────────────────────────────────────────────────────────
-class _ActiveFeedTabBody extends StatelessWidget {
-  const _ActiveFeedTabBody({
-    required this.state,
-    required this.scrollController,
-    required this.onRefresh,
-    required this.onRetry,
-  });
-
-  final ActiveFeedState state;
-  final ScrollController scrollController;
-  final Future<void> Function() onRefresh;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.isLoading && state.events.isEmpty) {
-      return const _FeedSkeletonList();
-    }
-
-    if (state.error != null && state.events.isEmpty) {
-      return _ErrorView(message: state.error!, onRetry: onRetry);
-    }
-
-    if (state.events.isEmpty) {
-      return const _EmptyView(
-        iconName: 'document-text',
-        message: 'Nothing active right now.',
-        hint: 'Check back when games or events kick off near you.',
-      );
-    }
-
-    final events = state.events;
-    final itemCount = events.length + (state.isLoadingMore ? 1 : 0);
-
-    return DabblerRefresh(
-      onRefresh: onRefresh,
-      child: ListView.separated(
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: DabblerInsets.feedBottom,
-        itemCount: itemCount,
-        separatorBuilder: (_, index) {
-          if (index < events.length && events[index] is PostCreatedEvent) {
-            return const DabblerDivider();
-          }
-          return const SizedBox.shrink();
-        },
-        itemBuilder: (_, index) {
-          if (index == events.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: DabblerSpacing.space5),
-              child: Center(child: DabblerSpinner()),
-            );
-          }
-          return ActiveEventCard(event: events[index]);
-        },
-      ),
-    );
-  }
-}
-
 // ────────────────────────────────────────────────────────────────────────────
 // Nearby feed tab — original post cards with "Near you" chip
 // ────────────────────────────────────────────────────────────────────────────
 class _NearbyFeedTabBody extends ConsumerWidget {
   const _NearbyFeedTabBody({
     required this.state,
-    required this.scrollController,
-    required this.onRefresh,
     required this.onRetry,
     required this.onLoadMore,
   });
 
   final TabFeedState state;
-  final ScrollController scrollController;
-  final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
 
   /// Retries the next page after a failed one (KAN-606).
@@ -830,31 +861,22 @@ class _NearbyFeedTabBody extends ConsumerWidget {
     final itemCount =
         posts.length + (state.isLoadingMore || state.loadMoreFailed ? 1 : 0);
 
-    return DabblerRefresh(
-      onRefresh: onRefresh,
-      child: ListView.separated(
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: DabblerInsets.feedBottom,
-        itemCount: itemCount,
-        separatorBuilder: (_, __) => const DabblerDivider(),
-        itemBuilder: (_, index) {
-          if (index == posts.length) {
-            if (state.loadMoreFailed) {
-              return _LoadMoreFailedRow(onRetry: onLoadMore);
-            }
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: DabblerSpacing.space5),
-              child: Center(child: DabblerSpinner()),
-            );
+    return SliverList.separated(
+      itemCount: itemCount,
+      separatorBuilder: (_, __) => const DabblerDivider(),
+      itemBuilder: (_, index) {
+        if (index == posts.length) {
+          if (state.loadMoreFailed) {
+            return _LoadMoreFailedRow(onRetry: onLoadMore);
           }
-          return HomePostRow.resolve(
-            posts[index],
-            showNearbyChipInHeader: true,
-            metrics: DabblerFeedMetrics.drawn,
-          );
-        },
-      ),
+          return const _LoadingMoreRow();
+        }
+        return HomePostRow.resolve(
+          posts[index],
+          showNearbyChipInHeader: true,
+          metrics: DabblerFeedMetrics.drawn,
+        );
+      },
     );
   }
 }
@@ -864,6 +886,7 @@ class _NearbyFeedTabBody extends ConsumerWidget {
 // ────────────────────────────────────────────────────────────────────────────
 class _EmptyView extends StatelessWidget {
   const _EmptyView({
+    super.key,
     required this.iconName,
     required this.message,
     required this.hint,
@@ -875,10 +898,13 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(DabblerSpacing.space10),
-        child: DabblerEmptyState(icon: iconName, title: message, text: hint),
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(DabblerSpacing.space10),
+          child: DabblerEmptyState(icon: iconName, title: message, text: hint),
+        ),
       ),
     );
   }
@@ -892,15 +918,18 @@ class _ChooseCityView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(DabblerSpacing.space10),
-        child: DabblerEmptyState(
-          icon: 'location',
-          title: l.listing_choose_city_title,
-          action: DabblerButton(
-            label: l.listing_select_city,
-            onPressed: () => showCityRequiredSheet(context),
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(DabblerSpacing.space10),
+          child: DabblerEmptyState(
+            icon: 'location',
+            title: l.listing_choose_city_title,
+            action: DabblerButton(
+              label: l.listing_select_city,
+              onPressed: () => showCityRequiredSheet(context),
+            ),
           ),
         ),
       ),
@@ -940,15 +969,18 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(DabblerSpacing.space8),
-        child: DabblerEmptyState(
-          title: message,
-          action: DabblerButton(
-            label: AppLocalizations.of(context).feed_retry,
-            tone: DabblerButtonTone.secondary,
-            onPressed: onRetry,
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(DabblerSpacing.space8),
+          child: DabblerEmptyState(
+            title: message,
+            action: DabblerButton(
+              label: AppLocalizations.of(context).feed_retry,
+              tone: DabblerButtonTone.secondary,
+              onPressed: onRetry,
+            ),
           ),
         ),
       ),
@@ -990,12 +1022,23 @@ class _FeedSkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: DabblerSpacing.space8),
+    return SliverList.separated(
       itemCount: 6,
       separatorBuilder: (_, __) => const DabblerDivider(),
       itemBuilder: (_, __) => const _PostCardSkeleton(),
+    );
+  }
+}
+
+/// The spinner row at the end of a list while its next page loads.
+class _LoadingMoreRow extends StatelessWidget {
+  const _LoadingMoreRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: DabblerSpacing.space5),
+      child: Center(child: DabblerSpinner()),
     );
   }
 }
@@ -1004,16 +1047,9 @@ class _FeedSkeletonList extends StatelessWidget {
 // News feed tab — renders NewsCard widgets from published_news
 // ────────────────────────────────────────────────────────────────────────────
 class _NewsFeedTabBody extends ConsumerWidget {
-  const _NewsFeedTabBody({
-    required this.state,
-    required this.scrollController,
-    required this.onRefresh,
-    required this.onRetry,
-  });
+  const _NewsFeedTabBody({required this.state, required this.onRetry});
 
   final NewsTabState state;
-  final ScrollController scrollController;
-  final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
 
   @override
@@ -1028,6 +1064,16 @@ class _NewsFeedTabBody extends ConsumerWidget {
 
     final l = AppLocalizations.of(context);
     if (state.items.isEmpty) {
+      // KAN-962: "Following" with no followed sport says so.
+      final following = ref.watch(newsSportIdsProvider);
+      if (following != null && following.isEmpty) {
+        return _EmptyView(
+          key: const ValueKey<String>('news-no-sports'),
+          iconName: 'medal-star',
+          message: l.home_no_followed_sports,
+          hint: l.home_no_followed_sports_hint,
+        );
+      }
       return _EmptyView(
         iconName: 'document-text',
         message: l.news_empty_title,
@@ -1037,47 +1083,35 @@ class _NewsFeedTabBody extends ConsumerWidget {
 
     final filtered = state.filteredItems;
     final isUnsubscribed = !ref.watch(newsEnabledProvider);
-    // index 0 = filter chips, index 1 = resubscribe banner (when unsubscribed),
-    // remaining = news items
-    final headerCount = isUnsubscribed ? 2 : 1;
+    // KAN-962: the tag row above the list replaced the in-list filter chips.
+    // index 0 = resubscribe banner (when unsubscribed), remaining = news items
+    final headerCount = isUnsubscribed ? 1 : 0;
     final itemCount = filtered.length + (state.isLoadingMore ? 1 : 0);
 
-    return DabblerRefresh(
-      onRefresh: onRefresh,
-      child: ListView.builder(
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: DabblerInsets.feedBottom,
-        itemCount: itemCount + headerCount,
-        itemBuilder: (_, index) {
-          if (index == 0) return _NewsFilterChips(state: state);
-          if (isUnsubscribed && index == 1) {
-            return _NewsResubscribeBanner(
-              onResubscribe: () async {
-                await ref.read(resubscribeNewsProvider)();
-                if (context.mounted) {
-                  DabblerToastProvider.of(context).show(
-                    DabblerToastSpec(
-                      message: AppLocalizations.of(
-                        context,
-                      ).news_resubscribed_snack,
-                      duration: DabblerMotion.toastLong,
-                    ),
-                  );
-                }
-              },
-            );
-          }
-          final i = index - headerCount;
-          if (i == filtered.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: DabblerSpacing.space5),
-              child: Center(child: DabblerSpinner()),
-            );
-          }
-          return HomeNewsCard(item: filtered[i]);
-        },
-      ),
+    return SliverList.builder(
+      itemCount: itemCount + headerCount,
+      itemBuilder: (_, index) {
+        if (isUnsubscribed && index == 0) {
+          return _NewsResubscribeBanner(
+            onResubscribe: () async {
+              await ref.read(resubscribeNewsProvider)();
+              if (context.mounted) {
+                DabblerToastProvider.of(context).show(
+                  DabblerToastSpec(
+                    message: AppLocalizations.of(
+                      context,
+                    ).news_resubscribed_snack,
+                    duration: DabblerMotion.toastLong,
+                  ),
+                );
+              }
+            },
+          );
+        }
+        final i = index - headerCount;
+        if (i == filtered.length) return const _LoadingMoreRow();
+        return HomeNewsCard(item: filtered[i]);
+      },
     );
   }
 }
@@ -1102,119 +1136,6 @@ class _NewsResubscribeBanner extends StatelessWidget {
         action: DabblerBannerAction(
           label: l.news_resubscribe_action,
           onPressed: onResubscribe,
-        ),
-      ),
-    );
-  }
-}
-
-// Filter chips: one chip per user interest sport + region chips.
-// Chips come from profile.interests, not from what's in the news list.
-class _NewsFilterChips extends ConsumerWidget {
-  const _NewsFilterChips({required this.state});
-
-  final NewsTabState state;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(newsTabFeedProvider.notifier);
-
-    final interestIds =
-        ref.watch(currentUserProfileProvider)?.interests ?? const [];
-    final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
-
-    // Sports the user cares about, in interest order
-    final interestSports = interestIds
-        .map((id) => allSports.where((s) => s.id == id).firstOrNull)
-        .whereType<Sport>()
-        .toList();
-
-    // Distinct regions from loaded news
-    final regions = state.items.expand((e) => e.regions).toSet().toList()
-      ..sort();
-
-    if (interestSports.isEmpty && regions.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    Widget chip(
-      String label,
-      bool selected,
-      VoidCallback onTap, {
-      Widget? leading,
-    }) => Padding(
-      padding: const EdgeInsetsDirectional.only(end: DabblerSpacing.space2),
-      child: DabblerChip(
-        metrics: DabblerFeedMetrics.drawn,
-        label: label,
-        selected: selected,
-        onTap: onTap,
-        leadingIcon: leading,
-      ),
-    );
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      // The frame's rail row: `padding:12px 18px` (the 18 is the page's).
-      padding: const EdgeInsetsDirectional.symmetric(
-        vertical: DabblerSpacing.space4,
-      ),
-      // The chips lay out at the frame's 34; each keeps a 45 target, and the
-      // band lets that reach above and below the row.
-      child: DabblerExpandedHitArea(
-        minimum: const Size(0, DabblerSizing.touchTargetMin),
-        child: Row(
-          children: [
-            // ── All chip ────────────────────────────────────────────────
-            if (interestSports.isNotEmpty)
-              chip(
-                'All',
-                state.selectedSportId == null,
-                () => notifier.setFilterSport(null),
-              ),
-
-            // ── One chip per interest sport ──────────────────────────────
-            ...interestSports.map((sport) {
-              final selected = state.selectedSportId == sport.id;
-              final key = sport.sportKey;
-              return chip(
-                sport.localizedName(context),
-                selected,
-                () => notifier.setFilterSport(selected ? null : sport.id),
-                leading: key == null
-                    ? null
-                    : DabblerSportIcon.fromKey(
-                        key,
-                        size: DabblerHomeFrame.subChipGlyph,
-                      ),
-              );
-            }),
-
-            // ── Divider before region chips ──────────────────────────────
-            if (interestSports.isNotEmpty && regions.isNotEmpty)
-              const Padding(
-                padding: EdgeInsetsDirectional.only(end: DabblerSpacing.space2),
-                child: SizedBox(
-                  height: DabblerSpacing.space8,
-                  child: DabblerDivider.vertical(),
-                ),
-              ),
-
-            // ── Region chips ─────────────────────────────────────────────
-            ...regions.map((region) {
-              final selected = state.selectedRegion == region;
-              return chip(
-                region,
-                selected,
-                () => notifier.setFilterRegion(selected ? null : region),
-                leading: const DabblerIcon(
-                  'location',
-                  size: DabblerHomeFrame.subChipGlyph,
-                  weight: DabblerIconWeight.bold,
-                ),
-              );
-            }),
-          ],
         ),
       ),
     );
@@ -1313,12 +1234,14 @@ class _HomeHeader extends ConsumerWidget {
             icon: 'notification-bing',
             label: AppLocalizations.of(context).notif_title_notifications,
             unread: unread > 0,
-            unreadLabel: unread > 0 ? '$unread unread' : null,
+            unreadLabel: unread > 0
+                ? AppLocalizations.of(context).notif_bell_unread(unread)
+                : null,
             onPressed: () => context.push(RoutePaths.notifications),
           ),
         ],
         avatarSeed: name,
-        avatarImageUrl: avatarUrl ?? profile?.avatarUrl,
+        avatarImageUrl: avatarImageUrl(avatarUrl ?? profile?.avatarUrl),
         avatarLabel: name,
         onAvatarPressed: () => context.push(RoutePaths.profile),
       ),

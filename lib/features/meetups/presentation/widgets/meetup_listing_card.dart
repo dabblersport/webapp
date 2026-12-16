@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/features/games/presentation/utils/favourite_toast.dart';
@@ -12,6 +13,7 @@ import 'package:dabbler/features/meetups/presentation/rsvp_state.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_formatters.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_feedback.dart';
+import 'package:dabbler/features/sports/presentation/join_gate.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -104,6 +106,19 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
   Future<void> _run(RsvpAction action) async {
     if (_busy) return;
     setState(() => _busy = true);
+    // KAN-1060: a join first makes sure the sport is in My sports.
+    if (action == RsvpAction.going || action == RsvpAction.request) {
+      final bool go = await confirmSportForJoin(
+        context: context,
+        ref: ref,
+        sportKey: widget.meetup.sportKey,
+        sportName: widget.meetup.sportNameEn,
+      );
+      if (!go || !mounted) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+    }
     // The Action Area reports a failure with Retry (feedback center); the
     // button keeps its own local busy state. Success stays silent, as before.
     await rsvpWithFeedback(
@@ -123,7 +138,8 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
     final now = widget.now ?? DateTime.now();
     final state = rsvpStateFromListItem(m, now);
     final action = rsvpActionFor(state);
-    final place = m.venueName ?? m.locationName ?? m.areaName;
+    // KAN-932: the edited meeting point wins over the venue's own name.
+    final place = m.locationName ?? m.venueName ?? m.areaName;
     final distance = widget.distanceMeters;
     final skill = gamesSkillTierFor(m.minSkill, m.maxSkill);
     final fav =
@@ -179,7 +195,9 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
         people: <String>[
           for (final a in m.attendeeAvatars) a.displayName ?? a.avatarUrl ?? '',
         ],
-        imageUrls: <String?>[for (final a in m.attendeeAvatars) a.avatarUrl],
+        imageUrls: <String?>[
+          for (final a in m.attendeeAvatars) avatarImageUrl(a.avatarUrl),
+        ],
         goingLabel: l.meetups_going_count(m.goingCount),
         capacityLabel: m.capacity == null
             ? null

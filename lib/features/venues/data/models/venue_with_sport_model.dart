@@ -26,6 +26,7 @@ class VenueWithSportModel {
     this.coverUrl,
     this.rating,
     this.ratingCount = 0,
+    this.googleRating,
     this.isVerified = false,
     this.isOpenNow = false,
     this.sports = const [],
@@ -60,6 +61,9 @@ class VenueWithSportModel {
   /// `venue_rating_aggregate.composite_score` (null: not rated yet).
   final double? rating;
   final int ratingCount;
+
+  /// KAN-1067: Google rating, the fallback when Dabbler has no rating.
+  final double? googleRating;
   final bool isVerified;
 
   /// Computed server side from `opening_hours` in the venue's timezone.
@@ -100,6 +104,7 @@ class VenueWithSportModel {
       coverUrl: json['cover_url'] as String?,
       rating: number(json['rating']),
       ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
+      googleRating: (json['google_rating'] as num?)?.toDouble(),
       isVerified: json['is_verified'] as bool? ?? false,
       isOpenNow: json['is_open_now'] as bool? ?? false,
       sports: strings(json['sports']),

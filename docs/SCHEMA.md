@@ -93,6 +93,30 @@ advisor guess, per `T-020`.
 `.from(gamesTable)` queries against it. Every one returns nothing. The live game path
 avoids this by reading the `v_game_card` view and calling RPCs instead.
 
+**KAN-950 (2026-11-14): `games` still has no policy, on purpose; the listing nudge has its own
+table.** Realtime applies the subscriber's SELECT RLS, so the KAN-755 games listing nudge never
+reached a client. A games SELECT policy was rejected because several invoker gates treat "the
+caller sees no games row" as their deny signal: `trgfn_joinreq_block_frozen_guard`, the roster,
+waitlist and invite guards, `trgfn_posts_set_geo`, `_user_hosted_game`, `game_is_joinable` and
+`_recent_activity_score`. A policy would change the path each of them takes. A direct client insert
+into `game_join_requests` would still fail, at `kan803_game_host_uid` (postgres and service_role
+only; PEER 16342), but the gates would no longer fail where they were designed to. It would also expose
+`squad_id`, `sport_specific_data` and `event_id`, which `v_game_card` does not return.
+`public.game_listing_nudges` (game_id pk, changed_at) works this way:
+- RLS is on, with one SELECT policy for `authenticated`: `_can_view_game(game_id)`, the
+  `v_game_card` predicate.
+- Grants: SELECT to `authenticated` only. `anon` has nothing (it gets 42501), and no client role
+  can write.
+- It is upserted by the SECURITY DEFINER triggers `trg_kan950_games_listing_nudge_ins` and
+  `trg_kan950_games_listing_nudge_upd` on games: on insert, and when `event_changed_at` moves
+  (KAN-949).
+- It is published in `supabase_realtime`.
+- No FK, and rows are never deleted, because Realtime does not apply RLS to DELETE.
+
+Migration `20261114124928`, live test
+`supabase/tests/events_p4/kan950_game_listing_nudges_live_test.sql`. Any new gate that needs
+"can this caller see the game" should call `_can_view_game` rather than rely on games RLS.
+
 **Independent client-side corroboration that the definer funnel is deliberate** *(added
 2026-08-28, found by `cto`)*. The zero-policy tables read as drift until you find that the
 app was written to route around them on purpose. `game_composer_screen.dart:205-207` says so
@@ -447,8 +471,8 @@ and it is not called anywhere in `lib/`, so it is live, reachable, and dead to t
 the same time. A column-level `REVOKE` on `profiles.user_id` does not touch this: a definer
 function reads with its own privileges, not the caller's grants. Several other
 anon-executable definer functions (`rpc_search_users`, `rpc_get_friends`,
-`rpc_get_friend_suggestions`, `rpc_friend_requests_inbox`/`_outbox`, `admin_whois_profile`)
-also return `user_id` and were not individually audited for an auth gate here — this
+`rpc_get_friend_suggestions`, `rpc_friend_requests_inbox`/`_outbox`, `admin_whois_profile`; all but
+`admin_whois_profile` dropped by KAN-941) also return `user_id` and were not individually audited for an auth gate here — this
 overlaps the open "SECURITY DEFINER RPC census" (61 of 303 definer functions with no visible
 auth check). Needs its own ticket; per the KAN-87/SEC-17 precedent this does not change
 KAN-106's scope.
@@ -457,9 +481,9 @@ KAN-106's scope.
 filtered by a *different* mechanism than the one this file claimed, and none of that was
 knowable from the definition text.
 
-### 2c. Anon-revoked — 23 views safe by grant
+### 2c. Anon-revoked — 22 views safe by grant
 
-`any_user_id` · `v_admin_overview` · `v_any_author` · `v_autocomplete_debug_prefix` ·
+`any_user_id` · `v_any_author` · `v_autocomplete_debug_prefix` ·
 `v_autocomplete_internal_checks` · `v_bench_status` · `v_frozen_users` ·
 `v_host_weekly_metrics` · `v_moderation_metrics` · `v_needs_organiser` ·
 `v_posts_integrity_violations` · `v_posts_time_preview` · `v_reliable_teammate_candidates` ·
@@ -583,16 +607,6 @@ newly anon-readable.**
 <!-- ANON_ALLOWLIST_START -->
 geography_columns
 geometry_columns
-kan718_games_compat
-kan718_meetups_compat
-v_challenge_card
-v_game_card
-v_meetup_list
-v_my_games
-v_potential_vibes_default
-v_rateable_after_game
-v_recreate_candidates
-v_recreate_quickpicks
 v_space_slots_today
 <!-- ANON_ALLOWLIST_END -->
 
@@ -716,6 +730,24 @@ RE-READ.** The Supabase MCP has been disconnected since `T-077` Amendment 1 and 
 authoritative for nothing about what ran. **None of these seven is confirmed current state.** They are
 on the `T-077` owed-on-reconnect list.
 
+**Live re-read, 2026-11-24 (`KAN-1038`, `backend-3`), `has_function_privilege` on `wtncuzcskpigqpmnxwws`:** none of the
+rows above is anon-executable today. `settle_game(uuid, boolean)`, `create_system_post`, `process_notification_event` and
+`set_session_user` are executable by neither `anon` nor `authenticated`. `rpc_remove_player(uuid, uuid, text, text)`,
+`rpc_decide_join_request(uuid, boolean)` and `content_hits_blocklist(text, text)` are `authenticated` only. The 7-arg
+`rpc_potential_vibes` no longer exists; the remaining 6-arg wrapper is still anon-executable and has no identity argument.
+
+**`KAN-1038` (SEC-8), 2026-11-24, migration `20261124183000_kan1038_sec8_definer_fixes`:** `PUBLIC` and `anon` revoked
+(`authenticated` kept) on `admin_actor`, `admin_approve_payout`, `admin_assert_posts_integrity`, `admin_cancel_payout`,
+`admin_cleanup_user_data`, `admin_force_delete_auth_user`, `admin_is_hidden`, `admin_mark_payout_paid`,
+`admin_mark_payout_processing`, `admin_overview_row`, `admin_resolve_report`, `admin_take_action`,
+`rpc_admin_submission_action_state`, `rpc_submission_approval_state`, `rpc_submission_audit_timeline` and
+`upsert_area_from_mapbox`. `_debug_can_view`, `_whoami_definer`, `effective_actor_uid_debug`: service_role only. (`admin_is_hidden` and `admin_overview_row`, with `v_admin_overview`, were later dropped by `KAN-1041`.)
+`rpc_expire_freezes`: service_role only. `rpc_toggle_post_vibe` dropped (its table `post_vibes` is gone).
+`rpc_squad_request_join` now raises 42501 unless `p_profile_id` is the caller's profile. **Kept anon on purpose:**
+`admin_override()` and `can_review_venue_submission(uuid)`, because RLS policies with role PUBLIC on `challenges`,
+`demo_content` and `venue_submissions` call them, and an anon read of those tables would fail with 42501 without them.
+The allowlist below was pruned to the 17 signatures still anon-executable on that date.
+
 **Why this record is load-bearing and not bookkeeping.** A revoke that exists in no artefact is one
 `DROP` + `CREATE` away from being silently undone, because a recreated function re-derives its grants
 from `pg_default_acl`. `T-045` closed the **`postgres` default-privilege rule for tables**; whether
@@ -784,79 +816,21 @@ reviewable diff is the whole mechanism. Do not add one to make the gate pass wit
 establishing why a new function needs an unguarded caller-supplied identity.
 
 <!-- ANON_FUNCTION_ALLOWLIST_START -->
-admin_cleanup_user_data(p_user_id uuid, p_dry_run boolean)
-admin_take_action(p_action mod_action, p_target_type mod_target, p_target_id uuid, p_target_user_id uuid, p_reason text, p_expires_at timestamp with time zone, p_meta jsonb)
-admin_whois_profile(p_profile_id uuid)
 audit_log(p_action text, p_target_type mod_target, p_target_id uuid, p_target_user_id uuid, p_meta jsonb)
-can_create_venue_booking(p_user_id uuid, p_venue_id uuid)
-can_edit_venue_details(p_user_id uuid, p_venue_id uuid)
-can_manage_venue(p_user_id uuid, p_venue_id uuid)
-can_manage_venue_members(p_user_id uuid, p_venue_id uuid)
 can_review_venue_submission(p_user_id uuid)
 can_view_circle(p_circle_id uuid, p_profile_id uuid)
 can_view_post(p_post_id uuid, p_user_id uuid, p_profile_id uuid)
-can_view_venue_bookings(p_user_id uuid, p_venue_id uuid)
-create_system_post(p_profile_id uuid, p_body text, p_kind post_kind, p_visibility text, p_vibe_id uuid, p_sport_id uuid, p_post_type post_type_enum, p_origin_type origin_type_enum, p_origin_id uuid, p_location_name text, p_geo_lat double precision, p_geo_lng double precision, p_media jsonb)
-is_admin(p_user uuid)
 is_blocked(user_a uuid, user_b uuid)
 is_circle_member(p_circle_id uuid, p_user_id uuid)
 is_frozen(p_user uuid)
 is_post_owner(p_post_id uuid, p_profile_id uuid)
-meetup_my_status(p_meetup_id uuid, p_actor uuid)
 perform_check_in(p_user_id uuid, p_device_info jsonb)
-process_notification_event(p_to_user_id uuid, p_kind_key text, p_entity_type text, p_entity_id uuid, p_actor_user_id uuid, p_title text, p_body text)
-reputation_recompute(p_user_id uuid)
 request_payout(p_amount_aed numeric, p_beneficiary_id uuid)
 respond_vibe_request(p_other_user uuid, p_action text)
-reuse_touch(p_context text, p_fields jsonb, p_hash text, p_version integer, p_user uuid, p_payload jsonb)
-rpc_add_comment(p_post_id uuid, p_author_profile_id uuid, p_body text, p_parent_comment_id uuid)
-rpc_admin_freeze_user(p_user_id uuid, p_scope text, p_days integer, p_reason text)
-rpc_block_user(p_peer uuid)
-rpc_block_user(p_peer uuid, p_block boolean)
-rpc_create_post(p_author_profile_id uuid, p_kind text, p_visibility text, p_body text, p_lang text, p_sport_key text, p_venue_id uuid, p_geo_lat double precision, p_geo_lng double precision, p_media jsonb, p_vibe_ids uuid[])
-rpc_create_sport_profile(p_profile_id uuid, p_sport_id uuid, p_sport_key text, p_skill_level integer)
-rpc_create_squad(p_actor_profile_id uuid, p_sport text, p_name text, p_bio text, p_logo_url text)
 rpc_feed_ranked(p_scope text, p_author_user_id uuid, p_sport text, p_lat double precision, p_lng double precision, p_radius_km numeric, p_since timestamp with time zone, p_limit integer)
-rpc_freeze_user(p_user_id uuid, p_reason text, p_until timestamp with time zone)
-rpc_friend_remove(p_peer_profile_id uuid)
-rpc_friend_request_accept(p_peer_profile_id uuid)
-rpc_friend_request_reject(p_peer_profile_id uuid)
-rpc_friend_request_send(p_peer_profile_id uuid)
-rpc_friend_unfriend(p_peer uuid)
-rpc_get_friend_suggestions(p_user_id uuid, p_limit integer)
-rpc_get_friends(p_user_id uuid)
-rpc_get_friendship_status(p_peer_profile_id uuid)
-rpc_hide_user(p_peer uuid, p_hide boolean)
-rpc_hide_user(target_user uuid)
-rpc_invite_user(p_game_id uuid, p_to_user_id uuid)
 rpc_is_following_user(p_target_profile_id uuid)
-rpc_meetup_create(p_owner_profile_id uuid, p_title text, p_description text, p_start_at timestamp with time zone, p_end_at timestamp with time zone, p_location_name text, p_lat double precision, p_lng double precision, p_listing_visibility text, p_rsvp_policy text, p_capacity integer, p_vibe_key text, p_meta jsonb)
-rpc_meetup_invite_user(p_meetup_id uuid, p_to_user_id uuid, p_expires_at timestamp with time zone)
-rpc_meetup_rsvp(p_meetup_id uuid, p_action text, p_profile_id uuid, p_link_token uuid)
-rpc_meetup_set_attendee(p_meetup_id uuid, p_target_actor uuid, p_status text)
-rpc_potential_vibes_debug(p_me uuid, p_sport text, p_as_role text, p_lat double precision, p_lng double precision, p_radius_km numeric, p_limit integer)
-rpc_rate_game(p_game_id uuid, p_rater_profile_id uuid, p_scores jsonb, p_comment text)
-rpc_rate_user(p_game_id uuid, p_rater_profile_id uuid, p_ratee_user_id uuid, p_scores jsonb, p_comment text)
-rpc_rate_venue(p_game_id uuid, p_venue_id uuid, p_rater_profile_id uuid, p_scores jsonb, p_comment text)
-rpc_remove_player(p_game_id uuid, p_profile_id uuid)
-rpc_squad_add_member(p_squad_id uuid, p_profile_id uuid, p_as_captain boolean)
-rpc_squad_create(p_created_by_profile_id uuid, p_sport text, p_name text, p_bio text, p_listing_visibility text, p_join_policy text, p_max_members integer, p_captain_user_id uuid)
-rpc_squad_invite(p_squad_id uuid, p_to_profile_id uuid, p_expires_at timestamp with time zone)
-rpc_squad_remove_member(p_squad_id uuid, p_profile_id uuid)
-rpc_squad_request_join(p_squad_id uuid, p_profile_id uuid, p_message text, p_link_token uuid)
-rpc_squad_respond_invite(p_invite_id uuid, p_action text, p_profile_id uuid)
-rpc_squad_set_captain(p_squad_id uuid, p_profile_id uuid, p_is_captain boolean)
-rpc_unblock_user(p_peer uuid)
-rpc_unfollow_user(p_target_profile_id uuid)
-rpc_unfreeze_user(p_user_id uuid, p_reason text)
-rpc_unhide_user(target_user uuid)
-rpc_unverify_profile(p_profile_id uuid, p_reason text)
-rpc_verify_profile(p_profile_id uuid, p_reason text)
-send_vibe_request(p_to_user uuid)
 set_hidden_mode(p_target_user uuid, p_enable boolean, p_reason text)
-set_session_user(p_user uuid)
 switch_active_profile(p_profile_id uuid)
-toggle_venue_favorite(venue_id uuid, user_id uuid)
 unsync(p_other_user uuid)
 <!-- ANON_FUNCTION_ALLOWLIST_END -->
 
@@ -981,14 +955,24 @@ Also near-duplicates by name: `rpc_admin_revoke_venue` and
 `rpc_recreate_suggestions`
 **Meetups:** `rpc_create_meetup`, `rpc_meetup_rsvp`, `rpc_meetup_cancel`,
 `rpc_meetup_attendees`, `rpc_meetup_card`, `rpc_meetup_mint_link`, `rpc_meetup_my`,
-`rpc_meetup_visible`, `rpc_meetup_invite_user`, `rpc_meetup_set_attendee`, `rpc_meetup_unrsvp`
-**Social:** `rpc_create_post`, `rpc_delete_post`, `rpc_add_comment`, `rpc_toggle_like`,
-`rpc_repost_post`, `rpc_hide_post`, `rpc_report_post`, `rpc_feed_ranked`,
-`rpc_trending_posts`, `rpc_search_posts`, `rpc_toggle_post_vibe`, `rpc_set_post_primary_vibe`
-**Friends:** `rpc_friend_request_send/accept/reject`, `rpc_friend_remove`, `rpc_friend_unfriend`,
-`rpc_friend_requests_inbox/outbox`, `rpc_get_friends`, `rpc_get_friend_suggestions`,
-`rpc_get_friendship_status`
-**Squads & challenges:** `rpc_squad_create`, `rpc_create_squad`, `rpc_squad_add_member`,
+`rpc_meetup_invite_user`, `rpc_meetup_set_attendee`, `rpc_meetup_unrsvp`
+**Social:** `rpc_delete_post`, `rpc_add_comment`,
+`rpc_repost_post`, `rpc_hide_post`, `rpc_feed_ranked`,
+`rpc_toggle_post_vibe`, `rpc_set_post_primary_vibe`
+**Friends:** none. There is no friendship relation; "friends" is a mutual follow on `profile_follows`
+(`are_synced`, KAN-931). Blocking is `rpc_block_user(p_peer)` / `rpc_unblock_user(p_peer)` on `user_blocks`.
+**Dropped (KAN-931, KAN-941).** KAN-931: `rpc_search_entities`, `rpc_meetup_visible` (no caller; raised on
+every call). KAN-941 (`20261113231811_kan941_post_friend_functions`): `rpc_search_posts`, `rpc_trending_posts`
+(read the absent `v_post_discovery`), `rpc_search_users`, `v_activity_inbox()`, `rpc_friend_request_send`,
+`rpc_friend_request_accept`, `rpc_friend_request_reject`, `rpc_friend_remove`, `rpc_friend_unfriend`,
+`rpc_get_friends()`, `rpc_get_friendship_status`, `rpc_get_friend_suggestions`, `rpc_friend_requests_inbox`,
+`rpc_friend_requests_outbox` (read the absent `public.friendships`; no reachable caller). KAN-941 re-authored:
+`rpc_block_user(p_peer)` no longer touches `friendships` (inserts `user_blocks`, removes `profile_follows` both
+ways); `can_view_post(p_viewer uuid, p_post posts)` decides `circle` by delegating to
+`can_view_post(p_post_id, p_user_id, p_profile_id)`, the `posts_select_policy` function (`post_circles`
+membership: private circle member, followers-circle follower of the owner, or public circle), so the two
+overloads cannot disagree; a mutual follower outside the circle sees the post through neither.
+**Squads & challenges:** `rpc_squad_create(p_sport, p_name, p_bio, p_logo_url, p_listing_visibility, p_join_policy, p_max_members, p_city)`, `rpc_squad_add_member`,
 `rpc_squad_invite`, `rpc_squad_request_join`, `rpc_squad_respond_invite`,
 `rpc_squad_set_captain`, `rpc_squad_remove_member`, `rpc_challenge_create`,
 `rpc_challenge_add_squad`, `rpc_challenge_generate_fixtures`, `rpc_challenge_record_result`,
@@ -1000,9 +984,9 @@ Also near-duplicates by name: `rpc_admin_revoke_venue` and
 **Usernames:** `rpc_username_availability`, `rpc_username_claim`, `rpc_username_release`,
 `rpc_username_suggest`, `rpc_ban_username`, `rpc_ban_display_name` *(`list_active_usernames`
 dropped by `KAN-141`)*
-**Moderation:** `rpc_flag_content`, `rpc_report_rating`, `rpc_review_report`,
+**Moderation:** `rpc_report_rating`,
 `rpc_moderation_take_ticket`, `rpc_moderation_resolve_ticket`, `rpc_admin_hide_post`,
-`rpc_shadow_hide`, `rpc_shadow_unhide`, `rpc_takedown`, `rpc_freeze_user`,
+`is_takedown(mod_target, uuid)` (reads `safety_takedowns`), `rpc_freeze_user`,
 `rpc_admin_freeze_user`, `rpc_expire_freezes`, `rpc_ban_term_upsert`, `rpc_restrict_set/clear`
 **Venue submissions:** `rpc_submit_venue_submission`, `rpc_admin_approve_venue_submission`,
 `rpc_admin_reject_venue_submission`, `rpc_admin_return_venue_submission`,
@@ -1011,8 +995,17 @@ dropped by `KAN-141`)*
 `rpc_my_venue_permissions`
 **Bookings:** `rpc_booking_hold_for_game`, `rpc_booking_hold_for_meetup`, `rpc_booking_cancel`
 **Ratings:** `rpc_rate_game`, `rpc_rate_user`, `rpc_rate_venue`
-**Drafts:** `rpc_draft_create/update/archive`, `rpc_draft_publish_game/meetup/challenge`
-**Search:** `rpc_search_entities`, `rpc_search_users`, `rpc_unified_search_sectioned`,
+**Drafts:** `rpc_draft_create/update/archive`
+
+**`KAN-1044`, 2026-11-27, migration `20261127090000_kan1044_broken_functions`:** dropped (each referenced a missing
+relation or function, no caller): `rpc_create_squad`, `rpc_flag_content`, `rpc_review_report`, `rpc_shadow_hide`,
+`rpc_shadow_unhide`, `rpc_takedown`, `is_shadow_hidden(text,uuid)`, `is_takedown(text,uuid)`, `rpc_create_post`,
+`rpc_report_post`, `rpc_toggle_like`, `rpc_draft_publish_game/meetup/challenge`, `send_vibe_request`,
+`toggle_venue_favorite_legacy_v1` (both overloads), `trg_scan_post`. `rpc_squad_create` re-signed to the app's params
+(creator = the caller's own player profile, owner_user_id). Squad join errors say `profile_not_player`. Unique partial
+index `squad_join_requests_pending_uniq (squad_id, profile_id) WHERE status='pending'`. `enforce_single_level_reply`
+reads `public.comments`. `plpgsql_check` extension installed.
+**Search:** `rpc_unified_search_sectioned`,
 `rpc_autocomplete_entities`, `rpc_autocomplete_people`
 **Notifications:** `rpc_mark_all_read`, `rpc_notification_clicked`,
 `rpc_broadcast_inapp_notification`
@@ -1426,3 +1419,825 @@ exist), `organiser_benefits`, `profile_views`, `venue_opening_hours` (renamed to
 possible or needed on a table that doesn't exist; this migration cannot regress them further.
 Flagging for `master-analyst`/`cto` — this is a much bigger dead-code surface than this
 ticket's scope, not something to silently fold into a grants migration.
+
+## 13. `games` AND `events` — the shared columns live on `events` (KAN-866, 2026-11-14)
+
+Since migration `20261114123000_kan866_drop_games_shared_columns.sql`, `public.games` holds only the columns no other event
+type shares. Every game has exactly one `public.events` parent (`event_type = 'game'`, `events.id = games.event_id = games.id`),
+and the shared facts are read and written there.
+
+**`public.games` (14 columns):** `id`, `game_type`, `venue_space_id`, `allow_spectators`, `rules`, `squad_id`,
+`sport_specific_data`, `allows_waitlist`, `sport_variant_id`, `bench_slots`, `price_aed`, `series_id`, `event_id`,
+`event_changed_at`.
+
+**Moved to `public.events` (dropped from `games`, 22):** `creator_profile_id`, `creator_user_id`, `title`, `start_at`,
+`end_at`, `capacity`, `listing_visibility`, `join_policy`, `is_cancelled`, `cancelled_at`, `cancelled_reason`, `sport_id`,
+`area_id`, `geo_location_id`, `venue_id`, `min_skill`, `max_skill` (smallint on events), `joining_rule`, `cost_cover`,
+`request_id`, `created_at`, `updated_at`.
+
+* **Writers** (KAN-947) insert or update `events` first and touch `games` only for its own columns. The location and
+  joining facts come from `kan947_game_derive(events, venue_space_id, sport_variant_id, old events, old space)`.
+* **Readers** (KAN-948) join `games g JOIN events e ON e.id = g.event_id AND e.event_type = 'game'`. The views
+  `v_game_card`, `v_my_games`, `kan714_games_read` and `kan718_games_compat` expose the old column names from `events`.
+* **Side effects of a game** fire from `events` triggers with `WHEN (NEW.event_type = 'game')`: the activity row
+  (`tr_kan947_events_game_activity_sync`), the cancel notification (`trg_kan947_events_game_updated_notify`) and the
+  chat system line (`msg_kan947_events_game_cancelled`).
+* **Uniqueness that moved:**
+  * request_id: `events_type_creator_request_id_key`;
+  * series occurrence: `kan718_series_occurrence_guard`, a trigger on `events.start_at` and `games.series_id`.
+* **Realtime:** `games` is published with `(id, event_changed_at)`. `trg_kan949_events_nudge_subtype` bumps
+  `games.event_changed_at` whenever a listing field changes on the parent.
+* **Rollback data:** `public._kan866_games_backup` holds the 22 values per game as they stood at the drop. RLS is on,
+  there is no policy, and only postgres can read it. The restore script is
+  `supabase/schema/rollback/kan866_ROLLBACK_restore_games_shared_columns.sql`.
+* **Mobile builds older than 181** read these columns from `games` directly and break. The CEO accepted that on
+  2026-11-14 (Jira KAN-866 16314).
+
+### 13a. Event change signal: `schedule_revision`, `event_changes`, `event_timezone` (KAN-976, 2026-11-17)
+
+Migration `20261117045201_kan976_event_change_signal`. It is the one signal that an event changed. The change
+notifications (W1-B3), the reminder scheduler (KAN-983) and the producers (KAN-981) read it. **No other ticket in Epic
+KAN-973 adds a trigger on `events`.**
+
+**`events.schedule_revision`** (`integer NOT NULL DEFAULT 0`, check `>= 0`)
+* Goes up by 1 on an UPDATE that changes the time (`start_at`, `end_at`) or the place (`venue_id`, `area_id`,
+  `geo_location_id`).
+* Nothing else moves it.
+* The trigger owns the column: a direct write is replaced by the computed value and writes no row.
+
+**`public.event_changes`** (outbox) has one row per changed field per UPDATE.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | `bigint` identity PK | Cursor for consumers |
+| `event_id` | `uuid` FK `events(id)` ON DELETE CASCADE | The event that changed |
+| `event_type` | `text` (`game`, `meetup`) | The event's type |
+| `revision` | `integer` | `schedule_revision` after this UPDATE |
+| `field` | `text` | One of `start_at`, `end_at`, `venue_id`, `area_id`, `geo_location_id`, `capacity`, `join_policy`, `joining_rule`, `cost_cover`, `min_skill`, `max_skill`, `is_cancelled` |
+| `old_value`, `new_value` | `jsonb` | `to_jsonb` of the column, NULL when the column was NULL |
+| `schedule_change` | `boolean` | true for the five time and place fields |
+| `actor_user_id` | `uuid` | `auth.uid()`; NULL for service or system writes |
+| `change_group` | `uuid` | The same value for every row of one UPDATE of one event |
+| `occurred_at` | `timestamptz` | `now()`, the transaction time |
+| `consumed_by` | `jsonb` object, default `{}` | Per-consumer marker, for example `{"w1_b3": "<timestamptz>"}` |
+
+* Not recorded:
+  * `title`, `listing_visibility` and `sport_id`;
+  * `cancelled_at` and `cancelled_reason`. A meetup cannot store these (`events_meetup_cancel_null`; KAN-982 owns
+    that). A cancel is the `is_cancelled` row.
+* A venue move writes three rows in one `change_group` with one bump: `venue_id`, plus the `area_id` and
+  `geo_location_id` that `kan713_events_location` derives.
+* Access is server only:
+  * RLS is on, with no policy.
+  * `anon` and `authenticated` have nothing (42501).
+  * `service_role` has SELECT and UPDATE.
+  * The identity sequence `event_changes_id_seq` is closed too: PUBLIC, `anon` and `authenticated` were revoked by
+    `20261117053118_kan976b_event_changes_seq_acl_tz_names`. It had been created with `rwU` for them from the project
+    default ACL, so a client could `setval` it and break every tracked `events` UPDATE. The ACL is now postgres and
+    service_role only. **A new identity or serial column in `public` inherits this default; revoke it explicitly.**
+* Indexes: `(event_id, id)` and `(occurred_at)`.
+
+**Trigger `trg_kan976_events_change_signal`**
+* Definition: BEFORE UPDATE FOR EACH ROW, function `kan976_events_change_signal()`. The function is SECURITY DEFINER
+  with `search_path = ''`, and EXECUTE is revoked from PUBLIC, `anon` and `authenticated`.
+* Its WHEN clause lists the 12 recorded fields plus `schedule_revision`.
+* Its name sorts after every other BEFORE trigger on `events`, so it sees the location that `trg_kan713_*` derives.
+* No double firing:
+  * It does not write to `games` or `meetups`.
+  * `schedule_revision` is not in the WHEN clause of `trg_kan949_events_nudge_subtype`.
+  * So it adds no kan949 or kan950 nudge.
+* It sends no notification. The cancel notification (`trg_kan947_events_game_updated_notify`) is unchanged: a game
+  cancel with a roster of 1 gives +1 notification both before and after this migration.
+
+**`public.event_timezone(p_event_id uuid) RETURNS text`**
+* STABLE, SECURITY DEFINER, `search_path = ''`. EXECUTE is granted to `service_role` only.
+* Lookup order:
+  1. `venues.timezone` (trimmed), if it is accepted. A zone is accepted when both checks pass:
+     * it has the shape `^(UTC|[A-Z][A-Za-z_]+(/[A-Z][A-Za-z_-]*)+)$`
+       (`20261117055656_kan976d_timezone_shape_tighten`, which replaced the looser kan976c shape);
+     * `now() AT TIME ZONE` accepts it, run inside a BEGIN/EXCEPTION `invalid_parameter_value` block.
+
+     Everything else falls through: POSIX `UTC+4`, `+04`, `Asia/Dubai+4`, `Etc/GMT±N`, `GST`, lowercase, empty,
+     unknown names such as `Mars/Olympus`, and legacy `EST5EDT`. Losing `EST5EDT` was accepted in PEER review.
+     Names that pass include `America/Port-au-Prince` and `America/North_Dakota/New_Salem`.
+
+     **`venues.timezone` carries the same shape as `CHECK venues_timezone_shape_chk`** (from kan976d; it was
+     validated against all 384 live rows, all `Asia/Dubai`). A bad zone cannot be stored, so the function's own
+     check only matters for data that bypasses the CHECK.
+     **Do not use `pg_timezone_names` here.** `20261117053118` did, and it cost 54 ms per call (16.8 s for 315
+     events). The current check takes 79 ms for 315 calls;
+  2. the country of the event's area (`events.area_id`, else the area of its `geo_location_id`) through the map AE
+     `Asia/Dubai`, SA `Asia/Riyadh`, QA `Asia/Qatar`, KW `Asia/Kuwait`, BH `Asia/Bahrain`, OM `Asia/Muscat`;
+  3. `Asia/Dubai`.
+* Returns NULL when the event does not exist.
+* Today every venue is `Asia/Dubai` (`venues.timezone` is NOT NULL with that default) and every area is `AE`.
+
+Live test: `supabase/tests/notifications_v2/kan976_event_change_signal.sql`. Rollback:
+`supabase/schema/rollback/kan976_ROLLBACK_event_change_signal.sql`.
+
+### 13b. Event change and cancel notices (KAN-981, 2026-11-17)
+
+Migration `20261117102109_kan981_event_change_notices`. These notices tell people when an event they take part in
+changes or is cancelled. **This is the only consumer of `event_changes` that sends notices.** Its consumer key is
+`w1_b3`; the reminders of KAN-983 use `w1_b5`.
+
+**Who is told** (`kan981_recipients(event_id)`)
+* For a game, players whose `game_roster.status` is `active`.
+* For a meetup, RSVPs whose status is `going` or `interested`.
+* Never the creator, and never the person who made the change.
+* Not told: roster rows that are `left` or `kicked`, and RSVPs that are `cancelled` or `pending`. The old meetup cancel
+  path also reached `pending`; that was dropped on purpose.
+
+**Cancel: sent at once by a trigger**
+* The trigger is `trg_kan947_events_game_updated_notify` (AFTER UPDATE, `WHEN old.is_cancelled IS DISTINCT FROM
+  new.is_cancelled`). It now covers meetups too, keeps its old name, and still calls `trg_game_updated_notify()`.
+  No trigger was added to `events`.
+* On a false → true change it sends `game.cancelled` or `meetup.cancelled` through `notify_v2`, with
+  dedupe key `w1_b3:cancel:<event_changes.id>`, and marks that outbox row as consumed.
+* A game that is a series occurrence is skipped here. The consumer below sends it, so it can group a whole-series
+  cancel.
+
+**Old senders, removed in the same migration**
+* The `game.updated` loop. `game.updated` is now `is_active = false`, so nothing sends it.
+* The `process_notification_event('meetup.cancelled')` loop inside `rpc_meetup_cancel_kan712_inner`.
+
+**Changes: sent by a cron consumer**
+* `kan981_consume_event_changes(p_now, p_settle = 60 s, p_max_wait = 5 min)`, run by pg_cron job
+  `kan981_event_changes_every_minute`.
+* **Why cron and not a deferred trigger:**
+  * the debounce has to wait for edits to stop, and a deferred trigger fires at the writer's commit;
+  * a failure here never rolls back the organiser's save;
+  * one run can group the occurrences of a series.
+* **The cost:** a change notice arrives 1–2 minutes after the last edit.
+
+**How the consumer batches**
+* **Per event:** it takes all the event's unconsumed rows once the event has been quiet for 60 s, or once its oldest
+  unconsumed row is 5 minutes old.
+* **Collapse:** for each field it keeps the first old value and the last new value. A field that ends where it started
+  is dropped, and if nothing is left no notice is sent.
+* **One notice per batch, listing every changed field.** The kind is `*.time_changed`, else `*.venue_changed`, else
+  `*.details_changed` (places, who can join, joining rule and cost cover, skill range).
+* **Series:** if one transaction changed two or more occurrences of a game series, each person gets one notice
+  across those occurrences:
+  * `game.series_cancelled` when every occurrence in that batch was cancelled in the transaction
+    (`rpc_cancel_game_series`) **and** the series is over: `game_series.status = 'ended'`, or no future occurrence
+    that is not cancelled remains (`20261117165950_kan1015b_series_cancel_only_when_over`). A shortened edit-future
+    that cancels the later dates while earlier ones go on is `game.series_changed`. EN "All upcoming {title} games were cancelled", AR "أُلغيت جميع مباريات {title}
+    القادمة". The title is `game_series.title`, else `kan981_event_title` without its own noun ("Football",
+    "كرة القدم"). Added by `20261117163934_kan1015_series_cancelled`;
+  * `game.series_changed` for any other series batch: an edit, including an edit that also cancels some dates.
+
+  A single occurrence cancelled on its own sends `game.occurrence_cancelled` to that occurrence's players only.
+* **No notice:** an event that is now cancelled, or already in the past, is consumed silently.
+* **Dedupe keys:** `w1_b3:change:<event>:<max id>`, `w1_b3:series:<series>:<max id>` and
+  `w1_b3:series_cancel:<series>:<max id>`. A replayed batch therefore
+  writes nothing new.
+
+**What a notice carries (`args`)**
+* `title_*`, `field_*`, `old_*`, `new_*` and `when_*`, each in `en` and `ar`. `notify_v2_render` picks
+  `<key>_<lang>`.
+* `changes[]`, one entry per field.
+* `schedule_revision`.
+* Times are written as `Fri 20 Nov, 14:00–16:00` or `الجمعة 20 نوفمبر، 14:00–16:00`, in `event_timezone(event)`.
+
+**Kinds**
+* Active, all with `breaks_quiet = true`:
+  * `game.cancelled`, `game.time_changed`, `game.venue_changed`, `game.details_changed`,
+    `game.occurrence_cancelled`, `game.series_changed`, `game.series_cancelled` (KAN-1015, category `games`);
+  * `meetup.cancelled`, `meetup.time_changed`, `meetup.venue_changed`, `meetup.details_changed`.
+* Inactive: `meetup.occurrence_cancelled` and `meetup.series_changed`, because meetups have no series.
+
+**Helpers:** `kan981_fmt_span`, `kan981_value_label`, `kan981_place_name` and `kan981_event_title`.
+
+**Grants:** all helpers are revoked from PUBLIC, `anon` and `authenticated`. Only the consumer has EXECUTE for
+`service_role`.
+
+**Not covered (known gaps)**
+* `meetups.location_name` is not an `events` field, so a meetup's free-text location change produces no notice.
+* `rpc_edit_game_series_future` never rewrites an occurrence that has players. So a series edit only notifies players
+  through `rpc_cancel_game_series`, or through the occurrences that edit does change.
+
+Live test: `supabase/tests/notifications_v2/kan981_event_change_notices.sql`. Rollback:
+`supabase/schema/rollback/kan981_ROLLBACK_event_change_notices.sql`.
+
+---
+
+## 14. Profile discoverability — visible by default (KAN-958, 2026-11-16)
+
+CEO decision 2026-11-16: profiles are discoverable unless the owner opts out. Migration
+`20261115214329_kan958_profiles_visible_by_default`.
+
+* **The rule** lives in `public.is_profile_publicly_visible(p_profile_id uuid)`: the profile is
+  active, `NOT is_benched(user_id)`, and `user_status.hide_in_search IS NOT TRUE`. **No `user_status`
+  row means visible.** Only `hide_in_search = true` hides. Before KAN-958 a missing row meant hidden
+  (`coalesce(hide_in_search, true) = false`), which hid every profile.
+* **Blocks are not in the helper.** Each caller applies them; `active_stream` filters
+  `NOT is_blocked(viewer, p.user_id)` on `player_joined`.
+* **SECURITY DEFINER, owner postgres, `search_path = public, pg_temp`, EXECUTE for `authenticated` and
+  `service_role` only.** `user_status` RLS is select-own, so an invoker helper could not see another
+  user's opt-out and would report them visible. Do not change it back to invoker.
+* **`user_status.hide_in_search` defaults to `false`** (was `true`), so a row created without the
+  column (`rpc_get_my_status`) does not opt the user out.
+* **Callers:** `active_stream` only (as of 2026-11-16). People search (`rpc_profile_search`,
+  `rpc_autocomplete_people`, `rpc_unified_search_sectioned`, `rpc_username_suggest`) does not read
+  `hide_in_search` or this helper.
+* **The opt-out is a bench setting and ends with the bench.** The only writer of `hide_in_search = true`
+  is `rpc_toggle_bench` (the bench form's "Hide me in search", default on). `rpc_end_bench` sets
+  `hide_in_search = false` along with `is_benched = false` (migration
+  `20261115215007_kan958_end_bench_clears_hide_in_search`, which also cleared the 2 unbenched rows that
+  still had `hide_in_search = true`).
+* **`is_benched(uuid)` is a known dead helper:** it reads `user_benches` / `benches`, neither of which
+  exists, so it always returns false. The real benched state is `user_status.is_benched`. Left as is.
+
+## 15. Push devices: `fcm_tokens` is one row per installation (KAN-977, 2026-11-17)
+
+Migration `20261117045109_kan977_fcm_tokens_installations`. Probes:
+`supabase/tests/notifications_v2/kan977_devices_probes.sql`.
+
+* **Key:** unique `(user_id, installation_id)` (`fcm_tokens_user_installation_key`). One user can have any
+  number of devices, on any platform. **`token` is globally unique** (`fcm_tokens_token_key`), so a token
+  never receives two sends.
+* **Columns added:** `installation_id` (NOT NULL, 1..128 chars), `device_platform` (NOT NULL, the OS, on
+  every row, same value set as `platform`), `app_version` (≤ 64), `locale` (≤ 35), `os_permission`
+  (`granted` | `denied` | `provisional` | NULL = not asked or unknown), `last_seen_at` (set on every write).
+* **`platform` is now the legacy slot, and is NULL on installation rows.** Old builds upsert with
+  `onConflict: 'user_id,platform'`. Postgres needs a non-partial unique index on exactly
+  `(user_id, platform)` to plan that, and a partial index fails with 42P10. So `unique_user_platform` stays as
+  the arbiter for old builds only:
+  * legacy rows (old builds, and all 56 rows that existed on 2026-11-17): `platform` = the OS,
+    `installation_id = 'legacy:' || platform`, at most one per user and platform, as before;
+  * installation rows (`rpc_register_push_token`): `platform IS NULL`, so the unique index ignores them.
+  `fcm_tokens_legacy_slot_check` enforces that split. **Read `device_platform` for the OS, not `platform`.**
+  Once no old build is left, `platform` and `unique_user_platform` can go.
+* **Trigger `fcm_tokens_normalize`** (BEFORE INSERT OR UPDATE, SECURITY DEFINER, `search_path = ''`, no
+  EXECUTE for client roles) derives the legacy ids from `platform`, stamps `last_seen_at`, and **deletes
+  every other row that holds the same token**, whatever user owns it. That makes a token move to the new user
+  after an account switch on a shared device, and retire a device's legacy row when it upgrades and
+  registers through the RPC. It is definer because the other holder is usually another user's row, which
+  RLS hides.
+* **RPCs** (SECURITY INVOKER, `search_path = ''`, EXECUTE for `authenticated` only):
+  * `rpc_register_push_token(p_installation_id, p_token, p_platform, p_app_version, p_locale,
+    p_os_permission) → uuid` upserts this installation's row and returns its id. It refuses a NULL uid
+    (42501), and a blank or `legacy:` id, blank token, unknown platform or unknown permission (22023).
+  * `rpc_unregister_push_token(p_installation_id) → boolean` deletes the caller's row for that installation
+    only. It returns false when there was none.
+* **RLS:** four owner policies `TO authenticated`, `(select auth.uid()) = user_id`. `anon` has no grant.
+  `authenticated` keeps direct INSERT/UPDATE/DELETE because old builds write the table directly.
+* **Readers:** `send-push-notification` selects `token, platform` and prunes by token. It still delivers
+  to every row. Its `platforms` filter matches only legacy rows, and nothing passes it today. KAN-979 owns
+  moving it to `device_platform`.
+
+## 16. Notification envelope v2: `notify_v2`, envelope columns, kind templates (KAN-974, 2026-11-17)
+
+Migration `20261117045242_kan974_notification_envelope_v2.sql`. Live test
+`supabase/tests/notifications_v2/kan974_envelope_v2_test.sql` (39 checks, rolled back).
+
+* **`notify_v2(p_to_user_id uuid, p_kind_key text, p_args jsonb = '{}', p_entity_type text = NULL,
+  p_entity_id uuid = NULL, p_actor_user_id uuid = NULL, p_source_event_id text = NULL, p_dedupe_key text = NULL,
+  p_group_key text = NULL, p_action_route text = NULL) → uuid`**. SECURITY DEFINER, `search_path = public, pg_temp`,
+  EXECUTE for `service_role` only (proacl `{postgres=X/postgres,service_role=X/postgres}`). It is the sender every
+  later notification ticket writes to; `process_notification_event` stays unchanged for kinds that have not moved,
+  and a kind has one sender at a time.
+  * `p_dedupe_key` is required (22004). The call is idempotent on `(to_user_id, dedupe_key)`: a repeat returns the
+    existing row's id and writes nothing.
+  * Writes nothing (returns NULL) when the kind is inactive, or when the actor and recipient block each other in
+    either direction (`user_blocks`). **A muted kind still writes the inbox row** (KAN-974c `20261117101144`, design
+    PUSH-12); the push trigger skips its push (§18).
+  * Priority is the kind's `default_priority`.
+  * Language: the recipient's profile `language` (active profile first), then `user_settings.locale`, then `en`.
+    `ar` picks the `_ar` templates. `title`/`body` are rendered and stored so old app versions still show them;
+    `action_route` is `p_action_route` or the same game/meetup deep link `process_notification_event` builds.
+  * Templates use `{name}` placeholders filled from `args`; `{name}_ar` / `{name}_en` in `args` override `{name}` for
+    that language; `{actor}` defaults to the actor's display name ("Someone" / «شخص ما», also in
+    `context.actor_display_name`). Values are inserted literally in one pass (a value containing `{title}` is not
+    expanded); unfilled placeholders render empty (`notify_v2_render(text, jsonb, text)`, service_role only).
+  * A kind with an enabled `notification_aggregation_rules` row is handed to `process_notification_event` unchanged
+    (returns NULL, no dedupe on that path). Aggregation belongs to KAN-980.
+* **`notifications` new columns:** `template_key text`, `args jsonb` (object), `source_event_id text` (opaque, e.g.
+  an `event_changes.id`), `dedupe_key text` (partial unique index `notifications_to_user_dedupe_key_uidx` on
+  `(to_user_id, dedupe_key) WHERE dedupe_key IS NOT NULL`), `group_key text` (index), `schema_version smallint NOT NULL
+  DEFAULT 1` (1 = legacy row, 2 = `notify_v2`). The 1,337 rows that existed before read 1 with the other columns NULL.
+* **`notification_kinds` new columns:** `title_template_en/ar`, `body_template_en/ar` (all NOT NULL), `breaks_quiet
+  boolean` (default false), `can_mute boolean` (default true), `category text NOT NULL` in `social, messages, games,
+  meetups, activities, system, security, booking`. Readable by clients like the rest of the table.
+  * `breaks_quiet = true` only for I-3 kinds (cancellations, changes to an upcoming event, removal, waitlist
+    promotion, reminders) and security notices: 22 kinds. `can_mute = false` only for `security.*`.
+  * 87 kinds: the 35 existing (active, templates and flags added, sender unchanged) and 52 new, all **inactive**:
+    membership (`game.join_declined`, `game.invite_accepted/declined/withdrawn/expired`, `game.player_left`,
+    `game.full`, `game.waitlist_joined`, `game.waitlist_position_changed`, `meetup.removed`, `meetup.player_left`,
+    `meetup.rsvp_interested`), event changes (`game./meetup.` `time_changed`, `venue_changed`, `details_changed`,
+    `occurrence_cancelled`, `series_changed`, plus `game.cancelled`), reminders (`meetup.reminder`,
+    `meetup.confirm_attendance`), attendance, lifecycle, results and ratings (`activity.*`, 22 kinds), security
+    (`security.new_signin`, `security.password_changed`, `security.email_changed`) and social
+    (`social.comment_replied`, `social.post_reposted`). `activity.starting_soon` is deliberately absent (it is the
+    30m reminder rung). Each producer ticket activates its own kinds.
+* **Client writes (KAN-974b, `20261117053400`):** `authenticated` no longer has table-level UPDATE on
+  `notifications` (it could rewrite its own `dedupe_key` or `kind_key` and make `notify_v2` treat a notice as already
+  sent). It has column UPDATE on `is_read`, `read_at`, `clicked_at`, `interaction_count` only: markAsRead / markAllRead
+  (direct PostgREST update) and `increment_notification_interaction` (invoker) keep working. Table ACL now
+  `{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}`. A
+  client update of any other column fails with 42501.
+
+## 17. Notification settings: one store, `notification_settings` (KAN-975, 2026-11-17)
+
+Migrations `20261117045159_kan975_notification_settings_contract`,
+`20261117053604_kan975b_category_keys_follow_registry` and `20261117054010_kan975c_quiet_hours_default_off`. Live test
+`supabase/tests/notifications_v2/kan975_settings_contract.sql`.
+
+`public.notification_settings` (PK `user_id`) is the only store for notification preferences. `user_settings` is
+no longer read for quiet hours or timezone by any function; it is still read for `locale` by
+`render_notification` and `notify_v2`, which is not a notification setting.
+
+| Column | Type / default | Meaning |
+|---|---|---|
+| `tz` | text, `'Asia/Dubai'` | IANA name from the device. Validated against `pg_timezone_names` by trigger `trg_notification_settings_guard`. |
+| `quiet_start_min`, `quiet_end_min` | int, default 0 / 480 since KAN-979 (§18; NULL before) | Quiet window in local minutes, end exclusive, may cross midnight. Both NULL = quiet hours off. Checks: both or neither, 0..1439, start <> end. Switching on through the RPC with no window gives 00:00-08:00 (0 / 480). |
+| `quiet_hours_enabled` | bool, generated | `quiet_start_min IS NOT NULL AND quiet_end_min IS NOT NULL`. |
+| `message_preview` | text, `'sender_and_message'` | or `'sender_only'` (F-2). |
+| `reminder_rungs` | jsonb | `{"going"|"interested": {"24h","09:00","2h","30m": bool}}`, all true. Exact shape enforced by `notification_reminder_rungs_valid`. |
+| `category_prefs` | jsonb | `{<category>: {"in_app": bool, "push": bool}}`, all true. Keys: `social`, `messages`, `games`, `meetups`, `system` (UI: "Rewards & announcements"), `booking` (hidden in UI). Enforced by `notification_category_prefs_valid`. |
+| `muted_kinds` | text[] | Muted `notification_kinds.key`s. A security kind is rejected (22023). |
+| `push_enabled` | bool | Master push switch. Does not apply to security kinds. |
+| `email_enabled`, `sms_enabled` | bool | Legacy (F-15). Kept, read by no function, not settable through the RPC. |
+| `allow_high_priority_override`, `allow_all_override` | bool | Legacy, read only by `trg_push_on_notification_insert`. |
+
+**Category rules (delivery, KAN-979 must apply them).** Keys follow `notification_kinds.category`.
+- `security` has no key: always on, never mutable, never silenced by `push_enabled` (CEO answer from planning).
+- `activities` has no key: an activity kind (check-in, lifecycle, results, ratings) follows `games` when its entity
+  is a game and `meetups` when its entity is a meetup. `notification_channel_enabled` has no entity argument, so for
+  an `activities` kind it applies only `push_enabled` and `muted_kinds`; the caller that knows the entity checks
+  `category_prefs -> 'games' | 'meetups' -> <channel>` as well.
+
+**Functions.**
+| Function | Security | EXECUTE | Does |
+|---|---|---|---|
+| `rpc_get_my_notification_settings()` | invoker (RLS) | authenticated | Creates the caller's row with defaults on first read; returns it. |
+| `rpc_update_my_notification_settings(jsonb)` | invoker (RLS) | authenticated | Partial update. Keys: `tz`, `quiet_hours_enabled`, `quiet_start_min`, `quiet_end_min`, `message_preview`, `reminder_rungs`, `category_prefs` (both merged per key), `muted_kinds` (replaced), `push_enabled`. Unknown key = 22023. Quiet on with no window = 00:00-08:00; start = end = 22023. |
+| `rpc_set_my_notification_timezone(text)` | invoker | authenticated | Device timezone. |
+| `is_quiet_hour(uuid, timestamptz)` | definer | service_role | Quiet-hours rule; no row = 00:00-08:00 Asia/Dubai since KAN-979 (§18; was off). anon/authenticated revoked. |
+| `is_in_quiet_hours(uuid)` | invoker | service_role | `is_quiet_hour(user, now())`. |
+| `notification_channel_enabled(uuid, text, text)` | definer | service_role | Delivery reader for `in_app` / `push`: security kinds true; else push master, mutes, category flag. |
+| `notification_kind_is_unmutable(text)` | definer | authenticated, service_role | `security.%` key, `category = 'security'` or `can_mute = false`. |
+
+RLS: policies `ns_self_ins`, `ns_self_rw`, `ns_self_upd` (`auth.uid() = user_id`); `anon` has no table grant.
+The existing client (`notification_settings_repository_impl.dart`) still reads and upserts the table directly.
+**Superseded by KAN-979 (§18):** `trg_push_on_notification_insert` no longer drops the push; the text that follows
+describes the state before it. It used to read `quiet_start_min`/`quiet_end_min` itself and drop the push in the
+window; I-2 (silent, not dropped) is the delivery ticket's change.
+
+**Quiet-hours default: OFF until KAN-979 (kan975c).** The CEO default is 00:00-08:00 (F-14), but
+`trg_push_on_notification_insert` still drops a push inside the window, and the current client upserts this table
+directly, so a 0/480 default would cost every new row its overnight pushes. Until silent delivery (I-2) lands the
+column defaults are NULL and `is_quiet_hour` treats a missing row as off. **KAN-979 owns switching the default to
+00:00-08:00** (column defaults `quiet_start_min` 0 / `quiet_end_min` 480 and the no-row branch of `is_quiet_hour`)
+**in the same migration where silent delivery lands.** Rows reset by kan975c: 0 (none had 0/480 since 20261117045159).
+
+## 18. Push delivery: silent quiet hours, payload v14, `notification_deliveries` (KAN-979, 2026-11-17)
+
+Migration `20261117055738_kan979_delivery_silent_quiet_hours`, edge function `send-push-notification` v14. Live test
+`supabase/tests/notifications_v2/kan979_delivery_test.sql` (database half; rolled back).
+
+* **`trg_push_on_notification_insert`** (AFTER INSERT on `notifications`, SECURITY DEFINER, service_role only) decides
+  whether a row becomes a push and how the device presents it. It never changes the row.
+  * **Gate:** the kind's `default_channels` must include `push`, and `notification_push_enabled(user, kind,
+    entity_type)` must be true. That function is `notification_channel_enabled(…, 'push')` (master switch, muted
+    kinds, category flags; security kinds always on), plus the activities rule: an `activities` kind follows
+    `category_prefs.games.push` for a game entity and `meetups.push` for a meetup entity.
+  * **Quiet hours deliver silently (I-2), they no longer drop the push.** Mode `silent`: Android channel
+    `dabbler_quiet`, `PRIORITY_LOW`, no sound, message priority normal; iOS `interruption-level: passive`, no sound,
+    `apns-priority: 5`; web `silent: true`.
+  * **Breakthrough (I-3):** a kind with `breaks_quiet` or a security kind (`notification_kind_is_unmutable`) always
+    alerts and is iOS `time-sensitive`. Everything else outside quiet hours alerts with `interruption-level: active`.
+  * The legacy `allow_all_override` / `allow_high_priority_override` flags are no longer read (no row had either on).
+  * **Payload to the edge function:** `user_id`, `notification_id`, `title`, `body` (the row's text; `notify_v2`
+    already rendered it in the recipient's language), `data` (all strings: `kind_key`, `action_route`, `entity_type`,
+    `entity_id` = the real entity, `notification_id`, `dedupe_key`, `group_key`, and `meetup_id` for a meetup, kept for
+    `meetupPushRoute` in current builds), and `delivery` (`mode`, `time_sensitive`, `android_channel_id`,
+    `ios_category`, `thread_id` = `group_key`, `collapse_id` = `group_key` or its md5 when over 64 bytes, `badge` =
+    the recipient's unread count after this row). Before v14, `data.entity_id` carried the notification id.
+  * **Message snippet hook (for KAN-984):** for a `messages` kind the push body is the transaction-local setting
+    `dabbler.push_body` when the producer sets it (`set_config('dabbler.push_body', snippet, true)` right before the
+    insert). It is consumed once and never stored in `notifications`.
+* **Android channel ids** (created on the device by KAN-992): `dabbler_social`, `dabbler_messages`, `dabbler_games`,
+  `dabbler_meetups`, `dabbler_activities`, `dabbler_system`, `dabbler_security`, `dabbler_booking` (one per
+  `notification_kinds.category`), `dabbler_quiet` (every quiet-hours push: low importance, no sound) and
+  `dabbler_default` (direct calls to the edge function).
+* **iOS categories** (`notification_push_category(kind)`, also sent as `data.category` so Android can build the same
+  actions): `DABBLER_MESSAGE` (`message.received`: Reply, Mark as read), `DABBLER_RSVP` (`meetup.confirm_attendance`:
+  Going, Not going), `DABBLER_WAITLIST` (`game.waitlist_promoted`: Cancel my place), `DABBLER_SECURITY`
+  (`security.*`: no actions, hidden-preview lock screen), `DABBLER_DEFAULT` (everything else: Mark as read).
+* **`send-push-notification` v14** (`verify_jwt` off, as before): the trusted lane (header `x-trigger-secret`
+  matches `get_push_trigger_secret()`) and the direct lane (user JWT, rate limit, block check, `callerMayNotify`) are
+  unchanged. Only the trusted lane honours `delivery` and `notification_id`, so a direct caller cannot ask for
+  time-sensitive delivery or write delivery rows. Tokens are read by `device_platform` (KAN-977); `platforms` filters
+  on `device_platform`. A token is pruned (by `fcm_tokens.id`) only on `unregistered` or `invalid_token`; a bare
+  `INVALID_ARGUMENT` about the payload (`invalid_payload`) no longer deletes tokens.
+* **`notification_deliveries`**: one row per device per push, written by v14 on the trusted lane: `notification_id`,
+  `channel = 'push'`, `status` (`accepted` | `failed`; the 8 older rows stay `queued`), `provider_id` (the FCM message
+  name), `error_class` (`unregistered`, `invalid_token`, `invalid_payload`, `sender_mismatch`, `apns_auth`, `quota`,
+  `auth`, `unavailable`, `unknown`), `token_id` (FK `fcm_tokens`, SET NULL when the token is pruned),
+  `device_platform`, `delivery_mode` (`alert` | `silent`), `time_sensitive`, `attempted_at`. **No token and no text.**
+  `error` is legacy and not written. RLS: `nd_self_read` (the recipient reads their own rows), `nd_block_dml`.
+  `anon` has no grant. The sequence `notification_deliveries_id_seq` is postgres and service_role only (it was `rwU`
+  for anon and authenticated from the project default ACL).
+* **Quiet-hours default 00:00-08:00 (F-14):** `notification_settings.quiet_start_min` / `quiet_end_min` default to
+  0 / 480, and `is_quiet_hour` treats a user with no row as Asia/Dubai 00:00-08:00. Existing rows with NULL stay off.
+* **Dispatch and re-push (KAN-979b, `20261117101852`).** `notification_push_dispatch(notification_id, repush)` holds the
+  gate and payload described above; `trg_push_on_notification_insert` only calls it. `notification_repush(uuid)
+  RETURNS void` (SECURITY DEFINER, service_role only) is the hook KAN-980's `flush_notification_aggregates` calls for a
+  grouped row that grew: it re-sends the row's current title and body with collapse/thread id = `group_key`, so it
+  replaces the group's earlier push, always silent (`dabbler_quiet`, iOS passive, never time-sensitive), under the same
+  gate as the first push. A blocked push, a row without `group_key` or a missing id sends nothing and never raises.
+  `data.repush` is `"true"` on a re-push and `"false"` otherwise. One `notification_deliveries` row per device, as for
+  any push.
+* **Grouped-kind templates read for one or many** (KAN-979b): `meetup.rsvp_interested` is "{actor} showed interest in
+  {title}" / «اهتمام بـ {title} من {actor}»; the Arabic titles of `social.post_liked`, `post_reacted`, `comment_liked`,
+  `followed` and `circle_joined` are noun phrases ("… من {actor}") so they agree with «سارة وشخصان آخران».
+
+
+## 18. Notification aggregation: one growing row per group (KAN-980, 2026-11-17)
+
+Migration `20261117100750_kan980_aggregation`. Live test `supabase/tests/notifications_v2/kan980_aggregation.sql`.
+Decisions F-6, I-1, design G-01.
+
+**Grouped kinds** (`notification_aggregation_rules`, all `aggregation_window_seconds = 3600`, `push_cap_seconds = 900`):
+
+| kind | group_family | push on growth |
+|---|---|---|
+| `social.post_liked`, `social.post_reacted` | `post` (shared; a mixed group uses the `post_reacted` template) | yes |
+| `social.comment_liked` | `comment` | yes |
+| `social.followed` | `follow` | yes |
+| `social.circle_joined` | `circle` | no push channel on the kind |
+| `meetup.rsvp_interested` | `meetup_interested` | no (`push_enabled = false`, kind is in-app only; I-1) |
+
+Comments and mentions have no rule (the `social.post_commented` rule is gone): they insert at once and are never
+grouped. `min_actors_to_aggregate` is no longer read.
+
+**Flow.** A grouped kind reaches `notify_v2`, which (after its active, block and mute checks) returns
+`notification_aggregate_add(...)`.
+- First actor: a real `notifications` row is inserted at once (`dedupe_key = 'agg:<aggregate id>'`,
+  `group_key = '<family>:<entity_type>:<entity_id>'`), so `trg_push_on_notification_insert` sends the t0 push.
+- Further actors within 1 hour of the first: the same row is updated in place: title from the kind template with
+  `{actor}` = "<newest> and N others" (AR: "و N آخرين"), `args`, `context.actor_user_ids` / `total_count`,
+  `is_read = false`, `read_at = NULL`, `created_at` = the event time (moves to the top). No insert, so no push.
+- The same person again (including a like and a reaction on the same post) counts once.
+- After the hour, the next actor starts a new row.
+
+`notification_aggregates` (new columns): `group_key`, `kinds`, `args`, `lang`, `notification_id` (FK, on delete set
+null), `push_enabled`, `push_pending`, `push_cap_seconds`, `last_push_at`, `push_count`, `repush_hook_calls`. Rows with
+`notification_id IS NULL` are the pre-KAN-980 buffer (all flushed).
+
+**15-minute cap.** `flush_notification_aggregates(p_now timestamptz DEFAULT now())`, cron
+`flush_notification_aggregates_every_minute` (`* * * * *`). For each open group with `push_pending` and
+`last_push_at <= p_now - push_cap_seconds` it calls **`public.notification_repush(p_notification_id uuid)`** (owned and
+built by KAN-979: replace the group's push, collapse id = `group_key`, no sound) if that function exists, then sets
+`last_push_at`. A group closes (`is_flushed`) when its window has ended and nothing is pending. Until KAN-979 creates
+the hook, rows still grow in place but growth is not re-pushed.
+
+**Senders (one per kind).** `fn_likes_notify`, `trg_post_reaction_notify`, `trg_profile_follow_notify`,
+`trg_circle_join_notify` call `notify_v2`; new trigger `trg_meetup_rsvp_interested_notify` on `meetup_rsvps` sends
+`meetup.rsvp_interested` to the organiser when a member marks Interested (not when the host approves a request into
+Interested). `meetup.rsvp_interested` is active.
+
+**Grants.** `flush_notification_aggregates`, `notification_aggregate_add`: postgres and service_role only. Tables:
+anon has nothing; authenticated keeps SELECT (RLS: own groups; rules readable). No sequences (uuid keys).
+
+## 19. Security notices: sign-in ledger, password and email change (KAN-985, 2026-11-17)
+
+Migrations `20261117100746_kan985_security_notices` and `20261117102449_kan985b_security_notices_review_fixes` (PEER fixes). Live test `supabase/tests/notifications_v2/kan985_security_notices.sql`
+(one DO block, rolled back; 39 checks, each positive paired with a negative control). Decisions F-16, CEO planning
+answer "security notices: always on, cannot be muted, break through quiet hours", G-08, I conflict 2 ("Not me" signs
+out that device only, no Face ID).
+
+**Tables.**
+- `security_sign_ins`: the sign-in ledger, one row per `auth.sessions` row (`session_id` unique, no FK so the row
+  outlives a revoked session). Columns: `user_id`, `installation_id`, `platform`, `device_label`, `device_key`
+  (version-free user-agent family, e.g. `web:chrome:macos`, `app:dabbler`; every other client is one family,
+  `other:client` since KAN-985b; seeded rows keep their older `other:curl` style keys), `place_city`,
+  `place_country` (always NULL: no IP-to-place source exists on this project), `signed_in_at`, `is_new_device`,
+  `state` (`known` no notice, `new` notice sent, `confirmed` "This was me", `secured` "Not me"), `notification_id`,
+  `confirmed_at`, `secured_at`. RLS: `authenticated` SELECT own rows only; no client writes; anon nothing.
+  Seeded with the 776 sessions that existed at apply time, all `known`.
+- `security_known_devices` (`user_id`, `kind` = `installation` | `agent`, `device_key`): control data (T-020).
+  RLS on, no policy, no grant to anon or authenticated. Seeded with each user's user-agent families from
+  `auth.sessions` (238 rows); no installation was seeded because every `fcm_tokens` row was still `legacy:*`.
+- No IP is copied anywhere. No sequences (uuid keys).
+
+**Detection.**
+- `security_on_session_created` AFTER INSERT ON `auth.sessions`: a session row is created once per sign-in and never
+  on a token refresh. It writes the ledger row and, when the user has history and the user-agent family is new,
+  sends `security.new_signin`.
+- `rpc_security_register_sign_in` (called by the app): binds the installation to the current session
+  (`auth.jwt() ->> 'session_id'`); a first-seen installation of a user who already has one sends the notice.
+- Baselines (KAN-985b): only an account created after ship (2026-11-17 10:07:46 UTC) is a silent first sign-in;
+  an older account with no session history notifies. The first installation a user binds is silent only from a
+  pre-ship (seeded) session row or a brand-new account; a fresh post-ship sign-in of an existing user notifies once.
+- Cap: at most 3 `security.new_signin` notices per user per rolling hour; beyond that the ledger row is still
+  `new` with `notification_id` NULL.
+- `security_on_auth_user_updated` AFTER UPDATE OF `encrypted_password, email` ON `auth.users`: password change
+  (except the first password of an account created in the last 24 h) and confirmed email change.
+- All three send through `notify_v2`. Dedupe keys: `security.new_signin:<session_id>`,
+  `security.password_changed:<user_id>:<txid>`, `security.email_changed:<user_id>:<txid>`. Both trigger bodies swallow
+  errors (RAISE WARNING) so a failure can never block a sign-in or an auth update.
+- Lock-screen text is the generic kind template (no device, no city); `args` carry `sign_in_id`, `device`,
+  `platform`, `city`, `country`, `signed_in_at`, `state` for the inbox row. Entity: `security_sign_in` / ledger id.
+
+**Client RPCs** (`authenticated`, SECURITY DEFINER, `search_path ''`):
+- `rpc_security_register_sign_in(p_installation_id text, p_platform text = NULL, p_device_label text = NULL) → jsonb`
+  `{sign_in_id, state, is_new_device}`; idempotent.
+- `rpc_security_sign_ins(p_limit int = 50) → table` own rows newest first, with `is_current` and `is_active`.
+- `rpc_security_confirm_sign_in(p_sign_in_id uuid) → jsonb {sign_in_id, state}`; refused (42501) from the session the
+  row describes; marks the inbox row `args.state = 'confirmed'`, read.
+- `rpc_security_not_me(p_sign_in_id uuid) → jsonb {sign_in_id, state, revoked_sessions, signed_out_installation,
+  route_to_password_change: true}`; deletes the `auth.sessions` of that installation (or that one session for an
+  unbound client), its `fcm_tokens` row and its known-device entry; never the caller's own session (22023).
+  KAN-985b: when the target row is on the caller's own installation (ledger row of the current session), only that
+  one old session is revoked; the token and the known entry stay, and the response has `kept_current_device: true`
+  and `signed_out_installation: null`.
+  Another user's row: P0002.
+
+**Kinds.** `security.new_signin`, `security.password_changed`, `security.email_changed` active (`can_mute` false,
+`breaks_quiet` true, priority high). Muting one is refused by `notification_settings_guard` (KAN-975).
+
+## 20. Reminders: `notification_jobs`, the 24h / 09:00 / 2h / 30m ladder (KAN-983, 2026-11-17)
+
+Migrations `20261117102448_kan983_reminders` and `20261117103719_kan983b_answer_attendance_eligibility` (PEER fix; applied 2026-11-17).
+Probes: `supabase/tests/notifications_v2/kan983_reminders_probes.sql`. Rollback:
+`supabase/schema/rollback/kan983_ROLLBACK_reminders.sql`. Replaces `schedule_game_reminders_for_user`, which is
+dropped (it had no callers and wrote to a table that did not exist).
+
+* **Ladder** (`reminder_rung_times(start, tz)`): 24h before; **09:00 on the event's local date** (`event_timezone`) only
+  if that is earlier than 2h before; 2h before; 30m before. `expires_at` is the next rung's due time (the start for
+  30m); a job not sent by then is skipped `expired`, never sent late. The 30m rung is never skipped and there is no
+  `activity.starting_soon` kind.
+* **Who** (`reminder_audience`): Going = an active `game_roster` row (any role) or `meetup_rsvps.status = 'going'`;
+  Interested = `meetup_rsvps.status = 'interested'` (meetups only; games have no Interested). Kinds
+  (`reminder_kind`): `game.reminder`; `meetup.reminder`; `meetup.confirm_attendance` for the Interested 09:00 rung.
+* **`notification_jobs`**: one row per (user, event, `schedule_revision`, rung). `dedupe_key =
+  'reminder:<user>:<event>:<rev>:<rung>'` is unique here and is the `notify_v2` dedupe key, so a replayed job writes
+  no second notification. `status` pending → claimed (lease 2 min, `FOR UPDATE SKIP LOCKED`) → sent | skipped |
+  failed (5 attempts, back-off `retry_at`). `skip_reason`: event_missing, event_cancelled, revision_changed, expired,
+  started, not_participant, rung_disabled, not_written (kind inactive, muted or blocked), max_attempts. RLS on, no
+  policy; table and sequence granted to `service_role` only.
+* **Planning.** New AFTER triggers `trg_kan983_roster_reminders` (`game_roster`) and `trg_kan983_rsvp_reminders`
+  (`meetup_rsvps`) call `reminder_plan_member(event, user)`: delete that person's pending jobs, plan the rungs still
+  ahead for the current revision. So a late joiner gets no passed rungs; leave, removal (`left`, `kicked`, delete),
+  `declined`, `cancelled` and "Not going" delete the pending jobs. A planner error is a WARNING, never a failed join.
+  Re-plan on change: `reminder_sync_event_changes()` reads `event_changes` rows not yet stamped
+  `consumed_by.w1_b5`, stamps them, and re-plans every event with a schedule change or an `is_cancelled` flip
+  (`reminder_plan_event`). No trigger on `events`.
+* **Sending.** Cron `kan983_reminders_worker` (`* * * * *`) runs `reminder_worker_run()`: sync, `reminder_jobs_claim`,
+  then `reminder_job_process` per job. At send time it re-checks: event exists, not cancelled, same
+  `schedule_revision`, not expired, not started, still Going/Interested, rung on in
+  `notification_settings.reminder_rungs -> audience -> rung` (no row = on). It renders `{title}`, `{when}`, `{time}` in
+  EN and AR and calls `notify_v2`. Reminders break quiet hours (`breaks_quiet`; delivery is KAN-979). Every worker and
+  planner function takes `p_now` (default `now()`) so probes can walk the clock; all are `service_role` only.
+* **The 09:00 card's answer.** `rpc_answer_meetup_attendance(p_meetup_id uuid, p_answer text) → text` (authenticated;
+  definer on the caller's own row). `'going'`: refused like `rpc_meetup_rsvp` via `can_current_user_rsvp_meetup` (frozen `not_allowed`; not visible or blocked either way with the host `not_visible`; `cancelled`; `started`); otherwise Interested becomes Going if the meetup
+  has a slot (else stays `'interested'`); later rungs stay. `'not_going'`: `rpc_meetup_rsvp(..., 'cancel')` →
+  `'cancelled'`; pending jobs are deleted. Errors: 42501 no user, 22023 bad answer, P0001 `not_attending`,
+  `not_found`, `cancelled`, `started`. The notification's `args.actions` is `["going","not_going"]`.
+* **Kinds.** `game.reminder` title becomes `{title} starts {when}` / `تبدأ {title} {when}`; `meetup.reminder` and
+  `meetup.confirm_attendance` are activated. `timing` records the rungs and the sender.
+
+## 21. Membership notices: removal with reason, waitlist promotion, invites (KAN-982, 2026-11-17)
+
+Migrations `20261117101222_kan982_membership_notices.sql` and `20261117102454_kan982b_removal_reason_optional.sql`.
+Live test `supabase/tests/notifications_v2/kan982_membership_probes.sql` (33 checks, rolled back). Follow-up
+`20261117162054_kan982c_untitled_event_titles.sql`: `kan982_notify` adds `title_en` / `title_ar` from
+`kan981_event_title(event_id, lang)` (title, else "<Sport> game" / "مباراة <رياضة>", else "Your game" / "مباراتك") to
+every game and meetup notice, so an untitled game (24 live on 2026-11-17) never renders "You were removed from".
+
+* **Every membership notice is sent through `notify_v2`** via `kan982_notify` (definer, service_role only), which
+  swallows a notice failure as a WARNING so a notice never rolls back the membership change. Dedupe keys are stable
+  per domain transition: `game.removed:<roster id>:<left_at>`, `game.player_joined:<roster id>:first|rejoin:<previous
+  left_at>`, `game.player_left:<roster id>:<left_at>`, `game.full:<game>:<join key>`,
+  `game.waitlist_joined|waitlist_promoted:<game>:<profile>:<waitlist joined_at>`, `game.join_accepted|join_declined:
+  <request id>`, `game.invite_<status>:<invite id>`, `meetup.removed|player_left:<rsvp id>:<updated_at>`.
+* **One sender per kind.** Moved to notify_v2 with the old path removed in the same migration: `game.removed`
+  (was `process_notification_event` in `rpc_remove_player`), `game.join_accepted` (was in `rpc_decide_join_request`),
+  `game.waitlist_promoted` (trigger `trg_game_waitlist_promoted_notify` dropped; it fired on every waitlist delete),
+  `game.player_joined` (the `game_join` branch of `fn_public_activities_notify` removed; `meetup_join` stays there).
+  Activated here: `game.join_declined`, `game.invite_accepted/declined/withdrawn/expired`, `game.player_left`,
+  `game.full`, `game.waitlist_joined`, `meetup.removed`, `meetup.player_left`. `breaks_quiet`: `game.removed`,
+  `meetup.removed`, `game.waitlist_promoted`.
+* **Removal reason (F-13), optional for now.** `rpc_remove_player(p_game_id, p_profile_id, p_reason text DEFAULT
+  NULL)` and `rpc_meetup_remove_attendee(p_meetup_id, p_user_id, p_reason text DEFAULT NULL)`. The two-argument
+  call shape the live app uses resolves to these functions. KAN-982 refused a missing reason (`reason_required`), which
+  broke removal in the live app; `20261117102454_kan982b_removal_reason_optional` accepts a NULL or blank reason
+  again. Over 500 chars is still refused (`reason_too_long`). The notice `args` carry `title`, `organiser` (the
+  remover's display name, or `organiser_en/_ar` "The organiser" / «المنظّم») and, only when a reason was given,
+  `reason` and `reason_line` (`': ' || reason`). Templates: "You were removed from {title}" /
+  "{organiser} removed you{reason_line}" (AR "أزالك {organiser}{reason_line}"), so no reason means no reason line.
+  * **TODO (KAN-982 follow-up):** the frontend ticket adds the required reason field to both removal flows and sends
+    `p_reason`. After that build ships, a later migration restores `reason_required` for a NULL or blank reason in
+    both functions. Until then a reasonless removal is allowed.
+* **Meetup removal has its own status:** `meetup_rsvps.status = 'removed'` (added to `meetup_rsvps_status_check`);
+  leaving stays `cancelled`. `rpc_meetup_remove_attendee` returns `'removed'` (was `'cancelled'`). A removed user can
+  still RSVP again through `rpc_meetup_rsvp` (unchanged; as before with `cancelled`).
+* **One promoter.** `trg_kan982_roster_after` (AFTER INSERT OR UPDATE OF status on `game_roster`) calls
+  `kan982_promote_waitlist(game)` whenever an active non-host row becomes `left` or `kicked`, by any path. It promotes
+  the first waitlisted person by `position` while the game has room, skips anyone who cannot be added (frozen,
+  blocked), and does nothing once the game has started or is cancelled. `rpc_leave_game` and `rpc_remove_player`
+  no longer promote inline; their return values (`left_promoted_waitlist`, `removed_promoted_waitlist`) are kept.
+  Policy `roster_update_self_leave` was dropped: it was dead (`authenticated` has no UPDATE grant on `game_roster`),
+  so leaving goes through the RPCs, and a promotion follows any leave that reaches the table.
+* **The same trigger** notifies the host on every transition into `active` (first join and **re-join**; not when the
+  host approved it himself), sends `game.full` to the host when the last place is taken, sends `game.player_left` to
+  the host on `left` (not on `kicked`), and marks a pending invite for that player and game `accepted`.
+* **`rpc_cancel_waitlist_place(p_game_id) → text`** (G-14, authenticated): an active non-host player gives up the
+  place (`place_released`; the next person is promoted), or a waitlisted player leaves the waitlist
+  (`waitlist_left`). Refused `started` once `start_at <= now()`, `cancelled`, `not_on_waitlist`. Nothing is recorded
+  against the player. The host still gets `game.player_left`.
+* **Invites:** `game_invites.status` gains `withdrawn`. `trg_kan982_game_invite_after_status` (pending → other):
+  accepted / declined notify the inviter (`invited_by_profile_id`'s user, else the host); withdrawn / expired notify
+  the invitee. New RPCs (authenticated): `rpc_decline_game_invite(p_invite_id)` (the invitee) and
+  `rpc_withdraw_game_invite(p_invite_id)` (host, inviter or admin), both returning the new status or
+  `already_<status>`. `expire_game_invites()` (service_role) expires pending invites to games that started or were
+  cancelled; pg_cron job `kan982_expire_game_invites` runs it every 5 minutes. Accepting happens by joining.
+* **Waitlist joined:** `trg_kan982_waitlist_after_insert` tells the player (`args.position`). An approved request on
+  a full game now gets this notice instead of a "you're in" `game.join_accepted`.
+* **Meetup participant left:** `trg_kan982_meetup_rsvp_left` (going → cancelled by the attendee) tells the host.
+
+## 22. Meetup: "wants to come, but it's full" (KAN-1013, 2026-11-17)
+
+Migration `20261117163717_kan1013_meetup_wants_to_join_full.sql`. Live test
+`supabase/tests/notifications_v2/kan1013_wants_to_join_full_probes.sql`.
+
+* A "Going" (or accept-invite) tap on a full meetup is still stored as `interested` by `rpc_meetup_rsvp`. Around that one
+  write the RPC sets the transaction-local marker `dabbler.rsvp_full_downgrade` = meetup id and clears it right after.
+* `trg_meetup_rsvp_interested_notify` (the one sender) sends **`meetup.wants_to_join_full`** to the organiser when the
+  marker matches ("{actor} asked to come to {title}, but it's full" / "طلب حضور {title} من {actor}، لكنه مكتمل"; plural-safe
+  for a grouped card, `20261117164151_kan1013b_wants_full_plural_safe`), and
+  `meetup.rsvp_interested` otherwise (a real Interested, unchanged). Dedupe `meetup_rsvps:<rsvp id>:wants_full`.
+* New kind: category `meetups`, in-app, priority low, mutable. Aggregation rule like Interested (3600 s window, push cap
+  900 s, push off) but its own `group_family = 'meetup_wants_full'`, so the two cases never share a card.
+
+## 23. Message notifications: sender, snippet, preview setting (KAN-984, 2026-11-17)
+
+Migration `20261117164003_kan984_messaging_push_preview`. Live test `supabase/tests/notifications_v2/kan984_messaging_test.sql`.
+Worker change (not deployed by the migration): `workers/messaging/src/notify.ts`.
+
+* **One sender of `message.received`: `msg_notify_core(uid, conversation_id, seq, access_mode, snippet)`** (SECURITY
+  DEFINER, service_role only). It writes through `notify_v2` (dedupe `message.received:<conversation>:<seq>`, group
+  `conv:<conversation>`). The old direct INSERT is gone.
+* **Entry points** (both SECURITY DEFINER): `msg_notify(uuid, bigint, text)` (EXECUTE for authenticated and
+  service_role; what the deployed Worker calls; sender-only push) and the overload `msg_notify(uuid, bigint, text, text)`
+  with `p_snippet`. KAN-984b (`20261117170659`) made it service_role only (a member could push text that is no
+  message); **KAN-984c (`20261118052921`) grants it back to authenticated behind a MAC**: the snippet is kept only when
+  the request header `x-msg-snippet-mac` equals lowercase-hex HMAC-SHA256(key, `<conversation uuid>:<seq>:<snippet>`),
+  key = Vault secret `msg_snippet_hmac_key` = Worker secret `MSG_SNIPPET_HMAC_KEY` (values never in the repo). The check
+  is `msg_snippet_verified(uuid, bigint, text)` (SECURITY DEFINER, postgres only, compares digests of both MACs, never
+  raises). No header, a malformed MAC, no Vault key, or a MAC for another conversation, seq, text or key: the snippet is
+  dropped and the push is sender-only; the notice is still sent. The Worker signs in `src/snippet_mac.ts` and sends
+  the user's token unchanged. Live test `supabase/tests/notifications_v2/kan984c_snippet_mac.sql`. The overload has
+  no defaults, so a 3-argument call resolves to the first.
+* **Recipients:** a game chat's active roster (host, player, sub); a DM's two members; a meetup chat's organiser and
+  every `meetup_rsvps` row with status `going`. Never the sender. Skipped: a member with `muted_at` on the
+  conversation, a block in either direction, and (unchanged) a recipient who already has an unread `message.received`
+  for the conversation from the last 2 minutes.
+* **Text (F-2):** title `{actor}{in_group}`: the sender's name, or "Sender in Group" / «المرسل في المجموعة» for a game
+  or meetup chat (the group name is the event title, not translated). The push body is the snippet when the
+  recipient's `message_preview` is `sender_and_message` (default) and the kind's generic body under `sender_only`. The
+  snippet is one line, at most 140 characters, and dropped when it hits `safety_blocklist_terms`.
+* **The snippet is in no table row.** It reaches the push only through `dabbler.push_body` (set per recipient, cleared
+  after), and sits transiently in the pg_net request row (`net.http_request_queue`) until pg_net sends it. `notification_push_dispatch` consumes that setting before any gate, so it cannot carry over to another row.
+* **Push data** adds `conversation_id` and `game_id` or `meetup_id` (from the row's args) so the app can skip the
+  alert for the open chat; the iOS category is `DABBLER_MESSAGE`. Message pushes are never time-sensitive and are
+  silent in quiet hours.
+
+## 19. Housekeeping and grants hygiene (KAN-986 W1-B8, KAN-1011, 2026-11-17)
+
+Migration `20261117164404_kan986_housekeeping_grants`. Live test `supabase/tests/notifications_v2/kan986_housekeeping.sql`.
+
+**Inbox retention (F-13, 90 days).**
+- `notifications_retention_candidates(p_days = 90, p_now = now())` lists what would be deleted.
+- `notifications_retention_run(p_days = 90, p_batch = 1000, p_max_batches = 50, p_now = now())` deletes it in
+  batches. It refuses a period under 90 days.
+- Both are SECURITY DEFINER; service_role only.
+- **Kept whatever their age:**
+  - an unread security notice;
+  - `game.join_request` while its `game_join_requests` row is pending;
+  - `game.invited`, `meetup.invited` and `squad.invited` while the invite is pending;
+  - `meetup.request_received` while the requester's RSVP is pending.
+- Friend-request kinds have no backing table (F-17) and are never kept.
+- **Side effects of a delete:**
+  - it cascades to `notification_deliveries`;
+  - it sets `notification_aggregates.notification_id` and `security_sign_ins.notification_id` to NULL.
+- **Cron:** `kan986_notifications_retention_daily` (`41 2 * * *`) was created INACTIVE. The first run is counted and
+  approved on KAN-986 before it is switched on (`cron.alter_job(jobid, active := true)`).
+
+**Cron run history.**
+- `cron_job_run_details_prune(p_keep = '7 days', p_batch = 100000, p_max_batches = 10)` keeps 7 days. It refuses less
+  than 1 day.
+- Cron `kan986_prune_cron_run_details_hourly` (`23 * * * *`), command `SET statement_timeout = '15min'; SELECT public.cron_job_run_details_prune()`.
+- Since `20261118052516_kan986c_prune_by_runid_ranges` (PEER 16482): the cutoff `runid` is found once by a binary search on the primary key, then rows are deleted in `runid` ranges of 10 000 (p_batch), at most 1000 ranges or 90 s per run. The first version's `IN (SELECT ... LIMIT)` scans timed out on the 2.3M-row backlog.
+
+**Grants (KAN-1011).**
+- **Sequences:** no public sequence grants anything to PUBLIC, anon or authenticated. Default privileges of `postgres`
+  in `public`: new sequences give nothing to anon or authenticated, and new tables give them no MAINTAIN.
+  `supabase_admin`'s default privileges (anon/authenticated `arwdDxtm` on tables, `rwU` on sequences, `X` on functions)
+  cannot be changed by `postgres`.
+- **RPCs:** every volatile `public.rpc_*` function lost EXECUTE for anon and PUBLIC. authenticated and service_role
+  keep exactly what they had. There is one exception: 15 read-only RPCs stay executable by anon. They are
+  `rpc_admin_submission_action_state`, `rpc_autocomplete_people`, `rpc_feed_ranked`, `rpc_get_activity_feed`,
+  `rpc_meetup_card`, `rpc_my_venue_permissions`, `rpc_nearby_users`, `rpc_potential_vibes`, `rpc_profile_search`,
+  `rpc_submission_approval_state`, `rpc_submission_audit_timeline`, `rpc_test_ping`, `rpc_unified_search_sectioned`,
+  `rpc_username_availability` (called before sign-in) and `rpc_username_suggest`. `rpc_track_event(text,jsonb)` also keeps anon
+  (KAN-109: `flags_snapshot` before sign-in; the function refuses any other event for anon). It was restored by
+  `20261117165842_kan986b_track_event_anon` after PEER 16467.
+- **MAINTAIN:** anon and authenticated have no MAINTAIN on any public relation, with these exceptions:
+  - `notification_deliveries`: authenticated still has it. This table is out of bounds here and was reported on
+    KAN-979.
+  - PostGIS `spatial_ref_sys`, `geometry_columns` and `geography_columns`: granted by `supabase_admin`, so `postgres`
+    cannot revoke them.
+- **Notification objects:** anon has no grant on `notifications`, `notification_kinds`, `notification_scores`,
+  `notification_user_preferences` or `notification_hourly_caps`. anon also has no EXECUTE on
+  `mark_notification_read`, `render_notification`, `calculate_notification_rank`, `calculate_notification_score`,
+  `can_send_notification_now`, `should_bypass_quiet_hours` or `allow_social_notifications`.
+- **Kept for anon:** `next_quiet_exit` and `is_in_quiet_hours(timestamptz,text,integer,integer)`. Both are pure
+  arithmetic with no user data.
+
+## 23. Game invite notice (KAN-1017, 2026-11-17)
+
+Migration `20261117171717_kan1017_game_invite_notify.sql`. Live test
+`supabase/tests/notifications_v2/kan1017_game_invite_probes.sql`.
+
+* `rpc_invite_user` stores the caller's profile in `game_invites.invited_by_profile_id`: the organiser profile, else
+  the game's `creator_profile_id` when the caller created it, else the caller's oldest active profile. Before, only an
+  organiser profile was stored, so most invites had NULL.
+* `trg_game_invite_notify` (AFTER INSERT) sends `game.invited` through `notify_v2` only (via `kan982_notify`, so
+  `title_en/_ar` come from `kan981_event_title`); actor = the inviter (profile's user, else the caller); a self-invite
+  sends nothing; dedupe `game.invited:<invite id>`. The old `process_notification_event` call is gone.
+* `game.invited` titles: "{actor} invited you to {title}" / "{actor} دعاك إلى {title}".
+* No backfill: on 2026-11-17 the only invite was the QA device-test invite, left untouched.
+
+## 24. One organiser notice per event: game.full per fill episode, invite accept (KAN-1018, 2026-11-17)
+
+Migration `20261117174309_kan1018_full_once_invite_single.sql`. Live test
+`supabase/tests/notifications_v2/kan1018_full_once_invite_single_probes.sql`.
+
+* **`public.game_fill_episodes`** (`game_id` PK → games, `full_since`, `episode`, `updated_at`): server state written
+  only by `kan982_roster_after`. RLS on, no policies, no `anon`/`authenticated` grant.
+* `game.full` is sent when a join leaves the game with no slot **and no episode is open** (`full_since IS NULL`); the
+  episode number goes up and the dedupe key is `game.full:<game>:episode:<n>`. A leave closes the episode only if a
+  place is still open after the waitlist promotion step, so a leave refilled from the waitlist is the same episode.
+  Edge: a capacity edit with no roster change does not move the episode (next roster change corrects it).
+* A join that accepts a pending invite sends only `game.invite_accepted` (invite trigger); `game.player_joined` is
+  skipped for that join.
+
+---
+
+## 25. Event lifecycle: optional Start, end confirmation, auto-close, "did not happen" (KAN-995, 2026-11-18)
+
+Migration `20261118053016_kan995_event_lifecycle` (F-9; plan W2-B2). It is the KAN-994 attendance read contract.
+
+**Tables (server only: RLS on, no policy, no client grant; the audit sequence is closed too)**
+* `event_lifecycle`, one row per event, created on first use:
+  * `state`: `scheduled` → `started` → `ended` | `auto_closed` | `did_not_happen`. The last three are closed and
+    final; a closed event is not reopened.
+  * `actual_started_at` / `started_by`, `actual_ended_at`, `closed_at` / `closed_by`;
+  * `closed_reason`: `played`, `did_not_happen`, `time_ended`, or `pre_lifecycle` (seeded, see below);
+  * `confirm_requested_at`, `reminder_sent_at`, and `end_revision`, the `events.schedule_revision` those two belong to;
+  * `revision`, the transition counter.
+* `event_lifecycle_transitions`: every transition with `from_state`, `to_state`, `actor_user_id`, `reason` and time.
+* Cancellation stays on `events.is_cancelled`. A cancelled event gets no lifecycle step.
+
+**Scheduled end:** `coalesce(end_at, start_at + 2h)`, so a meetup with no `end_at` ends 2h after its start.
+
+**Organiser RPCs** (`authenticated`; the organiser is `events.creator_user_id`, or an admin):
+* `rpc_event_start(p_event_id)`:
+  * refused before the scheduled start, on a cancelled event, for anyone else, and on a closed event;
+  * a repeat returns `already_started` with the same `actual_started_at`.
+* `rpc_event_confirm_end(p_event_id, p_outcome)`, outcome `played` or `did_not_happen`:
+  * the same refusals apply;
+  * a repeat with the same outcome is idempotent; a different outcome on a closed event is `already_closed`;
+  * `played` sends `activity.ended` to the participants (game: active roster; meetup: going), never to the organiser;
+  * `did_not_happen` notifies nobody.
+
+**Worker:** `kan995_lifecycle_worker(p_now)`, run by pg_cron job `kan995_lifecycle_every_minute`. It is not the
+KAN-983 queue, whose checks only allow reminders.
+* It looks at events that are not cancelled and not closed, whose scheduled end passed within the last day.
+* At the end: `activity.confirm_end` to the organiser.
+* At `max(end + 2h, request + 2h)`: `activity.confirm_end_reminder`.
+* At `max(end + 4h, reminder + 2h)`: the state becomes `auto_closed` (`time_ended`), and the organiser gets
+  `activity.auto_closed`. The `max()` spaces the steps out after an outage.
+* **Reschedule:** a new `schedule_revision` resets the request and reminder, so all three steps follow the new end.
+* **Dedupe keys:** `lifecycle:<step>:<event>:<revision>`.
+* The 4 kinds are in category `activities`, with `breaks_quiet = false`.
+
+**Read contract:** `event_lifecycle_state(p_event_id)` → `state`, `effective_end_at`, `scheduled_end_at`,
+`actual_started_at`, `actual_ended_at`, `closed_at`, `closed_reason`.
+* It is `service_role` only, and it returns `scheduled` when there is no row.
+* `effective_end_at` = `actual_ended_at`, else the scheduled end.
+* KAN-994's `attendance_lifecycle()` reads it, and only it: auto-finalize runs 24h after `effective_end_at`, and a
+  `did_not_happen` event is finalized with no outcomes.
+
+**Seed:** the 2 non-cancelled events whose scheduled end had passed within the last day of the migration got a quiet
+closed row (`auto_closed` / `pre_lifecycle`, no notice).
+
+**Not here:** attendance and no-show (KAN-994), the UI (W2-F5 / KAN-1002), and a client read of the lifecycle. The
+app has no lifecycle read yet; W2-F5 needs one.
+
+Live test: `supabase/tests/notifications_v2/kan995_event_lifecycle.sql`. Rollback:
+`supabase/schema/rollback/kan995_ROLLBACK_event_lifecycle.sql`.

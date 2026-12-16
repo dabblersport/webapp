@@ -14,6 +14,7 @@ import 'package:dabbler/features/notifications/presentation/widgets/activity_log
 import 'package:dabbler/features/notifications/presentation/widgets/notif_chips.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
+import 'package:dabbler/features/notifications/presentation/widgets/notif_prefs_sheet.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -28,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../home/home_test_harness.dart';
+import '../../support/connectivity_overrides.dart';
 import '../../support/render_mode.dart';
 
 const String _shotsDir = '$kShotsRoot/notifications';
@@ -234,6 +236,8 @@ Future<void> _pump(
               _FakeActivity(activity ?? const ActivityLogState(loaded: true)),
         ),
         myProfileIdProvider.overrideWith((ref) async => null),
+        // KAN-989: the Center reads connectivity; no plugin in tests.
+        onlineConnectivity(),
         notificationSettingsControllerProvider.overrideWith(
           (ref) => FakeNotificationSettings(
             const NotificationSettings(
@@ -302,7 +306,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.byType(DabblerNotificationRow), findsWidgets);
+      expect(find.byType(DabblerNotificationCard), findsWidgets);
       expect(find.byType(DabblerChip), findsWidgets);
       expect(find.text(l10n.notif_title_notifications), findsWidgets);
       await _shoot(tester, key, 'notifications-all-$dir');
@@ -319,13 +323,17 @@ void main() {
           hasMore: true,
         ),
       );
-      await tester.tap(find.bySemanticsLabel(l10n.settings_header_title));
+      // KAN-1028: the header has no settings glyph; the sheet opens directly.
+      showNotifPrefsSheet(tester.element(find.byType(NotificationsScreenV2)));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(tester.takeException(), isNull);
       expect(find.text(l10n.notif_prefs_title), findsOneWidget);
-      expect(find.byType(DabblerToggle), findsNWidgets(4));
+      // KAN-991: one switch per category (Social, Messages, Games, Meetups,
+      // Rewards & announcements); no Payments row (F-12).
+      expect(find.byType(DabblerToggle), findsNWidgets(5));
+      expect(find.text(l10n.notif_pref_payments_title), findsNothing);
       await _shoot(tester, key, 'notifications-prefs-$dir');
     });
 
@@ -340,12 +348,15 @@ void main() {
           hasMore: false,
         ),
       );
+      // KAN-989: chip 1 is Unread (rows 1, 2 and 4 of the sample). KAN-1010:
+      // one of them is arena.payment_required, a booking kind, hidden while
+      // booking is not live (F-12).
       await tester.tap(find.byType(DabblerChip).at(1));
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(tester.takeException(), isNull);
-      expect(find.byType(DabblerNotificationRow), findsNWidgets(2));
+      expect(find.byType(DabblerNotificationCard), findsNWidgets(2));
       await _shoot(tester, key, 'notifications-filtered-$dir');
     });
 
@@ -359,7 +370,14 @@ void main() {
         ),
       );
       await _pump(tester, locale, key, notifs: fake.state, fake: fake);
-      expect(find.byType(DabblerBadge), findsWidgets);
+      expect(
+        tester
+            .widgetList<DabblerNotificationCard>(
+              find.byType(DabblerNotificationCard),
+            )
+            .every((c) => c.unread),
+        isTrue,
+      );
       await tester.tap(find.bySemanticsLabel(l10n.notif_mark_all_read));
       await tester.pump();
       expect(fake.markAllCalls, 1);
@@ -422,7 +440,8 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerActivityRow), findsWidgets);
-      expect(find.byType(DabblerStatTile), findsNWidgets(3));
+      // KAN-990: Events and Rewards; the day streak tile has no source.
+      expect(find.byType(DabblerStatTile), findsNWidgets(2));
       await _shoot(tester, key, 'notifications-activity-top-$dir');
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
       await tester.pump(const Duration(milliseconds: 200));
@@ -513,7 +532,11 @@ void main() {
         ),
       );
       final int all = find.byType(DabblerActivityRow).evaluate().length;
-      final Finder rewards = find.text(l10n.notif_chip_rewards);
+      // KAN-990: "Rewards" is also a Last 7 days tile label; tap the chip.
+      final Finder rewards = find.descendant(
+        of: find.byType(ChipsRow),
+        matching: find.text(l10n.notif_chip_rewards),
+      );
       await tester.ensureVisible(rewards);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(rewards);

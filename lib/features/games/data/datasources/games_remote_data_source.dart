@@ -93,16 +93,6 @@ abstract class GamesRemoteDataSource {
     int limit = 20,
   });
 
-  /// Gets games near a specific location
-  Future<List<GameModel>> getNearbyGames(
-    double latitude,
-    double longitude,
-    double radiusKm, {
-    Map<String, dynamic>? filters,
-    int page = 1,
-    int limit = 20,
-  });
-
   /// Gets games by sport type
   Future<List<GameModel>> getGamesBySport(
     String sportType, {
@@ -191,7 +181,8 @@ abstract class GamesRemoteDataSource {
   Future<int?> getWaitlistPosition(String gameId, String userId);
 
   /// Requests to join a game (for games with "request" join policy)
-  /// Returns the join request ID on success
+  /// through `rpc_join_game`. Returns the RPC's result (`request_submitted`
+  /// for a request-policy game; a pending request is the same outcome).
   Future<String> requestToJoinGame(
     String gameId,
     String playerId, {

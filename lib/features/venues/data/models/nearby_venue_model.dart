@@ -25,6 +25,7 @@ class NearbyVenueModel {
     this.sportsAr = const [],
     this.favoriteCount = 0,
     this.favouritedByMe = false,
+    this.googleRating,
   });
 
   final String id;
@@ -62,6 +63,9 @@ class NearbyVenueModel {
   final int favoriteCount;
   final bool favouritedByMe;
 
+  /// KAN-1067: Google rating, the fallback when Dabbler has no rating.
+  final double? googleRating;
+
   factory NearbyVenueModel.fromJson(Map<String, dynamic> json) {
     return NearbyVenueModel(
       id: json['id'] as String,
@@ -85,6 +89,7 @@ class NearbyVenueModel {
       sportsAr: _parseStrings(json['sports_ar']),
       favoriteCount: (json['favorite_count'] as num?)?.toInt() ?? 0,
       favouritedByMe: json['favourited_by_me'] as bool? ?? false,
+      googleRating: (json['google_rating'] as num?)?.toDouble(),
     );
   }
 
@@ -112,6 +117,7 @@ class NearbyVenueModel {
     'sports_ar': sportsAr,
     'favorite_count': favoriteCount,
     'favourited_by_me': favouritedByMe,
+    'google_rating': googleRating,
   };
 
   static List<String> _parseStrings(dynamic raw) {

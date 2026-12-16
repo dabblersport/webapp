@@ -73,10 +73,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feed_empty_no_posts_hint => 'شارك لحظاتك ومبارياتك مع مجتمعك.';
 
   @override
+  String get feed_following_empty_title =>
+      'لا توجد منشورات من الأشخاص الذين تتابعهم بعد';
+
+  @override
+  String get feed_following_empty_hint => 'تابع لاعبين لترى منشوراتهم هنا.';
+
+  @override
   String get feed_could_not_load => 'تعذّر تحميل الخلاصة';
 
   @override
   String get feed_retry => 'أعد المحاولة';
+
+  @override
+  String get feed_all_caught_up => 'وصلت لآخر المنشورات';
 
   @override
   String get news_empty_title => 'لا توجد أخبار حاليًا.';
@@ -867,10 +877,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get set_password_validate_password_required => 'كلمة المرور مطلوبة';
-
-  @override
-  String get set_password_validate_password_min =>
-      'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل';
 
   @override
   String get set_password_validate_confirm_required => 'يرجى تأكيد كلمة المرور';
@@ -1889,7 +1895,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get post_card_kind_moment => 'لحظة';
 
   @override
-  String get post_card_kind_dab => 'Dab';
+  String get post_card_kind_dab => 'داب';
 
   @override
   String get post_card_kind_kick_in => 'Kick-in';
@@ -2400,9 +2406,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get user_profile_stat_sports => 'الرياضات';
 
   @override
-  String get user_profile_stat_reliability => 'الالتزام';
-
-  @override
   String get user_profile_stat_activity => 'النشاط';
 
   @override
@@ -2495,6 +2498,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notif_action_see_circle => 'عرض الدائرة';
 
   @override
+  String get notif_action_accept => 'قبول';
+
+  @override
+  String get notif_action_approve => 'موافقة';
+
+  @override
+  String get notif_action_reject => 'رفض';
+
+  @override
+  String get notif_action_going => 'سأحضر';
+
+  @override
+  String get notif_action_not_going => 'لن أحضر';
+
+  @override
+  String get notif_action_check_in => 'تسجيل الحضور';
+
+  @override
+  String get notif_action_request_review => 'اطلب مراجعة';
+
+  @override
+  String get notif_action_keep_decision => 'أبقِ على قراري';
+
+  @override
+  String get notif_action_confirm_end => 'تأكيد الانتهاء';
+
+  @override
+  String get notif_action_enter_score => 'أدخل النتيجة';
+
+  @override
+  String get notif_action_rate => 'قيّم';
+
+  @override
+  String get notif_action_this_was_me => 'هذا أنا';
+
+  @override
+  String get notif_action_not_me => 'لست أنا';
+
+  @override
   String get notif_load_older => 'تحميل الأقدم';
 
   @override
@@ -2561,6 +2603,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activity_day_streak => 'يوم متواصل';
+
+  @override
+  String get activity_stat_events => 'فعاليات';
+
+  @override
+  String get activity_stat_rewards => 'مكافآت';
+
+  @override
+  String activity_group_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فعالية',
+      many: '$count فعالية',
+      few: '$count فعاليات',
+      zero: '$count فعالية',
+      two: 'فعاليتان',
+      one: 'فعالية واحدة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String activity_participants_count(int count) {
@@ -2955,7 +3018,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_password_new => 'كلمة المرور الجديدة';
 
   @override
-  String get acct_password_new_helper => '6 أحرف على الأقل';
+  String get acct_password_new_helper => '8 أحرف على الأقل';
 
   @override
   String get acct_password_confirm => 'تأكيد كلمة المرور الجديدة';
@@ -2986,7 +3049,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_password_err_new => 'أدخل كلمة مرور جديدة';
 
   @override
-  String get acct_password_err_short => 'يجب ألا تقل كلمة المرور عن 6 أحرف';
+  String get acct_password_err_short => 'يجب ألا تقل كلمة المرور عن 8 أحرف';
 
   @override
   String get acct_password_err_mismatch => 'كلمتا المرور غير متطابقتين';
@@ -3924,6 +3987,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_post_block => 'حظر المستخدم';
 
   @override
+  String home_post_age_seconds(int n) {
+    return '$n ث';
+  }
+
+  @override
+  String home_post_age_minutes(int n) {
+    return '$n د';
+  }
+
+  @override
+  String home_post_age_hours(int n) {
+    return '$n س';
+  }
+
+  @override
+  String home_post_age_days(int n) {
+    return '$n ي';
+  }
+
+  @override
+  String get home_post_action_like => 'إعجاب';
+
+  @override
+  String get home_post_action_vibe => 'الأجواء';
+
+  @override
+  String get home_post_action_reply => 'رد';
+
+  @override
+  String get home_post_action_share => 'مشاركة';
+
+  @override
+  String get home_post_action_more => 'خيارات أخرى';
+
+  @override
+  String get home_post_pending_review => 'قيد المراجعة';
+
+  @override
   String get home_vibe_title => 'ما الأجواء؟';
 
   @override
@@ -4152,6 +4253,206 @@ class AppLocalizationsAr extends AppLocalizations {
   String notif_settings_update_failed(String error) {
     return 'تعذّر تحديث الإعدادات: $error';
   }
+
+  @override
+  String get notif_settings_categories_header => 'ما يصلك';
+
+  @override
+  String get notif_settings_channel_in_app => 'داخل التطبيق';
+
+  @override
+  String get notif_settings_channel_push => 'فوري';
+
+  @override
+  String get notif_settings_cat_social => 'اجتماعي';
+
+  @override
+  String get notif_settings_cat_social_sub =>
+      'المتابعون الجدد والإعجابات والتعليقات والإشارات';
+
+  @override
+  String get notif_settings_cat_messages => 'الرسائل';
+
+  @override
+  String get notif_settings_cat_messages_sub => 'المحادثات الخاصة والجماعية';
+
+  @override
+  String get notif_settings_cat_games => 'المباريات';
+
+  @override
+  String get notif_settings_cat_games_sub =>
+      'الدعوات والتغييرات وقائمة الانتظار والنتائج';
+
+  @override
+  String get notif_settings_cat_meetups => 'اللقاءات';
+
+  @override
+  String get notif_settings_cat_meetups_sub => 'الردود والطلبات والتغييرات';
+
+  @override
+  String get notif_settings_cat_system => 'المكافآت والإعلانات';
+
+  @override
+  String get notif_settings_cat_system_sub => 'تظهر داخل التطبيق فقط';
+
+  @override
+  String get notif_settings_cat_security => 'الأمان';
+
+  @override
+  String get notif_settings_cat_security_sub =>
+      'تسجيلات الدخول وتغييرات الحساب. مفعّلة دائمًا.';
+
+  @override
+  String get notif_settings_always_on => 'مفعّلة دائمًا';
+
+  @override
+  String get notif_settings_os_denied_title =>
+      'الإشعارات متوقفة لتطبيق Dabbler';
+
+  @override
+  String get notif_settings_os_denied_body =>
+      'فعّلها من إعدادات هاتفك لتصلك الإشعارات الفورية. إشعارات التطبيق تعمل كالمعتاد.';
+
+  @override
+  String get notif_settings_open_settings => 'فتح الإعدادات';
+
+  @override
+  String get notif_settings_preview_header => 'معاينة الرسائل';
+
+  @override
+  String get notif_settings_preview_full => 'اسم المرسل + الرسالة';
+
+  @override
+  String get notif_settings_preview_name => 'اسم المرسل فقط';
+
+  @override
+  String get notif_settings_preview_sample => 'مثال على الإشعار';
+
+  @override
+  String get notif_settings_preview_sample_sender => 'ليلى';
+
+  @override
+  String get notif_settings_preview_sample_message =>
+      'سأتأخر 5 دقائق، احجز لي قميصًا';
+
+  @override
+  String get notif_settings_preview_sample_hidden => 'رسالة جديدة';
+
+  @override
+  String get notif_settings_preview_note =>
+      'إعداد شاشة القفل في هاتفك يبقى ساريًا. إذا كان يخفي المعاينات فسترى «Dabbler · إشعار».';
+
+  @override
+  String get notif_settings_quiet_toggle_off =>
+      'متوقفة · تصل الإشعارات كالمعتاد';
+
+  @override
+  String notif_settings_quiet_toggle_on(String start, String end) {
+    return '$start – $end · تصل الإشعارات بصمت';
+  }
+
+  @override
+  String get notif_settings_quiet_from => 'من';
+
+  @override
+  String get notif_settings_quiet_to => 'إلى';
+
+  @override
+  String get notif_settings_quiet_note =>
+      'تعتمد على المنطقة الزمنية وصيغة الوقت في هاتفك. تصل الإشعارات بصمت. يبقى التنبيه لما يلي: الإلغاء، وتغيير الوقت أو المكان، والإزالة، والانتقال من قائمة الانتظار، والتذكيرات، وتنبيهات الأمان. الإعجابات والتعليقات والتحديثات الاجتماعية الأخرى لا تنبّهك أبدًا.';
+
+  @override
+  String get notif_settings_quiet_invalid =>
+      'لا يمكن أن يتساوى وقت البداية ووقت النهاية.';
+
+  @override
+  String get notif_settings_quiet_save => 'حفظ';
+
+  @override
+  String get notif_settings_quiet_saved => 'تم حفظ ساعات الهدوء';
+
+  @override
+  String get notif_settings_reminders_header => 'التذكيرات';
+
+  @override
+  String get notif_settings_reminders_going =>
+      'المباريات واللقاءات التي ستحضرها';
+
+  @override
+  String get notif_settings_reminders_going_sub =>
+      'الأوقات بالتوقيت المحلي للفعالية.';
+
+  @override
+  String get notif_settings_reminders_interested => 'اللقاءات التي تهتم بها';
+
+  @override
+  String get notif_settings_reminders_interested_sub =>
+      'نفس تذكيرات الحضور، وتتوقف إذا اخترت «لن أحضر».';
+
+  @override
+  String get notif_settings_rung_24h => 'قبل 24 ساعة';
+
+  @override
+  String notif_settings_rung_morning(String time) {
+    return '$time في يوم الفعالية';
+  }
+
+  @override
+  String get notif_settings_rung_morning_sub =>
+      'فقط إذا كان قبل البداية بأكثر من ساعتين';
+
+  @override
+  String get notif_settings_rung_morning_interested_sub => '«أكّد حضورك»';
+
+  @override
+  String get notif_settings_rung_2h => 'قبل ساعتين';
+
+  @override
+  String get notif_settings_rung_30m => 'قبل 30 دقيقة';
+
+  @override
+  String get notif_settings_muted_header => 'المكتوم';
+
+  @override
+  String get notif_settings_muted_kinds => 'أنواع الإشعارات';
+
+  @override
+  String get notif_settings_muted_conversations => 'المحادثات';
+
+  @override
+  String get notif_settings_muted_empty_title => 'لا يوجد شيء مكتوم';
+
+  @override
+  String get notif_settings_muted_empty_body =>
+      'ما توقفه من إشعار أو محادثة يظهر هنا.';
+
+  @override
+  String get notif_settings_muted_kind_sub => 'من «إيقاف الإشعارات المشابهة»';
+
+  @override
+  String get notif_settings_muted_kind_other => 'إشعارات أخرى';
+
+  @override
+  String get notif_settings_muted_conversation_fallback => 'محادثة';
+
+  @override
+  String get notif_settings_unmute => 'إلغاء الكتم';
+
+  @override
+  String notif_settings_unmuted(String name) {
+    return 'تم إلغاء كتم $name';
+  }
+
+  @override
+  String get notif_settings_undo => 'تراجع';
+
+  @override
+  String get notif_settings_security_mute_refused =>
+      'لا يمكن إيقاف تنبيهات الأمان.';
+
+  @override
+  String get notif_settings_save_rejected =>
+      'لم يُحفظ هذا التغيير، وعاد الإعداد السابق.';
 
   @override
   String get game_prefs_title => 'تفضيلات المباريات';
@@ -5677,6 +5978,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game_error_not_editable => 'لم يعد بالإمكان تعديل هذه المباراة.';
 
   @override
+  String get game_error_stale_update =>
+      'عدّل شخص آخر هذه المباراة. حمّلنا أحدث نسخة، راجعها ثم احفظ مرة أخرى.';
+
+  @override
+  String get game_join_err_closed => 'هذه المباراة لا تستقبل لاعبين.';
+
+  @override
+  String get game_join_err_started => 'بدأت هذه المباراة بالفعل.';
+
+  @override
+  String get game_join_err_cancelled => 'أُلغيت هذه المباراة.';
+
+  @override
+  String get game_join_err_not_visible => 'هذه المباراة غير متاحة لك.';
+
+  @override
+  String get game_join_err_invite_only => 'هذه المباراة بالدعوة فقط.';
+
+  @override
+  String get game_join_err_circle_only =>
+      'الانضمام إلى هذه المباراة متاح لدائرة المنظّم فقط.';
+
+  @override
+  String get game_join_err_squad_only =>
+      'الانضمام إلى هذه المباراة متاح لفريق المنظّم فقط.';
+
+  @override
+  String get game_join_err_link =>
+      'تحتاج إلى رابط دعوة صالح للانضمام إلى هذه المباراة.';
+
+  @override
+  String get game_join_err_requested =>
+      'سبق أن طلبت الانضمام إلى هذه المباراة.';
+
+  @override
+  String get game_join_err_joined => 'أنت منضم إلى هذه المباراة بالفعل.';
+
+  @override
+  String get game_join_err_host => 'أنت منظّم هذه المباراة.';
+
+  @override
+  String get game_join_request_sent => 'أُرسل طلب الانضمام.';
+
+  @override
+  String get game_join_waitlisted => 'أُضفت إلى قائمة الانتظار.';
+
+  @override
   String get game_error_player_range =>
       'لا يمكن أن يتجاوز الحد الأدنى للاعبين الحد الأقصى.';
 
@@ -5896,6 +6244,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get meetups_load_detail_failed => 'تعذّر تحميل هذا اللقاء';
 
   @override
+  String get meetups_about => 'عن اللقاء';
+
+  @override
+  String get meetups_load_more => 'عرض المزيد';
+
+  @override
   String get meetups_back => 'رجوع';
 
   @override
@@ -6019,6 +6373,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get game_err_create_refused =>
       'لا يمكنك إنشاء مباراة الآن. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get game_err_auth_required => 'سجّل الدخول لإنشاء مباراة.';
+
+  @override
+  String get game_err_series_invalid =>
+      'لا يمكن استخدام جدول التكرار هذا. تحقّق من التاريخ وخيار التكرار.';
+
+  @override
+  String get game_err_paid_space_price =>
+      'هذه المساحة مدفوعة. أدخل سعرًا أكبر من 0.';
+
+  @override
+  String get game_create_as => 'الإنشاء بصفة';
 
   @override
   String get meetups_err_create_refused =>
@@ -6491,6 +6859,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get messaging_chat_empty_body =>
       'ألقِ التحية على اللاعبين في هذه المباراة.';
+
+  @override
+  String get messaging_meetup_chat_empty =>
+      'ألقِ التحية على المشاركين في هذا اللقاء.';
 
   @override
   String get messaging_chat_composer_hint => 'اكتب رسالة';
@@ -7443,7 +7815,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sport_overview_follow_note(String sport) {
-    return 'ستظهر منشورات $sport ومبارياته وأخباره في خلاصتك. هذا لا يضيف $sport إلى ملفك الرياضي.';
+    return 'تابِع لترى منشورات $sport ومبارياته.';
   }
 
   @override
@@ -8561,4 +8933,3382 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get update_required_action_reload => 'إعادة التحميل';
+
+  @override
+  String get game_cancel_action => 'إلغاء اللعبة';
+
+  @override
+  String get game_cancel_title => 'هل تريد إلغاء هذه اللعبة؟';
+
+  @override
+  String get game_cancel_body =>
+      'سيُبلَّغ كل من انضم بأن اللعبة أُلغيت. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get game_cancel_reason_label => 'السبب (اختياري)';
+
+  @override
+  String get game_cancel_reason_placeholder => 'أخبر اللاعبين بالسبب';
+
+  @override
+  String get game_cancel_confirm => 'إلغاء اللعبة';
+
+  @override
+  String get game_cancel_keep => 'إبقاء اللعبة';
+
+  @override
+  String get game_cancel_failed => 'تعذّر إلغاء اللعبة. حاول مرة أخرى.';
+
+  @override
+  String get game_cancelled_toast => 'أُلغيت اللعبة';
+
+  @override
+  String get game_share_link_failed =>
+      'تعذّر إنشاء رابط الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get act_filter_all => 'الكل';
+
+  @override
+  String get act_filter_games => 'مباريات';
+
+  @override
+  String get act_filter_meetups => 'لقاءات';
+
+  @override
+  String get act_filter_venues => 'ملاعب';
+
+  @override
+  String get act_filter_players => 'لاعبون';
+
+  @override
+  String get act_city_all => 'كل المدن';
+
+  @override
+  String get act_city_sheet_title => 'تصفية حسب المدينة';
+
+  @override
+  String get act_city_sheet_note => 'اختر مدينة لتضييق البث.';
+
+  @override
+  String get act_city_sheet_loading_failed => 'تعذّر تحميل المدن.';
+
+  @override
+  String get act_reset_filters => 'إعادة ضبط الفلاتر';
+
+  @override
+  String act_summary(String filters) {
+    return 'المعروض: $filters';
+  }
+
+  @override
+  String get act_group_today => 'اليوم';
+
+  @override
+  String get act_group_yesterday => 'أمس';
+
+  @override
+  String get act_empty_title => 'لا يوجد نشاط بعد';
+
+  @override
+  String get act_empty_text =>
+      'تظهر هنا المباريات واللقاءات والملاعب الجديدة فور حدوثها.';
+
+  @override
+  String get act_empty_refresh => 'تحديث';
+
+  @override
+  String get act_empty_filtered_title => 'لا يوجد نشاط لهذه الفلاتر';
+
+  @override
+  String get act_empty_filtered_text => 'جرّب مدينة أخرى أو نوع نشاط آخر.';
+
+  @override
+  String get act_error_title => 'تعذّر تحميل النشاط';
+
+  @override
+  String get act_error_text => 'تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get act_error_retry => 'حاول مرة أخرى';
+
+  @override
+  String get home_sport_all => 'كل الرياضات';
+
+  @override
+  String get act_city_sheet_note_gps =>
+      'يغيّر هذا البث فقط. موقعك يبقى كما هو.';
+
+  @override
+  String get home_tag_my_sports => 'رياضاتي';
+
+  @override
+  String get home_tag_city => 'مدينتي';
+
+  @override
+  String get home_tag_country => 'بلدي';
+
+  @override
+  String get home_tag_anywhere => 'أي مكان';
+
+  @override
+  String get home_tag_news_following => 'أتابعها';
+
+  @override
+  String get home_tag_news_all => 'كل الأخبار';
+
+  @override
+  String get home_no_followed_sports => 'لا تتابع أي رياضة بعد';
+
+  @override
+  String get home_no_followed_sports_hint =>
+      'أضف رياضات إلى ملفك لترى منشوراتها وأخبارها هنا.';
+
+  @override
+  String get act_kicker_player_joined => 'لاعب جديد';
+
+  @override
+  String get act_kicker_venue_added => 'جديد على دابلر';
+
+  @override
+  String get act_kicker_game_created => 'مباراة جديدة';
+
+  @override
+  String get act_kicker_meetup_created => 'لقاء جديد';
+
+  @override
+  String get act_kicker_live => 'يحدث الآن';
+
+  @override
+  String get act_kicker_game_ended => 'صافرة النهاية';
+
+  @override
+  String get act_kicker_meetup_completed => 'انتهى اللقاء';
+
+  @override
+  String get act_cta_follow => 'متابعة';
+
+  @override
+  String get act_cta_view_venue => 'عرض الملعب';
+
+  @override
+  String get act_cta_join_game => 'انضم للمباراة';
+
+  @override
+  String get act_cta_join_meetup => 'انضم للقاء';
+
+  @override
+  String get act_cta_join_in => 'انضم الآن';
+
+  @override
+  String get act_cta_see_results => 'النتائج';
+
+  @override
+  String get act_cta_see_recap => 'الملخص';
+
+  @override
+  String act_welcome(String name) {
+    return 'رحّب بـ $name';
+  }
+
+  @override
+  String act_plays(String sports) {
+    return 'يلعب $sports';
+  }
+
+  @override
+  String act_by(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get act_list_and => ' و';
+
+  @override
+  String get act_list_comma => '، ';
+
+  @override
+  String act_stat_players_of(int count, int capacity) {
+    String _temp0 = intl.Intl.pluralLogic(
+      capacity,
+      locale: localeName,
+      other: '$count/$capacity لاعب',
+      many: '$count/$capacity لاعبًا',
+      few: '$count/$capacity لاعبين',
+      two: '$count/$capacity لاعبَين',
+      one: '$count/$capacity لاعب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_stat_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متبقٍ $count مكان',
+      many: 'متبقٍ $count مكانًا',
+      few: 'متبقٍ $count أماكن',
+      two: 'متبقٍ مكانان',
+      one: 'متبقٍ مكان واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get act_stat_full => 'مكتمل';
+
+  @override
+  String act_stat_players(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لاعب',
+      many: '$count لاعبًا',
+      few: '$count لاعبين',
+      two: 'لاعبان',
+      one: 'لاعب واحد',
+      zero: 'لا لاعبين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_stat_played(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لعب $count لاعب',
+      many: 'لعب $count لاعبًا',
+      few: 'لعب $count لاعبين',
+      two: 'لعب لاعبان',
+      one: 'لعب لاعب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_stat_going(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مشارك',
+      many: '$count مشاركًا',
+      few: '$count مشاركين',
+      two: 'مشاركان',
+      one: 'مشارك واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_stat_went(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حضر $count شخص',
+      many: 'حضر $count شخصًا',
+      few: 'حضر $count أشخاص',
+      two: 'حضر شخصان',
+      one: 'حضر شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_venue_spaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملعب',
+      many: '$count ملعبًا',
+      few: '$count ملاعب',
+      two: 'ملعبان',
+      one: 'ملعب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_time_minutes(int count) {
+    return 'قبل $count د';
+  }
+
+  @override
+  String get act_filter_trending => 'رائج';
+
+  @override
+  String get act_kicker_trending_sport => 'رياضة رائجة';
+
+  @override
+  String get act_kicker_trending_hashtag => 'هاشتاج رائج';
+
+  @override
+  String get act_kicker_player_week => 'لاعب الأسبوع';
+
+  @override
+  String get act_kicker_player_month => 'لاعب الشهر';
+
+  @override
+  String get act_kicker_venue_week => 'ملعب الأسبوع';
+
+  @override
+  String get act_kicker_venue_month => 'ملعب الشهر';
+
+  @override
+  String get act_kicker_venue_rating => 'تقييم جديد لملعب';
+
+  @override
+  String get act_kicker_venue_day => 'مقترح لك · ملعب اليوم';
+
+  @override
+  String get act_cta_see_games => 'عرض المباريات';
+
+  @override
+  String get act_cta_see_posts => 'عرض المنشورات';
+
+  @override
+  String get act_cta_view_profile => 'عرض الملف';
+
+  @override
+  String get act_cta_book_court => 'احجز ملعب';
+
+  @override
+  String get act_cta_read_reviews => 'اقرأ التقييمات';
+
+  @override
+  String get act_cta_book_now => 'احجز الآن';
+
+  @override
+  String get act_time_now => 'الآن';
+
+  @override
+  String act_week(int week) {
+    return 'الأسبوع $week';
+  }
+
+  @override
+  String act_metric_games_growth(int pct) {
+    return '+$pct% مباريات هذا الأسبوع';
+  }
+
+  @override
+  String act_metric_players_growth(int pct) {
+    return '+$pct% لاعبين';
+  }
+
+  @override
+  String act_metric_posts_today(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منشور اليوم',
+      many: '$count منشورًا اليوم',
+      few: '$count منشورات اليوم',
+      two: 'منشوران اليوم',
+      one: 'منشور واحد اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String act_metric_posts_yesterday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منشور أمس',
+      many: '$count منشورًا أمس',
+      few: '$count منشورات أمس',
+      two: 'منشوران أمس',
+      one: 'منشور واحد أمس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get act_stat_label_games => 'مباريات';
+
+  @override
+  String get act_stat_label_bookings => 'حجوزات';
+
+  @override
+  String get act_stat_label_hosted => 'استضافات';
+
+  @override
+  String get act_stat_label_mvp_votes => 'أصوات أفضل لاعب';
+
+  @override
+  String get act_stat_label_wins => 'انتصارات';
+
+  @override
+  String get act_stat_label_rating => 'التقييم';
+
+  @override
+  String act_rating_reviews(String rating, int count) {
+    return '$rating · $count تقييم';
+  }
+
+  @override
+  String act_rating_label(String rating) {
+    return 'التقييم $rating من 5';
+  }
+
+  @override
+  String act_rating_from(String rating, int count) {
+    return '$rating من $count تقييم';
+  }
+
+  @override
+  String act_played_here(String day) {
+    return 'لعب هنا يوم $day';
+  }
+
+  @override
+  String act_km_from_you(String km) {
+    return '$km كم منك';
+  }
+
+  @override
+  String act_reason_free_from(String time) {
+    return 'ملاعب متاحة من $time';
+  }
+
+  @override
+  String act_reason_km(String km) {
+    return 'على بعد $km كم';
+  }
+
+  @override
+  String act_reason_price(String price) {
+    return '$price درهم للملعب';
+  }
+
+  @override
+  String get notif_t_arena_payment_required => 'مطلوب الدفع لحجزك';
+
+  @override
+  String get notif_b_arena_payment_required => 'أكمل الدفع للاحتفاظ بحجزك.';
+
+  @override
+  String notif_t_booking_pending(String venue) {
+    return 'تم إرسال طلب الحجز إلى $venue';
+  }
+
+  @override
+  String get notif_b_booking_pending => 'سنخبرك عندما يتم التأكيد.';
+
+  @override
+  String notif_t_booking_confirmed(String venue) {
+    return 'أكّد $venue حجزك';
+  }
+
+  @override
+  String notif_b_booking_confirmed(String slot) {
+    return 'اطّلع على حجزك لموعد $slot.';
+  }
+
+  @override
+  String notif_t_booking_rejected(String venue) {
+    return 'تعذّر على $venue قبول حجزك';
+  }
+
+  @override
+  String get notif_b_booking_rejected => 'ابحث عن موعد آخر.';
+
+  @override
+  String notif_t_booking_hold_expiring(String venue, String when) {
+    return 'ينتهي حجزك المؤقت في $venue $when';
+  }
+
+  @override
+  String get notif_b_booking_hold_expiring => 'أكمل الحجز للاحتفاظ بالموعد.';
+
+  @override
+  String notif_t_booking_changed(String venue) {
+    return 'تغيّر حجزك في $venue';
+  }
+
+  @override
+  String notif_b_booking_changed(String oldValue, String newValue) {
+    return 'كان $oldValue، والآن $newValue.';
+  }
+
+  @override
+  String notif_t_booking_cancelled(String venue) {
+    return 'أُلغي حجزك في $venue';
+  }
+
+  @override
+  String get notif_b_booking_cancelled => 'يظهر أي استرداد بشكل منفصل.';
+
+  @override
+  String notif_t_venue_feedback_request(String venue) {
+    return 'كيف كانت تجربتك في $venue؟';
+  }
+
+  @override
+  String get notif_b_venue_feedback_request => 'قيّم زيارتك.';
+
+  @override
+  String notif_t_payment_pending(String amount) {
+    return 'مطلوب الدفع لحجزك · $amount';
+  }
+
+  @override
+  String get notif_b_payment_pending => 'أكمل الدفع للاحتفاظ بحجزك.';
+
+  @override
+  String notif_t_payment_succeeded(String amount) {
+    return 'تم استلام الدفعة · $amount';
+  }
+
+  @override
+  String get notif_b_payment_succeeded => 'تم دفع حجزك.';
+
+  @override
+  String notif_t_payment_failed(String amount) {
+    return 'لم تتم عملية الدفع · $amount';
+  }
+
+  @override
+  String get notif_b_payment_failed => 'حاول مرة أخرى أو اطلب المساعدة.';
+
+  @override
+  String notif_t_refund_processing(String amount) {
+    return 'الاسترداد في الطريق · $amount';
+  }
+
+  @override
+  String get notif_b_refund_processing => 'قد يستغرق البنك بضعة أيام.';
+
+  @override
+  String notif_t_refund_completed(String amount) {
+    return 'اكتمل الاسترداد · $amount';
+  }
+
+  @override
+  String get notif_b_refund_completed => 'أُعيد المبلغ إلى وسيلة الدفع.';
+
+  @override
+  String notif_t_refund_failed(String amount) {
+    return 'تعذّر استرداد $amount';
+  }
+
+  @override
+  String get notif_b_refund_failed => 'تواصل مع الدعم لحل المشكلة.';
+
+  @override
+  String get notif_t_auth_welcome => 'أهلًا بك في دابلر';
+
+  @override
+  String get notif_b_auth_welcome =>
+      'أكمل ملفك الشخصي لتجد مباريات بالقرب منك.';
+
+  @override
+  String notif_t_friend_accepted(String actor) {
+    return '$actor تابعك أيضًا';
+  }
+
+  @override
+  String get notif_b_friend_accepted => 'اضغط لعرض ملفه الشخصي.';
+
+  @override
+  String notif_t_friend_requested(String actor) {
+    return '$actor يريد التواصل معك';
+  }
+
+  @override
+  String get notif_b_friend_requested => 'اضغط لعرض ملفه الشخصي.';
+
+  @override
+  String notif_t_game_invited(String actor) {
+    return '$actor دعاك إلى مباراة';
+  }
+
+  @override
+  String get notif_b_game_invited => 'اضغط لعرض المباراة والرد.';
+
+  @override
+  String get notif_t_game_join_accepted => 'تم قبول طلب انضمامك';
+
+  @override
+  String get notif_b_game_join_accepted =>
+      'أنت مشارك الآن. اطّلع على تفاصيل المباراة.';
+
+  @override
+  String notif_t_game_join_request(String actor) {
+    return '$actor يريد الانضمام إلى مباراتك';
+  }
+
+  @override
+  String get notif_b_game_join_request => 'راجع الطلب.';
+
+  @override
+  String notif_t_game_player_joined(String actor) {
+    return '$actor انضم إلى مباراتك';
+  }
+
+  @override
+  String get notif_b_game_player_joined => 'اطّلع على قائمة اللاعبين.';
+
+  @override
+  String get rem_t_game_reminder => 'مباراتك تبدأ قريبًا';
+
+  @override
+  String get rem_b_game_reminder => 'استعد وتحقق من الوقت والمكان.';
+
+  @override
+  String get notif_t_game_removed => 'تمت إزالتك من مباراة';
+
+  @override
+  String get notif_b_game_removed => 'اضغط لعرض التفاصيل.';
+
+  @override
+  String get notif_t_game_updated => 'تم تحديث مباراة انضممت إليها';
+
+  @override
+  String get notif_b_game_updated => 'اضغط لمعرفة ما تغيّر.';
+
+  @override
+  String get notif_t_game_waitlist_promoted =>
+      'انتقلت من قائمة الانتظار إلى المباراة';
+
+  @override
+  String get notif_b_game_waitlist_promoted => 'لديك مكان في المباراة الآن.';
+
+  @override
+  String get notif_t_meetup_cancelled => 'تم إلغاء لقاء سجّلت فيه';
+
+  @override
+  String get notif_b_meetup_cancelled => 'اضغط لعرض التفاصيل.';
+
+  @override
+  String notif_t_meetup_invited(String actor) {
+    return '$actor دعاك إلى لقاء';
+  }
+
+  @override
+  String get notif_b_meetup_invited => 'اضغط لعرض اللقاء والرد.';
+
+  @override
+  String notif_t_meetup_player_joined(String actor) {
+    return '$actor انضم إلى لقائك';
+  }
+
+  @override
+  String get notif_b_meetup_player_joined => 'اطّلع على قائمة الحضور.';
+
+  @override
+  String get notif_t_meetup_request_approved =>
+      'تمت الموافقة على طلب انضمامك إلى اللقاء';
+
+  @override
+  String get notif_b_meetup_request_approved =>
+      'أنت مشارك الآن. اطّلع على تفاصيل اللقاء.';
+
+  @override
+  String get notif_t_meetup_request_declined => 'تم رفض طلب انضمامك إلى اللقاء';
+
+  @override
+  String get notif_b_meetup_request_declined => 'ابحث عن لقاء آخر بالقرب منك.';
+
+  @override
+  String notif_t_meetup_request_received(String actor) {
+    return '$actor طلب الانضمام إلى لقائك';
+  }
+
+  @override
+  String get notif_b_meetup_request_received => 'راجع الطلب.';
+
+  @override
+  String notif_t_meetup_rsvp_received(String actor) {
+    return '$actor سيحضر لقاءك';
+  }
+
+  @override
+  String get notif_b_meetup_rsvp_received => 'اطّلع على قائمة الحضور.';
+
+  @override
+  String notif_t_message_received(String actor) {
+    return 'رسالة جديدة من $actor';
+  }
+
+  @override
+  String get notif_b_message_received => 'افتح المحادثة لقراءتها.';
+
+  @override
+  String get notif_t_moderation_report_submitted => 'بلاغ جديد عن محتوى';
+
+  @override
+  String get notif_b_moderation_report_submitted => 'راجعه في قائمة الإشراف.';
+
+  @override
+  String get notif_t_moderation_user_blocked => 'تم تسجيل حظر مستخدم';
+
+  @override
+  String get notif_b_moderation_user_blocked => 'قام مستخدم بحظر مستخدم آخر.';
+
+  @override
+  String get notif_t_reward_badge_awarded => 'حصلت على شارة جديدة!';
+
+  @override
+  String get notif_b_reward_badge_awarded => 'شاهدها في صفحة المكافآت.';
+
+  @override
+  String notif_t_social_circle_joined(String actor) {
+    return '$actor انضم إلى دائرتك';
+  }
+
+  @override
+  String get notif_b_social_circle_joined => 'رحّب به.';
+
+  @override
+  String notif_t_social_comment_liked(String actor) {
+    return '$actor أعجبه تعليقك';
+  }
+
+  @override
+  String get notif_b_social_comment_liked => 'اضغط لعرض التعليق.';
+
+  @override
+  String notif_t_social_followed(String actor) {
+    return '$actor بدأ متابعتك';
+  }
+
+  @override
+  String get notif_b_social_followed => 'اضغط لعرض ملفه الشخصي.';
+
+  @override
+  String notif_t_social_friend_accepted(String actor) {
+    return '$actor تابعك أيضًا';
+  }
+
+  @override
+  String get notif_b_social_friend_accepted => 'اضغط لعرض ملفه الشخصي.';
+
+  @override
+  String notif_t_social_friend_request(String actor) {
+    return '$actor يريد التواصل معك';
+  }
+
+  @override
+  String get notif_b_social_friend_request => 'اضغط لعرض ملفه الشخصي.';
+
+  @override
+  String notif_t_social_mentioned_in_comment(String actor) {
+    return '$actor أشار إليك في تعليق';
+  }
+
+  @override
+  String get notif_b_social_mentioned_in_comment => 'اضغط لعرض التعليق.';
+
+  @override
+  String notif_t_social_mentioned_in_post(String actor) {
+    return '$actor أشار إليك في منشور';
+  }
+
+  @override
+  String get notif_b_social_mentioned_in_post => 'اضغط لعرض المنشور.';
+
+  @override
+  String notif_t_social_post_commented(String actor) {
+    return '$actor علّق على منشورك';
+  }
+
+  @override
+  String get notif_b_social_post_commented => 'اضغط لقراءة التعليق.';
+
+  @override
+  String notif_t_social_post_liked(String actor) {
+    return '$actor أعجبه منشورك';
+  }
+
+  @override
+  String get notif_b_social_post_liked => 'اضغط لعرض المنشور.';
+
+  @override
+  String notif_t_social_post_reacted(String actor) {
+    return '$actor تفاعل مع منشورك';
+  }
+
+  @override
+  String get notif_b_social_post_reacted => 'اضغط لعرض المنشور.';
+
+  @override
+  String notif_t_squad_invited(String actor) {
+    return '$actor دعاك إلى فريق';
+  }
+
+  @override
+  String get notif_b_squad_invited => 'اضغط لعرض الفريق والرد.';
+
+  @override
+  String get notif_t_system_announcement => 'إعلان من دابلر';
+
+  @override
+  String get notif_b_system_announcement => 'اضغط لقراءته.';
+
+  @override
+  String notif_t_game_join_declined(String title) {
+    return 'تم رفض طلب انضمامك إلى $title';
+  }
+
+  @override
+  String get notif_b_game_join_declined => 'ابحث عن مباراة أخرى بالقرب منك.';
+
+  @override
+  String notif_t_game_invite_accepted(String actor, String title) {
+    return '$actor قبل دعوتك إلى $title';
+  }
+
+  @override
+  String get notif_b_game_invite_accepted => 'اطّلع على قائمة اللاعبين.';
+
+  @override
+  String notif_t_game_invite_declined(String actor, String title) {
+    return '$actor رفض دعوتك إلى $title';
+  }
+
+  @override
+  String get notif_b_game_invite_declined => 'يمكنك دعوة شخص آخر.';
+
+  @override
+  String notif_t_game_invite_withdrawn(String title) {
+    return 'تم سحب دعوتك إلى $title';
+  }
+
+  @override
+  String get notif_b_game_invite_withdrawn => 'سحب المنظّم الدعوة.';
+
+  @override
+  String notif_t_game_invite_expired(String title) {
+    return 'انتهت صلاحية دعوتك إلى $title';
+  }
+
+  @override
+  String get notif_b_game_invite_expired => 'لم تعد الدعوة صالحة.';
+
+  @override
+  String notif_t_game_player_left(String actor, String title) {
+    return '$actor غادر $title';
+  }
+
+  @override
+  String get notif_b_game_player_left => 'أصبح هناك مكان شاغر في مباراتك.';
+
+  @override
+  String notif_t_game_full(String title) {
+    return 'اكتمل العدد في $title';
+  }
+
+  @override
+  String get notif_b_game_full => 'تم شغل جميع الأماكن في مباراتك.';
+
+  @override
+  String notif_t_game_waitlist_joined(String title) {
+    return 'أنت في قائمة الانتظار لـ $title';
+  }
+
+  @override
+  String get notif_b_game_waitlist_joined => 'سنخبرك إذا توفر مكان.';
+
+  @override
+  String notif_t_game_waitlist_position_changed(String title) {
+    return 'تقدّمت في قائمة الانتظار لـ $title';
+  }
+
+  @override
+  String notif_b_game_waitlist_position_changed(String position) {
+    return 'ترتيبك الآن $position.';
+  }
+
+  @override
+  String notif_t_meetup_removed(String title) {
+    return 'تمت إزالتك من $title';
+  }
+
+  @override
+  String notif_b_meetup_removed(String organiser, String reason) {
+    return 'أزالك $organiser: $reason';
+  }
+
+  @override
+  String notif_t_meetup_player_left(String actor, String title) {
+    return '$actor غادر $title';
+  }
+
+  @override
+  String get notif_b_meetup_player_left => 'أصبح هناك مكان شاغر في لقائك.';
+
+  @override
+  String notif_t_meetup_rsvp_interested(String actor, String title) {
+    return '$actor مهتم بـ $title';
+  }
+
+  @override
+  String get notif_b_meetup_rsvp_interested => 'اطّلع على المهتمين.';
+
+  @override
+  String notif_t_meetup_wants_to_join_full(String actor, String title) {
+    return 'طلب حضور $title من $actor، لكنه مكتمل';
+  }
+
+  @override
+  String get notif_b_meetup_wants_to_join_full => 'سيحصل على مكان إذا توفّر.';
+
+  @override
+  String notif_t_game_cancelled(String title) {
+    return 'تم إلغاء $title';
+  }
+
+  @override
+  String get notif_b_game_cancelled => 'ألغى المنظّم هذه المباراة.';
+
+  @override
+  String notif_t_game_time_changed(String title) {
+    return 'تغيّر موعد $title';
+  }
+
+  @override
+  String notif_b_game_time_changed(String oldValue, String newValue) {
+    return 'كان $oldValue، والآن $newValue.';
+  }
+
+  @override
+  String notif_t_game_venue_changed(String title) {
+    return 'تغيّر مكان $title';
+  }
+
+  @override
+  String notif_b_game_venue_changed(String oldValue, String newValue) {
+    return 'كان $oldValue، والآن $newValue.';
+  }
+
+  @override
+  String notif_t_game_details_changed(String title) {
+    return 'تم تحديث $title';
+  }
+
+  @override
+  String notif_b_game_details_changed(
+    String field,
+    String oldValue,
+    String newValue,
+  ) {
+    return 'تغيّر $field من $oldValue إلى $newValue.';
+  }
+
+  @override
+  String notif_t_game_occurrence_cancelled(String title, String when) {
+    return 'تم إلغاء $title يوم $when';
+  }
+
+  @override
+  String get notif_b_game_occurrence_cancelled =>
+      'أُلغي هذا الموعد فقط، وتستمر السلسلة.';
+
+  @override
+  String notif_t_game_series_changed(String title) {
+    return 'تم تحديث سلسلة $title';
+  }
+
+  @override
+  String get notif_b_game_series_changed =>
+      'اضغط لمعرفة ما تغيّر في المواعيد القادمة.';
+
+  @override
+  String notif_t_game_series_cancelled(String title) {
+    return 'أُلغيت جميع مباريات $title القادمة';
+  }
+
+  @override
+  String get notif_b_game_series_cancelled => 'ألغى المنظّم السلسلة بالكامل.';
+
+  @override
+  String notif_t_meetup_time_changed(String title) {
+    return 'تغيّر موعد $title';
+  }
+
+  @override
+  String notif_b_meetup_time_changed(String oldValue, String newValue) {
+    return 'كان $oldValue، والآن $newValue.';
+  }
+
+  @override
+  String notif_t_meetup_venue_changed(String title) {
+    return 'تغيّر مكان $title';
+  }
+
+  @override
+  String notif_b_meetup_venue_changed(String oldValue, String newValue) {
+    return 'كان $oldValue، والآن $newValue.';
+  }
+
+  @override
+  String notif_t_meetup_details_changed(String title) {
+    return 'تم تحديث $title';
+  }
+
+  @override
+  String notif_b_meetup_details_changed(
+    String field,
+    String oldValue,
+    String newValue,
+  ) {
+    return 'تغيّر $field من $oldValue إلى $newValue.';
+  }
+
+  @override
+  String notif_t_meetup_occurrence_cancelled(String title, String when) {
+    return 'تم إلغاء $title يوم $when';
+  }
+
+  @override
+  String get notif_b_meetup_occurrence_cancelled =>
+      'أُلغي هذا الموعد فقط، وتستمر السلسلة.';
+
+  @override
+  String notif_t_meetup_series_changed(String title) {
+    return 'تم تحديث سلسلة $title';
+  }
+
+  @override
+  String get notif_b_meetup_series_changed =>
+      'اضغط لمعرفة ما تغيّر في المواعيد القادمة.';
+
+  @override
+  String rem_t_meetup_reminder(String title, String when) {
+    return '$title يبدأ $when';
+  }
+
+  @override
+  String get rem_b_meetup_reminder => 'اضغط لعرض التفاصيل والاستعداد.';
+
+  @override
+  String rem_t_meetup_confirm_attendance(String title, String time) {
+    return '$title اليوم الساعة $time';
+  }
+
+  @override
+  String get rem_b_meetup_confirm_attendance => 'هل ستحضر؟';
+
+  @override
+  String att_t_activity_checkin_open(String title) {
+    return 'تسجيل الحضور متاح لـ $title';
+  }
+
+  @override
+  String att_b_activity_checkin_open(String closeTime) {
+    return 'سجّل حضورك قبل $closeTime.';
+  }
+
+  @override
+  String att_t_activity_checkin_closing(String title) {
+    return 'تسجيل الحضور لـ $title يُغلق قريبًا';
+  }
+
+  @override
+  String get att_b_activity_checkin_closing => 'سجّل حضورك الآن ليتم احتسابك.';
+
+  @override
+  String att_t_activity_checked_in(String title) {
+    return 'سجّلت حضورك في $title';
+  }
+
+  @override
+  String get att_b_activity_checked_in => 'نتمنى لك وقتًا ممتعًا.';
+
+  @override
+  String att_t_activity_attendance_corrected(String title) {
+    return 'تم تعديل حضورك في $title';
+  }
+
+  @override
+  String att_b_activity_attendance_corrected(String organiser, String status) {
+    return 'غيّره $organiser إلى $status.';
+  }
+
+  @override
+  String att_t_activity_no_show_pending(String title) {
+    return 'تم تسجيلك كغائب في $title';
+  }
+
+  @override
+  String get att_b_activity_no_show_pending =>
+      'يتم التأكيد خلال 48 ساعة ما لم تطلب مراجعة.';
+
+  @override
+  String att_t_activity_review_requested(String actor, String title) {
+    return '$actor طلب مراجعة حضوره في $title';
+  }
+
+  @override
+  String get att_b_activity_review_requested =>
+      'اقبل التصحيح أو أبقِ على قرارك.';
+
+  @override
+  String att_t_activity_review_accepted(String title) {
+    return 'تم تصحيح حضورك في $title';
+  }
+
+  @override
+  String get att_b_activity_review_accepted => 'قبل المنظّم طلب المراجعة.';
+
+  @override
+  String att_t_activity_review_kept(String title) {
+    return 'تم تثبيت غيابك في $title';
+  }
+
+  @override
+  String get att_b_activity_review_kept => 'أبقى المنظّم على القرار الأصلي.';
+
+  @override
+  String att_t_activity_no_show_confirmed(String title) {
+    return 'تم تأكيد غيابك في $title';
+  }
+
+  @override
+  String get att_b_activity_no_show_confirmed => 'يُحتسب الآن في نسبة حضورك.';
+
+  @override
+  String att_t_activity_showup_rate_updated(String rate) {
+    return 'نسبة حضورك الآن $rate%';
+  }
+
+  @override
+  String att_b_activity_showup_rate_updated(String count) {
+    return 'بناءً على $count من المباريات واللقاءات المؤكدة.';
+  }
+
+  @override
+  String res_t_activity_confirm_end(String title) {
+    return 'هل انتهى $title؟';
+  }
+
+  @override
+  String get res_b_activity_confirm_end =>
+      'أكّد الانتهاء ليتمكن اللاعبون من إدخال النتيجة.';
+
+  @override
+  String res_t_activity_confirm_end_reminder(String title) {
+    return 'تذكير: أكّد انتهاء $title';
+  }
+
+  @override
+  String get res_b_activity_confirm_end_reminder =>
+      'وإلا سيُغلق على أنه «انتهى الوقت المحدد».';
+
+  @override
+  String res_t_activity_auto_closed(String title) {
+    return 'تم إغلاق $title';
+  }
+
+  @override
+  String get res_b_activity_auto_closed => 'انتهى الوقت المحدد.';
+
+  @override
+  String res_t_activity_ended(String title) {
+    return 'انتهى $title';
+  }
+
+  @override
+  String get res_b_activity_ended => 'شكرًا لمشاركتك.';
+
+  @override
+  String res_t_activity_post_activity(String title) {
+    return 'كيف كان $title؟';
+  }
+
+  @override
+  String get res_b_activity_post_activity =>
+      'أدخل النتيجة وقيّم اللاعبين. يُغلق خلال 48 ساعة.';
+
+  @override
+  String res_t_activity_result_ready(String title) {
+    return 'وافق على نتيجة $title';
+  }
+
+  @override
+  String res_b_activity_result_ready(String score) {
+    return 'أغلب اللاعبين قالوا $score. وافق أو ارفض خلال 24 ساعة.';
+  }
+
+  @override
+  String res_t_activity_result_enter_final(String title) {
+    return 'أدخل النتيجة النهائية لـ $title';
+  }
+
+  @override
+  String get res_b_activity_result_enter_final =>
+      'لم يتفق اللاعبون على نتيجة. لديك 24 ساعة.';
+
+  @override
+  String res_t_activity_result_confirmed(String title, String score) {
+    return 'النتيجة النهائية لـ $title: $score';
+  }
+
+  @override
+  String get res_b_activity_result_confirmed => 'اضغط لعرض النتيجة.';
+
+  @override
+  String res_t_activity_result_corrected(String title, String score) {
+    return 'حدّد المنظّم النتيجة النهائية لـ $title: $score';
+  }
+
+  @override
+  String get res_b_activity_result_corrected => 'اضغط لعرض النتيجة.';
+
+  @override
+  String res_t_activity_result_closed(String title) {
+    return 'أُغلق $title بدون نتيجة';
+  }
+
+  @override
+  String get res_b_activity_result_closed =>
+      'لم يتم إدخال نتيجة نهائية في الوقت المحدد.';
+
+  @override
+  String res_t_activity_rating_reminder(String title) {
+    return 'قيّم $title قبل الإغلاق';
+  }
+
+  @override
+  String get res_b_activity_rating_reminder =>
+      'تقييماتك تساعد الجميع. تُغلق الفترة قريبًا.';
+
+  @override
+  String res_t_activity_summary(String title) {
+    return 'ملخصك لـ $title جاهز';
+  }
+
+  @override
+  String get res_b_activity_summary => 'اطّلع على نتيجتك وتقييماتك.';
+
+  @override
+  String get sec_t_security_new_signin => 'تسجيل دخول جديد إلى حسابك في دابلر';
+
+  @override
+  String get sec_b_security_new_signin => 'هل كان هذا أنت؟ اضغط للمراجعة.';
+
+  @override
+  String get sec_t_security_password_changed => 'تم تغيير كلمة المرور';
+
+  @override
+  String get sec_b_security_password_changed => 'لم تكن أنت؟ أمّن حسابك الآن.';
+
+  @override
+  String get sec_t_security_email_changed => 'تم تغيير بريدك الإلكتروني';
+
+  @override
+  String get sec_b_security_email_changed => 'لم تكن أنت؟ أمّن حسابك الآن.';
+
+  @override
+  String notif_t_social_comment_replied(String actor) {
+    return '$actor ردّ على تعليقك';
+  }
+
+  @override
+  String get notif_b_social_comment_replied => 'اضغط لقراءة الرد.';
+
+  @override
+  String notif_t_social_post_reposted(String actor) {
+    return '$actor أعاد نشر منشورك';
+  }
+
+  @override
+  String get notif_b_social_post_reposted => 'اضغط لعرض المنشور.';
+
+  @override
+  String get notif_back => 'رجوع';
+
+  @override
+  String get notif_refresh => 'تحديث';
+
+  @override
+  String notif_unread_count(int count) {
+    return '$count غير مقروء';
+  }
+
+  @override
+  String get notif_chip_unread => 'غير المقروء';
+
+  @override
+  String get notif_chip_needs_action => 'بحاجة إلى إجراء';
+
+  @override
+  String get notif_chip_messages => 'الرسائل';
+
+  @override
+  String get notif_chip_meetups => 'اللقاءات';
+
+  @override
+  String get notif_chip_system => 'النظام';
+
+  @override
+  String get notif_section_this_week => 'في وقت سابق هذا الأسبوع';
+
+  @override
+  String get notif_highlight_label => 'نشاط';
+
+  @override
+  String get notif_empty_hint =>
+      'ستظهر هنا الدعوات والردود وتحديثات المباريات.';
+
+  @override
+  String notif_empty_filter_title(String filter) {
+    return 'لا شيء في $filter';
+  }
+
+  @override
+  String get notif_empty_filter_hint => 'جرّب فلترًا آخر أو اعرض كل شيء.';
+
+  @override
+  String get notif_show_all => 'عرض الكل';
+
+  @override
+  String notif_offline_banner(String time) {
+    return 'أنت غير متصل. نعرض الإشعارات المحفوظة الساعة $time. الإجراءات غير متاحة.';
+  }
+
+  @override
+  String get notif_offline_banner_unsaved =>
+      'أنت غير متصل. الإجراءات غير متاحة.';
+
+  @override
+  String get notif_refresh_failed => 'تعذّر التحديث. نعرض قائمتك السابقة.';
+
+  @override
+  String get notif_load_failed_title => 'تعذّر تحميل الإشعارات';
+
+  @override
+  String get notif_load_failed_hint => 'تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get notif_try_again => 'حاول مرة أخرى';
+
+  @override
+  String get notif_refreshing => 'جارٍ التحديث';
+
+  @override
+  String get notif_load_earlier => 'تحميل الإشعارات الأقدم';
+
+  @override
+  String get notif_loading => 'جارٍ التحميل';
+
+  @override
+  String get notif_all_caught_up => 'لقد اطّلعت على كل شيء';
+
+  @override
+  String get notif_target_back => 'العودة إلى الإشعارات';
+
+  @override
+  String get notif_target_deleted_title => 'لم يعد هذا متاحًا';
+
+  @override
+  String get notif_target_deleted_hint => 'تم حذفه بعد إرسال هذا الإشعار.';
+
+  @override
+  String get notif_target_cancelled_title => 'تم إلغاء هذا';
+
+  @override
+  String get notif_target_cancelled_hint =>
+      'ألغاه المنظّم. لم تعد الإجراءات المعلّقة سارية.';
+
+  @override
+  String get notif_target_expired_title => 'انتهت صلاحية هذا';
+
+  @override
+  String get notif_target_expired_hint => 'انتهى وقت الرد.';
+
+  @override
+  String get notif_target_no_access_title => 'ليس لديك صلاحية الوصول';
+
+  @override
+  String get notif_target_no_access_hint =>
+      'لم يعد بإمكانك عرض هذا. لا تظهر أي تفاصيل.';
+
+  @override
+  String get notif_target_resolved_title => 'تم التعامل معه';
+
+  @override
+  String get notif_target_resolved_hint => 'لقد رددت على هذا من جهاز آخر.';
+
+  @override
+  String get notif_target_failed_title => 'تعذّر فتح هذا';
+
+  @override
+  String get notif_target_failed_hint => 'تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String notif_bell_unread(int count) {
+    return '$count غير مقروءة';
+  }
+
+  @override
+  String get notif_action_decline => 'رفض';
+
+  @override
+  String get notif_action_cancel_place => 'إلغاء مكاني (بدون غرامة)';
+
+  @override
+  String get notif_menu_more => 'خيارات أخرى';
+
+  @override
+  String get notif_menu_mark_read => 'تعليم كمقروء';
+
+  @override
+  String get notif_menu_mark_unread => 'تعليم كغير مقروء';
+
+  @override
+  String get notif_menu_mute_kind => 'إيقاف الإشعارات المماثلة';
+
+  @override
+  String get notif_menu_mute_conversation => 'كتم هذه المحادثة';
+
+  @override
+  String get notif_res_muted => 'لن تصلك إشعارات مماثلة.';
+
+  @override
+  String get notif_res_conversation_muted => 'تم كتم المحادثة.';
+
+  @override
+  String get notif_res_undo => 'تراجع';
+
+  @override
+  String get notif_res_retry => 'إعادة المحاولة';
+
+  @override
+  String get notif_pending_sending => 'جارٍ الإرسال…';
+
+  @override
+  String get notif_pending_declining => 'جارٍ الرفض…';
+
+  @override
+  String get notif_res_failed => 'تعذّر ذلك. تحقّق من اتصالك.';
+
+  @override
+  String get notif_res_elsewhere => 'تمّت معالجته على جهاز آخر';
+
+  @override
+  String get notif_res_refused => 'تعذّر ذلك من هنا. افتحه للمتابعة.';
+
+  @override
+  String get notif_res_unavailable => 'غير متاح بعد';
+
+  @override
+  String notif_res_following(String name) {
+    return 'تتابع $name';
+  }
+
+  @override
+  String get notif_res_mutual => 'أنتما تتابعان بعضكما';
+
+  @override
+  String notif_res_approved(String name) {
+    return 'انضم $name';
+  }
+
+  @override
+  String get notif_res_request_declined => 'تم رفض الطلب';
+
+  @override
+  String get notif_res_invite_declined => 'تم رفض الدعوة';
+
+  @override
+  String get notif_res_going => 'ستحضر · تستمر التذكيرات';
+
+  @override
+  String get notif_res_not_going => 'لن تحضر · توقفت التذكيرات';
+
+  @override
+  String get notif_res_place_given_up =>
+      'تخلّيت عن مكانك · بدون غرامة. سيحصل عليه الشخص التالي.';
+
+  @override
+  String get notif_res_gone => 'لم يعد هذا متاحًا';
+
+  @override
+  String get notif_res_expired => 'بدأ هذا بالفعل';
+
+  @override
+  String notif_people_see_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count شخص',
+      many: 'عرض $count شخصًا',
+      few: 'عرض $count أشخاص',
+      two: 'عرض الشخصين',
+      one: 'عرض شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notif_people_hide => 'إخفاء الأشخاص';
+
+  @override
+  String notif_actor_and_others(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name و$count آخرين',
+      many: '$name و$count آخرين',
+      few: '$name و$count آخرين',
+      two: '$name وشخصان آخران',
+      one: '$name وشخص آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notif_urgent_action => 'مطلوب إجراء';
+
+  @override
+  String get notif_change_time => 'الموعد';
+
+  @override
+  String get notif_change_venue => 'المكان';
+
+  @override
+  String get notif_change_position => 'الترتيب';
+
+  @override
+  String get notif_ex_your_post => 'منشورك';
+
+  @override
+  String get notif_ex_your_comment => 'تعليقك';
+
+  @override
+  String notif_meta_mutual(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متابع مشترك',
+      many: '$count متابعًا مشتركًا',
+      few: '$count متابعين مشتركين',
+      two: 'متابعان مشتركان',
+      one: 'متابع مشترك واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notif_meta_players(int count, int capacity) {
+    return '$count/$capacity لاعبين';
+  }
+
+  @override
+  String get notif_action_reply => 'رد';
+
+  @override
+  String get notif_push_cancel_place_title => 'هل تتخلى عن مكانك؟';
+
+  @override
+  String get notif_push_cancel_place_hint =>
+      'بدون أي غرامة. يحصل عليه اللاعب التالي في قائمة الانتظار.';
+
+  @override
+  String get notif_push_cancel_place_confirm => 'تخلَّ عن مكاني';
+
+  @override
+  String get notif_push_keep_place => 'احتفظ بمكاني';
+
+  @override
+  String get showup_rate_title => 'نسبة الحضور';
+
+  @override
+  String showup_rate_percent(int rate) {
+    return '$rate%';
+  }
+
+  @override
+  String showup_rate_basis(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مباراة مؤكدة',
+      many: '$count مباراة مؤكدة',
+      few: '$count مباريات مؤكدة',
+      two: 'مباراتين مؤكدتين',
+      one: 'مباراة مؤكدة واحدة',
+    );
+    return 'من $_temp0';
+  }
+
+  @override
+  String get showup_rate_not_enough => 'لا توجد مباريات كافية بعد';
+
+  @override
+  String get showup_rate_how_counted => 'كيف تُحتسب';
+
+  @override
+  String get showup_rate_rule =>
+      'نسبتك هي حصة المباريات واللقاءات المؤكدة التي حضرتها. لا تُحتسب الفعاليات الملغاة، والانسحابات بعذر، والفعاليات التي لم تُقم. تظهر بعد 3 مباريات أو لقاءات مؤكدة.';
+
+  @override
+  String get g04_title => 'تسجيل الحضور';
+
+  @override
+  String get g04_cta => 'سجّل حضورك';
+
+  @override
+  String get g04_submitting => 'جارٍ تسجيل الحضور…';
+
+  @override
+  String g04_opens(String time) {
+    return 'يفتح $time';
+  }
+
+  @override
+  String g04_open_until(String time) {
+    return 'مفتوح حتى $time';
+  }
+
+  @override
+  String g04_starts(String time) {
+    return 'يبدأ $time';
+  }
+
+  @override
+  String get g04_before_body => 'يفتح تسجيل الحضور قبل البداية بـ30 دقيقة.';
+
+  @override
+  String get g04_open_body => 'هل وصلت؟ سجّل حضورك ليعرف المنظّم.';
+
+  @override
+  String get g04_checked_in => 'تم تسجيل حضورك';
+
+  @override
+  String g04_checked_in_at(String time) {
+    return 'سُجّل الحضور الساعة $time';
+  }
+
+  @override
+  String get g04_closed => 'أُغلق تسجيل الحضور';
+
+  @override
+  String g04_closed_body(String time) {
+    return 'كان تسجيل الحضور متاحًا حتى $time. لا يزال بإمكان المنظّم تسجيلك كحاضر.';
+  }
+
+  @override
+  String get g04_not_eligible => 'أنت لست ضمن قائمة المشاركين';
+
+  @override
+  String get g04_not_eligible_body =>
+      'يمكن للمشاركين المؤكَّدين فقط تسجيل الحضور، وليس من في قائمة الانتظار.';
+
+  @override
+  String get g04_cancelled => 'تم إلغاء هذا';
+
+  @override
+  String get g04_load_failed => 'تعذّر تحميل تسجيل الحضور';
+
+  @override
+  String get g04_failed => 'تعذّر تسجيل الحضور. حاول مرة أخرى.';
+
+  @override
+  String get g05_title => 'الحضور';
+
+  @override
+  String get g05_entry_note => 'تسجيلات الحضور والتصحيحات والمراجعات';
+
+  @override
+  String g05_during_window(String time) {
+    return 'تسجيل الحضور مفتوح حتى $time. يمكنك تصحيح الحضور بعد إغلاقه.';
+  }
+
+  @override
+  String get g05_after_window =>
+      'أُغلق تسجيل الحضور. اضغط على لاعب لتصحيح حضوره، ثم اعتمد القائمة.';
+
+  @override
+  String get g05_finalized =>
+      'الحضور نهائي. أمام من سُجّلوا غائبين 48 ساعة لطلب مراجعة.';
+
+  @override
+  String get g05_auto_finalized =>
+      'اعتُمد تلقائيًا بعد 24 ساعة من النهاية. احتُسبت تسجيلات الحضور كما هي، ولم يُسجَّل أحد غائبًا.';
+
+  @override
+  String get g05_status_checked_in => 'سجّل حضوره';
+
+  @override
+  String get g05_status_not => 'لم يسجّل حضوره';
+
+  @override
+  String get g05_status_corrected_attended => 'مُصحَّح: حاضر';
+
+  @override
+  String get g05_status_corrected_no_show => 'مُصحَّح: غائب';
+
+  @override
+  String get g05_status_attended => 'حضر';
+
+  @override
+  String get g05_status_pending_review => 'بانتظار المراجعة';
+
+  @override
+  String get g05_status_review_requested => 'طُلبت مراجعة';
+
+  @override
+  String get g05_status_no_show_confirmed => 'تأكّد الغياب';
+
+  @override
+  String get g05_status_not_recorded => 'غير مسجّل';
+
+  @override
+  String g05_reason_line(String reason) {
+    return 'السبب: $reason';
+  }
+
+  @override
+  String get g05_finalize => 'اعتماد';
+
+  @override
+  String get g05_finalized_toast => 'اعتُمد الحضور';
+
+  @override
+  String get g05_edit_title => 'تغيير الحضور';
+
+  @override
+  String get g05_mark_attended => 'تسجيل كحاضر';
+
+  @override
+  String get g05_mark_no_show => 'تسجيل كغائب';
+
+  @override
+  String get g05_reason_label => 'السبب';
+
+  @override
+  String get g05_reason_hint => 'يظهر للّاعب';
+
+  @override
+  String get g05_reason_required => 'أضف سببًا';
+
+  @override
+  String get g05_save => 'حفظ';
+
+  @override
+  String get g05_saved => 'تم تحديث الحضور';
+
+  @override
+  String get g05_failed => 'تعذّر تحديث الحضور. حاول مرة أخرى.';
+
+  @override
+  String get g05_load_failed => 'تعذّر تحميل الحضور';
+
+  @override
+  String get g05_not_organiser => 'يمكن للمنظّم فقط رؤية الحضور';
+
+  @override
+  String get g05_empty => 'لا يوجد لاعبون في القائمة';
+
+  @override
+  String get g05_err_window_not_closed =>
+      'تسجيل الحضور ما زال مفتوحًا. حاول بعد إغلاقه.';
+
+  @override
+  String get g05_err_finalized => 'الحضور معتمد بالفعل.';
+
+  @override
+  String get g05_err_not_participant => 'لم يعد هذا اللاعب ضمن القائمة.';
+
+  @override
+  String get g05_err_cancelled => 'تم إلغاء هذا.';
+
+  @override
+  String get g05_unknown_player => 'لاعب';
+
+  @override
+  String get g06_review_verb => 'طلب مراجعة حضوره';
+
+  @override
+  String get g06_note_label => 'ملاحظة';
+
+  @override
+  String get g06_accept => 'قبول التصحيح';
+
+  @override
+  String get g06_keep => 'إبقاء';
+
+  @override
+  String g06_review_due(int hours) {
+    return 'قرّر خلال $hours ساعة، وإلا تُقبل المراجعة';
+  }
+
+  @override
+  String g06_accepted_result(String name) {
+    return 'سُجّل حاضرًا. تم إبلاغ $name.';
+  }
+
+  @override
+  String g06_kept_result(String name) {
+    return 'بقي الغياب. تم إبلاغ $name.';
+  }
+
+  @override
+  String get g06_sending => 'جارٍ الإرسال…';
+
+  @override
+  String get g06_marked => 'سُجّلت غائبًا';
+
+  @override
+  String g06_confirms_in(int hours) {
+    return 'يتأكّد خلال $hours ساعة ما لم تطلب مراجعة';
+  }
+
+  @override
+  String get g06_request => 'طلب مراجعة';
+
+  @override
+  String get g06_sheet_title => 'طلب مراجعة';
+
+  @override
+  String get g06_sheet_body =>
+      'سيرى المنظّم طلبك ويقرّر. إن لم يرد خلال 48 ساعة، يُقبل الطلب.';
+
+  @override
+  String get g06_note_optional => 'ملاحظة (اختيارية)';
+
+  @override
+  String get g06_send => 'إرسال الطلب';
+
+  @override
+  String get g06_requested => 'طُلبت المراجعة';
+
+  @override
+  String g06_requested_body(int hours) {
+    return 'يقرّر المنظّم خلال $hours ساعة، وإلا يُقبل الطلب.';
+  }
+
+  @override
+  String get g06_accepted => 'احتُسبت حاضرًا';
+
+  @override
+  String get g06_accepted_body => 'قبل المنظّم طلب المراجعة.';
+
+  @override
+  String get g06_expired_body =>
+      'لم يرد المنظّم خلال 48 ساعة، فاحتُسبت حاضرًا.';
+
+  @override
+  String get g06_kept => 'بقي الغياب';
+
+  @override
+  String get g06_kept_body => 'راجع المنظّم الطلب وأبقى الغياب.';
+
+  @override
+  String get g06_confirmed => 'تأكّد الغياب';
+
+  @override
+  String get g06_confirmed_body => 'مرّت 48 ساعة دون طلب مراجعة.';
+
+  @override
+  String get g06_not_recorded => 'غير مسجّل';
+
+  @override
+  String get g06_not_recorded_body =>
+      'اعتُمد الحضور تلقائيًا، ولا يُحتسب لك أو عليك.';
+
+  @override
+  String get g06_none => 'لا يوجد ما تتم مراجعته';
+
+  @override
+  String get g06_failed => 'تعذّر إرسال الطلب. حاول مرة أخرى.';
+
+  @override
+  String get g06_err_closed => 'انتهت مهلة الـ48 ساعة لطلب المراجعة.';
+
+  @override
+  String get g06_err_no_pending => 'لا يوجد غياب لمراجعته.';
+
+  @override
+  String g06_organiser_reason(String reason) {
+    return 'سبب المنظّم: $reason';
+  }
+
+  @override
+  String get g05_err_did_not_happen =>
+      'لم يُقَم هذا النشاط، فلا يوجد حضور لاعتماده.';
+
+  @override
+  String get g06_err_already_decided => 'تم البتّ في هذه المراجعة مسبقًا.';
+
+  @override
+  String lc_scheduled_until(String time) {
+    return 'مجدول حتى $time';
+  }
+
+  @override
+  String lc_started_at(String time) {
+    return 'بدأ $time';
+  }
+
+  @override
+  String get lc_start => 'ابدأ';
+
+  @override
+  String lc_awaiting(String time) {
+    return 'كان موعد الانتهاء $time';
+  }
+
+  @override
+  String get lc_awaiting_body_host => 'أكّد الانتهاء، أو حدّد أنه لم يحدث.';
+
+  @override
+  String get lc_awaiting_body_guest => 'بانتظار تأكيد المنظّم للانتهاء.';
+
+  @override
+  String get lc_confirm_end => 'تأكيد الانتهاء';
+
+  @override
+  String get lc_did_not_happen => 'لم يحدث';
+
+  @override
+  String lc_confirmed(String time) {
+    return 'انتهى $time';
+  }
+
+  @override
+  String get lc_time_ended => 'انتهى الوقت المحدد';
+
+  @override
+  String get lc_failed => 'تعذّر التحديث. حاول مرة أخرى.';
+
+  @override
+  String get lc_already_closed => 'هذا النشاط مغلق بالفعل.';
+
+  @override
+  String get lc_not_started_yet => 'يمكنك البدء عند حلول الموعد المحدد.';
+
+  @override
+  String get lc_cancelled => 'تم إلغاء هذا النشاط';
+
+  @override
+  String lc_auto_close_at(String time) {
+    return 'يُغلق تلقائياً الساعة $time';
+  }
+
+  @override
+  String get lc_load_failed => 'تعذّر تحميل حالة النشاط.';
+
+  @override
+  String get lc_scheduled => 'مجدول';
+
+  @override
+  String get g02_title => 'كيف كان النشاط؟';
+
+  @override
+  String g02_closes_in(int hours) {
+    return 'يُغلق خلال $hours س';
+  }
+
+  @override
+  String g02_step_of(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get g02_step_score => 'النتيجة';
+
+  @override
+  String get g02_step_players => 'اللاعبون';
+
+  @override
+  String get g02_step_organiser => 'المنظِّم';
+
+  @override
+  String get g02_step_venue => 'الملعب';
+
+  @override
+  String get g02_score_hint => 'أدخل النتيجة النهائية والجهة التي لعبت فيها.';
+
+  @override
+  String get g02_side_a => 'الفريق أ';
+
+  @override
+  String get g02_side_b => 'الفريق ب';
+
+  @override
+  String get g02_my_side => 'لعبت في';
+
+  @override
+  String g02_score_final(String score) {
+    return 'النتيجة النهائية: $score';
+  }
+
+  @override
+  String get g02_score_locked => 'النتيجة نهائية، فلا يمكن تغييرها.';
+
+  @override
+  String get g02_players_hint =>
+      'قيّم اللاعبين الذين لعبت معهم. كل تقييم اختياري.';
+
+  @override
+  String get g02_organiser_hint => 'قيّم المنظِّم.';
+
+  @override
+  String get g02_venue_hint => 'قيّم الملعب.';
+
+  @override
+  String get g02_next => 'التالي';
+
+  @override
+  String get g02_skip => 'تخطَّ الخطوة';
+
+  @override
+  String get g02_submit => 'إرسال';
+
+  @override
+  String get g02_back => 'رجوع';
+
+  @override
+  String get g02_submitted => 'تم الإرسال · بانتظار الآخرين';
+
+  @override
+  String g02_submitted_count(int done, int total) {
+    return '$done من $total أدخلوا النتيجة';
+  }
+
+  @override
+  String get g02_submitted_body => 'شكرًا. وصلت تقييماتك.';
+
+  @override
+  String get g02_closed => 'مُغلق';
+
+  @override
+  String get g02_closed_body => 'انتهت مدة 48 ساعة. هذا ما قدّمته.';
+
+  @override
+  String get g02_not_eligible => 'غير مؤهَّل';
+
+  @override
+  String get g02_not_eligible_body =>
+      'لم يُسجَّل حضورك في هذا النشاط، فلا يوجد ما تقيّمه.';
+
+  @override
+  String get g02_not_open => 'لم يُفتح بعد';
+
+  @override
+  String get g02_not_open_body => 'يُفتح بعد أن يعتمد المنظِّم الحضور.';
+
+  @override
+  String get g02_load_failed => 'تعذّر التحميل.';
+
+  @override
+  String get g02_unnamed => 'لاعب';
+
+  @override
+  String get g02_err_window_closed => 'انتهت مدة 48 ساعة.';
+
+  @override
+  String get g02_err_not_eligible => 'أنت غير مؤهَّل لهذا النشاط.';
+
+  @override
+  String get g02_err_result_final => 'النتيجة نهائية بالفعل.';
+
+  @override
+  String get g02_score_not_ended =>
+      'تُفتح النتيجة عندما يؤكد المنظّم انتهاء اللعبة. يمكنك تقييم المنظّم والملعب الآن.';
+
+  @override
+  String get g02_err_not_ended => 'لم ينتهِ هذا النشاط بعد.';
+
+  @override
+  String get g02_err_cancelled => 'أُلغي هذا النشاط.';
+
+  @override
+  String get g02_step_mvp => 'أفضل لاعب';
+
+  @override
+  String get g02_mvp_hint => 'من كان أفضل لاعب؟ اختر واحدًا أو تخطَّ.';
+
+  @override
+  String get g02_err_mvp_self => 'لا يمكنك التصويت لنفسك.';
+
+  @override
+  String get g02_err_mvp_player =>
+      'لا يمكن التصويت لهذا اللاعب. اختر لاعبًا آخر.';
+
+  @override
+  String get g02_err_generic => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get g03_title => 'النتيجة';
+
+  @override
+  String get g03_waiting => 'بانتظار النتائج';
+
+  @override
+  String g03_waiting_body(int done, int total) {
+    return '$done من $total لاعبين أدخلوا النتيجة.';
+  }
+
+  @override
+  String g03_majority(int votes, int total, String score) {
+    return '$votes من $total قالوا $score';
+  }
+
+  @override
+  String g03_confirms_in(int hours) {
+    return 'تُعتمد تلقائيًا خلال $hours س';
+  }
+
+  @override
+  String get g03_spread => 'نتائج أخرى';
+
+  @override
+  String g03_spread_row(String score, int votes) {
+    return '$score · $votes صوت';
+  }
+
+  @override
+  String get g03_approve => 'اعتماد';
+
+  @override
+  String get g03_reject => 'رفض';
+
+  @override
+  String get g03_approved => 'مُعتمدة';
+
+  @override
+  String get g03_rejected => 'أُدخلت النتيجة النهائية';
+
+  @override
+  String get g03_auto => 'اعتُمدت بعد 24 ساعة';
+
+  @override
+  String g03_final_body(String score) {
+    return 'النتيجة النهائية $score.';
+  }
+
+  @override
+  String get g03_closed_no_result => 'أُغلق دون نتيجة';
+
+  @override
+  String get g03_closed_no_result_body =>
+      'لم تُدخَل نتيجة نهائية خلال 24 ساعة.';
+
+  @override
+  String get g03_tie => 'تعادل: لا أغلبية';
+
+  @override
+  String g03_tie_body(int hours) {
+    return 'الأصوات متعادلة. أدخل النتيجة النهائية خلال $hours س، وإلا يُغلق دون نتيجة.';
+  }
+
+  @override
+  String get g03_enter_final => 'أدخل النتيجة النهائية';
+
+  @override
+  String get g03_player_note => 'الكلمة الأخيرة للمنظِّم.';
+
+  @override
+  String get g03_non_competitive => 'لا نتيجة لهذا النشاط';
+
+  @override
+  String get g03_approved_toast => 'اعتُمدت النتيجة';
+
+  @override
+  String get g03_err_no_majority => 'لا توجد نتيجة بأغلبية لاعتمادها.';
+
+  @override
+  String get g03_err_no_submissions => 'لم يُدخل أحد نتيجة بعد.';
+
+  @override
+  String get g03_err_not_organiser => 'هذا متاح للمنظِّم فقط.';
+
+  @override
+  String get g03f_title => 'النتيجة النهائية';
+
+  @override
+  String get g03f_body => 'أدخل النتيجة النهائية. ستكون نهائية للجميع.';
+
+  @override
+  String g03f_deadline(String time) {
+    return 'أدخلها قبل $time';
+  }
+
+  @override
+  String get g03f_confirm => 'تأكيد النتيجة';
+
+  @override
+  String get g03f_saved => 'حُفظت النتيجة النهائية';
+
+  @override
+  String get g03f_err_invalid => 'أدخل نتيجة صحيحة.';
+
+  @override
+  String g02_closes_in_min(int minutes) {
+    return 'يُغلق خلال $minutes د';
+  }
+
+  @override
+  String get g02_score_load_failed => 'تعذّر تحميل النتيجة.';
+
+  @override
+  String get g02_dismiss => 'لا تسألني مرة أخرى';
+
+  @override
+  String get g02_dismissed_title => 'تم التجاهل';
+
+  @override
+  String get g02_dismissed => 'لن نسألك عن هذا النشاط مرة أخرى.';
+
+  @override
+  String get g03f_organiser_only => 'المنظّم وحده يحدد النتيجة النهائية';
+
+  @override
+  String get g03f_organiser_only_body => 'سترى النتيجة بعد تأكيدها.';
+
+  @override
+  String get g03f_waiting => 'بانتظار نتائج اللاعبين';
+
+  @override
+  String get g03f_waiting_body =>
+      'يمكنك تحديد النتيجة النهائية بعد أن يرسل اللاعبون نتائجهم.';
+
+  @override
+  String get pa_entry_rate => 'قيّم وسجّل النتيجة';
+
+  @override
+  String get pa_entry_rate_note => 'متاح لمدة 48 ساعة بعد النشاط';
+
+  @override
+  String get pa_entry_review => 'راجِع النتيجة';
+
+  @override
+  String get pa_entry_review_note => 'اعتمدها أو حدّد النتيجة النهائية';
+
+  @override
+  String get notif_action_dismiss => 'تجاهل';
+
+  @override
+  String get notif_res_rating_dismissed => 'تم التجاهل';
+
+  @override
+  String get sec6_review_title => 'مراجعة تسجيل الدخول';
+
+  @override
+  String get sec6_list_title => 'عمليات الدخول والأجهزة';
+
+  @override
+  String get sec6_new_signin => 'تسجيل دخول جديد';
+
+  @override
+  String sec6_at(String date, String time) {
+    return '$date، $time';
+  }
+
+  @override
+  String get sec6_place_unknown => 'المدينة التقريبية غير متاحة';
+
+  @override
+  String get sec6_device_unknown => 'جهاز غير معروف';
+
+  @override
+  String get sec6_secure => 'تأمين حسابي';
+
+  @override
+  String get sec6_wasnt_you => 'لم تكن أنت؟ أمّن حسابك';
+
+  @override
+  String get sec6_confirmed => 'أكدت أن هذا كان أنت';
+
+  @override
+  String get sec6_secured => 'تم تسجيل خروج ذلك الجهاز. غيّر كلمة المرور الآن.';
+
+  @override
+  String get sec6_change_password => 'تغيير كلمة المرور';
+
+  @override
+  String get sec6_confirm_elsewhere => 'أكّد ذلك من جهاز آخر تستخدمه.';
+
+  @override
+  String get sec6_current_note => 'هذا هو الجهاز الذي تستخدمه الآن.';
+
+  @override
+  String get sec6_failed => 'تعذّر إرسال ردك. حاول مرة أخرى.';
+
+  @override
+  String get sec6_already => 'تمت معالجة تسجيل الدخول هذا بالفعل.';
+
+  @override
+  String get sec6_load_failed => 'تعذّر تحميل عمليات الدخول.';
+
+  @override
+  String get sec6_not_found => 'لم يعد تسجيل الدخول هذا في قائمتك.';
+
+  @override
+  String get sec6_sending => 'جارٍ الإرسال…';
+
+  @override
+  String sec6_changed_at(String when) {
+    return 'تم التغيير $when';
+  }
+
+  @override
+  String get sec6_change_hint =>
+      'إذا أجريت هذا التغيير بنفسك، فلا يلزمك فعل شيء.';
+
+  @override
+  String get sec6_active => 'مسجّل الدخول الآن';
+
+  @override
+  String get sec6_recent => 'عمليات الدخول الأخيرة';
+
+  @override
+  String get sec6_this_device => 'هذا الجهاز';
+
+  @override
+  String get sec6_sign_out => 'تسجيل الخروج';
+
+  @override
+  String get sec6_signed_out => 'تم تسجيل الخروج';
+
+  @override
+  String sec6_signed_out_toast(String device) {
+    return 'تم تسجيل الخروج من $device';
+  }
+
+  @override
+  String get sec6_empty => 'لا توجد عمليات دخول بعد';
+
+  @override
+  String get sec6_always_on => 'إشعارات الأمان مفعّلة دائماً ولا يمكن كتمها.';
+
+  @override
+  String get sec6_acct_row => 'عمليات الدخول والأجهزة';
+
+  @override
+  String get sec6_acct_row_sub => 'اعرف أين تم تسجيل الدخول إلى حسابك';
+
+  @override
+  String sec6_last_sign_in(String when, String device) {
+    return 'آخر تسجيل دخول · $when · $device';
+  }
+
+  @override
+  String get sec6_review_sign_ins => 'مراجعة عمليات الدخول';
+
+  @override
+  String get sec6_known => 'جهاز معروف، لا شيء مطلوب';
+
+  @override
+  String oc_starts_in(int minutes) {
+    return 'يبدأ خلال $minutes د';
+  }
+
+  @override
+  String get oc_starting_now => 'يبدأ الآن';
+
+  @override
+  String get oc_time_running => 'الوقت المحدد جارٍ';
+
+  @override
+  String oc_changed(String old, String now) {
+    return 'تغيّر: $old ← $now';
+  }
+
+  @override
+  String oc_more(int count) {
+    return '+$count أخرى';
+  }
+
+  @override
+  String get oc_sheet_title => 'أنشطتك الآن';
+
+  @override
+  String get oc_game => 'مباراة';
+
+  @override
+  String get oc_meetup => 'لقاء';
+
+  @override
+  String get oc_organiser => 'أنت المنظّم';
+
+  @override
+  String get oc_ended => 'انتهى';
+
+  @override
+  String get g02_organiser_title => 'أنت من نظّم هذا النشاط';
+
+  @override
+  String get g02_organiser_body => 'يقيّمه اللاعبون، ويمكنك مراجعة النتيجة.';
+
+  @override
+  String get g02_organiser_body_no_result => 'يمكن للاعبين تقييمه.';
+
+  @override
+  String get g02_organiser_result => 'مراجعة النتيجة';
+
+  @override
+  String get game_leave => 'مغادرة المباراة';
+
+  @override
+  String get game_leaving => 'جارٍ المغادرة…';
+
+  @override
+  String get game_leave_title => 'مغادرة المباراة؟';
+
+  @override
+  String get game_leave_body => 'ستفقد مكانك وقد لا تتمكن من الانضمام مجددًا.';
+
+  @override
+  String get game_leave_confirm => 'مغادرة';
+
+  @override
+  String get meetups_cant_make_it => 'لن أتمكن من الحضور';
+
+  @override
+  String get g04_confirm_title => 'تسجيل الحضور الآن؟';
+
+  @override
+  String get g04_confirm_yes => 'نعم، سجّل حضوري';
+
+  @override
+  String get g04_confirm_no => 'لا';
+
+  @override
+  String get hc_under_way => 'جارية الآن';
+
+  @override
+  String hc_under_way_until(String time) {
+    return 'جارية الآن · حتى $time';
+  }
+
+  @override
+  String get hc_checked_in => 'تم تسجيل الحضور';
+
+  @override
+  String hc_time_range(String start, String end) {
+    return '$start حتى $end';
+  }
+
+  @override
+  String get hc_check_in_available => 'تسجيل الحضور متاح';
+
+  @override
+  String get hc_check_in_closed => 'تسجيل الحضور مغلق';
+
+  @override
+  String get settings_time_format_title => 'تنسيق الوقت';
+
+  @override
+  String get settings_time_format_system => 'النظام';
+
+  @override
+  String get settings_time_format_12 => '12 ساعة';
+
+  @override
+  String get settings_time_format_24 => '24 ساعة';
+
+  @override
+  String get hashtag_follow => 'متابعة';
+
+  @override
+  String get hashtag_following => 'تتابعه';
+
+  @override
+  String get hashtag_follow_failed => 'تعذّر تحديث هذا الوسم. حاول مرة أخرى.';
+
+  @override
+  String get hashtag_follow_retry => 'إعادة المحاولة';
+
+  @override
+  String ban_remove_title(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String get ban_remove_game_body =>
+      'سيفقد مكانه وسيتم إشعاره. إذا كانت للمباراة قائمة انتظار، يأخذ أول لاعب فيها مكانه.';
+
+  @override
+  String get ban_remove_only => 'إزالة فقط';
+
+  @override
+  String get ban_remove_event => 'إزالة وحظر من هذه الفعالية';
+
+  @override
+  String get ban_remove_series => 'إزالة وحظر من هذه السلسلة';
+
+  @override
+  String get ban_remove_all => 'إزالة وحظر من كل فعالياتي';
+
+  @override
+  String get ban_reason_label => 'السبب (اختياري)';
+
+  @override
+  String get ban_remove_confirm => 'إزالة';
+
+  @override
+  String get ban_join_refused => 'لا يمكنك الانضمام إلى هذه الفعالية.';
+
+  @override
+  String get ban_list_title => 'الأشخاص المحظورون';
+
+  @override
+  String get ban_list_sub => 'أشخاص حظرتهم من فعالياتك';
+
+  @override
+  String get ban_list_empty => 'لم تحظر أي شخص.';
+
+  @override
+  String get ban_list_load_failed => 'تعذّر تحميل الأشخاص المحظورين.';
+
+  @override
+  String get ban_scope_all => 'كل فعالياتك';
+
+  @override
+  String ban_scope_event(String title) {
+    return 'الفعالية: $title';
+  }
+
+  @override
+  String ban_scope_series(String title) {
+    return 'السلسلة: $title';
+  }
+
+  @override
+  String get ban_scope_one_event => 'فعالية واحدة';
+
+  @override
+  String get ban_unknown_person => 'غير معروف';
+
+  @override
+  String get ban_unban => 'إلغاء الحظر';
+
+  @override
+  String ban_unban_title(String name) {
+    return 'إلغاء حظر $name؟';
+  }
+
+  @override
+  String get ban_unban_body => 'سيتمكن من الانضمام مجددًا.';
+
+  @override
+  String get ban_unbanned => 'تم إلغاء الحظر';
+
+  @override
+  String get ban_unban_failed => 'تعذّر إلغاء الحظر. حاول مرة أخرى.';
+
+  @override
+  String get notif_channels_group_games => 'المباريات';
+
+  @override
+  String get notif_channels_group_meetups => 'اللقاءات';
+
+  @override
+  String get notif_channels_group_activities => 'تسجيل الحضور والنتائج';
+
+  @override
+  String get notif_channels_group_messages => 'الرسائل';
+
+  @override
+  String get notif_channels_group_social => 'التواصل';
+
+  @override
+  String get notif_channels_group_booking => 'الحجوزات';
+
+  @override
+  String get notif_channels_group_security => 'الحساب والأمان';
+
+  @override
+  String get notif_channels_group_system => 'من دابلر';
+
+  @override
+  String notif_channels_all(String group) {
+    return 'كل «$group»';
+  }
+
+  @override
+  String get notif_channels_locked_note =>
+      'تنبيهات الأمان تحمي حسابك ولا يمكن إيقافها.';
+
+  @override
+  String get notif_channels_update_failed =>
+      'تعذّر حفظ هذا التغيير. حاول مرة أخرى.';
+
+  @override
+  String get manage_sports_add_failed =>
+      'تعذّرت إضافة هذه الرياضة. حاول مرة أخرى.';
+
+  @override
+  String get manage_sports_remove_failed =>
+      'تعذّرت إزالة هذه الرياضة. حاول مرة أخرى.';
+
+  @override
+  String get manage_sports_remove_primary =>
+      'لا يمكن إزالة رياضتك الأساسية. غيّر رياضتك الأساسية أولاً.';
+
+  @override
+  String get manage_sports_title => 'إدارة الرياضات';
+
+  @override
+  String get manage_sports_subtitle =>
+      'اضغط على رياضة لإضافتها إلى ملفك الشخصي أو إزالتها منه.';
+
+  @override
+  String get manage_sports_search => 'ابحث عن رياضة';
+
+  @override
+  String get manage_sports_no_match => 'لا توجد رياضات تطابق بحثك';
+
+  @override
+  String get manage_sports_load_failed => 'تعذّر تحميل الرياضات';
+
+  @override
+  String get manage_sports_last_sport =>
+      'يجب أن تكون لديك رياضة واحدة على الأقل';
+
+  @override
+  String get manage_sports_section_mine => 'رياضاتي';
+
+  @override
+  String get manage_sports_section_following => 'أتابعها';
+
+  @override
+  String get manage_sports_unfollow_in_my_sports => 'أزلها من رياضاتك أولاً';
+
+  @override
+  String get sports_browse_all => 'تصفح كل الرياضات';
+
+  @override
+  String get sports_show_mine => 'اعرض رياضاتي فقط';
+
+  @override
+  String get notif_perm_title => 'ابقَ على اطلاع';
+
+  @override
+  String get notif_perm_body =>
+      'استلم إشعارات بدعوات المباريات وتحديثات الفرق والرسائل. لا يفوتك أي حماس!';
+
+  @override
+  String get notif_perm_enable => 'تفعيل الإشعارات';
+
+  @override
+  String get notif_perm_remind_later => 'ذكّرني لاحقًا';
+
+  @override
+  String get notif_perm_no_thanks => 'لا، شكرًا';
+
+  @override
+  String get notif_perm_enabled_toast => 'تم تفعيل الإشعارات!';
+
+  @override
+  String get sport_overview_unfollow_in_my_sports => 'شيلها من رياضاتك أولاً';
+
+  @override
+  String get sport_overview_add_to_my_sports => 'أضف إلى رياضاتي';
+
+  @override
+  String get sport_overview_in_my_sports => 'ضمن رياضاتي';
+
+  @override
+  String sport_overview_remove_from_my_sports_title(String sport) {
+    return 'إزالة $sport من رياضاتك؟';
+  }
+
+  @override
+  String sport_overview_remove_from_my_sports_text(String sport) {
+    return 'ستُخفى بطاقة $sport وتبقى إحصاءاتها محفوظة. ستظل تتابع $sport.';
+  }
+
+  @override
+  String get sport_overview_remove_from_my_sports_confirm => 'إزالة';
+
+  @override
+  String get sport_overview_added_to_my_sports => 'أُضيفت إلى رياضاتك';
+
+  @override
+  String get sport_overview_removed_from_my_sports => 'أُزيلت من رياضاتك';
+
+  @override
+  String get sport_overview_my_sports_failed =>
+      'تعذّر تحديث رياضاتك. حاول مرة أخرى.';
+
+  @override
+  String get sport_overview_remove_last =>
+      'هذه آخر رياضة لديك، لذا لا يمكنك إزالتها.';
+
+  @override
+  String get sport_overview_remove_primary =>
+      'هذه رياضتك الأساسية، لذا لا يمكنك إزالتها.';
+
+  @override
+  String sport_overview_players_label(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لاعبون',
+      one: 'لاعب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sport_overview_join_add_title(String sport) {
+    return 'أضف $sport إلى رياضاتك';
+  }
+
+  @override
+  String sport_overview_join_level_title(String sport) {
+    return 'حدّد مستواك في $sport';
+  }
+
+  @override
+  String get sport_overview_join_level_text =>
+      'اختر مستواك للانضمام. يمكنك تغييره لاحقًا.';
+
+  @override
+  String get sport_overview_join_add_confirm => 'أضف وانضم';
+
+  @override
+  String get sport_overview_join_level_confirm => 'احفظ وانضم';
+
+  @override
+  String get sport_overview_join_failed =>
+      'تعذّر حفظ رياضتك، لذا لم تنضم. حاول مرة أخرى.';
+
+  @override
+  String get squads_title => 'الفرق';
+
+  @override
+  String get squads_profile_row_sub => 'فرقك ودعواتك وطلباتك';
+
+  @override
+  String get squads_create => 'إنشاء فريق';
+
+  @override
+  String get squads_empty_title => 'لا توجد فرق بعد';
+
+  @override
+  String get squads_empty_text => 'أنشئ فريقًا لإحدى رياضاتك وادعُ اللاعبين.';
+
+  @override
+  String get squads_badge_captain => 'القائد';
+
+  @override
+  String get squads_badge_founder => 'المؤسس';
+
+  @override
+  String get squads_invites_title => 'دعوات الفرق';
+
+  @override
+  String get squads_invites_empty => 'لا توجد دعوات معلّقة';
+
+  @override
+  String get squads_accept => 'قبول';
+
+  @override
+  String get squads_decline => 'رفض';
+
+  @override
+  String get squads_accepted => 'انضممت إلى الفريق';
+
+  @override
+  String get squads_declined => 'تم رفض الدعوة';
+
+  @override
+  String get squads_load_failed => 'تعذّر تحميل الفرق.';
+
+  @override
+  String get squads_retry => 'حاول مرة أخرى';
+
+  @override
+  String get squads_field_name => 'اسم الفريق';
+
+  @override
+  String get squads_field_sport => 'الرياضة';
+
+  @override
+  String get squads_field_city => 'المدينة أو المنطقة';
+
+  @override
+  String get squads_field_max => 'الحد الأقصى للأعضاء (اختياري)';
+
+  @override
+  String get squads_name_invalid => 'استخدم من 3 إلى 60 حرفًا.';
+
+  @override
+  String get squads_sport_required => 'اختر رياضة.';
+
+  @override
+  String get squads_max_invalid => 'أدخل رقمًا من 2 إلى 200.';
+
+  @override
+  String get squads_no_sports => 'أضف رياضة إلى ملفك الشخصي أولًا.';
+
+  @override
+  String get squads_created => 'تم إنشاء الفريق';
+
+  @override
+  String get squads_roster => 'الأعضاء';
+
+  @override
+  String get squads_role_founder => 'أنت مؤسس هذا الفريق';
+
+  @override
+  String get squads_role_captain => 'أنت قائد في هذا الفريق';
+
+  @override
+  String get squads_role_member => 'أنت عضو في هذا الفريق';
+
+  @override
+  String get squads_role_none => 'لست عضوًا في هذا الفريق';
+
+  @override
+  String get squads_invite_players => 'دعوة لاعبين';
+
+  @override
+  String get squads_leave => 'مغادرة الفريق';
+
+  @override
+  String get squads_left => 'غادرت الفريق';
+
+  @override
+  String get squads_request_join => 'طلب الانضمام';
+
+  @override
+  String get squads_request_pending => 'تم إرسال الطلب';
+
+  @override
+  String get squads_make_captain => 'تعيينه قائدًا';
+
+  @override
+  String get squads_remove_captain => 'إلغاء دور القائد';
+
+  @override
+  String get squads_remove_member => 'إزالة من الفريق';
+
+  @override
+  String get squads_requests_title => 'طلبات الانضمام';
+
+  @override
+  String get squads_saved => 'تم';
+
+  @override
+  String get squads_not_found => 'هذا الفريق غير متاح.';
+
+  @override
+  String get squads_invite_search => 'ابحث عن لاعبين بالاسم أو اسم المستخدم';
+
+  @override
+  String get squads_invite_followers => 'متابعوك';
+
+  @override
+  String get squads_invite_send => 'دعوة';
+
+  @override
+  String get squads_invite_sent => 'تمت الدعوة';
+
+  @override
+  String get squads_invite_none => 'لم يُعثر على لاعبين.';
+
+  @override
+  String get squads_unknown_player => 'لاعب';
+
+  @override
+  String get squads_err_not_player => 'هذا متاح لملفات اللاعبين فقط.';
+
+  @override
+  String get squads_err_benched =>
+      'حسابك في وضع الاستراحة أو مجمّد، لذا لا يمكنك ذلك الآن.';
+
+  @override
+  String get squads_err_founder_limit => 'أسست فريقًا لهذه الرياضة بالفعل.';
+
+  @override
+  String get squads_err_invalid_sport => 'هذه الرياضة غير متاحة.';
+
+  @override
+  String get squads_err_not_authorized => 'هذا متاح لقادة الفريق فقط.';
+
+  @override
+  String get squads_err_not_owner => 'المؤسس وحده يمكنه تغيير القادة.';
+
+  @override
+  String get squads_err_full => 'هذا الفريق مكتمل.';
+
+  @override
+  String get squads_err_invite_only => 'الانضمام إلى هذا الفريق بالدعوة فقط.';
+
+  @override
+  String get squads_err_closed => 'هذا الفريق لا يستقبل أعضاء جددًا.';
+
+  @override
+  String get squads_err_invite_gone => 'هذه الدعوة لم تعد متاحة.';
+
+  @override
+  String get squads_err_not_member => 'هذا اللاعب ليس في الفريق.';
+
+  @override
+  String get squads_err_generic => 'حدث خطأ ما. حاول مرة أخرى.';
+
+  @override
+  String squads_members_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+      zero: 'لا أعضاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String venue_rating_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count تقييم)',
+      few: '($count تقييمات)',
+      two: '(تقييمان)',
+      one: '(تقييم واحد)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get venue_rating_google => 'جوجل';
+
+  @override
+  String get venue_rating_none => 'لا توجد تقييمات بعد';
+
+  @override
+  String get squads_decline_request_done => 'تم رفض الطلب';
+
+  @override
+  String get squads_err_requester_benched =>
+      'هذا اللاعب في وضع الاستراحة أو مجمّد، لذا لا يمكنه الانضمام الآن.';
+
+  @override
+  String get squads_err_request_gone => 'هذا الطلب لم يعد متاحًا.';
+
+  @override
+  String get squads_err_founder_cannot_leave =>
+      'عيّن عضوًا آخر قائدًا قبل أن تغادر.';
+
+  @override
+  String get squads_err_cannot_remove_founder => 'لا يمكن إزالة المؤسس.';
+
+  @override
+  String venue_distance_km(String km) {
+    return '$km كم';
+  }
+
+  @override
+  String venue_distance_m(String m) {
+    return '$m م';
+  }
+
+  @override
+  String get venue_amenity_members_lounge => 'صالة الأعضاء';
+
+  @override
+  String get venue_amenity_cricket_nets => 'شبكات تدريب الكريكيت';
+
+  @override
+  String get venue_amenity_prayer_room => 'غرفة الصلاة';
+
+  @override
+  String get venue_amenity_pro_shop => 'متجر رياضي';
+
+  @override
+  String get venue_amenity_spa => 'سبا';
+
+  @override
+  String get venue_amenity_steam_room => 'غرفة البخار';
+
+  @override
+  String get venue_amenity_jacuzzi => 'جاكوزي';
+
+  @override
+  String get venue_amenity_kids_area => 'منطقة الأطفال';
+
+  @override
+  String get venue_amenity_juice_bar => 'بار العصائر';
+
+  @override
+  String get venue_amenity_sauna => 'ساونا';
+
+  @override
+  String get venue_amenity_water => 'محطة مياه';
+
+  @override
+  String get venue_amenity_ice_bath => 'حمام الثلج';
+
+  @override
+  String get venue_amenity_valet_parking => 'خدمة صف السيارات';
+
+  @override
+  String get venue_amenity_swimming_pool => 'حمام سباحة';
+
+  @override
+  String get venue_hours_closed => 'مغلق';
+
+  @override
+  String venue_hours_open_until(String time) {
+    return 'مفتوح حتى $time';
+  }
+
+  @override
+  String get venue_hours_open_until_midnight => 'مفتوح حتى منتصف الليل';
+
+  @override
+  String get venue_hours_open_24h => 'مفتوح على مدار الساعة';
+
+  @override
+  String get venue_hours_daily => 'يوميًا';
+
+  @override
+  String get venue_hours_group_weekdays => 'أيام الأسبوع';
+
+  @override
+  String get venue_hours_group_fri => 'الجمعة';
+
+  @override
+  String get venue_hours_group_sat => 'السبت';
+
+  @override
+  String get venue_hours_group_sun => 'الأحد';
+
+  @override
+  String venue_hours_group_range(String days, String open, String close) {
+    return '$days من $open إلى $close';
+  }
+
+  @override
+  String venue_hours_group_closed(String days) {
+    return '$days: مغلق';
+  }
+
+  @override
+  String venue_hours_group_all_day(String days) {
+    return '$days: على مدار الساعة';
+  }
+
+  @override
+  String venue_spaces_count(int count) {
+    return '$count ملاعب';
+  }
+
+  @override
+  String get venue_bookable_areas => 'مساحات قابلة للحجز';
+
+  @override
+  String get venue_spaces_title => 'الملاعب';
+
+  @override
+  String venue_spaces_subtitle(int count) {
+    return '$count مساحات قابلة للحجز';
+  }
+
+  @override
+  String get venue_free => 'مجاني';
+
+  @override
+  String venue_price_per_hour_value(String currency, String price) {
+    return '$price $currency / ساعة';
+  }
+
+  @override
+  String get venue_per_hour => 'للساعة';
+
+  @override
+  String get venue_facilities => 'المرافق';
+
+  @override
+  String get venue_where => 'الموقع';
+
+  @override
+  String get venue_map_semantic => 'خريطة الملعب';
+
+  @override
+  String get venue_address_unavailable => 'العنوان غير متاح';
+
+  @override
+  String get venue_open_map => 'فتح الخريطة';
+
+  @override
+  String get venue_phone => 'الهاتف';
+
+  @override
+  String get venue_website => 'الموقع الإلكتروني';
+
+  @override
+  String get venue_save => 'حفظ الملعب';
+
+  @override
+  String get venue_unsave => 'إلغاء حفظ الملعب';
+
+  @override
+  String get venue_share => 'مشاركة الملعب';
+
+  @override
+  String get venue_load_failed => 'تعذّر تحميل الملعب';
+
+  @override
+  String get venue_load_failed_text =>
+      'يُرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get venue_retry => 'إعادة المحاولة';
+
+  @override
+  String get venue_sign_in_to_save => 'سجّل الدخول لحفظ الملاعب';
+
+  @override
+  String get venue_link_failed => 'تعذّر فتح الرابط';
+
+  @override
+  String get venue_phone_unavailable => 'رقم الهاتف غير متاح';
+
+  @override
+  String get venue_call_unsupported => 'الاتصال غير مدعوم على هذا الجهاز';
+
+  @override
+  String get venue_dialer_failed => 'تعذّر فتح تطبيق الاتصال';
+
+  @override
+  String get venue_sport_football => 'كرة القدم';
+
+  @override
+  String get venue_sport_basketball => 'كرة السلة';
+
+  @override
+  String get venue_sport_tennis => 'التنس';
+
+  @override
+  String get venue_sport_padel => 'البادل';
+
+  @override
+  String get venue_sport_cricket => 'الكريكيت';
+
+  @override
+  String get venue_sport_swimming => 'السباحة';
+
+  @override
+  String get venue_sport_running => 'الجري';
+
+  @override
+  String get venue_sport_gym => 'الصالة الرياضية';
+
+  @override
+  String get venue_sport_yoga => 'اليوغا';
+
+  @override
+  String get venue_sport_other => 'رياضة';
+
+  @override
+  String get gd_status_upcoming => 'قادمة';
+
+  @override
+  String get gd_status_live => 'جارية الآن';
+
+  @override
+  String get gd_status_ended => 'انتهت';
+
+  @override
+  String get gd_status_cancelled => 'أُلغيت';
+
+  @override
+  String gd_players_in(int count, int capacity) {
+    return '$count من $capacity لاعبين انضموا';
+  }
+
+  @override
+  String get gd_full => 'مكتملة';
+
+  @override
+  String gd_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكانًا متبقيًا',
+      few: '$count أماكن متبقية',
+      two: 'مكانان متبقيان',
+      one: 'مكان واحد متبقٍ',
+      zero: 'لا أماكن متبقية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_open_spots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكانًا شاغرًا',
+      few: '$count أماكن شاغرة',
+      two: 'مكانان شاغران',
+      one: 'مكان واحد شاغر',
+      zero: 'لا أماكن شاغرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gd_until(String time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String get gd_free => 'مجانية';
+
+  @override
+  String get gd_paid => 'مدفوعة';
+
+  @override
+  String get gd_entry => 'الدخول';
+
+  @override
+  String get gd_entry_no_fees => 'الدخول · بلا رسوم';
+
+  @override
+  String get gd_hosted_by => 'يستضيفها';
+
+  @override
+  String get gd_host => 'المضيف';
+
+  @override
+  String gd_join_requests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب انضمام',
+      few: '$count طلبات انضمام',
+      two: 'طلبا انضمام',
+      one: 'طلب انضمام واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gd_wants_to_join => 'يريد الانضمام';
+
+  @override
+  String gd_approve(String name) {
+    return 'قبول $name';
+  }
+
+  @override
+  String gd_deny(String name) {
+    return 'رفض $name';
+  }
+
+  @override
+  String gd_remove_player(String name) {
+    return 'إزالة $name من المباراة';
+  }
+
+  @override
+  String get gd_no_players => 'لا لاعبين بعد — كن أول المنضمين!';
+
+  @override
+  String get gd_waitlisted => 'في قائمة الانتظار';
+
+  @override
+  String get gd_where => 'المكان';
+
+  @override
+  String get gd_join_game => 'انضم للمباراة';
+
+  @override
+  String get gd_join_waitlist => 'انضم لقائمة الانتظار';
+
+  @override
+  String get gd_request_join => 'اطلب الانضمام';
+
+  @override
+  String get gd_join_invited => 'انضم (بدعوة)';
+
+  @override
+  String get gd_joining => 'جارٍ الانضمام…';
+
+  @override
+  String get gd_requesting => 'جارٍ إرسال الطلب…';
+
+  @override
+  String get gd_cancelling => 'جارٍ الإلغاء…';
+
+  @override
+  String get gd_cancel_request => 'إلغاء الطلب';
+
+  @override
+  String get gd_not_found => 'المباراة غير موجودة';
+
+  @override
+  String get gd_go_back => 'رجوع';
+
+  @override
+  String get gd_app_banner => 'دابلر أفضل في التطبيق';
+
+  @override
+  String get gd_open_app => 'افتح التطبيق';
+
+  @override
+  String gd_duration_m(int m) {
+    return '$m د';
+  }
+
+  @override
+  String gd_duration_h(int h) {
+    return '$h س';
+  }
+
+  @override
+  String gd_duration_hm(int h, int m) {
+    return '$h س $m د';
+  }
+
+  @override
+  String get gd_untitled_game => 'مباراة';
+
+  @override
+  String post_detail_views_n(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count مشاهدة',
+      few: '$count مشاهدات',
+      two: 'مشاهدتان',
+      one: 'مشاهدة واحدة',
+      zero: 'لا مشاهدات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nav_create_action => 'إنشاء';
+
+  @override
+  String get nav_close_menu => 'إغلاق القائمة';
+
+  @override
+  String get squads_delete => 'حذف الفريق';
+
+  @override
+  String get squads_delete_confirm_title => 'حذف هذا الفريق؟';
+
+  @override
+  String get squads_delete_confirm_body =>
+      'أنت العضو الوحيد. الحذف يزيل الفريق نهائيًا.';
+
+  @override
+  String get squads_deleted => 'تم حذف الفريق';
+
+  @override
+  String get squads_err_founder_only_member =>
+      'أنت العضو الوحيد. احذف الفريق بدلًا من المغادرة.';
+
+  @override
+  String get squads_err_has_members => 'أزل الأعضاء الآخرين قبل حذف الفريق.';
 }

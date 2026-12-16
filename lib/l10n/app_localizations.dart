@@ -224,6 +224,18 @@ abstract class AppLocalizations {
   /// **'Share moments, dabs, and kick-ins with your community.'**
   String get feed_empty_no_posts_hint;
 
+  /// KAN-960 Home Following tab empty state title; Following shows posts from followed people only.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts from people you follow yet'**
+  String get feed_following_empty_title;
+
+  /// KAN-955 Home Following tab empty state hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow players to see their posts here.'**
+  String get feed_following_empty_hint;
+
   /// No description provided for @feed_could_not_load.
   ///
   /// In en, this message translates to:
@@ -235,6 +247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get feed_retry;
+
+  /// KAN-956 Subtle centred row at the end of a Home feed list once there are no more pages.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get feed_all_caught_up;
 
   /// No description provided for @news_empty_title.
   ///
@@ -1657,12 +1675,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password is required'**
   String get set_password_validate_password_required;
-
-  /// No description provided for @set_password_validate_password_min.
-  ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 6 characters'**
-  String get set_password_validate_password_min;
 
   /// No description provided for @set_password_validate_confirm_required.
   ///
@@ -4343,12 +4355,6 @@ abstract class AppLocalizations {
   /// **'Sports played'**
   String get user_profile_stat_sports;
 
-  /// No description provided for @user_profile_stat_reliability.
-  ///
-  /// In en, this message translates to:
-  /// **'Reliability'**
-  String get user_profile_stat_reliability;
-
   /// No description provided for @user_profile_stat_activity.
   ///
   /// In en, this message translates to:
@@ -4529,6 +4535,84 @@ abstract class AppLocalizations {
   /// **'See circle'**
   String get notif_action_see_circle;
 
+  /// KAN-978 row action: accept (an attendance review).
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get notif_action_accept;
+
+  /// No description provided for @notif_action_approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get notif_action_approve;
+
+  /// No description provided for @notif_action_reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get notif_action_reject;
+
+  /// No description provided for @notif_action_going.
+  ///
+  /// In en, this message translates to:
+  /// **'Going'**
+  String get notif_action_going;
+
+  /// No description provided for @notif_action_not_going.
+  ///
+  /// In en, this message translates to:
+  /// **'Not going'**
+  String get notif_action_not_going;
+
+  /// No description provided for @notif_action_check_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get notif_action_check_in;
+
+  /// No description provided for @notif_action_request_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a review'**
+  String get notif_action_request_review;
+
+  /// No description provided for @notif_action_keep_decision.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my decision'**
+  String get notif_action_keep_decision;
+
+  /// No description provided for @notif_action_confirm_end.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm end'**
+  String get notif_action_confirm_end;
+
+  /// No description provided for @notif_action_enter_score.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter score'**
+  String get notif_action_enter_score;
+
+  /// No description provided for @notif_action_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get notif_action_rate;
+
+  /// No description provided for @notif_action_this_was_me.
+  ///
+  /// In en, this message translates to:
+  /// **'This was me'**
+  String get notif_action_this_was_me;
+
+  /// No description provided for @notif_action_not_me.
+  ///
+  /// In en, this message translates to:
+  /// **'Not me'**
+  String get notif_action_not_me;
+
   /// No description provided for @notif_load_older.
   ///
   /// In en, this message translates to:
@@ -4654,6 +4738,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'day streak'**
   String get activity_day_streak;
+
+  /// No description provided for @activity_stat_events.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get activity_stat_events;
+
+  /// No description provided for @activity_stat_rewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get activity_stat_rewards;
+
+  /// No description provided for @activity_group_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String activity_group_count(int count);
 
   /// No description provided for @activity_participants_count.
   ///
@@ -5294,7 +5396,7 @@ abstract class AppLocalizations {
   /// No description provided for @acct_password_new_helper.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get acct_password_new_helper;
 
   /// No description provided for @acct_password_confirm.
@@ -5354,7 +5456,7 @@ abstract class AppLocalizations {
   /// No description provided for @acct_password_err_short.
   ///
   /// In en, this message translates to:
-  /// **'Password must be at least 6 characters long'**
+  /// **'Password must be at least 8 characters long'**
   String get acct_password_err_short;
 
   /// No description provided for @acct_password_err_mismatch.
@@ -6983,6 +7085,66 @@ abstract class AppLocalizations {
   /// **'Block user'**
   String get home_post_block;
 
+  /// No description provided for @home_post_age_seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}s'**
+  String home_post_age_seconds(int n);
+
+  /// No description provided for @home_post_age_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m'**
+  String home_post_age_minutes(int n);
+
+  /// No description provided for @home_post_age_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h'**
+  String home_post_age_hours(int n);
+
+  /// No description provided for @home_post_age_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d'**
+  String home_post_age_days(int n);
+
+  /// No description provided for @home_post_action_like.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get home_post_action_like;
+
+  /// No description provided for @home_post_action_vibe.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibe'**
+  String get home_post_action_vibe;
+
+  /// No description provided for @home_post_action_reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get home_post_action_reply;
+
+  /// No description provided for @home_post_action_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get home_post_action_share;
+
+  /// No description provided for @home_post_action_more.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get home_post_action_more;
+
+  /// No description provided for @home_post_pending_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get home_post_pending_review;
+
   /// No description provided for @home_vibe_title.
   ///
   /// In en, this message translates to:
@@ -7396,6 +7558,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update settings: {error}'**
   String notif_settings_update_failed(String error);
+
+  /// No description provided for @notif_settings_categories_header.
+  ///
+  /// In en, this message translates to:
+  /// **'What reaches you'**
+  String get notif_settings_categories_header;
+
+  /// No description provided for @notif_settings_channel_in_app.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app'**
+  String get notif_settings_channel_in_app;
+
+  /// No description provided for @notif_settings_channel_push.
+  ///
+  /// In en, this message translates to:
+  /// **'Push'**
+  String get notif_settings_channel_push;
+
+  /// No description provided for @notif_settings_cat_social.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get notif_settings_cat_social;
+
+  /// No description provided for @notif_settings_cat_social_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'New followers, likes, comments and mentions'**
+  String get notif_settings_cat_social_sub;
+
+  /// No description provided for @notif_settings_cat_messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get notif_settings_cat_messages;
+
+  /// No description provided for @notif_settings_cat_messages_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct and group chats'**
+  String get notif_settings_cat_messages_sub;
+
+  /// No description provided for @notif_settings_cat_games.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get notif_settings_cat_games;
+
+  /// No description provided for @notif_settings_cat_games_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites, changes, waitlist and results'**
+  String get notif_settings_cat_games_sub;
+
+  /// No description provided for @notif_settings_cat_meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetups'**
+  String get notif_settings_cat_meetups;
+
+  /// No description provided for @notif_settings_cat_meetups_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'RSVPs, requests and changes'**
+  String get notif_settings_cat_meetups_sub;
+
+  /// No description provided for @notif_settings_cat_system.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards & announcements'**
+  String get notif_settings_cat_system;
+
+  /// No description provided for @notif_settings_cat_system_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in the app only'**
+  String get notif_settings_cat_system_sub;
+
+  /// No description provided for @notif_settings_cat_security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get notif_settings_cat_security;
+
+  /// No description provided for @notif_settings_cat_security_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins and account changes. Always on.'**
+  String get notif_settings_cat_security_sub;
+
+  /// No description provided for @notif_settings_always_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on'**
+  String get notif_settings_always_on;
+
+  /// No description provided for @notif_settings_os_denied_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Dabbler'**
+  String get notif_settings_os_denied_title;
+
+  /// No description provided for @notif_settings_os_denied_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn them on in your phone\'s settings to get push notifications. In-app notifications still work.'**
+  String get notif_settings_os_denied_body;
+
+  /// No description provided for @notif_settings_open_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notif_settings_open_settings;
+
+  /// No description provided for @notif_settings_preview_header.
+  ///
+  /// In en, this message translates to:
+  /// **'Message previews'**
+  String get notif_settings_preview_header;
+
+  /// No description provided for @notif_settings_preview_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender name + message'**
+  String get notif_settings_preview_full;
+
+  /// No description provided for @notif_settings_preview_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender name only'**
+  String get notif_settings_preview_name;
+
+  /// No description provided for @notif_settings_preview_sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample push'**
+  String get notif_settings_preview_sample;
+
+  /// No description provided for @notif_settings_preview_sample_sender.
+  ///
+  /// In en, this message translates to:
+  /// **'Layla'**
+  String get notif_settings_preview_sample_sender;
+
+  /// No description provided for @notif_settings_preview_sample_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Running 5 min late, save me a bib'**
+  String get notif_settings_preview_sample_message;
+
+  /// No description provided for @notif_settings_preview_sample_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get notif_settings_preview_sample_hidden;
+
+  /// No description provided for @notif_settings_preview_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s lock-screen setting still applies. If it hides previews, you\'ll see “Dabbler · Notification”.'**
+  String get notif_settings_preview_note;
+
+  /// No description provided for @notif_settings_quiet_toggle_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · notifications arrive as normal'**
+  String get notif_settings_quiet_toggle_off;
+
+  /// No description provided for @notif_settings_quiet_toggle_on.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end} · pushes arrive silently'**
+  String notif_settings_quiet_toggle_on(String start, String end);
+
+  /// No description provided for @notif_settings_quiet_from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get notif_settings_quiet_from;
+
+  /// No description provided for @notif_settings_quiet_to.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get notif_settings_quiet_to;
+
+  /// No description provided for @notif_settings_quiet_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your phone\'s time zone and time format. Pushes arrive silently. These still alert you: a cancellation, a time or venue change, being removed, a waitlist promotion, reminders and security notices. Likes, comments and other social updates never break through.'**
+  String get notif_settings_quiet_note;
+
+  /// No description provided for @notif_settings_quiet_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Start and end can\'t be the same time.'**
+  String get notif_settings_quiet_invalid;
+
+  /// No description provided for @notif_settings_quiet_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get notif_settings_quiet_save;
+
+  /// No description provided for @notif_settings_quiet_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours saved'**
+  String get notif_settings_quiet_saved;
+
+  /// No description provided for @notif_settings_reminders_header.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notif_settings_reminders_header;
+
+  /// No description provided for @notif_settings_reminders_going.
+  ///
+  /// In en, this message translates to:
+  /// **'Games and meetups you\'re going to'**
+  String get notif_settings_reminders_going;
+
+  /// No description provided for @notif_settings_reminders_going_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Times use the event\'s local time.'**
+  String get notif_settings_reminders_going_sub;
+
+  /// No description provided for @notif_settings_reminders_interested.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetups you\'re interested in'**
+  String get notif_settings_reminders_interested;
+
+  /// No description provided for @notif_settings_reminders_interested_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Same reminders as Going. They stop if you choose Not going.'**
+  String get notif_settings_reminders_interested_sub;
+
+  /// No description provided for @notif_settings_rung_24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours before'**
+  String get notif_settings_rung_24h;
+
+  /// No description provided for @notif_settings_rung_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} on the day'**
+  String notif_settings_rung_morning(String time);
+
+  /// No description provided for @notif_settings_rung_morning_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when it is more than 2 hours before the start'**
+  String get notif_settings_rung_morning_sub;
+
+  /// No description provided for @notif_settings_rung_morning_interested_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'“Confirm your attendance”'**
+  String get notif_settings_rung_morning_interested_sub;
+
+  /// No description provided for @notif_settings_rung_2h.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours before'**
+  String get notif_settings_rung_2h;
+
+  /// No description provided for @notif_settings_rung_30m.
+  ///
+  /// In en, this message translates to:
+  /// **'30 minutes before'**
+  String get notif_settings_rung_30m;
+
+  /// No description provided for @notif_settings_muted_header.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get notif_settings_muted_header;
+
+  /// No description provided for @notif_settings_muted_kinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification types'**
+  String get notif_settings_muted_kinds;
+
+  /// No description provided for @notif_settings_muted_conversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get notif_settings_muted_conversations;
+
+  /// No description provided for @notif_settings_muted_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing muted'**
+  String get notif_settings_muted_empty_title;
+
+  /// No description provided for @notif_settings_muted_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'What you turn off from a notification or a conversation shows up here.'**
+  String get notif_settings_muted_empty_body;
+
+  /// No description provided for @notif_settings_muted_kind_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'From “Turn off notifications like this”'**
+  String get notif_settings_muted_kind_sub;
+
+  /// No description provided for @notif_settings_muted_kind_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other notifications'**
+  String get notif_settings_muted_kind_other;
+
+  /// No description provided for @notif_settings_muted_conversation_fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get notif_settings_muted_conversation_fallback;
+
+  /// No description provided for @notif_settings_unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get notif_settings_unmute;
+
+  /// No description provided for @notif_settings_unmuted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} unmuted'**
+  String notif_settings_unmuted(String name);
+
+  /// No description provided for @notif_settings_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get notif_settings_undo;
+
+  /// No description provided for @notif_settings_security_mute_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Security notices can\'t be turned off.'**
+  String get notif_settings_security_mute_refused;
+
+  /// No description provided for @notif_settings_save_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'That change wasn\'t saved. Your previous setting is back.'**
+  String get notif_settings_save_rejected;
 
   /// No description provided for @game_prefs_title.
   ///
@@ -10175,6 +10691,90 @@ abstract class AppLocalizations {
   /// **'This game can no longer be edited.'**
   String get game_error_not_editable;
 
+  /// KAN-935 edit refused: the game changed since it was opened (rpc_update_game stale_update).
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed this game. The latest version is loaded: check it and save again.'**
+  String get game_error_stale_update;
+
+  /// KAN-930 join refused: closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This game isn\'t taking players.'**
+  String get game_join_err_closed;
+
+  /// KAN-930 join refused: started.
+  ///
+  /// In en, this message translates to:
+  /// **'This game has already started.'**
+  String get game_join_err_started;
+
+  /// KAN-930 join refused: cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This game was cancelled.'**
+  String get game_join_err_cancelled;
+
+  /// KAN-930 join refused: not_visible.
+  ///
+  /// In en, this message translates to:
+  /// **'This game isn\'t available to you.'**
+  String get game_join_err_not_visible;
+
+  /// KAN-930 join refused: invite_only.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is invite-only.'**
+  String get game_join_err_invite_only;
+
+  /// KAN-930 join refused: circle_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host\'s circle can join this game.'**
+  String get game_join_err_circle_only;
+
+  /// KAN-930 join refused: squad_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host\'s squad can join this game.'**
+  String get game_join_err_squad_only;
+
+  /// KAN-930 join refused: link_required / link_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a valid invite link to join this game.'**
+  String get game_join_err_link;
+
+  /// KAN-930 join refused: a request is already pending.
+  ///
+  /// In en, this message translates to:
+  /// **'You already asked to join this game.'**
+  String get game_join_err_requested;
+
+  /// KAN-930 join refused: already on the roster.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in this game.'**
+  String get game_join_err_joined;
+
+  /// KAN-930 join refused: the viewer is the host.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the host of this game.'**
+  String get game_join_err_host;
+
+  /// KAN-930 toast: rpc_join_game returned request_submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Join request sent.'**
+  String get game_join_request_sent;
+
+  /// KAN-930 toast: rpc_join_game returned waitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to waitlist.'**
+  String get game_join_waitlisted;
+
   /// Create game player range validation error.
   ///
   /// In en, this message translates to:
@@ -10523,6 +11123,18 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load this meetup'**
   String get meetups_load_detail_failed;
 
+  /// KAN-932 Meetup detail: heading over the organiser's description.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get meetups_about;
+
+  /// KAN-932 Meetups list: button at the end that loads the next page of upcoming meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get meetups_load_more;
+
   /// No description provided for @meetups_back.
   ///
   /// In en, this message translates to:
@@ -10720,6 +11332,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can\'t create a game right now. Try again later.'**
   String get game_err_create_refused;
+
+  /// No description provided for @game_err_auth_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create a game.'**
+  String get game_err_auth_required;
+
+  /// No description provided for @game_err_series_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This repeat schedule can\'t be used. Check the date and the repeat option.'**
+  String get game_err_series_invalid;
+
+  /// No description provided for @game_err_paid_space_price.
+  ///
+  /// In en, this message translates to:
+  /// **'This venue space is paid. Enter a price above 0.'**
+  String get game_err_paid_space_price;
+
+  /// No description provided for @game_create_as.
+  ///
+  /// In en, this message translates to:
+  /// **'Create as'**
+  String get game_create_as;
 
   /// No description provided for @meetups_err_create_refused.
   ///
@@ -11554,6 +12190,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say hello to the players in this game.'**
   String get messaging_chat_empty_body;
+
+  /// No description provided for @messaging_meetup_chat_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to the people in this meetup.'**
+  String get messaging_meetup_chat_empty;
 
   /// No description provided for @messaging_chat_composer_hint.
   ///
@@ -13232,7 +13874,7 @@ abstract class AppLocalizations {
   /// KAN-591 Sport Overview v2.
   ///
   /// In en, this message translates to:
-  /// **'{sport} posts, games and news will show in your feed. This doesn’t add {sport} to your sports profile.'**
+  /// **'Follow to see {sport} posts and games.'**
   String sport_overview_follow_note(String sport);
 
   /// KAN-591 Sport Overview v2.
@@ -14944,6 +15586,5438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reload'**
   String get update_required_action_reload;
+
+  /// KAN-937 host button on game detail that opens the cancel dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel game'**
+  String get game_cancel_action;
+
+  /// KAN-937 cancel-game dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this game?'**
+  String get game_cancel_title;
+
+  /// KAN-937 cancel-game dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who joined is told the game is off. This cannot be undone.'**
+  String get game_cancel_body;
+
+  /// KAN-937 label of the optional cancel reason field.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get game_cancel_reason_label;
+
+  /// KAN-937 placeholder of the optional cancel reason field.
+  ///
+  /// In en, this message translates to:
+  /// **'Let players know why'**
+  String get game_cancel_reason_placeholder;
+
+  /// KAN-937 destructive confirm button of the cancel-game dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel game'**
+  String get game_cancel_confirm;
+
+  /// KAN-937 dismiss button of the cancel-game dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep game'**
+  String get game_cancel_keep;
+
+  /// KAN-937 error when rpc_cancel_game fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not cancel the game. Try again.'**
+  String get game_cancel_failed;
+
+  /// KAN-937 toast after the host cancels a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Game cancelled'**
+  String get game_cancelled_toast;
+
+  /// KAN-939 error when minting a join link for a link-policy game fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the invite link. Try again.'**
+  String get game_share_link_failed;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get act_filter_all;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get act_filter_games;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Meetups'**
+  String get act_filter_meetups;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Venues'**
+  String get act_filter_venues;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get act_filter_players;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'All cities'**
+  String get act_city_all;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by city'**
+  String get act_city_sheet_title;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a city to narrow the stream.'**
+  String get act_city_sheet_note;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load cities.'**
+  String get act_city_sheet_loading_failed;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get act_reset_filters;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {filters}'**
+  String act_summary(String filters);
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get act_group_today;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get act_group_yesterday;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet'**
+  String get act_empty_title;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Games, meetups and new venues show up here as they happen.'**
+  String get act_empty_text;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get act_empty_refresh;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No activity for these filters'**
+  String get act_empty_filtered_title;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Try another city or activity type.'**
+  String get act_empty_filtered_text;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load activity'**
+  String get act_error_title;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get act_error_text;
+
+  /// KAN-957 Home Active tab (Home Feed.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get act_error_retry;
+
+  /// KAN-959 Home For you sport filter: the first chip, which clears the sport.
+  ///
+  /// In en, this message translates to:
+  /// **'All sports'**
+  String get home_sport_all;
+
+  /// KAN-962 Active city sheet note while location access is allowed (actCityNote).
+  ///
+  /// In en, this message translates to:
+  /// **'Only changes this stream. Your location stays the same.'**
+  String get act_city_sheet_note_gps;
+
+  /// KAN-962 Home Feed.dc.html tab filters. For you: only the viewer's followed sports.
+  ///
+  /// In en, this message translates to:
+  /// **'My sports'**
+  String get home_tag_my_sports;
+
+  /// KAN-962 Home Feed.dc.html tab filters. Nearby: fallback label of the city scope when no city is set.
+  ///
+  /// In en, this message translates to:
+  /// **'My city'**
+  String get home_tag_city;
+
+  /// KAN-962 Home Feed.dc.html tab filters. Nearby: fallback label of the country scope when the city has no country.
+  ///
+  /// In en, this message translates to:
+  /// **'My country'**
+  String get home_tag_country;
+
+  /// KAN-962 Home Feed.dc.html tab filters. Nearby: no area scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Anywhere'**
+  String get home_tag_anywhere;
+
+  /// KAN-962 Home Feed.dc.html tab filters. News: news in the viewer's followed sports.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get home_tag_news_following;
+
+  /// KAN-962 Home Feed.dc.html tab filters. News: every news item.
+  ///
+  /// In en, this message translates to:
+  /// **'All news'**
+  String get home_tag_news_all;
+
+  /// KAN-962 empty state of For you "My sports" and News "Following" when the profile follows no sport.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t follow any sports yet'**
+  String get home_no_followed_sports;
+
+  /// KAN-962 hint under home_no_followed_sports.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sports to your profile to see their posts and news here.'**
+  String get home_no_followed_sports_hint;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Kicker of a new-player card.
+  ///
+  /// In en, this message translates to:
+  /// **'New player'**
+  String get act_kicker_player_joined;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Kicker of a new-venue card.
+  ///
+  /// In en, this message translates to:
+  /// **'New on Dabbler'**
+  String get act_kicker_venue_added;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Kicker of an upcoming game card.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get act_kicker_game_created;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Kicker of an upcoming meetup card.
+  ///
+  /// In en, this message translates to:
+  /// **'New meetup'**
+  String get act_kicker_meetup_created;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Kicker of a game or meetup that is live now, beside the green dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Happening now'**
+  String get act_kicker_live;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Kicker of a finished game card.
+  ///
+  /// In en, this message translates to:
+  /// **'Final whistle'**
+  String get act_kicker_game_ended;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Kicker of a finished meetup card.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s a wrap'**
+  String get act_kicker_meetup_completed;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Card action, new player.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get act_cta_follow;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Card action, new venue.
+  ///
+  /// In en, this message translates to:
+  /// **'View venue'**
+  String get act_cta_view_venue;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Card action, upcoming game.
+  ///
+  /// In en, this message translates to:
+  /// **'Join game'**
+  String get act_cta_join_game;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Card action, upcoming meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Join meetup'**
+  String get act_cta_join_meetup;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Card action, live game or meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Join in'**
+  String get act_cta_join_in;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Card action, finished game.
+  ///
+  /// In en, this message translates to:
+  /// **'See results'**
+  String get act_cta_see_results;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Card action, finished meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'See recap'**
+  String get act_cta_see_recap;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Headline of a new-player card; name is the first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Say welcome to {name}'**
+  String act_welcome(String name);
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Sub-line of a new-player card; sports is a joined list.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays {sports}'**
+  String act_plays(String sports);
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). The host at the end of a game or meetup sub-line; name is the first name.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String act_by(String name);
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Joins the last two sports in act_plays (keep the spaces).
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get act_list_and;
+
+  /// KAN-964 Home Active card (Home Feed.dc.html ActivityCard). Joins the earlier sports in act_plays (keep the space).
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get act_list_comma;
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). Joined players over capacity, an upcoming or live game.
+  ///
+  /// In en, this message translates to:
+  /// **'{capacity, plural, =1{{count}/{capacity} player} other{{count}/{capacity} players}}'**
+  String act_stat_players_of(int count, int capacity);
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). Free places, after act_stat_players_of and a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot left} other{{count} spots left}}'**
+  String act_stat_spots_left(int count);
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). After act_stat_players_of when no place is left.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get act_stat_full;
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). Joined players of a game with open capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
+  String act_stat_players(int count);
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). Players of a finished game.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} played'**
+  String act_stat_played(int count);
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). RSVPs going, an upcoming or live meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} going'**
+  String act_stat_going(int count);
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). Attendees of a finished meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} went'**
+  String act_stat_went(int count);
+
+  /// KAN-964 Home Active card stat line (ActivityCard.dc.html, actCard statText). Active spaces of a new venue, in its sub line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 court} other{{count} courts}}'**
+  String act_venue_spaces(int count);
+
+  /// KAN-965 Home Active card time under an hour (ActivityCard e.time, "3 min ago"; AR "قبل 3 د").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String act_time_minutes(int count);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Type chip: trending sports and hashtags.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get act_filter_trending;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending sport'**
+  String get act_kicker_trending_sport;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending hashtag'**
+  String get act_kicker_trending_hashtag;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Player of the week'**
+  String get act_kicker_player_week;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Player of the month'**
+  String get act_kicker_player_month;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue of the week'**
+  String get act_kicker_venue_week;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue of the month'**
+  String get act_kicker_venue_month;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'New venue rating'**
+  String get act_kicker_venue_rating;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended · venue of the day'**
+  String get act_kicker_venue_day;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Action, trending sport.
+  ///
+  /// In en, this message translates to:
+  /// **'See games'**
+  String get act_cta_see_games;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Action, trending hashtag.
+  ///
+  /// In en, this message translates to:
+  /// **'See posts'**
+  String get act_cta_see_posts;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Action, player of the week or month.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get act_cta_view_profile;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Action, venue of the week or month.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a court'**
+  String get act_cta_book_court;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Action, new venue rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Read reviews'**
+  String get act_cta_read_reviews;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Action, venue of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Book now'**
+  String get act_cta_book_now;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Time of a trending card.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get act_time_now;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). The award week (ISO week number), as the badge and the time.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}'**
+  String act_week(int week);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Trending sport figure.
+  ///
+  /// In en, this message translates to:
+  /// **'+{pct}% games this week'**
+  String act_metric_games_growth(int pct);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Trending sport figure.
+  ///
+  /// In en, this message translates to:
+  /// **'+{pct}% players'**
+  String act_metric_players_growth(int pct);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Trending hashtag figure.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post today} other{{count} posts today}}'**
+  String act_metric_posts_today(int count);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Trending hashtag figure.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post yesterday} other{{count} posts yesterday}}'**
+  String act_metric_posts_yesterday(int count);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Stat strip label. The design leaves it untranslated in AR; this is the AR word for games.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get act_stat_label_games;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Stat strip label.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get act_stat_label_bookings;
+
+  /// KAN-967 Home Active card stat strip label (CEO 2026-11-16: players show Games / Rating / Hosted). Games the player hosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted'**
+  String get act_stat_label_hosted;
+
+  /// KAN-969 Player of the week stat label: MVP votes received.
+  ///
+  /// In en, this message translates to:
+  /// **'MVP votes'**
+  String get act_stat_label_mvp_votes;
+
+  /// KAN-969 Player of the month stat label: games won.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get act_stat_label_wins;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Stat strip label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get act_stat_label_rating;
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Photo rating pill; rating has one decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} · {count} reviews'**
+  String act_rating_reviews(String rating, int count);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Accessible name of the review stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated {rating} out of 5'**
+  String act_rating_label(String rating);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Rated venue detail, after the area.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} from {count} ratings'**
+  String act_rating_from(String rating, int count);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Under the rater; day is the weekday name.
+  ///
+  /// In en, this message translates to:
+  /// **'Played here on {day}'**
+  String act_played_here(String day);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Venue of the day detail, after the area.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km from you'**
+  String act_km_from_you(String km);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Reason chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Courts free from {time}'**
+  String act_reason_free_from(String time);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Reason chip. The design leaves it untranslated in AR.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String act_reason_km(String km);
+
+  /// KAN-967 Home Active card (ActivityCard.dc.html, ACT_LOOK / ACT_ACTION / actCardNew). Reason chip.
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} per court'**
+  String act_reason_price(String price);
+
+  /// KAN-978: server template arena.payment_required (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment required for your booking'**
+  String get notif_t_arena_payment_required;
+
+  /// KAN-978: server template arena.payment_required (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment to keep your booking.'**
+  String get notif_b_arena_payment_required;
+
+  /// KAN-1010: server template booking.pending (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Booking request sent to {venue}'**
+  String notif_t_booking_pending(String venue);
+
+  /// KAN-1010: server template booking.pending (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you when they confirm.'**
+  String get notif_b_booking_pending;
+
+  /// KAN-1010: server template booking.confirmed (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Booking confirmed by {venue}'**
+  String notif_t_booking_confirmed(String venue);
+
+  /// KAN-1010: server template booking.confirmed (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'See your booking for {slot}.'**
+  String notif_b_booking_confirmed(String slot);
+
+  /// KAN-1010: server template booking.rejected (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'{venue} couldn\'t take your booking'**
+  String notif_t_booking_rejected(String venue);
+
+  /// KAN-1010: server template booking.rejected (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Find another slot.'**
+  String get notif_b_booking_rejected;
+
+  /// KAN-1010: server template booking.hold_expiring (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Your hold at {venue} ends {when}'**
+  String notif_t_booking_hold_expiring(String venue, String when);
+
+  /// KAN-1010: server template booking.hold_expiring (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your booking to keep the slot.'**
+  String get notif_b_booking_hold_expiring;
+
+  /// KAN-1010: server template booking.changed (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking at {venue} changed'**
+  String notif_t_booking_changed(String venue);
+
+  /// KAN-1010: server template booking.changed (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Was {oldValue}, now {newValue}.'**
+  String notif_b_booking_changed(String oldValue, String newValue);
+
+  /// KAN-1010: server template booking.cancelled (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking at {venue} was cancelled'**
+  String notif_t_booking_cancelled(String venue);
+
+  /// KAN-1010: server template booking.cancelled (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Any refund is shown separately.'**
+  String get notif_b_booking_cancelled;
+
+  /// KAN-1010: server template venue.feedback_request (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'How was {venue}?'**
+  String notif_t_venue_feedback_request(String venue);
+
+  /// KAN-1010: server template venue.feedback_request (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your visit.'**
+  String get notif_b_venue_feedback_request;
+
+  /// KAN-1010: server template payment.pending (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment needed for your booking · {amount}'**
+  String notif_t_payment_pending(String amount);
+
+  /// KAN-1010: server template payment.pending (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment to keep your booking.'**
+  String get notif_b_payment_pending;
+
+  /// KAN-1010: server template payment.succeeded (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received · {amount}'**
+  String notif_t_payment_succeeded(String amount);
+
+  /// KAN-1010: server template payment.succeeded (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking is paid.'**
+  String get notif_b_payment_succeeded;
+
+  /// KAN-1010: server template payment.failed (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment didn\'t go through · {amount}'**
+  String notif_t_payment_failed(String amount);
+
+  /// KAN-1010: server template payment.failed (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Try again or get help.'**
+  String get notif_b_payment_failed;
+
+  /// KAN-1010: server template refund.processing (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Refund on its way · {amount}'**
+  String notif_t_refund_processing(String amount);
+
+  /// KAN-1010: server template refund.processing (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Banks can take a few days.'**
+  String get notif_b_refund_processing;
+
+  /// KAN-1010: server template refund.completed (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Refund completed · {amount}'**
+  String notif_t_refund_completed(String amount);
+
+  /// KAN-1010: server template refund.completed (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s back on your payment method.'**
+  String get notif_b_refund_completed;
+
+  /// KAN-1010: server template refund.failed (title); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t refund {amount}'**
+  String notif_t_refund_failed(String amount);
+
+  /// KAN-1010: server template refund.failed (body); booking is not live (F-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Get help to sort it out.'**
+  String get notif_b_refund_failed;
+
+  /// KAN-978: server template auth.welcome (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Dabbler'**
+  String get notif_t_auth_welcome;
+
+  /// KAN-978: server template auth.welcome (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your profile to find games near you.'**
+  String get notif_b_auth_welcome;
+
+  /// KAN-978: server template friend.accepted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} followed you back'**
+  String notif_t_friend_accepted(String actor);
+
+  /// KAN-978: server template friend.accepted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see their profile.'**
+  String get notif_b_friend_accepted;
+
+  /// KAN-978: server template friend.requested (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} wants to connect'**
+  String notif_t_friend_requested(String actor);
+
+  /// KAN-978: server template friend.requested (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see their profile.'**
+  String get notif_b_friend_requested;
+
+  /// KAN-978: server template game.invited (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} invited you to a game'**
+  String notif_t_game_invited(String actor);
+
+  /// KAN-978: server template game.invited (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the game and reply.'**
+  String get notif_b_game_invited;
+
+  /// KAN-978: server template game.join_accepted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your request to join was accepted'**
+  String get notif_t_game_join_accepted;
+
+  /// KAN-978: server template game.join_accepted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in. See the game details.'**
+  String get notif_b_game_join_accepted;
+
+  /// KAN-978: server template game.join_request (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} wants to join your game'**
+  String notif_t_game_join_request(String actor);
+
+  /// KAN-978: server template game.join_request (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Review the request.'**
+  String get notif_b_game_join_request;
+
+  /// KAN-978: server template game.player_joined (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} joined your game'**
+  String notif_t_game_player_joined(String actor);
+
+  /// KAN-978: server template game.player_joined (body).
+  ///
+  /// In en, this message translates to:
+  /// **'See who\'s playing.'**
+  String get notif_b_game_player_joined;
+
+  /// KAN-978: server template game.reminder (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your game starts soon'**
+  String get rem_t_game_reminder;
+
+  /// KAN-978: server template game.reminder (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready and check the time and venue.'**
+  String get rem_b_game_reminder;
+
+  /// KAN-978: server template game.removed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You were removed from a game'**
+  String get notif_t_game_removed;
+
+  /// KAN-978: server template game.removed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the details.'**
+  String get notif_b_game_removed;
+
+  /// KAN-978: server template game.updated (title).
+  ///
+  /// In en, this message translates to:
+  /// **'A game you joined was updated'**
+  String get notif_t_game_updated;
+
+  /// KAN-978: server template game.updated (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see what changed.'**
+  String get notif_b_game_updated;
+
+  /// KAN-978: server template game.waitlist_promoted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been promoted from the waitlist'**
+  String get notif_t_game_waitlist_promoted;
+
+  /// KAN-978: server template game.waitlist_promoted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'You have a place in the game now.'**
+  String get notif_b_game_waitlist_promoted;
+
+  /// KAN-978: server template meetup.cancelled (title).
+  ///
+  /// In en, this message translates to:
+  /// **'A meet-up you signed up for was cancelled'**
+  String get notif_t_meetup_cancelled;
+
+  /// KAN-978: server template meetup.cancelled (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the details.'**
+  String get notif_b_meetup_cancelled;
+
+  /// KAN-978: server template meetup.invited (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} invited you to a meet-up'**
+  String notif_t_meetup_invited(String actor);
+
+  /// KAN-978: server template meetup.invited (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the meet-up and reply.'**
+  String get notif_b_meetup_invited;
+
+  /// KAN-978: server template meetup.player_joined (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} joined your meet-up'**
+  String notif_t_meetup_player_joined(String actor);
+
+  /// KAN-978: server template meetup.player_joined (body).
+  ///
+  /// In en, this message translates to:
+  /// **'See who\'s coming.'**
+  String get notif_b_meetup_player_joined;
+
+  /// KAN-978: server template meetup.request_approved (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your request to join a meet-up was approved'**
+  String get notif_t_meetup_request_approved;
+
+  /// KAN-978: server template meetup.request_approved (body).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in. See the meet-up details.'**
+  String get notif_b_meetup_request_approved;
+
+  /// KAN-978: server template meetup.request_declined (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your request to join a meet-up was declined'**
+  String get notif_t_meetup_request_declined;
+
+  /// KAN-978: server template meetup.request_declined (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Find another meet-up near you.'**
+  String get notif_b_meetup_request_declined;
+
+  /// KAN-978: server template meetup.request_received (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} asked to join your meet-up'**
+  String notif_t_meetup_request_received(String actor);
+
+  /// KAN-978: server template meetup.request_received (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Review the request.'**
+  String get notif_b_meetup_request_received;
+
+  /// KAN-978: server template meetup.rsvp_received (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} is going to your meet-up'**
+  String notif_t_meetup_rsvp_received(String actor);
+
+  /// KAN-978: server template meetup.rsvp_received (body).
+  ///
+  /// In en, this message translates to:
+  /// **'See who\'s coming.'**
+  String get notif_b_meetup_rsvp_received;
+
+  /// KAN-978: server template message.received (title).
+  ///
+  /// In en, this message translates to:
+  /// **'New message from {actor}'**
+  String notif_t_message_received(String actor);
+
+  /// KAN-978: server template message.received (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Open the chat to read it.'**
+  String get notif_b_message_received;
+
+  /// KAN-978: server template moderation.report_submitted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'New content report'**
+  String get notif_t_moderation_report_submitted;
+
+  /// KAN-978: server template moderation.report_submitted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Review it in the moderation queue.'**
+  String get notif_b_moderation_report_submitted;
+
+  /// KAN-978: server template moderation.user_blocked (title).
+  ///
+  /// In en, this message translates to:
+  /// **'User block recorded'**
+  String get notif_t_moderation_user_blocked;
+
+  /// KAN-978: server template moderation.user_blocked (body).
+  ///
+  /// In en, this message translates to:
+  /// **'A user blocked another user.'**
+  String get notif_b_moderation_user_blocked;
+
+  /// KAN-978: server template reward.badge_awarded (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You earned a new badge!'**
+  String get notif_t_reward_badge_awarded;
+
+  /// KAN-978: server template reward.badge_awarded (body).
+  ///
+  /// In en, this message translates to:
+  /// **'See it on your rewards page.'**
+  String get notif_b_reward_badge_awarded;
+
+  /// KAN-978: server template social.circle_joined (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} joined your circle'**
+  String notif_t_social_circle_joined(String actor);
+
+  /// KAN-978: server template social.circle_joined (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello.'**
+  String get notif_b_social_circle_joined;
+
+  /// KAN-978: server template social.comment_liked (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} liked your comment'**
+  String notif_t_social_comment_liked(String actor);
+
+  /// KAN-978: server template social.comment_liked (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the comment.'**
+  String get notif_b_social_comment_liked;
+
+  /// KAN-978: server template social.followed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} started following you'**
+  String notif_t_social_followed(String actor);
+
+  /// KAN-978: server template social.followed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see their profile.'**
+  String get notif_b_social_followed;
+
+  /// KAN-978: server template social.friend_accepted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} followed you back'**
+  String notif_t_social_friend_accepted(String actor);
+
+  /// KAN-978: server template social.friend_accepted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see their profile.'**
+  String get notif_b_social_friend_accepted;
+
+  /// KAN-978: server template social.friend_request (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} wants to connect'**
+  String notif_t_social_friend_request(String actor);
+
+  /// KAN-978: server template social.friend_request (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see their profile.'**
+  String get notif_b_social_friend_request;
+
+  /// KAN-978: server template social.mentioned_in_comment (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} mentioned you in a comment'**
+  String notif_t_social_mentioned_in_comment(String actor);
+
+  /// KAN-978: server template social.mentioned_in_comment (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the comment.'**
+  String get notif_b_social_mentioned_in_comment;
+
+  /// KAN-978: server template social.mentioned_in_post (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} mentioned you in a post'**
+  String notif_t_social_mentioned_in_post(String actor);
+
+  /// KAN-978: server template social.mentioned_in_post (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the post.'**
+  String get notif_b_social_mentioned_in_post;
+
+  /// KAN-978: server template social.post_commented (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} commented on your post'**
+  String notif_t_social_post_commented(String actor);
+
+  /// KAN-978: server template social.post_commented (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to read the comment.'**
+  String get notif_b_social_post_commented;
+
+  /// KAN-978: server template social.post_liked (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} liked your post'**
+  String notif_t_social_post_liked(String actor);
+
+  /// KAN-978: server template social.post_liked (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the post.'**
+  String get notif_b_social_post_liked;
+
+  /// KAN-978: server template social.post_reacted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} reacted to your post'**
+  String notif_t_social_post_reacted(String actor);
+
+  /// KAN-978: server template social.post_reacted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the post.'**
+  String get notif_b_social_post_reacted;
+
+  /// KAN-978: server template squad.invited (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} invited you to a squad'**
+  String notif_t_squad_invited(String actor);
+
+  /// KAN-978: server template squad.invited (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the squad and reply.'**
+  String get notif_b_squad_invited;
+
+  /// KAN-978: server template system.announcement (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement from Dabbler'**
+  String get notif_t_system_announcement;
+
+  /// KAN-978: server template system.announcement (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to read it.'**
+  String get notif_b_system_announcement;
+
+  /// KAN-978: server template game.join_declined (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your request to join {title} was declined'**
+  String notif_t_game_join_declined(String title);
+
+  /// KAN-978: server template game.join_declined (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Find another game near you.'**
+  String get notif_b_game_join_declined;
+
+  /// KAN-978: server template game.invite_accepted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} accepted your invite to {title}'**
+  String notif_t_game_invite_accepted(String actor, String title);
+
+  /// KAN-978: server template game.invite_accepted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'See who\'s playing.'**
+  String get notif_b_game_invite_accepted;
+
+  /// KAN-978: server template game.invite_declined (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} declined your invite to {title}'**
+  String notif_t_game_invite_declined(String actor, String title);
+
+  /// KAN-978: server template game.invite_declined (body).
+  ///
+  /// In en, this message translates to:
+  /// **'You can invite someone else.'**
+  String get notif_b_game_invite_declined;
+
+  /// KAN-978: server template game.invite_withdrawn (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite to {title} was withdrawn'**
+  String notif_t_game_invite_withdrawn(String title);
+
+  /// KAN-978: server template game.invite_withdrawn (body).
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser withdrew the invite.'**
+  String get notif_b_game_invite_withdrawn;
+
+  /// KAN-978: server template game.invite_expired (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite to {title} expired'**
+  String notif_t_game_invite_expired(String title);
+
+  /// KAN-978: server template game.invite_expired (body).
+  ///
+  /// In en, this message translates to:
+  /// **'The invite is no longer valid.'**
+  String get notif_b_game_invite_expired;
+
+  /// KAN-978: server template game.player_left (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} left {title}'**
+  String notif_t_game_player_left(String actor, String title);
+
+  /// KAN-978: server template game.player_left (body).
+  ///
+  /// In en, this message translates to:
+  /// **'A place is open in your game.'**
+  String get notif_b_game_player_left;
+
+  /// KAN-978: server template game.full (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is full'**
+  String notif_t_game_full(String title);
+
+  /// KAN-978: server template game.full (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Every place in your game is taken.'**
+  String get notif_b_game_full;
+
+  /// KAN-978: server template game.waitlist_joined (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist for {title}'**
+  String notif_t_game_waitlist_joined(String title);
+
+  /// KAN-978: server template game.waitlist_joined (body).
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you if a place opens.'**
+  String get notif_b_game_waitlist_joined;
+
+  /// KAN-978: server template game.waitlist_position_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You moved up the waitlist for {title}'**
+  String notif_t_game_waitlist_position_changed(String title);
+
+  /// KAN-978: server template game.waitlist_position_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now number {position}.'**
+  String notif_b_game_waitlist_position_changed(String position);
+
+  /// KAN-978: server template meetup.removed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You were removed from {title}'**
+  String notif_t_meetup_removed(String title);
+
+  /// KAN-978: server template meetup.removed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'{organiser} removed you: {reason}'**
+  String notif_b_meetup_removed(String organiser, String reason);
+
+  /// KAN-978: server template meetup.player_left (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} left {title}'**
+  String notif_t_meetup_player_left(String actor, String title);
+
+  /// KAN-978: server template meetup.player_left (body).
+  ///
+  /// In en, this message translates to:
+  /// **'A place is open in your meet-up.'**
+  String get notif_b_meetup_player_left;
+
+  /// KAN-978: server template meetup.rsvp_interested (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} is interested in {title}'**
+  String notif_t_meetup_rsvp_interested(String actor, String title);
+
+  /// KAN-978: server template meetup.rsvp_interested (body).
+  ///
+  /// In en, this message translates to:
+  /// **'See who\'s interested.'**
+  String get notif_b_meetup_rsvp_interested;
+
+  /// KAN-978: server template meetup.wants_to_join_full (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} asked to come to {title}, but it\'s full'**
+  String notif_t_meetup_wants_to_join_full(String actor, String title);
+
+  /// KAN-978: server template meetup.wants_to_join_full (body).
+  ///
+  /// In en, this message translates to:
+  /// **'They\'ll get a place if one opens.'**
+  String get notif_b_meetup_wants_to_join_full;
+
+  /// KAN-978: server template game.cancelled (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was cancelled'**
+  String notif_t_game_cancelled(String title);
+
+  /// KAN-978: server template game.cancelled (body).
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser cancelled this game.'**
+  String get notif_b_game_cancelled;
+
+  /// KAN-978: server template game.time_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has a new time'**
+  String notif_t_game_time_changed(String title);
+
+  /// KAN-978: server template game.time_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Was {oldValue}, now {newValue}.'**
+  String notif_b_game_time_changed(String oldValue, String newValue);
+
+  /// KAN-978: server template game.venue_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has a new venue'**
+  String notif_t_game_venue_changed(String title);
+
+  /// KAN-978: server template game.venue_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Was {oldValue}, now {newValue}.'**
+  String notif_b_game_venue_changed(String oldValue, String newValue);
+
+  /// KAN-978: server template game.details_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was updated'**
+  String notif_t_game_details_changed(String title);
+
+  /// KAN-978: server template game.details_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'{field} changed from {oldValue} to {newValue}.'**
+  String notif_b_game_details_changed(
+    String field,
+    String oldValue,
+    String newValue,
+  );
+
+  /// KAN-978: server template game.occurrence_cancelled (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} on {when} was cancelled'**
+  String notif_t_game_occurrence_cancelled(String title, String when);
+
+  /// KAN-978: server template game.occurrence_cancelled (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Only this date is cancelled. The series continues.'**
+  String get notif_b_game_occurrence_cancelled;
+
+  /// KAN-978: server template game.series_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'The {title} series was updated'**
+  String notif_t_game_series_changed(String title);
+
+  /// KAN-978: server template game.series_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see what changed in the upcoming dates.'**
+  String get notif_b_game_series_changed;
+
+  /// KAN-978: server template game.series_cancelled (title).
+  ///
+  /// In en, this message translates to:
+  /// **'All upcoming {title} games were cancelled'**
+  String notif_t_game_series_cancelled(String title);
+
+  /// KAN-978: server template game.series_cancelled (body).
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser cancelled the whole series.'**
+  String get notif_b_game_series_cancelled;
+
+  /// KAN-978: server template meetup.time_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has a new time'**
+  String notif_t_meetup_time_changed(String title);
+
+  /// KAN-978: server template meetup.time_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Was {oldValue}, now {newValue}.'**
+  String notif_b_meetup_time_changed(String oldValue, String newValue);
+
+  /// KAN-978: server template meetup.venue_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has a new venue'**
+  String notif_t_meetup_venue_changed(String title);
+
+  /// KAN-978: server template meetup.venue_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Was {oldValue}, now {newValue}.'**
+  String notif_b_meetup_venue_changed(String oldValue, String newValue);
+
+  /// KAN-978: server template meetup.details_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was updated'**
+  String notif_t_meetup_details_changed(String title);
+
+  /// KAN-978: server template meetup.details_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'{field} changed from {oldValue} to {newValue}.'**
+  String notif_b_meetup_details_changed(
+    String field,
+    String oldValue,
+    String newValue,
+  );
+
+  /// KAN-978: server template meetup.occurrence_cancelled (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} on {when} was cancelled'**
+  String notif_t_meetup_occurrence_cancelled(String title, String when);
+
+  /// KAN-978: server template meetup.occurrence_cancelled (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Only this date is cancelled. The series continues.'**
+  String get notif_b_meetup_occurrence_cancelled;
+
+  /// KAN-978: server template meetup.series_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'The {title} series was updated'**
+  String notif_t_meetup_series_changed(String title);
+
+  /// KAN-978: server template meetup.series_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see what changed in the upcoming dates.'**
+  String get notif_b_meetup_series_changed;
+
+  /// KAN-978: server template meetup.reminder (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} starts {when}'**
+  String rem_t_meetup_reminder(String title, String when);
+
+  /// KAN-978: server template meetup.reminder (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the details and get ready.'**
+  String get rem_b_meetup_reminder;
+
+  /// KAN-978: server template meetup.confirm_attendance (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is today at {time}'**
+  String rem_t_meetup_confirm_attendance(String title, String time);
+
+  /// KAN-978: server template meetup.confirm_attendance (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Are you going?'**
+  String get rem_b_meetup_confirm_attendance;
+
+  /// KAN-978: server template activity.checkin_open (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in is open for {title}'**
+  String att_t_activity_checkin_open(String title);
+
+  /// KAN-978: server template activity.checkin_open (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Check in before {closeTime}.'**
+  String att_b_activity_checkin_open(String closeTime);
+
+  /// KAN-978: server template activity.checkin_closing (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in for {title} closes soon'**
+  String att_t_activity_checkin_closing(String title);
+
+  /// KAN-978: server template activity.checkin_closing (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Check in now so you\'re counted.'**
+  String get att_b_activity_checkin_closing;
+
+  /// KAN-978: server template activity.checked_in (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You checked in to {title}'**
+  String att_t_activity_checked_in(String title);
+
+  /// KAN-978: server template activity.checked_in (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Have a great game.'**
+  String get att_b_activity_checked_in;
+
+  /// KAN-978: server template activity.attendance_corrected (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your attendance for {title} was updated'**
+  String att_t_activity_attendance_corrected(String title);
+
+  /// KAN-978: server template activity.attendance_corrected (body).
+  ///
+  /// In en, this message translates to:
+  /// **'{organiser} changed it to {status}.'**
+  String att_b_activity_attendance_corrected(String organiser, String status);
+
+  /// KAN-978: server template activity.no_show_pending (title).
+  ///
+  /// In en, this message translates to:
+  /// **'You were marked as not attended at {title}'**
+  String att_t_activity_no_show_pending(String title);
+
+  /// KAN-978: server template activity.no_show_pending (body).
+  ///
+  /// In en, this message translates to:
+  /// **'This confirms in 48h unless you ask for a review.'**
+  String get att_b_activity_no_show_pending;
+
+  /// KAN-978: server template activity.review_requested (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} asked to review their attendance at {title}'**
+  String att_t_activity_review_requested(String actor, String title);
+
+  /// KAN-978: server template activity.review_requested (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the correction or keep your decision.'**
+  String get att_b_activity_review_requested;
+
+  /// KAN-978: server template activity.review_accepted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your attendance at {title} was corrected'**
+  String att_t_activity_review_accepted(String title);
+
+  /// KAN-978: server template activity.review_accepted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser accepted your review request.'**
+  String get att_b_activity_review_accepted;
+
+  /// KAN-978: server template activity.review_kept (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your no-show at {title} stands'**
+  String att_t_activity_review_kept(String title);
+
+  /// KAN-978: server template activity.review_kept (body).
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser kept the original decision.'**
+  String get att_b_activity_review_kept;
+
+  /// KAN-978: server template activity.no_show_confirmed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your no-show at {title} is confirmed'**
+  String att_t_activity_no_show_confirmed(String title);
+
+  /// KAN-978: server template activity.no_show_confirmed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'It now counts toward your show-up rate.'**
+  String get att_b_activity_no_show_confirmed;
+
+  /// KAN-978: server template activity.showup_rate_updated (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your show-up rate is now {rate}%'**
+  String att_t_activity_showup_rate_updated(String rate);
+
+  /// KAN-978: server template activity.showup_rate_updated (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {count} confirmed games and meet-ups.'**
+  String att_b_activity_showup_rate_updated(String count);
+
+  /// KAN-978: server template activity.confirm_end (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Did {title} end?'**
+  String res_t_activity_confirm_end(String title);
+
+  /// KAN-978: server template activity.confirm_end (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the end so players can submit results.'**
+  String get res_b_activity_confirm_end;
+
+  /// KAN-978: server template activity.confirm_end_reminder (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: confirm {title} has ended'**
+  String res_t_activity_confirm_end_reminder(String title);
+
+  /// KAN-978: server template activity.confirm_end_reminder (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise it closes as \"scheduled time ended\".'**
+  String get res_b_activity_confirm_end_reminder;
+
+  /// KAN-978: server template activity.auto_closed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} closed'**
+  String res_t_activity_auto_closed(String title);
+
+  /// KAN-978: server template activity.auto_closed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'The scheduled time ended.'**
+  String get res_b_activity_auto_closed;
+
+  /// KAN-978: server template activity.ended (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has ended'**
+  String res_t_activity_ended(String title);
+
+  /// KAN-978: server template activity.ended (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for playing.'**
+  String get res_b_activity_ended;
+
+  /// KAN-978: server template activity.post_activity (title).
+  ///
+  /// In en, this message translates to:
+  /// **'How did {title} go?'**
+  String res_t_activity_post_activity(String title);
+
+  /// KAN-978: server template activity.post_activity (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the score and rate the players. Closes in 48h.'**
+  String get res_b_activity_post_activity;
+
+  /// KAN-978: server template activity.result_ready (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the result for {title}'**
+  String res_t_activity_result_ready(String title);
+
+  /// KAN-978: server template activity.result_ready (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Most players said {score}. Approve or reject within 24h.'**
+  String res_b_activity_result_ready(String score);
+
+  /// KAN-978: server template activity.result_enter_final (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the final score for {title}'**
+  String res_t_activity_result_enter_final(String title);
+
+  /// KAN-978: server template activity.result_enter_final (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Players didn\'t agree on a score. You have 24h.'**
+  String get res_b_activity_result_enter_final;
+
+  /// KAN-978: server template activity.result_confirmed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Final result for {title}: {score}'**
+  String res_t_activity_result_confirmed(String title, String score);
+
+  /// KAN-978: server template activity.result_confirmed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the result.'**
+  String get res_b_activity_result_confirmed;
+
+  /// KAN-978: server template activity.result_corrected (title).
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser set the final result for {title}: {score}'**
+  String res_t_activity_result_corrected(String title, String score);
+
+  /// KAN-978: server template activity.result_corrected (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the result.'**
+  String get res_b_activity_result_corrected;
+
+  /// KAN-978: server template activity.result_closed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} closed with no result'**
+  String res_t_activity_result_closed(String title);
+
+  /// KAN-978: server template activity.result_closed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'No final score was entered in time.'**
+  String get res_b_activity_result_closed;
+
+  /// KAN-978: server template activity.rating_reminder (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {title} before it closes'**
+  String res_t_activity_rating_reminder(String title);
+
+  /// KAN-978: server template activity.rating_reminder (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Your ratings help everyone. The window closes soon.'**
+  String get res_b_activity_rating_reminder;
+
+  /// KAN-978: server template activity.summary (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your summary for {title} is ready'**
+  String res_t_activity_summary(String title);
+
+  /// KAN-978: server template activity.summary (body).
+  ///
+  /// In en, this message translates to:
+  /// **'See your result and ratings.'**
+  String get res_b_activity_summary;
+
+  /// KAN-978: server template security.new_signin (title).
+  ///
+  /// In en, this message translates to:
+  /// **'New sign-in to your Dabbler account'**
+  String get sec_t_security_new_signin;
+
+  /// KAN-978: server template security.new_signin (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Was this you? Tap to review.'**
+  String get sec_b_security_new_signin;
+
+  /// KAN-978: server template security.password_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was changed'**
+  String get sec_t_security_password_changed;
+
+  /// KAN-978: server template security.password_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Wasn\'t you? Secure your account now.'**
+  String get sec_b_security_password_changed;
+
+  /// KAN-978: server template security.email_changed (title).
+  ///
+  /// In en, this message translates to:
+  /// **'Your email address was changed'**
+  String get sec_t_security_email_changed;
+
+  /// KAN-978: server template security.email_changed (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Wasn\'t you? Secure your account now.'**
+  String get sec_b_security_email_changed;
+
+  /// KAN-978: server template social.comment_replied (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} replied to your comment'**
+  String notif_t_social_comment_replied(String actor);
+
+  /// KAN-978: server template social.comment_replied (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to read the reply.'**
+  String get notif_b_social_comment_replied;
+
+  /// KAN-978: server template social.post_reposted (title).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} reposted your post'**
+  String notif_t_social_post_reposted(String actor);
+
+  /// KAN-978: server template social.post_reposted (body).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the post.'**
+  String get notif_b_social_post_reposted;
+
+  /// No description provided for @notif_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get notif_back;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get notif_refresh;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String notif_unread_count(int count);
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notif_chip_unread;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs action'**
+  String get notif_chip_needs_action;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get notif_chip_messages;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetups'**
+  String get notif_chip_meetups;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get notif_chip_system;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier this week'**
+  String get notif_section_this_week;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get notif_highlight_label;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations, replies and game updates will show up here.'**
+  String get notif_empty_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {filter}'**
+  String notif_empty_filter_title(String filter);
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another filter or show everything.'**
+  String get notif_empty_filter_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get notif_show_all;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing notifications saved at {time}. Actions are unavailable.'**
+  String notif_offline_banner(String time);
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Actions are unavailable.'**
+  String get notif_offline_banner_unsaved;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh. Showing your earlier list.'**
+  String get notif_refresh_failed;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load notifications'**
+  String get notif_load_failed_title;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get notif_load_failed_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get notif_try_again;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing'**
+  String get notif_refreshing;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Load earlier notifications'**
+  String get notif_load_earlier;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get notif_loading;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get notif_all_caught_up;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to notifications'**
+  String get notif_target_back;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no longer available'**
+  String get notif_target_deleted_title;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'It was deleted after this notification was sent.'**
+  String get notif_target_deleted_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'This was cancelled'**
+  String get notif_target_cancelled_title;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser cancelled it. Pending actions no longer apply.'**
+  String get notif_target_cancelled_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'This has expired'**
+  String get notif_target_expired_title;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to respond has passed.'**
+  String get notif_target_expired_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access'**
+  String get notif_target_no_access_title;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'You can no longer view this. No details are shown.'**
+  String get notif_target_no_access_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Already handled'**
+  String get notif_target_resolved_title;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'You responded to this on another device.'**
+  String get notif_target_resolved_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this'**
+  String get notif_target_failed_title;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get notif_target_failed_hint;
+
+  /// KAN-989 Notification Center shell.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String notif_bell_unread(int count);
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Row action: decline an invite or a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get notif_action_decline;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Row action on a waitlist promotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel my place (no penalty)'**
+  String get notif_action_cancel_place;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). The ⋯ button.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get notif_menu_more;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Row menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get notif_menu_mark_read;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Row menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get notif_menu_mark_unread;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Row menu: mutes this kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off notifications like this'**
+  String get notif_menu_mute_kind;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Row menu on a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute this conversation'**
+  String get notif_menu_mute_conversation;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after muting the kind.
+  ///
+  /// In en, this message translates to:
+  /// **'You won’t get notifications like this.'**
+  String get notif_res_muted;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after muting the conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation muted.'**
+  String get notif_res_conversation_muted;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result link.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get notif_res_undo;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result link.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get notif_res_retry;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Pending line.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get notif_pending_sending;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Pending line for a decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Declining…'**
+  String get notif_pending_declining;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after a failed action.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t do that. Check your connection.'**
+  String get notif_res_failed;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result when the server says it was already done.
+  ///
+  /// In en, this message translates to:
+  /// **'Already handled on another device'**
+  String get notif_res_elsewhere;
+
+  /// Notification row result when the server refuses an inline action (not a network failure); no Retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t do that here. Open it to continue.'**
+  String get notif_res_refused;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result for an action without a backend yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get notif_res_unavailable;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after Follow back.
+  ///
+  /// In en, this message translates to:
+  /// **'Following {name}'**
+  String notif_res_following(String name);
+
+  /// KAN-988 notification row (NotificationRow.dc.html). A follow row when the viewer already follows back.
+  ///
+  /// In en, this message translates to:
+  /// **'You follow each other'**
+  String get notif_res_mutual;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after approving a join request.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in'**
+  String notif_res_approved(String name);
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after declining a request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined'**
+  String get notif_res_request_declined;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after declining an invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation declined'**
+  String get notif_res_invite_declined;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after Going.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re going · normal reminders continue'**
+  String get notif_res_going;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after Not going.
+  ///
+  /// In en, this message translates to:
+  /// **'Not going · reminders stopped'**
+  String get notif_res_not_going;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Result after Cancel my place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place given up · no penalty. The next person gets it.'**
+  String get notif_res_place_given_up;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). The target was deleted or access was withdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no longer available'**
+  String get notif_res_gone;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). The event started; the action no longer applies.
+  ///
+  /// In en, this message translates to:
+  /// **'This has started'**
+  String get notif_res_expired;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Aggregation toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{See 1 person} other{See all {count} people}}'**
+  String notif_people_see_all(int count);
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Aggregation toggle when open.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide people'**
+  String get notif_people_hide;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Aggregated actor; the name stays as entered.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count, plural, =1{1 other} other{{count} others}}'**
+  String notif_actor_and_others(String name, int count);
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Urgent pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Action needed'**
+  String get notif_urgent_action;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Change label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get notif_change_time;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Change label.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get notif_change_venue;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Change label (waitlist).
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get notif_change_position;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Excerpt label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post'**
+  String get notif_ex_your_post;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Excerpt label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comment'**
+  String get notif_ex_your_comment;
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Meta: mutual followers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mutual follower} other{{count} mutual followers}}'**
+  String notif_meta_mutual(int count);
+
+  /// KAN-988 notification row (NotificationRow.dc.html). Meta: roster.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{capacity} players'**
+  String notif_meta_players(int count, int capacity);
+
+  /// KAN-992 push on device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get notif_action_reply;
+
+  /// KAN-992 push on device.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up your place?'**
+  String get notif_push_cancel_place_title;
+
+  /// KAN-992 push on device.
+  ///
+  /// In en, this message translates to:
+  /// **'No penalty. The next player on the waitlist gets it.'**
+  String get notif_push_cancel_place_hint;
+
+  /// KAN-992 push on device.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up my place'**
+  String get notif_push_cancel_place_confirm;
+
+  /// KAN-992 push on device.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my place'**
+  String get notif_push_keep_place;
+
+  /// KAN-1001 profile show-up rate, section label.
+  ///
+  /// In en, this message translates to:
+  /// **'Show-up rate'**
+  String get showup_rate_title;
+
+  /// KAN-1001 the server's show-up percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}%'**
+  String showup_rate_percent(int rate);
+
+  /// KAN-1001 basis under the rate (games and meetups).
+  ///
+  /// In en, this message translates to:
+  /// **'from {count, plural, =1{1 confirmed game} other{{count} confirmed games}}'**
+  String showup_rate_basis(int count);
+
+  /// KAN-1001 fewer than 3 confirmed games or meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough games yet'**
+  String get showup_rate_not_enough;
+
+  /// KAN-1001 own profile only: shows the rule.
+  ///
+  /// In en, this message translates to:
+  /// **'How it\'s counted'**
+  String get showup_rate_how_counted;
+
+  /// KAN-1001 the counting rule, own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rate is the share of your confirmed games and meetups you attended. Cancelled events, excused withdrawals and events that did not happen are not counted. It shows after 3 confirmed games or meetups.'**
+  String get showup_rate_rule;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get g04_title;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get g04_cta;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking in…'**
+  String get g04_submitting;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {time}'**
+  String g04_opens(String time);
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String g04_open_until(String time);
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String g04_starts(String time);
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in opens 30 minutes before the start.'**
+  String get g04_before_body;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Here already? Check in so the organiser knows.'**
+  String get g04_open_body;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re checked in'**
+  String get g04_checked_in;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in at {time}'**
+  String g04_checked_in_at(String time);
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in is closed'**
+  String get g04_closed;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in ran until {time}. The organiser can still mark you as attended.'**
+  String g04_closed_body(String time);
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not on the roster'**
+  String get g04_not_eligible;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed players can check in. Players on the waitlist can\'t.'**
+  String get g04_not_eligible_body;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This was cancelled'**
+  String get g04_cancelled;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load check-in'**
+  String get g04_load_failed;
+
+  /// KAN-998 G-04 check-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check in. Try again.'**
+  String get g04_failed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get g05_title;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins, corrections and reviews'**
+  String get g05_entry_note;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in is open until {time}. You can correct attendance after it closes.'**
+  String g05_during_window(String time);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in closed. Tap a player to correct their attendance, then finalize.'**
+  String get g05_after_window;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance is final. Players marked as no-show have 48h to ask for a review.'**
+  String get g05_finalized;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalized automatically 24h after the end. Check-ins count as recorded; nobody was marked as no-show.'**
+  String get g05_auto_finalized;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get g05_status_checked_in;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in'**
+  String get g05_status_not;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected: attended'**
+  String get g05_status_corrected_attended;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected: no-show'**
+  String get g05_status_corrected_no_show;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Attended'**
+  String get g05_status_attended;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get g05_status_pending_review;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review requested'**
+  String get g05_status_review_requested;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show confirmed'**
+  String get g05_status_no_show_confirmed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get g05_status_not_recorded;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String g05_reason_line(String reason);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize'**
+  String get g05_finalize;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance finalized'**
+  String get g05_finalized_toast;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Change attendance'**
+  String get g05_edit_title;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark attended'**
+  String get g05_mark_attended;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark no-show'**
+  String get g05_mark_no_show;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get g05_reason_label;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to the player'**
+  String get g05_reason_hint;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reason'**
+  String get g05_reason_required;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get g05_save;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance updated'**
+  String get g05_saved;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update attendance. Try again.'**
+  String get g05_failed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load attendance'**
+  String get g05_load_failed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the organiser can see attendance'**
+  String get g05_not_organiser;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'No players on the roster'**
+  String get g05_empty;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in is still open. Try again after it closes.'**
+  String get g05_err_window_not_closed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance is already final.'**
+  String get g05_err_finalized;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'This player is no longer on the roster.'**
+  String get g05_err_not_participant;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'This was cancelled.'**
+  String get g05_err_cancelled;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get g05_unknown_player;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'asked to review their attendance'**
+  String get g06_review_verb;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get g06_note_label;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept correction'**
+  String get g06_accept;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get g06_keep;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide within {hours}h, or it\'s accepted'**
+  String g06_review_due(int hours);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as attended. {name} was told.'**
+  String g06_accepted_result(String name);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show kept. {name} was told.'**
+  String g06_kept_result(String name);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get g06_sending;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as not attended'**
+  String get g06_marked;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms in {hours}h unless you ask for a review'**
+  String g06_confirms_in(int hours);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Request review'**
+  String get g06_request;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a review'**
+  String get g06_sheet_title;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser sees your request and decides. If they don\'t answer in 48h, it\'s accepted.'**
+  String get g06_sheet_body;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get g06_note_optional;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get g06_send;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review requested'**
+  String get g06_requested;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser decides within {hours}h. If they don\'t, it\'s accepted.'**
+  String g06_requested_body(int hours);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as attended'**
+  String get g06_accepted;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser accepted your review.'**
+  String get g06_accepted_body;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser didn\'t answer in 48h, so it counts as attended.'**
+  String get g06_expired_body;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show kept'**
+  String get g06_kept;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser reviewed it and kept the no-show.'**
+  String get g06_kept_body;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show confirmed'**
+  String get g06_confirmed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'48 hours passed without a review request.'**
+  String get g06_confirmed_body;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get g06_not_recorded;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance was finalized automatically. This doesn\'t count for or against you.'**
+  String get g06_not_recorded_body;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get g06_none;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the request. Try again.'**
+  String get g06_failed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'The 48 hours to ask for a review have passed.'**
+  String get g06_err_closed;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no no-show to review.'**
+  String get g06_err_no_pending;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'Organiser\'s reason: {reason}'**
+  String g06_organiser_reason(String reason);
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'This didn\'t take place, so there\'s no attendance to finalize.'**
+  String get g05_err_did_not_happen;
+
+  /// KAN-999 G-05/G-06 attendance and no-show review.
+  ///
+  /// In en, this message translates to:
+  /// **'This review was already decided.'**
+  String get g06_err_already_decided;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled until {time}'**
+  String lc_scheduled_until(String time);
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {time}'**
+  String lc_started_at(String time);
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get lc_start;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled to end {time}'**
+  String lc_awaiting(String time);
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the end, or mark it as did not happen.'**
+  String get lc_awaiting_body_host;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the organiser to confirm the end.'**
+  String get lc_awaiting_body_guest;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm end'**
+  String get lc_confirm_end;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not happen'**
+  String get lc_did_not_happen;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {time}'**
+  String lc_confirmed(String time);
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled time ended'**
+  String get lc_time_ended;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update. Try again.'**
+  String get lc_failed;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity is already closed.'**
+  String get lc_already_closed;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start once the scheduled time begins.'**
+  String get lc_not_started_yet;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity was cancelled'**
+  String get lc_cancelled;
+
+  /// KAN-1002 W2-F5 lifecycle card.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes automatically at {time}'**
+  String lc_auto_close_at(String time);
+
+  /// KAN-1002 W2-F5 lifecycle card: the first read failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the activity status.'**
+  String get lc_load_failed;
+
+  /// KAN-1002 W2-F5 lifecycle card: scheduled, no end time known.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get lc_scheduled;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'How did it go?'**
+  String get g02_title;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes in {hours}h'**
+  String g02_closes_in(int hours);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String g02_step_of(int step, int total);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get g02_step_score;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get g02_step_players;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Organiser'**
+  String get g02_step_organiser;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get g02_step_venue;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the final score and the side you played on.'**
+  String get g02_score_hint;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Side A'**
+  String get g02_side_a;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Side B'**
+  String get g02_side_b;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'I played on'**
+  String get g02_my_side;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Final score: {score}'**
+  String g02_score_final(String score);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'The result is final, so the score can\'t be changed.'**
+  String get g02_score_locked;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the players you played with. Each one is optional.'**
+  String get g02_players_hint;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the organiser.'**
+  String get g02_organiser_hint;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the venue.'**
+  String get g02_venue_hint;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get g02_next;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip step'**
+  String get g02_skip;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get g02_submit;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get g02_back;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted · waiting for others'**
+  String get g02_submitted;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} have entered the score'**
+  String g02_submitted_count(int done, int total);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. Your ratings are in.'**
+  String get g02_submitted_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get g02_closed;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'The 48 hours are over. This is what you gave.'**
+  String get g02_closed_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Not eligible'**
+  String get g02_not_eligible;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Your attendance for this activity wasn\'t recorded as attended, so there\'s nothing to rate.'**
+  String get g02_not_eligible_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Not open yet'**
+  String get g02_not_open;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'This opens once the organiser finalizes attendance.'**
+  String get g02_not_open_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this.'**
+  String get g02_load_failed;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get g02_unnamed;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'The 48 hours are over.'**
+  String get g02_err_window_closed;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not eligible for this activity.'**
+  String get g02_err_not_eligible;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'The result is already final.'**
+  String get g02_err_result_final;
+
+  /// KAN-1027 post-activity score step: the event is not ended yet.
+  ///
+  /// In en, this message translates to:
+  /// **'The score opens when the organiser confirms the game ended. You can rate the organiser and venue now.'**
+  String get g02_score_not_ended;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity hasn\'t ended yet.'**
+  String get g02_err_not_ended;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity was cancelled.'**
+  String get g02_err_cancelled;
+
+  /// KAN-968 post-activity MVP vote step.
+  ///
+  /// In en, this message translates to:
+  /// **'MVP'**
+  String get g02_step_mvp;
+
+  /// KAN-968 post-activity MVP vote step.
+  ///
+  /// In en, this message translates to:
+  /// **'Who was the best player? Pick one, or skip.'**
+  String get g02_mvp_hint;
+
+  /// KAN-968 post-activity MVP vote step.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t vote for yourself.'**
+  String get g02_err_mvp_self;
+
+  /// KAN-968 post-activity MVP vote step.
+  ///
+  /// In en, this message translates to:
+  /// **'That player can\'t be voted for. Pick another.'**
+  String get g02_err_mvp_player;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again.'**
+  String get g02_err_generic;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get g03_title;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for scores'**
+  String get g03_waiting;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} players have entered the score.'**
+  String g03_waiting_body(int done, int total);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'{votes} of {total} said {score}'**
+  String g03_majority(int votes, int total, String score);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirms automatically in {hours}h'**
+  String g03_confirms_in(int hours);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Other scores'**
+  String get g03_spread;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} · {votes}'**
+  String g03_spread_row(String score, int votes);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get g03_approve;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get g03_reject;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get g03_approved;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Final score entered'**
+  String get g03_rejected;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed after 24h'**
+  String get g03_auto;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Final score {score}.'**
+  String g03_final_body(String score);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed with no result'**
+  String get g03_closed_no_result;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'No final score was entered within 24h.'**
+  String get g03_closed_no_result_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Tie: no majority'**
+  String get g03_tie;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'The votes are tied. Enter the final score within {hours}h, or it closes with no result.'**
+  String g03_tie_body(int hours);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter final score'**
+  String get g03_enter_final;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser has the last word.'**
+  String get g03_player_note;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'No score for this activity'**
+  String get g03_non_competitive;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Result approved'**
+  String get g03_approved_toast;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no majority score to approve.'**
+  String get g03_err_no_majority;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has entered a score yet.'**
+  String get g03_err_no_submissions;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the organiser can do this.'**
+  String get g03_err_not_organiser;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Final score'**
+  String get g03f_title;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the final score. It\'s final for everyone.'**
+  String get g03f_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter by {time}'**
+  String g03f_deadline(String time);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm final score'**
+  String get g03f_confirm;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Final score saved'**
+  String get g03f_saved;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid score.'**
+  String get g03f_err_invalid;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes in {minutes} min'**
+  String g02_closes_in_min(int minutes);
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the score.'**
+  String get g02_score_load_failed;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get g02_dismiss;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get g02_dismissed_title;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be asked about this activity again.'**
+  String get g02_dismissed;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the organiser sets the final score'**
+  String get g03f_organiser_only;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see the result once it\'s confirmed.'**
+  String get g03f_organiser_only_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for players\' scores'**
+  String get g03f_waiting;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set the final score once players have sent theirs.'**
+  String get g03f_waiting_body;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate and score'**
+  String get pa_entry_rate;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Open for 48 hours after the activity'**
+  String get pa_entry_rate_note;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Review result'**
+  String get pa_entry_review;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve it or set the final score'**
+  String get pa_entry_review_note;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get notif_action_dismiss;
+
+  /// KAN-1000 G-02/G-03 post-activity flow and result approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get notif_res_rating_dismissed;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Review sign-in'**
+  String get sec6_review_title;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins and devices'**
+  String get sec6_list_title;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'New sign-in'**
+  String get sec6_new_signin;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {time}'**
+  String sec6_at(String date, String time);
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate city unavailable'**
+  String get sec6_place_unknown;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get sec6_device_unknown;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure my account'**
+  String get sec6_secure;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Wasn\'t you? Secure your account'**
+  String get sec6_wasnt_you;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirmed this was you'**
+  String get sec6_confirmed;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'That device was signed out. Change your password next.'**
+  String get sec6_secured;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get sec6_change_password;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this from another device you use.'**
+  String get sec6_confirm_elsewhere;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the device you\'re using now.'**
+  String get sec6_current_note;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send your answer. Try again.'**
+  String get sec6_failed;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in was already handled.'**
+  String get sec6_already;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your sign-ins.'**
+  String get sec6_load_failed;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in is no longer in your list.'**
+  String get sec6_not_found;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sec6_sending;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed {when}'**
+  String sec6_changed_at(String when);
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If you made this change, there\'s nothing to do.'**
+  String get sec6_change_hint;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in now'**
+  String get sec6_active;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sign-ins'**
+  String get sec6_recent;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get sec6_this_device;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get sec6_sign_out;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out'**
+  String get sec6_signed_out;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of {device}'**
+  String sec6_signed_out_toast(String device);
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-ins yet'**
+  String get sec6_empty;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Security notices are always on and can\'t be muted.'**
+  String get sec6_always_on;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins and devices'**
+  String get sec6_acct_row;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'See where your account is signed in'**
+  String get sec6_acct_row_sub;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sign-in · {when} · {device}'**
+  String sec6_last_sign_in(String when, String device);
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Review sign-ins'**
+  String get sec6_review_sign_ins;
+
+  /// KAN-1003 W2-F6 security screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Known device, nothing to do'**
+  String get sec6_known;
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {minutes} min'**
+  String oc_starts_in(int minutes);
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting now'**
+  String get oc_starting_now;
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled time running'**
+  String get oc_time_running;
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {old} → {now}'**
+  String oc_changed(String old, String now);
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String oc_more(int count);
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activities now'**
+  String get oc_sheet_title;
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get oc_game;
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup'**
+  String get oc_meetup;
+
+  /// KAN-1008 W3-F1 ongoing card.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re organising'**
+  String get oc_organiser;
+
+  /// KAN-1008 W3-F1 ongoing card: the organiser confirmed the end. No time: the server has no actual end.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get oc_ended;
+
+  /// No description provided for @g02_organiser_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You organised this activity'**
+  String get g02_organiser_title;
+
+  /// No description provided for @g02_organiser_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Players rate it; you can review the result.'**
+  String get g02_organiser_body;
+
+  /// KAN-1000 organiser body on a meetup or a non-competitive game, which has no result to review.
+  ///
+  /// In en, this message translates to:
+  /// **'Players can rate it.'**
+  String get g02_organiser_body_no_result;
+
+  /// No description provided for @g02_organiser_result.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the result'**
+  String get g02_organiser_result;
+
+  /// Check-in CTA: the bottom bar of a game or meetup detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave game'**
+  String get game_leave;
+
+  /// Check-in CTA: the bottom bar of a game or meetup detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving…'**
+  String get game_leaving;
+
+  /// Check-in CTA: the bottom bar of a game or meetup detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave game?'**
+  String get game_leave_title;
+
+  /// Check-in CTA: the bottom bar of a game or meetup detail.
+  ///
+  /// In en, this message translates to:
+  /// **'You will lose your spot and may not be able to rejoin.'**
+  String get game_leave_body;
+
+  /// Check-in CTA: the bottom bar of a game or meetup detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get game_leave_confirm;
+
+  /// Check-in CTA: the bottom bar of a game or meetup detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t make it'**
+  String get meetups_cant_make_it;
+
+  /// Title of the in-place check-in confirmation sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in now?'**
+  String get g04_confirm_title;
+
+  /// Confirms the check-in in the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, check in'**
+  String get g04_confirm_yes;
+
+  /// Closes the check-in sheet without checking in.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get g04_confirm_no;
+
+  /// Home game card: the game is past its start, no scheduled end.
+  ///
+  /// In en, this message translates to:
+  /// **'Under way'**
+  String get hc_under_way;
+
+  /// Home game card: the game is past its start; time is the scheduled end.
+  ///
+  /// In en, this message translates to:
+  /// **'Under way · until {time}'**
+  String hc_under_way_until(String time);
+
+  /// Home game card: small status once the player checked in.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get hc_checked_in;
+
+  /// Home game card: start and end time on one line.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} until {end}'**
+  String hc_time_range(String start, String end);
+
+  /// Home game card: check-in window is open for the player.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in available'**
+  String get hc_check_in_available;
+
+  /// Home game card: check-in window has closed without a check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in closed'**
+  String get hc_check_in_closed;
+
+  /// Settings: heading of the 12/24-hour clock choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Time format'**
+  String get settings_time_format_title;
+
+  /// Settings: follow the device's 12/24-hour setting.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settings_time_format_system;
+
+  /// Settings: show times as 2:45 PM.
+  ///
+  /// In en, this message translates to:
+  /// **'12-hour'**
+  String get settings_time_format_12;
+
+  /// Settings: show times as 14:45.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour'**
+  String get settings_time_format_24;
+
+  /// KAN-971 hashtag page follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get hashtag_follow;
+
+  /// KAN-971 hashtag page follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get hashtag_following;
+
+  /// KAN-971 hashtag page follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update this hashtag. Try again.'**
+  String get hashtag_follow_failed;
+
+  /// KAN-971 hashtag page follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get hashtag_follow_retry;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String ban_remove_title(String name);
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'They will lose their spot and be notified. If the game has a waitlist, the first player in line takes their place.'**
+  String get ban_remove_game_body;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove only'**
+  String get ban_remove_only;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and ban from this event'**
+  String get ban_remove_event;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and ban from this series'**
+  String get ban_remove_series;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and ban from all my events'**
+  String get ban_remove_all;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get ban_reason_label;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get ban_remove_confirm;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this event.'**
+  String get ban_join_refused;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Banned people'**
+  String get ban_list_title;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'People you banned from your events'**
+  String get ban_list_sub;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t banned anyone.'**
+  String get ban_list_empty;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load banned people.'**
+  String get ban_list_load_failed;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'All your events'**
+  String get ban_scope_all;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Event: {title}'**
+  String ban_scope_event(String title);
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Series: {title}'**
+  String ban_scope_series(String title);
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'One event'**
+  String get ban_scope_one_event;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get ban_unknown_person;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Unban'**
+  String get ban_unban;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Unban {name}?'**
+  String ban_unban_title(String name);
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be able to join again.'**
+  String get ban_unban_body;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban lifted'**
+  String get ban_unbanned;
+
+  /// KAN-1014 organiser bans.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t lift the ban. Try again.'**
+  String get ban_unban_failed;
+
+  /// No description provided for @notif_channels_group_games.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get notif_channels_group_games;
+
+  /// No description provided for @notif_channels_group_meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet-ups'**
+  String get notif_channels_group_meetups;
+
+  /// No description provided for @notif_channels_group_activities.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in & results'**
+  String get notif_channels_group_activities;
+
+  /// No description provided for @notif_channels_group_messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get notif_channels_group_messages;
+
+  /// No description provided for @notif_channels_group_social.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get notif_channels_group_social;
+
+  /// No description provided for @notif_channels_group_booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get notif_channels_group_booking;
+
+  /// No description provided for @notif_channels_group_security.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & security'**
+  String get notif_channels_group_security;
+
+  /// No description provided for @notif_channels_group_system.
+  ///
+  /// In en, this message translates to:
+  /// **'Dabbler'**
+  String get notif_channels_group_system;
+
+  /// No description provided for @notif_channels_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All \'{group}\''**
+  String notif_channels_all(String group);
+
+  /// No description provided for @notif_channels_locked_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Security alerts protect your account and cannot be turned off.'**
+  String get notif_channels_locked_note;
+
+  /// No description provided for @notif_channels_update_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that change. Try again.'**
+  String get notif_channels_update_failed;
+
+  /// No description provided for @manage_sports_add_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add this sport. Try again.'**
+  String get manage_sports_add_failed;
+
+  /// No description provided for @manage_sports_remove_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove this sport. Try again.'**
+  String get manage_sports_remove_failed;
+
+  /// No description provided for @manage_sports_remove_primary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your primary sport can\'t be removed. Change your primary sport first.'**
+  String get manage_sports_remove_primary;
+
+  /// No description provided for @manage_sports_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Sports'**
+  String get manage_sports_title;
+
+  /// No description provided for @manage_sports_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sport to add or remove it from your profile.'**
+  String get manage_sports_subtitle;
+
+  /// No description provided for @manage_sports_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search sports'**
+  String get manage_sports_search;
+
+  /// No description provided for @manage_sports_no_match.
+  ///
+  /// In en, this message translates to:
+  /// **'No sports match your search'**
+  String get manage_sports_no_match;
+
+  /// No description provided for @manage_sports_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load sports'**
+  String get manage_sports_load_failed;
+
+  /// No description provided for @manage_sports_last_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'You must have at least one sport'**
+  String get manage_sports_last_sport;
+
+  /// KAN-1061: Manage Sports section for the sports the user plays (active sport cards)
+  ///
+  /// In en, this message translates to:
+  /// **'My sports'**
+  String get manage_sports_section_mine;
+
+  /// KAN-1061: Manage Sports section for followed sports (interests)
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get manage_sports_section_following;
+
+  /// KAN-1061: unfollow blocked because the sport is still in My sports
+  ///
+  /// In en, this message translates to:
+  /// **'Remove it from your sports first'**
+  String get manage_sports_unfollow_in_my_sports;
+
+  /// KAN-1052: header action and rail chip that shows sports outside the viewer's own list
+  ///
+  /// In en, this message translates to:
+  /// **'Browse all sports'**
+  String get sports_browse_all;
+
+  /// KAN-1052: removes the Browse all sports chip, back to the viewer's sports
+  ///
+  /// In en, this message translates to:
+  /// **'Show only my sports'**
+  String get sports_show_mine;
+
+  /// KAN-1062 notification-permission sheet (Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Stay Updated'**
+  String get notif_perm_title;
+
+  /// KAN-1062 notification-permission sheet (Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified about game invites, squad updates, and messages. Never miss out on the action!'**
+  String get notif_perm_body;
+
+  /// KAN-1062 notification-permission sheet (Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Notifications'**
+  String get notif_perm_enable;
+
+  /// KAN-1062 notification-permission sheet (Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Remind Me Later'**
+  String get notif_perm_remind_later;
+
+  /// KAN-1062 notification-permission sheet (Home).
+  ///
+  /// In en, this message translates to:
+  /// **'No Thanks'**
+  String get notif_perm_no_thanks;
+
+  /// KAN-1062 notification-permission sheet (Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications enabled!'**
+  String get notif_perm_enabled_toast;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove it from your sports first'**
+  String get sport_overview_unfollow_in_my_sports;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my sports'**
+  String get sport_overview_add_to_my_sports;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'In my sports'**
+  String get sport_overview_in_my_sports;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {sport} from your sports?'**
+  String sport_overview_remove_from_my_sports_title(String sport);
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {sport} card is hidden and its stats are kept. You still follow {sport}.'**
+  String sport_overview_remove_from_my_sports_text(String sport);
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get sport_overview_remove_from_my_sports_confirm;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your sports'**
+  String get sport_overview_added_to_my_sports;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your sports'**
+  String get sport_overview_removed_from_my_sports;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update your sports. Try again.'**
+  String get sport_overview_my_sports_failed;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your last sport, so you can\'t remove it.'**
+  String get sport_overview_remove_last;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your primary sport, so you can\'t remove it.'**
+  String get sport_overview_remove_primary;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Player} other{Players}}'**
+  String sport_overview_players_label(int count);
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {sport} to your sports'**
+  String sport_overview_join_add_title(String sport);
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your {sport} level'**
+  String sport_overview_join_level_title(String sport);
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your level to join. You can change it later.'**
+  String get sport_overview_join_level_text;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and join'**
+  String get sport_overview_join_add_confirm;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and join'**
+  String get sport_overview_join_level_confirm;
+
+  /// KAN-1060 sport page and join gate.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your sport, so you haven\'t joined. Try again.'**
+  String get sport_overview_join_failed;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squads'**
+  String get squads_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Your squads, invites and requests'**
+  String get squads_profile_row_sub;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Create squad'**
+  String get squads_create;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'No squads yet'**
+  String get squads_empty_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a squad for one of your sports and invite players.'**
+  String get squads_empty_text;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Captain'**
+  String get squads_badge_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Founder'**
+  String get squads_badge_founder;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad invites'**
+  String get squads_invites_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending invites'**
+  String get squads_invites_empty;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get squads_accept;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get squads_decline;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the squad'**
+  String get squads_accepted;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite declined'**
+  String get squads_declined;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load squads.'**
+  String get squads_load_failed;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get squads_retry;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad name'**
+  String get squads_field_name;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get squads_field_sport;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'City or area'**
+  String get squads_field_city;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Max members (optional)'**
+  String get squads_field_max;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 60 characters.'**
+  String get squads_name_invalid;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a sport.'**
+  String get squads_sport_required;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 2 to 200.'**
+  String get squads_max_invalid;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a sport to your profile first.'**
+  String get squads_no_sports;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad created'**
+  String get squads_created;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster'**
+  String get squads_roster;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You founded this squad'**
+  String get squads_role_founder;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a captain'**
+  String get squads_role_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a member'**
+  String get squads_role_member;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not in this squad'**
+  String get squads_role_none;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite players'**
+  String get squads_invite_players;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave squad'**
+  String get squads_leave;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the squad'**
+  String get squads_left;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get squads_request_join;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get squads_request_pending;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Make captain'**
+  String get squads_make_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove captain role'**
+  String get squads_remove_captain;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from squad'**
+  String get squads_remove_member;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get squads_requests_title;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get squads_saved;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad isn\'t available.'**
+  String get squads_not_found;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Search players by name or username'**
+  String get squads_invite_search;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Your followers'**
+  String get squads_invite_followers;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get squads_invite_send;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get squads_invite_sent;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'No players found.'**
+  String get squads_invite_none;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get squads_unknown_player;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Only player profiles can do this.'**
+  String get squads_err_not_player;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is on the bench or frozen, so you can\'t do this now.'**
+  String get squads_err_benched;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'You already founded a squad for this sport.'**
+  String get squads_err_founder_limit;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'That sport isn\'t available.'**
+  String get squads_err_invalid_sport;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the squad\'s captains can do this.'**
+  String get squads_err_not_authorized;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the founder can change captains.'**
+  String get squads_err_not_owner;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad is full.'**
+  String get squads_err_full;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad is invite only.'**
+  String get squads_err_invite_only;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This squad isn\'t taking new members.'**
+  String get squads_err_closed;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite is no longer available.'**
+  String get squads_err_invite_gone;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'That player isn\'t in the squad.'**
+  String get squads_err_not_member;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get squads_err_generic;
+
+  /// KAN-1065 Squads: member count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String squads_members_count(int count);
+
+  /// KAN-1067: Dabbler rating count next to the stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{(1 rating)} other{({count} ratings)}}'**
+  String venue_rating_count(int count);
+
+  /// KAN-1067: label on a venue's Google rating fallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get venue_rating_google;
+
+  /// KAN-1067: venue detail rating tile with no rating.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get venue_rating_none;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined'**
+  String get squads_decline_request_done;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This player is on the bench or frozen, so they can\'t join now.'**
+  String get squads_err_requester_benched;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer available.'**
+  String get squads_err_request_gone;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'Make another member captain before you leave.'**
+  String get squads_err_founder_cannot_leave;
+
+  /// KAN-1065 Squads.
+  ///
+  /// In en, this message translates to:
+  /// **'The founder can\'t be removed.'**
+  String get squads_err_cannot_remove_founder;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String venue_distance_km(String km);
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} m'**
+  String venue_distance_m(String m);
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Members lounge'**
+  String get venue_amenity_members_lounge;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cricket nets'**
+  String get venue_amenity_cricket_nets;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer room'**
+  String get venue_amenity_prayer_room;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro shop'**
+  String get venue_amenity_pro_shop;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Spa'**
+  String get venue_amenity_spa;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Steam room'**
+  String get venue_amenity_steam_room;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Jacuzzi'**
+  String get venue_amenity_jacuzzi;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Kids area'**
+  String get venue_amenity_kids_area;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Juice bar'**
+  String get venue_amenity_juice_bar;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sauna'**
+  String get venue_amenity_sauna;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Water station'**
+  String get venue_amenity_water;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice bath'**
+  String get venue_amenity_ice_bath;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Valet parking'**
+  String get venue_amenity_valet_parking;
+
+  /// KAN-1072 venue distance / facility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming pool'**
+  String get venue_amenity_swimming_pool;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get venue_hours_closed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String venue_hours_open_until(String time);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until midnight'**
+  String get venue_hours_open_until_midnight;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open 24 hours'**
+  String get venue_hours_open_24h;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get venue_hours_daily;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get venue_hours_group_weekdays;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get venue_hours_group_fri;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get venue_hours_group_sat;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get venue_hours_group_sun;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} {open} – {close}'**
+  String venue_hours_group_range(String days, String open, String close);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}: closed'**
+  String venue_hours_group_closed(String days);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}: 24 hours'**
+  String venue_hours_group_all_day(String days);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} spaces'**
+  String venue_spaces_count(int count);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookable areas'**
+  String get venue_bookable_areas;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get venue_spaces_title;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bookable areas'**
+  String venue_spaces_subtitle(int count);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get venue_free;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'{currency} {price} / hour'**
+  String venue_price_per_hour_value(String currency, String price);
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'per hour'**
+  String get venue_per_hour;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Facilities'**
+  String get venue_facilities;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get venue_where;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the venue'**
+  String get venue_map_semantic;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Address unavailable'**
+  String get venue_address_unavailable;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open map'**
+  String get venue_open_map;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get venue_phone;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get venue_website;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Save venue'**
+  String get venue_save;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsave venue'**
+  String get venue_unsave;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Share venue'**
+  String get venue_share;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load venue'**
+  String get venue_load_failed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your connection and try again.'**
+  String get venue_load_failed_text;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get venue_retry;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save venues'**
+  String get venue_sign_in_to_save;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open link'**
+  String get venue_link_failed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number not available'**
+  String get venue_phone_unavailable;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling not supported on this device'**
+  String get venue_call_unsupported;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open phone dialer'**
+  String get venue_dialer_failed;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Football'**
+  String get venue_sport_football;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Basketball'**
+  String get venue_sport_basketball;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tennis'**
+  String get venue_sport_tennis;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Padel'**
+  String get venue_sport_padel;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Cricket'**
+  String get venue_sport_cricket;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming'**
+  String get venue_sport_swimming;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get venue_sport_running;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get venue_sport_gym;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga'**
+  String get venue_sport_yoga;
+
+  /// KAN-1073 venue detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get venue_sport_other;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get gd_status_upcoming;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get gd_status_live;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get gd_status_ended;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get gd_status_cancelled;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {capacity} players in'**
+  String gd_players_in(int count, int capacity);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get gd_full;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot left} other{{count} spots left}}'**
+  String gd_spots_left(int count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open spot} other{{count} open spots}}'**
+  String gd_open_spots(int count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String gd_until(String time);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get gd_free;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get gd_paid;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get gd_entry;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry · No fees'**
+  String get gd_entry_no_fees;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted by'**
+  String get gd_hosted_by;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get gd_host;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 join request} other{{count} join requests}}'**
+  String gd_join_requests(int count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to join'**
+  String get gd_wants_to_join;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {name}'**
+  String gd_approve(String name);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny {name}'**
+  String gd_deny(String name);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from game'**
+  String gd_remove_player(String name);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'No players yet — be the first to join!'**
+  String get gd_no_players;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlisted'**
+  String get gd_waitlisted;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get gd_where;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Join game'**
+  String get gd_join_game;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Join waitlist'**
+  String get gd_join_waitlist;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get gd_request_join;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Join (invited)'**
+  String get gd_join_invited;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining…'**
+  String get gd_joining;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting…'**
+  String get gd_requesting;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get gd_cancelling;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get gd_cancel_request;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Game not found'**
+  String get gd_not_found;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get gd_go_back;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Dabbler is better in the app'**
+  String get gd_app_banner;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get gd_open_app;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{m}m'**
+  String gd_duration_m(int m);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h'**
+  String gd_duration_h(int h);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h {m}m'**
+  String gd_duration_hm(int h, int m);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get gd_untitled_game;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 view} other{{count} views}}'**
+  String post_detail_views_n(int n, String count);
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get nav_create_action;
+
+  /// KAN-1074 QA fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Close menu'**
+  String get nav_close_menu;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete squad'**
+  String get squads_delete;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this squad?'**
+  String get squads_delete_confirm_title;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only member. Deleting removes the squad for good.'**
+  String get squads_delete_confirm_body;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad deleted'**
+  String get squads_deleted;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only member. Delete the squad instead.'**
+  String get squads_err_founder_only_member;
+
+  /// KAN-1075 Squads delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the other members before deleting the squad.'**
+  String get squads_err_has_members;
 }
 
 class _AppLocalizationsDelegate

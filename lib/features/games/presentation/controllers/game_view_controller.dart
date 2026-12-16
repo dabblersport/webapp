@@ -3,11 +3,16 @@ import 'package:dabbler_design_system/dabbler_design_system.dart'
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dabbler/features/bans/domain/ban_models.dart';
 import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/cache/offline_cache.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/core/providers/locale_provider.dart';
 import 'package:dabbler/core/errors/request_timeout.dart';
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
+import 'package:dabbler/features/games/presentation/controllers/join_action_toast.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/core/utils/instant.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ─── Models ──────────────────────────────────────────────────────────────────
@@ -135,6 +140,7 @@ class GameView {
     this.sportKey,
     this.sportNameEn,
     this.variantNameEn,
+    this.variantNameAr,
     this.creatorProfileId,
     this.creatorUsername,
     this.creatorDisplayName,
@@ -171,6 +177,7 @@ class GameView {
   final String? sportKey;
   final String? sportNameEn;
   final String? variantNameEn;
+  final String? variantNameAr;
   final String? creatorProfileId;
   final String? creatorUsername;
   final String? creatorDisplayName;
@@ -204,15 +211,16 @@ class GameView {
   }
 
   factory GameView.fromJson(Map<String, dynamic> j) {
-    final startAt = DateTime.parse(j['start_at'] as String);
-    final endAt = j['end_at'] as String?;
+    // KAN-927: timestamptz -> viewer-local.
+    final startAt = parseInstantLocal(j['start_at'])!;
+    final endAt = parseInstantLocal(j['end_at']);
     return GameView(
       id: j['id'] as String,
       title: j['title'] as String? ?? 'Untitled Game',
       gameType: j['game_type'] as String? ?? 'casual',
       startAt: startAt,
       // KAN-749: an events-backed row may carry no end yet.
-      endAt: endAt == null ? startAt : DateTime.parse(endAt),
+      endAt: endAt ?? startAt,
       capacity: j['capacity'] as int? ?? 0,
       benchSlots: j['bench_slots'] as int? ?? 0,
       totalSlots: j['total_slots'] as int? ?? 0,
@@ -231,6 +239,7 @@ class GameView {
       sportKey: j['sport_key'] as String?,
       sportNameEn: j['sport_name_en'] as String?,
       variantNameEn: j['variant_name_en'] as String?,
+      variantNameAr: j['variant_name_ar'] as String?,
       creatorProfileId: j['creator_profile_id'] as String?,
       creatorUsername: j['creator_username'] as String?,
       creatorDisplayName: j['creator_display_name'] as String?,
@@ -379,7 +388,9 @@ class GameViewController extends StateNotifier<GameViewState> {
     String? accountId,
     // Test seam only; production passes nothing.
     GameViewRealtime? realtime,
+    AppLocalizations Function()? l10n,
   }) : _db = supabase,
+       _l10n = l10n,
        _realtime = realtime ?? SupabaseGameViewRealtime(supabase),
        _cache = cache,
        _accountId = accountId,
@@ -391,8 +402,16 @@ class GameViewController extends StateNotifier<GameViewState> {
 
   final SupabaseClient _db;
   final GameViewRealtime _realtime;
+
+  /// The app's strings in the current locale, for the join refusal copy
+  /// (KAN-930). Null keeps the server's code as the error.
+  final AppLocalizations Function()? _l10n;
   final String gameId;
   final String? currentUserId;
+
+  /// KAN-939: the join-link token the viewer arrived with (`?lt=`), sent as
+  /// `p_link_token` so a link-policy game can be joined. Set by the screen.
+  String? linkToken;
 
   // KAN-605: a game the viewer opened is shown from the on-device cache first
   // and refreshed in the background.
@@ -509,12 +528,15 @@ class GameViewController extends StateNotifier<GameViewState> {
   Future<void> _fetchGame() async {
     final started = DateTime.now();
     try {
-      final row = await _db
-          .from(SupabaseConfig.vGameCardTable)
-          .select()
-          .eq('id', gameId)
-          .single()
-          .timeout(kRequestTimeout);
+      final row =
+          await _db
+              .from(SupabaseConfig.vGameCardTable)
+              .select()
+              .eq('id', gameId)
+              .maybeSingle()
+              .timeout(kRequestTimeout) ??
+          await _fetchGameByLink();
+      if (row == null) throw StateError('game_not_visible');
       if (!mounted) return;
       state = state.copyWith(game: GameView.fromJson(row));
       if (_cacheOn) {
@@ -526,6 +548,22 @@ class GameViewController extends StateNotifier<GameViewState> {
         state = state.copyWith(error: 'Failed to load game');
       }
     }
+  }
+
+  /// KAN-939: a link-policy game v_game_card hides from a non-member is read
+  /// through the holder's token instead; null without a token or a valid one.
+  Future<Map<String, dynamic>?> _fetchGameByLink() async {
+    final token = linkToken;
+    if (token == null) return null;
+    final rows =
+        await _db
+                .rpc(
+                  SupabaseConfig.rpcGameCardByLinkFn,
+                  params: {'p_game_id': gameId, 'p_link_token': token},
+                )
+                .timeout(kRequestTimeout)
+            as List;
+    return rows.isEmpty ? null : Map<String, dynamic>.from(rows.first as Map);
   }
 
   Future<void> _fetchRoster() async {
@@ -626,7 +664,11 @@ class GameViewController extends StateNotifier<GameViewState> {
       final rows =
           await _db.rpc(
                 SupabaseConfig.rpcJoinGameFn,
-                params: {'p_actor_type': 'player', 'p_game_id': gameId},
+                params: {
+                  'p_actor_type': 'player',
+                  'p_game_id': gameId,
+                  'p_link_token': ?linkToken,
+                },
               )
               as List;
 
@@ -673,7 +715,10 @@ class GameViewController extends StateNotifier<GameViewState> {
       await _load();
       state = state.copyWith(isActing: false, lastAction: action);
     } catch (e) {
-      final msg = _extractRpcError(e);
+      final l = _l10n?.call();
+      final msg = l != null && e is PostgrestException
+          ? joinRefusalMessage(l, e.message.replaceAll('P0001: ', ''))
+          : _extractRpcError(e);
       state = state.copyWith(isActing: false, error: msg);
     }
   }
@@ -739,14 +784,26 @@ class GameViewController extends StateNotifier<GameViewState> {
   /// Creator removes an active player from the roster. The player's row is
   /// marked 'kicked', they get an in-app/push notification, and the first
   /// waitlisted player is promoted into the freed slot.
-  Future<void> removePlayer(String profileId) async {
+  ///
+  /// KAN-1014: [banScope] also bans them from this game (or its series) or
+  /// from every event the creator runs; [reason] is optional.
+  Future<void> removePlayer(
+    String profileId, {
+    BanScope banScope = BanScope.none,
+    String? reason,
+  }) async {
     if (currentUserId == null) return;
     state = state.copyWith(isActing: true, clearError: true);
 
     try {
       await _db.rpc(
         SupabaseConfig.rpcRemovePlayerFn,
-        params: {'p_game_id': gameId, 'p_profile_id': profileId},
+        params: {
+          'p_game_id': gameId,
+          'p_profile_id': profileId,
+          'p_reason': reason,
+          'p_ban_scope': banScope.wire,
+        },
       );
       await _load();
       state = state.copyWith(isActing: false);
@@ -763,6 +820,7 @@ class GameViewController extends StateNotifier<GameViewState> {
         'not_host' => 'Only the game creator can do that.',
         'player_not_on_roster' => 'This player is no longer on the roster.',
         'cannot_remove_host' => 'The creator cannot be removed.',
+        'banned' => _l10n?.call().ban_join_refused ?? msg,
         _ => msg,
       };
     }
@@ -782,5 +840,6 @@ final gameViewControllerProvider = StateNotifierProvider.family
         currentUserId: currentUserId,
         cache: ref.watch(offlineCacheProvider),
         accountId: ref.watch(cacheAccountIdProvider),
+        l10n: () => lookupAppLocalizations(ref.read(localeProvider)),
       );
     });

@@ -188,7 +188,7 @@ class SupabaseVenuesDataSource implements VenuesRemoteDataSource {
           .from(SupabaseConfig.venuesTable)
           .select('''
         *,
-        venue_spaces(sport_id, name_en, surface_key, indoor, lighting, capacity, is_active),
+        venue_spaces(sport_id, name_en, surface_key, indoor, lighting, capacity, is_active, price_per_hour, sports(sport_key)),
         venue_rating_aggregate(composite_score, event_count, last_event_at),
         venue_photos(url, sort_order),
         opening_hours(day_group, open_time, close_time, is_open, is_closed)
@@ -768,42 +768,6 @@ class SupabaseVenuesDataSource implements VenuesRemoteDataSource {
     } catch (e) {
       throw VenueServerException(
         'Failed to get favorite venues: ${e.toString()}',
-      );
-    }
-  }
-
-  // Additional convenience methods
-  @override
-  Future<List<Map<String, dynamic>>> getVenueBookingHistory(
-    String venueId, {
-    String? startDate,
-    String? endDate,
-    int page = 1,
-    int limit = 20,
-  }) async {
-    try {
-      var query = _supabaseClient
-          .from(SupabaseConfig.bookingsTable)
-          .select('*, game:games(title, sport)')
-          .eq('venue_id', venueId);
-
-      if (startDate != null) {
-        query = query.gte('booking_date', startDate);
-      }
-      if (endDate != null) {
-        query = query.lte('booking_date', endDate);
-      }
-
-      final response = await query
-          .order('booking_date', ascending: false)
-          .range((page - 1) * limit, page * limit - 1);
-
-      return response;
-    } on PostgrestException catch (e) {
-      throw VenueServerException('Database error: ${e.message}');
-    } catch (e) {
-      throw VenueServerException(
-        'Failed to get venue booking history: ${e.toString()}',
       );
     }
   }
