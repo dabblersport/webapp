@@ -209,7 +209,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             ?gameVariantName(context, game),
             ?gameSkillChip(l, game),
           ],
-          title: game.title,
+          title: gameTitle(context, ref, game),
           place: [
             game.venueName,
             game.areaName,
@@ -224,7 +224,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         gameLifecycleCard(game),
         PostActivityEntry(
           eventId: game.id,
-          title: game.title,
+          title: gameTitle(context, ref, game),
           endAt: game.endAt,
         ),
         // KAN-516: the one flag-gated game-chat entry; absent while any

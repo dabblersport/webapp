@@ -12,6 +12,8 @@ import 'package:dabbler/features/location/presentation/widgets/home_location_pic
 import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chips.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
+import 'package:dabbler/features/social/domain/posted_from.dart'
+    show localizedKnownCity;
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
@@ -788,7 +790,7 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
 
     final locationLine = [
       if (venue.area?.isNotEmpty == true) venue.area!,
-      venue.city,
+      localizedKnownCity(venue.city, dubai: l.post_legacy_city),
     ].join(', ');
 
     final String? priceLabel = venue.pricePerHour == null

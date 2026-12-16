@@ -4,6 +4,8 @@ import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerMotion;
 
 import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/cache/news_item_codec.dart';
@@ -509,6 +511,9 @@ class FeedNotifier extends StateNotifier<FeedState> {
       return await _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
     } on PostgrestException catch (e) {
       if (e.code != '57014') rethrow;
+      // KAN-1077: one retry only, after a short pause so a stalled database
+      // is not hit again at once.
+      await Future<void>.delayed(DabblerMotion.delayRetryLong);
       return _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
     }
   }

@@ -53,7 +53,8 @@ class OwnProfileStats extends StatelessWidget {
     this.newContributor = false,
   });
 
-  final int posts;
+  /// KAN-1077 D8: null while the posts count loads (a dash, never `0`).
+  final int? posts;
   final int sportsCount;
 
   /// KAN-1064: the active cards have not arrived yet. The sports count and
@@ -163,7 +164,7 @@ class OwnProfileStats extends StatelessWidget {
             accent: accent,
             value: countsFailed || sportsLoading
                 ? '\u2014'
-                : games == null && postsFailed
+                : games == null && (postsFailed || posts == null)
                 ? '\u2014'
                 : '${games ?? posts}',
             label: countsFailed

@@ -465,6 +465,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).post_detail_title,
         onBack: () => context.pop(),
+        backLabel: AppLocalizations.of(context).auth_back,
         actions: [
           if (post != null)
             DabblerNavigationAction(
@@ -656,6 +657,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       ),
       onComment: () => _commentFocusNode.requestFocus(),
       onShare: () => _copyLink(post),
+      // KAN-1077: the action names in the app's language.
+      likeSemanticLabel: AppLocalizations.of(context).home_post_action_like,
+      vibeSemanticLabel: AppLocalizations.of(context).home_post_action_vibe,
+      commentSemanticLabel: AppLocalizations.of(context).home_post_action_reply,
+      shareSemanticLabel: AppLocalizations.of(context).home_post_action_share,
     );
   }
 

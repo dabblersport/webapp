@@ -22,7 +22,6 @@ import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dar
 import '../../../../../app/app_router.dart';
 import '../../providers/profile_providers.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
-
 import '../../../../../utils/constants/route_constants.dart';
 import '../../models/sport_profile_route_args.dart';
 
@@ -40,10 +39,9 @@ final profileTakedownProvider = FutureProvider.autoDispose.family<bool, String>(
   (ref, profileId) async {
     try {
       final moderationService = ref.read(moderationServiceProvider);
-      return await moderationService.isContentTakedown(
-        ModTarget.profile,
-        profileId,
-      );
+      return await moderationService
+          .isContentTakedown(ModTarget.profile, profileId)
+          .timeout(DabblerMotion.timeoutNetwork);
     } catch (e) {
       // If check fails, assume not takedown to avoid blocking content
       return false;
@@ -272,12 +270,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
         ),
       );
     }
-    if (profileId != null && takedownAsync is AsyncLoading) {
-      return DabblerPage(
-        topBar: topBar,
-        body: const Center(child: DabblerSpinner()),
-      );
-    }
+    // KAN-1077 D10: the takedown check never holds the page on a spinner
+    // (it sat 12 s+ under load, and the swap ate an early gear tap).
 
     final postsAsync = ref.watch(myPostsCountProvider);
     final postsFailed = postsAsync.hasError && !postsAsync.isLoading;
@@ -402,10 +396,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             const BenchProfileIndicator(),
             const DabblerGap.v(DabblerSpacing.space8),
             OwnProfileStats(
-              posts: postsAsync.valueOrNull ?? 0,
+              posts: postsAsync.valueOrNull,
               postsFailed: postsFailed,
               sportsCount: mySports.length,
-              sportsLoading: sportsLoading,
+              // KAN-1077 D8: cards resolve to sports only with the catalogue.
+              sportsLoading: sportsLoading || allSports.isEmpty,
               organised: counts?.organised,
               upcoming: counts?.upcoming,
               countsFailed: countsFailed,

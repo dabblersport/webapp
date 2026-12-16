@@ -1,3 +1,4 @@
+import 'package:dabbler/app/profile_existence_cache.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show DabblerMotion;
@@ -243,18 +244,22 @@ class AppRouter {
         // gets a short wait instead of the full request timeout.
         final connection = container.read(connectivityProvider);
         if (currentUser != null && connection != ConnectionStatus.offline) {
-          // Check if profile exists for this user
-          final profileResponse = await supabase
-              .from(SupabaseConfig.usersTable)
-              .select('id')
-              .eq('user_id', currentUser.id)
-              .limit(1)
-              .maybeSingle()
-              // Bounded (KAN-603/605): on timeout the catch below lets the
-              // normal flow continue with local state.
-              .timeout(DabblerMotion.timeoutShort);
-
-          final hasProfile = profileResponse != null;
+          // KAN-1077: asked once per user per session (a "no" at most once
+          // per cooldown), not on every redirect.
+          final hasProfile = await ProfileExistenceCache.instance.hasProfile(
+            currentUser.id,
+            () async =>
+                await supabase
+                    .from(SupabaseConfig.usersTable)
+                    .select('id')
+                    .eq('user_id', currentUser.id)
+                    .limit(1)
+                    .maybeSingle()
+                    // Bounded (KAN-603/605): on timeout the catch below lets
+                    // the normal flow continue with local state.
+                    .timeout(DabblerMotion.timeoutShort) !=
+                null,
+          );
 
           if (!hasProfile) {
             // User is authenticated but has no profile - redirect to onboarding

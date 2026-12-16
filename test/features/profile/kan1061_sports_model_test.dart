@@ -27,6 +27,9 @@ import '../sports/my_sports_provider_test.dart' show catalogue;
 class _Profile extends StateNotifier<ProfileState>
     implements ProfileController {
   _Profile(super.state);
+  // KAN-1077: the sheet re-reads the profile on open.
+  @override
+  Future<void> refreshProfile() async {}
   void set(ProfileState s) => state = s;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

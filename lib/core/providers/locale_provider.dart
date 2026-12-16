@@ -10,6 +10,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 
 const _kLangKey = 'mock_language';
+
+/// KAN-1077 D7: the language the user picked on this device and when, kept
+/// until the account (server row or cached profile) agrees with it. A stale
+/// copy saying otherwise never overrides it. Older than [_kPendingTtlMs] (a day) it is
+/// dropped, so a change made on another device still applies.
+const _kLangPickedKey = 'language_picked';
+const _kLangPickedAtKey = 'language_picked_at';
+const _kPendingTtlMs = 24 * 60 * 60 * 1000;
 const _kSupported = ['en', 'ar'];
 
 /// Synchronously picks the best supported locale from the device's preferred
@@ -80,6 +88,18 @@ class LocaleNotifier extends StateNotifier<Locale> {
   Future<void> hydrateFromLanguage(String? lang, {String? profileId}) async {
     _activeProfileId = profileId;
     if (lang == null || !_kSupported.contains(lang)) return;
+    // KAN-1077 D7: a recent pick on this device that the account copy does
+    // not reflect yet (a stale cached profile, a write still in flight) wins.
+    final picked = await _recentPick();
+    if (picked != null) {
+      _accountApplied = true;
+      if (picked == lang) {
+        await _clearPick();
+      } else if (state.languageCode != picked) {
+        state = Locale(picked);
+      }
+      return;
+    }
     // KAN-608: a language change still waiting for the server is newer.
     // KAN-1075 D7: apply that pending choice (stored on the device) instead
     // of leaving the device-language start state in place.
@@ -106,9 +126,17 @@ class LocaleNotifier extends StateNotifier<Locale> {
   Future<void> setLocale(Locale locale) async {
     _accountApplied = true;
     if (state.languageCode == locale.languageCode) return;
-    state = locale;
+    // KAN-1077 D7: stored before the switch shows, so a reload right after
+    // it comes back in the new language.
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kLangKey, locale.languageCode);
+    await prefs.setString(_kLangPickedKey, locale.languageCode);
+    await prefs.setInt(
+      _kLangPickedAtKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    _preloaded = locale.languageCode;
+    state = locale;
 
     final profileId = _activeProfileId;
     final user = Supabase.instance.client.auth.currentUser;
@@ -130,6 +158,29 @@ class LocaleNotifier extends StateNotifier<Locale> {
       }
     }
   }
+}
+
+Future<String?> _recentPick() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final picked = prefs.getString(_kLangPickedKey);
+    final at = prefs.getInt(_kLangPickedAtKey);
+    if (picked == null || at == null || !_kSupported.contains(picked)) {
+      return null;
+    }
+    final age = DateTime.now().millisecondsSinceEpoch - at;
+    return age < _kPendingTtlMs ? picked : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> _clearPick() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kLangPickedKey);
+    await prefs.remove(_kLangPickedAtKey);
+  } catch (_) {}
 }
 
 final localeProvider = StateNotifierProvider<LocaleNotifier, Locale>(

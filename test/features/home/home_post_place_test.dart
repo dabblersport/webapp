@@ -103,7 +103,10 @@ void main() {
         _post(postedFromCity: 'Dubai', postedFromArea: 'Dubai Marina'),
         locale: locale,
       );
-      expect(_row(tester).place, 'Dubai Marina, Dubai');
+      expect(
+        _row(tester).place,
+        tag == 'ar' ? 'Dubai Marina, دبي' : 'Dubai Marina, Dubai',
+      );
       expect(_row(tester).placeTagLabel, isNull);
     });
 
@@ -126,7 +129,10 @@ void main() {
         ),
         locale: locale,
       );
-      expect(_row(tester).place, 'Dubai Marina, Dubai');
+      expect(
+        _row(tester).place,
+        tag == 'ar' ? 'Dubai Marina, دبي' : 'Dubai Marina, Dubai',
+      );
       expect(_row(tester).placeTagLabel, 'Zayed Sports City');
       expect(find.textContaining('Abu Dhabi'), findsNothing);
     });

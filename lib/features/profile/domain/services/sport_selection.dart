@@ -20,6 +20,17 @@ class SportSelection {
     _ticked.addAll(ids.where((id) => !_removed.contains(id)));
   }
 
+  /// KAN-1077: replaces the ticks with the server's fresh list (the sheet
+  /// may have opened from a stale cached profile). A write in flight in this
+  /// sheet keeps its own state.
+  void syncFromServer(Iterable<String> ids) {
+    final fresh = {...ids};
+    _ticked.removeWhere((id) => !_pending.contains(id) && !fresh.contains(id));
+    _ticked.addAll(
+      fresh.where((id) => !_removed.contains(id) && !_pending.contains(id)),
+    );
+  }
+
   /// Starts a removal: unticks now. False when a write is already in flight.
   bool startRemove(String id) {
     if (!_pending.add(id)) return false;

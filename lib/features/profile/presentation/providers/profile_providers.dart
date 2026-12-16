@@ -528,6 +528,11 @@ final initializeProfileDataProvider = FutureProvider<bool>((ref) async {
       final profile = profileState.profile;
       if (profile != null) {
         final effectiveType = profile.personaType ?? profile.profileType;
+        // KAN-1077 D4/D7: the user-id load answers from the on-device copy
+        // (KAN-607), which can predate a follow (Meetups missing) or a
+        // language switch. Re-read the row by id now, so Home, the nav and
+        // the locale follow the server without a visit to Profile.
+        unawaited(profileController.refreshProfile());
 
         // Seed the active persona so myProfileIdProvider returns the right
         // profile from the very first app launch.

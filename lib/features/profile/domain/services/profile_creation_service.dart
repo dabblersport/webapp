@@ -1,3 +1,4 @@
+import 'package:dabbler/app/profile_existence_cache.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/services/default_avatar_service.dart';
@@ -235,6 +236,8 @@ class ProfileCreationService {
           .single();
 
       final profileId = insertedProfile['id'] as String;
+      // KAN-1077: the router stops sending this user back to onboarding.
+      ProfileExistenceCache.instance.markHasProfile(user.id);
 
       await DefaultAvatarService(
         client: _client,

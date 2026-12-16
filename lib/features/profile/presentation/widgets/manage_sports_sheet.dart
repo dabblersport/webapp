@@ -89,6 +89,15 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
     _profileType = profile?.personaType ?? profile?.profileType ?? 'player';
     final id = _profileId;
     if (id == null) return;
+    // KAN-1077: the profile above may be the on-device copy, so Following
+    // re-reads the row and renders from that.
+    final controller = ref.read(profileControllerProvider.notifier);
+    controller.refreshProfile().then((_) {
+      if (!mounted) return;
+      final fresh = ref.read(profileControllerProvider).profile;
+      if (fresh == null || fresh.id != id) return;
+      setState(() => _following.syncFromServer(fresh.interests ?? const []));
+    });
     ref.read(sportProfilesRepositoryProvider).getSportIdsForProfile(id).then((
       r,
     ) {

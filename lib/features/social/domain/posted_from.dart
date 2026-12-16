@@ -51,6 +51,14 @@ PostedFrom? postedFromOfActive(ActiveLocationState? state) {
 /// client): its `posted_from_city` was never set. Such rows are not rewritten.
 bool isLegacyPost(Post post) => _clean(post.postedFromCity) == null;
 
+/// KAN-1077: [city] in the app's language when the app knows its name
+/// ([dubai] is `post_legacy_city`, the one city the feed already names in
+/// Arabic); any other city as stored.
+String localizedKnownCity(String city, {required String dubai}) =>
+    city.trim().toLowerCase() == kLegacyPostedFromCity.toLowerCase()
+    ? dubai
+    : city;
+
 /// The header location: the posting area and city, or just the city when no
 /// area is known. A legacy post reads [legacyCity] (Dubai). The tagged place
 /// is never used here.
@@ -58,9 +66,12 @@ String postedFromHeaderLabel(
   Post post, {
   String legacyCity = kLegacyPostedFromCity,
 }) {
-  final city = _clean(post.postedFromCity);
+  // KAN-1077: a stored English "Dubai" reads in the app's language too.
+  String? local(String? v) =>
+      v == null ? null : localizedKnownCity(v, dubai: legacyCity);
+  final city = local(_clean(post.postedFromCity));
   if (city == null) return legacyCity;
-  final area = _clean(post.postedFromArea);
+  final area = local(_clean(post.postedFromArea));
   if (area == null || area == city) return city;
   return '$area, $city';
 }
