@@ -130,6 +130,27 @@ final mySquadCardsProvider = FutureProvider.autoDispose<List<SquadCardView>>((
   return cards;
 });
 
+/// KAN-1080: squads deleted in this session. Kept outside the auto-disposed
+/// list so a refetch that still holds the old value never shows them.
+final deletedSquadIdsProvider = StateProvider<Set<String>>((ref) => const {});
+
+/// My squads as the list shows them: [mySquadCardsProvider] (previous value
+/// included while it refetches) without the squads deleted in this session.
+final visibleSquadCardsProvider =
+    Provider.autoDispose<AsyncValue<List<SquadCardView>>>((ref) {
+      final gone = ref.watch(deletedSquadIdsProvider);
+      return ref
+          .watch(mySquadCardsProvider)
+          .whenData(
+            (cards) => gone.isEmpty
+                ? cards
+                : [
+                    for (final c in cards)
+                      if (!gone.contains(c.squad.id)) c,
+                  ],
+          );
+    });
+
 /// Squad detail; null when the squad is missing or not readable.
 final squadDetailViewProvider = FutureProvider.autoDispose
     .family<SquadDetailView?, String>((ref, squadId) async {
@@ -350,6 +371,11 @@ class SquadActions {
       squadId: squadId,
       actorProfileId: myProfileId,
     );
+    // KAN-1080: hide it from the list now, before the refetch lands.
+    if (r.isSuccess) {
+      final n = _ref.read(deletedSquadIdsProvider.notifier);
+      n.state = {...n.state, squadId};
+    }
     // KAN-1078: on success the detail is NOT re-read (it would render "This
     // squad isn't available." under the leaving screen); the list is.
     _refresh(r.fold((_) => squadId, (_) => null));

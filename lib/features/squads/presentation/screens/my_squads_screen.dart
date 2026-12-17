@@ -18,7 +18,7 @@ class MySquadsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final cards = ref.watch(mySquadCardsProvider);
+    final cards = ref.watch(visibleSquadCardsProvider);
     final invites = ref.watch(mySquadInvitesViewProvider).valueOrNull;
     final canPop = Navigator.of(context).canPop();
 
