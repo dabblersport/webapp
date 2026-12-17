@@ -15,6 +15,10 @@ Commands (each prints one JSON object; exit code 0 = the stated condition holds)
       Upload the bundle, put it on the track, commit the edit, then READ BACK to verify.
   status  --package P --version-code N [--version-name V] [--track T]
       Read-only. Reports the distinct stages below; never writes.
+  listing-images --package P --credentials F [--dir store/play] [--dry-run]
+      Replace the store-listing phone screenshots and feature graphic for every language
+      folder under --dir (<lang>/images/phoneScreenshots/*.png, <lang>/images/featureGraphic.png).
+      Validates everything first and uploads nothing if any file is invalid.
 
 Release stages, kept distinct on purpose (Play does NOT expose "in review" through the API):
   uploaded     the bundle is in Play's bundle list (Play accepted it; processing is done
@@ -105,6 +109,113 @@ def stage_report(version_code, bundle_codes, tracks, store_page_has_version=None
         "available": available,
         "availableReason": why,
     }
+
+
+# ---- listing images (validation is pure and unit-tested offline) ---------------------
+
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+PHONE_SIZE = (1080, 1920)
+FEATURE_SIZE = (1024, 500)
+MIN_SCREENSHOTS, MAX_SCREENSHOTS = 2, 8
+
+
+def png_size(path):
+    """(width, height) from a PNG's IHDR chunk; ValueError if the file is not a PNG."""
+    with open(path, "rb") as fh:
+        head = fh.read(24)
+    if len(head) < 24 or head[:8] != PNG_MAGIC or head[12:16] != b"IHDR":
+        raise ValueError("not a PNG")
+    return struct.unpack(">II", head[16:24])
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def listing_plan(root):
+    """(plan, errors). plan = {lang: {"phoneScreenshots": [paths], "featureGraphic": [path]}}
+    for every language folder under `root` that has any listing image. Paths are in filename order."""
+    plan, errors = {}, []
+    if not os.path.isdir(root):
+        return plan, ["%s is not a directory" % root]
+    for lang in sorted(os.listdir(root)):
+        images = os.path.join(root, lang, "images")
+        if not os.path.isdir(images):
+            continue
+        entry = {}
+        shots_dir = os.path.join(images, "phoneScreenshots")
+        shots = sorted(os.path.join(shots_dir, f) for f in os.listdir(shots_dir)
+                       if f.lower().endswith(".png")) if os.path.isdir(shots_dir) else []
+        if shots:
+            entry["phoneScreenshots"] = shots
+        feature = os.path.join(images, "featureGraphic.png")
+        if os.path.isfile(feature):
+            entry["featureGraphic"] = [feature]
+        if not entry:
+            continue
+        plan[lang] = entry
+        errors.extend(validate_listing_lang(lang, entry))
+    if not plan:
+        errors.append("no listing images found under %s" % root)
+    return plan, errors
+
+
+def validate_listing_lang(lang, entry):
+    """Errors for one language's images: PNG, exact sizes, 2-8 phone screenshots."""
+    errors = []
+    shots = entry.get("phoneScreenshots", [])
+    if shots and not MIN_SCREENSHOTS <= len(shots) <= MAX_SCREENSHOTS:
+        errors.append("%s: %d phone screenshots, need %d-%d" % (
+            lang, len(shots), MIN_SCREENSHOTS, MAX_SCREENSHOTS))
+    for kind, want in (("phoneScreenshots", PHONE_SIZE), ("featureGraphic", FEATURE_SIZE)):
+        for path in entry.get(kind, []):
+            try:
+                size = png_size(path)
+            except (OSError, ValueError) as e:
+                errors.append("%s: %s: %s" % (lang, path, e))
+                continue
+            if tuple(size) != want:
+                errors.append("%s: %s is %dx%d, need %dx%d" % (lang, path, size[0], size[1], want[0], want[1]))
+    return errors
+
+
+def cmd_listing_images(args):
+    plan, errors = listing_plan(args.dir)
+    summary = {lang: {kind: [{"file": os.path.basename(p), "sha256": sha256_file(p)} for p in paths]
+                      for kind, paths in entry.items()} for lang, entry in plan.items()}
+    if errors or args.dry_run:
+        print(json.dumps({"command": "listing-images", "ok": not errors, "dryRun": bool(args.dry_run),
+                          "errors": errors, "plan": summary}, indent=2))
+        return 1 if errors else 0
+    from googleapiclient.http import MediaFileUpload
+    api = service(args.credentials)
+    report = {}
+    for lang, entry in plan.items():
+        edit_id = api.edits().insert(packageName=args.package, body={}).execute()["id"]
+        committed = False
+        try:
+            counts = {}
+            for kind, paths in entry.items():
+                api.edits().images().deleteall(packageName=args.package, editId=edit_id,
+                                               language=lang, imageType=kind).execute()
+                for path in paths:
+                    api.edits().images().upload(packageName=args.package, editId=edit_id, language=lang,
+                                                imageType=kind,
+                                                media_body=MediaFileUpload(path, mimetype="image/png")).execute()
+                counts[kind] = len(paths)
+            api.edits().commit(packageName=args.package, editId=edit_id).execute()
+            committed = True
+        finally:
+            if not committed:
+                discard_edit(api, args.package, edit_id)
+        report[lang] = {"uploaded": counts, "files": summary[lang]}
+    print(json.dumps({"command": "listing-images", "ok": True, "package": args.package,
+                      "languages": report}, indent=2))
+    return 0
 
 
 # ---- API access -------------------------------------------------------------------------
@@ -360,8 +471,16 @@ def main(argv=None):
             p.add_argument("--release-name", default="")
         if name == "status":
             p.add_argument("--track", choices=TRACKS)
+    p = sub.add_parser("listing-images")
+    p.add_argument("--package", required=True)
+    p.add_argument("--credentials", help="path to the service-account JSON file (not needed with --dry-run)")
+    p.add_argument("--dir", default="store/play")
+    p.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
-    return {"check": cmd_check, "upload": cmd_upload, "status": cmd_status}[args.command](args)
+    if args.command == "listing-images" and not args.dry_run and not args.credentials:
+        ap.error("--credentials is required unless --dry-run")
+    return {"check": cmd_check, "upload": cmd_upload, "status": cmd_status,
+            "listing-images": cmd_listing_images}[args.command](args)
 
 
 if __name__ == "__main__":

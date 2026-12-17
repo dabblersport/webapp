@@ -142,5 +142,75 @@ class SigningFingerprints(unittest.TestCase):
             pp.apk_signing_cert_hashes(fh.name)
         os.unlink(fh.name)
 
+
+def _png(path, w, h):
+    import struct as st
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as fh:
+        fh.write(pp.PNG_MAGIC + st.pack(">I", 13) + b"IHDR" + st.pack(">II", w, h) + b"\x08\x06\0\0\0")
+
+
+class ListingImages(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.root = tempfile.mkdtemp()
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.root)
+
+    def shots(self, lang, n, size=(1080, 1920)):
+        for i in range(1, n + 1):
+            _png(os.path.join(self.root, lang, "images", "phoneScreenshots", "%02d.png" % i), *size)
+
+    def feature(self, lang, size=(1024, 500)):
+        _png(os.path.join(self.root, lang, "images", "featureGraphic.png"), *size)
+
+    def test_valid_two_languages(self):
+        for lang in ("en-US", "ar"):
+            self.shots(lang, 3)
+            self.feature(lang)
+        plan, errors = pp.listing_plan(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(sorted(plan), ["ar", "en-US"])
+        self.assertEqual([os.path.basename(p) for p in plan["ar"]["phoneScreenshots"]],
+                         ["01.png", "02.png", "03.png"])
+
+    def test_wrong_screenshot_size_is_refused(self):
+        self.shots("en-US", 2, size=(1080, 2400))
+        self.assertTrue(any("need 1080x1920" in e for e in pp.listing_plan(self.root)[1]))
+
+    def test_wrong_feature_size_is_refused(self):
+        self.shots("en-US", 2)
+        self.feature("en-US", size=(1024, 512))
+        self.assertTrue(any("need 1024x500" in e for e in pp.listing_plan(self.root)[1]))
+
+    def test_too_few_and_too_many_screenshots(self):
+        self.shots("en-US", 1)
+        self.shots("ar", 9)
+        errors = pp.listing_plan(self.root)[1]
+        self.assertTrue(any(e.startswith("en-US: 1 phone") for e in errors))
+        self.assertTrue(any(e.startswith("ar: 9 phone") for e in errors))
+
+    def test_non_png_is_refused(self):
+        path = os.path.join(self.root, "en-US", "images", "phoneScreenshots", "01.png")
+        os.makedirs(os.path.dirname(path))
+        with open(path, "wb") as fh:
+            fh.write(b"\xff\xd8\xff" + b"\0" * 30)
+        self.shots("en-US", 0)
+        _png(path.replace("01", "02"), 1080, 1920)
+        self.assertTrue(any("not a PNG" in e for e in pp.listing_plan(self.root)[1]))
+
+    def test_missing_images_and_missing_dir(self):
+        self.assertIn("no listing images found", pp.listing_plan(self.root)[1][0])
+        self.assertIn("is not a directory", pp.listing_plan(os.path.join(self.root, "nope"))[1][0])
+
+    def test_dry_run_opens_no_edit(self):
+        self.shots("en-US", 2)
+        self.feature("en-US")
+        pp.service = lambda *_: self.fail("dry run must not call the API")
+        self.assertEqual(pp.main(["listing-images", "--package", "x", "--dir", self.root, "--dry-run"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
