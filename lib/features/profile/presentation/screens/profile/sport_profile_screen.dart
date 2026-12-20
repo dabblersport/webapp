@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -344,7 +345,8 @@ class _SportPreferencesSectionState
   }
 
   List<String> get _availablePositions {
-    switch (widget.args.sportKey.toLowerCase()) {
+    // Positions only for team sports; racket, solo and gym sports have none.
+    switch (canonicalSportKey(widget.args.sportKey)) {
       case 'football':
         return ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'];
       case 'basketball':

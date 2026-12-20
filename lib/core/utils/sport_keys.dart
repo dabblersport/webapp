@@ -1,0 +1,119 @@
+import 'package:dabbler/l10n/app_localizations.dart';
+
+/// KAN-1081: the one place a sport key is normalised.
+///
+/// The database names sports by `sports.sport_key` (`road_cycling`,
+/// `gym_training`), the design system by its own kebab-case key (`cycling`,
+/// `gym`), and older code by display names (`Soccer`, `Gym`). Every map keyed
+/// on a sport resolves through [canonicalSportKey] so all spellings land on the
+/// same entry, and no active sport falls to a generic default.
+
+/// The eleven active physical sports, by `sports.sport_key`.
+const List<String> kActiveSportKeys = <String>[
+  'football',
+  'padel',
+  'cricket',
+  'gym_training',
+  'badminton',
+  'basketball',
+  'road_cycling',
+  'running',
+  'swimming',
+  'tennis',
+  'volleyball',
+];
+
+/// Spellings that are not the database key -> the database key.
+const Map<String, String> _aliases = <String, String>{
+  'soccer': 'football',
+  'gym': 'gym_training',
+  'fitness': 'gym_training',
+  'cycling': 'road_cycling',
+  'cycling_road': 'road_cycling',
+  'road_cycle': 'road_cycling',
+  'bike': 'road_cycling',
+  'biking': 'road_cycling',
+  'run': 'running',
+  'swim': 'swimming',
+  'tabletennis': 'table_tennis',
+  'ping_pong': 'table_tennis',
+};
+
+/// The `sports.sport_key` for any spelling of a sport (key, design-system key
+/// or English name, any case, spaces/hyphens/brackets allowed); null for an
+/// empty input. An unknown sport is returned normalised, unchanged otherwise.
+String? canonicalSportKey(String? raw) {
+  if (raw == null) return null;
+  final norm = raw
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[()]'), '')
+      .replaceAll(RegExp(r'[\s\-]+'), '_')
+      .replaceAll(RegExp(r'_+$'), '');
+  if (norm.isEmpty) return null;
+  return _aliases[norm] ?? norm;
+}
+
+/// The design-system sport key (`DabblerSport.key`) for any spelling.
+String? designSportKey(String? raw) {
+  final key = canonicalSportKey(raw);
+  return switch (key) {
+    null => null,
+    'gym_training' => 'gym',
+    'road_cycling' => 'cycling',
+    _ => key.replaceAll('_', '-'),
+  };
+}
+
+/// The per-sport emoji used by badges, achievements and chips. Each active
+/// sport has its own; padel uses the paddle so it never matches tennis.
+const Map<String, String> kSportEmoji = <String, String>{
+  'football': '⚽️',
+  'padel': '🏓',
+  'cricket': '🏏',
+  'gym_training': '🏋️',
+  'badminton': '🏸',
+  'basketball': '🏀',
+  'road_cycling': '🚴',
+  'running': '🏃',
+  'swimming': '🏊',
+  'tennis': '🎾',
+  'volleyball': '🏐',
+};
+
+/// The emoji for any spelling of a sport, or null for a sport without one.
+String? sportEmoji(String? raw) => kSportEmoji[canonicalSportKey(raw)];
+
+/// Sports that can be done alone (`sports.can_solo = true`), so the only ones
+/// a meetup may use. The composer reads the flag from the database; this is
+/// the client-side guard for rows that lack it.
+const Set<String> kSoloSportKeys = <String>{
+  'gym_training',
+  'running',
+  'road_cycling',
+  'swimming',
+};
+
+/// Whether a meetup may be created for [raw]. Games are allowed for every
+/// active sport.
+bool isMeetupSport(String? raw) =>
+    kSoloSportKeys.contains(canonicalSportKey(raw));
+
+/// The localized display name of any spelling of a sport; the generic "Sport"
+/// only for a sport outside the active set (and yoga).
+String sportLabel(AppLocalizations l10n, String? raw) =>
+    switch (canonicalSportKey(raw)) {
+      'football' => l10n.venue_sport_football,
+      'padel' => l10n.venue_sport_padel,
+      'cricket' => l10n.venue_sport_cricket,
+      'gym_training' => l10n.venue_sport_gym,
+      'badminton' => l10n.venue_sport_badminton,
+      'basketball' => l10n.venue_sport_basketball,
+      'road_cycling' => l10n.venue_sport_cycling,
+      'running' => l10n.venue_sport_running,
+      'swimming' => l10n.venue_sport_swimming,
+      'tennis' => l10n.venue_sport_tennis,
+      'volleyball' => l10n.venue_sport_volleyball,
+      'yoga' => l10n.venue_sport_yoga,
+      _ => l10n.venue_sport_other,
+    };

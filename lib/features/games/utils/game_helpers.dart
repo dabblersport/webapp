@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/utils/helpers/share_links.dart';
 
 /// Game utility functions and helpers
@@ -26,50 +27,20 @@ class GameHelpers {
     return '$hours hours $minutes min';
   }
 
-  /// Get suggested duration options for sport
+  /// Get suggested duration options for sport (KAN-1081: every active
+  /// sport by any spelling of its key), in minutes.
   static List<Duration> getSuggestedDurations(String sport) {
-    final suggestions = <Duration>[];
-
-    switch (sport.toLowerCase()) {
-      case 'basketball':
-        suggestions.addAll([
-          const Duration(minutes: 60), // 1 hour
-          const Duration(minutes: 90), // 1.5 hours
-          const Duration(minutes: 120), // 2 hours
-        ]);
-        break;
-      case 'soccer':
-      case 'football':
-        suggestions.addAll([
-          const Duration(minutes: 90), // 1.5 hours
-          const Duration(minutes: 120), // 2 hours
-          const Duration(minutes: 150), // 2.5 hours
-        ]);
-        break;
-      case 'tennis':
-        suggestions.addAll([
-          const Duration(minutes: 60), // 1 hour
-          const Duration(minutes: 90), // 1.5 hours
-          const Duration(minutes: 120), // 2 hours
-        ]);
-        break;
-      case 'volleyball':
-        suggestions.addAll([
-          const Duration(minutes: 75), // 1.25 hours
-          const Duration(minutes: 90), // 1.5 hours
-          const Duration(minutes: 120), // 2 hours
-        ]);
-        break;
-      default:
-        suggestions.addAll([
-          const Duration(minutes: 60), // 1 hour
-          const Duration(minutes: 90), // 1.5 hours
-          const Duration(minutes: 120), // 2 hours
-          const Duration(minutes: 180), // 3 hours
-        ]);
-    }
-
-    return suggestions;
+    final minutes = switch (canonicalSportKey(sport)) {
+      'football' => const [90, 120, 150],
+      'basketball' || 'tennis' || 'padel' || 'badminton' => const [60, 90, 120],
+      'volleyball' => const [75, 90, 120],
+      'cricket' => const [120, 180, 240],
+      'gym_training' || 'swimming' => const [45, 60, 90],
+      'running' => const [30, 45, 60, 90],
+      'road_cycling' => const [60, 90, 120, 180],
+      _ => const [60, 90, 120, 180],
+    };
+    return [for (final m in minutes) Duration(minutes: m)];
   }
 
   // SPOTS CALCULATION
@@ -446,16 +417,10 @@ class GameHelpers {
   /// Get minimum advance booking time for sport
   static Duration getMinimumAdvanceBooking(String sport) {
     // Most sports need at least 2 hours advance booking
-    switch (sport.toLowerCase()) {
-      case 'basketball':
-      case 'tennis':
-        return const Duration(hours: 2);
-      case 'soccer':
-      case 'football':
-        return const Duration(hours: 4); // More setup time needed
-      default:
-        return const Duration(hours: 2);
-    }
+    return switch (canonicalSportKey(sport)) {
+      'football' || 'cricket' => const Duration(hours: 4), // more setup
+      _ => const Duration(hours: 2), // every other active sport
+    };
   }
 
   // PRIVATE HELPER METHODS

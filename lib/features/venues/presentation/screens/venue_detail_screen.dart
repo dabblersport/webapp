@@ -15,6 +15,7 @@ import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_pro
 import 'package:dabbler/features/games/providers/games_providers.dart'
     as games_providers;
 import 'package:dabbler/core/utils/sport_background_assets.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/providers.dart';
 import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart';
@@ -33,31 +34,16 @@ import 'package:dabbler/utils/helpers/share_links.dart';
 /// and are not built. Same providers, favourite toggle and directions / call /
 /// website actions as before.
 
-String _labelFor(AppLocalizations l10n, String sport) =>
-    switch (sport.trim().toLowerCase()) {
-      'football' || 'soccer' => l10n.venue_sport_football,
-      'basketball' => l10n.venue_sport_basketball,
-      'tennis' => l10n.venue_sport_tennis,
-      'padel' => l10n.venue_sport_padel,
-      'cricket' => l10n.venue_sport_cricket,
-      'swimming' => l10n.venue_sport_swimming,
-      'running' => l10n.venue_sport_running,
-      'gym' => l10n.venue_sport_gym,
-      'yoga' => l10n.venue_sport_yoga,
-      _ => l10n.venue_sport_other,
-    };
+String _labelFor(AppLocalizations l10n, String sport) => sportLabel(l10n, sport);
 
 /// KAN-1075 D6: the lowest listed space price for [sport] at [venue].
-double? _spacePrice(games_venue.Venue venue, String sport) {
-  final key = _sportKey(sport);
-  return venue.sportPrices[key] ??
-      (key == 'gym' ? venue.sportPrices['gym_training'] : null);
-}
+double? _spacePrice(games_venue.Venue venue, String sport) =>
+    venue.sportPrices[sport.trim().toLowerCase()] ??
+    venue.sportPrices[canonicalSportKey(sport)] ??
+    venue.sportPrices[designSportKey(sport)];
 
-String _sportKey(String sport) {
-  final key = sport.trim().toLowerCase();
-  return key == 'soccer' ? 'football' : key;
-}
+/// The design-system key for [sport] (KAN-1081: every DB spelling resolves).
+String _sportKey(String sport) => designSportKey(sport) ?? sport;
 
 /// A Spaces card's media: the card photo (assets/images/card) for the space's own sport key
 /// or the plain placeholder with the sport icon when the key has none.

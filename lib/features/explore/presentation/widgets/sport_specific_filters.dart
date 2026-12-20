@@ -1,4 +1,5 @@
 import 'package:dabbler/core/config/sport_filters_config.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -160,6 +161,29 @@ class PadelFilters extends SportSpecificFilters {
   }
 }
 
+/// KAN-1081: the game-type filter of a sport with no further filters.
+class GameTypeFilters extends SportSpecificFilters {
+  const GameTypeFilters({
+    super.key,
+    required this.gameTypes,
+    required super.selectedFilters,
+    required super.onFilterChanged,
+  });
+
+  final List<String> gameTypes;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildSectionTitle(context, 'Game Type'),
+        buildChipGroup(context, gameTypes, 'gameType'),
+      ],
+    );
+  }
+}
+
 /// Factory to get the appropriate sport-specific filter widget
 class SportSpecificFiltersFactory {
   static Widget? create({
@@ -167,7 +191,7 @@ class SportSpecificFiltersFactory {
     required Map<String, dynamic> selectedFilters,
     required Function(String key, dynamic value) onFilterChanged,
   }) {
-    switch (sport.toLowerCase()) {
+    switch (canonicalSportKey(sport)) {
       case 'football':
         return FootballFilters(
           selectedFilters: selectedFilters,
@@ -184,7 +208,14 @@ class SportSpecificFiltersFactory {
           onFilterChanged: onFilterChanged,
         );
       default:
-        return null;
+        final types = SportFiltersConfig.extraGameTypes[canonicalSportKey(sport)];
+        return types == null
+            ? null
+            : GameTypeFilters(
+                gameTypes: types,
+                selectedFilters: selectedFilters,
+                onFilterChanged: onFilterChanged,
+              );
     }
   }
 }

@@ -20719,6 +20719,24 @@ abstract class AppLocalizations {
   /// **'Gym'**
   String get venue_sport_gym;
 
+  /// KAN-1081 sport name.
+  ///
+  /// In en, this message translates to:
+  /// **'Badminton'**
+  String get venue_sport_badminton;
+
+  /// KAN-1081 sport name.
+  ///
+  /// In en, this message translates to:
+  /// **'Volleyball'**
+  String get venue_sport_volleyball;
+
+  /// KAN-1081 sport name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling'**
+  String get venue_sport_cycling;
+
   /// KAN-1073 venue detail.
   ///
   /// In en, this message translates to:

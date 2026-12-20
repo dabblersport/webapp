@@ -30,6 +30,8 @@ const _mapped = <String, String>{
   'swimming': 'Swimming',
   'tennis': 'Tennis',
   'volleyball': 'Volleyball',
+  'badminton': 'Badminton',
+  'road_cycling': 'Cycling',
 };
 const _unmapped = <String, String>{
   'table_tennis': 'Table Tennis',
@@ -135,7 +137,7 @@ void main() {
       expect(tester.takeException(), isNull);
       for (final e in _mapped.entries) {
         final row = _row(tester, e.value);
-        expect(row.emoji, composerSportEmojiByKey[e.key], reason: e.key);
+        expect(row.emoji, composerSportEmoji(e.key), reason: e.key);
         expect(row.emoji, isNotNull, reason: e.key);
         expect(row.leading, isNull, reason: 'emoji replaces the icon');
       }

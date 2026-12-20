@@ -169,7 +169,7 @@ void main() {
 
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
-  test('mapping: all 119 design vibes, 9 design sports, unknown is null', () {
+  test('mapping: all 119 design vibes, 11 sports, unknown is null', () {
     expect(composerVibeEmojiByKey.length, 119);
     for (final DabblerVibe v in DabblerVibe.values) {
       expect(composerVibeEmoji(v.key), isNotNull, reason: v.key);
@@ -179,8 +179,9 @@ void main() {
     expect(composerVibeEmoji("Let's Rally"), '🙌');
     expect(composerVibeEmoji('not-in-design'), isNull);
     expect(composerVibeEmoji(null), isNull);
-    expect(composerSportEmojiByKey.length, 9);
-    expect(composerSportEmoji('padel'), '🎾');
+    expect(composerSportEmojiByKey.length, 11);
+    expect(composerSportEmoji('padel'), '🏓');
+    expect(composerSportEmoji('tennis'), '🎾');
     expect(composerSportEmoji('Football'), '⚽️');
     expect(composerSportEmoji('yoga'), isNull);
     expect(composerSportEmoji('table_tennis'), isNull);
@@ -262,7 +263,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final DabblerChip vibe = tester.widget(find.byType(DabblerChip));
       expect(vibe.emoji, '✨');
-      expect(_badgeEmoji(tester, lang == 'ar' ? 'بادل' : 'Padel'), '🎾');
+      expect(_badgeEmoji(tester, lang == 'ar' ? 'بادل' : 'Padel'), '🏓');
       expect(_badgeEmoji(tester, 'Nad Al Sheba'), '📍');
       expect(_badgeEmoji(tester, 'Padel doubles'), '🗓️');
       // KAN-456 retained: one height across vibe, sport, place and game.
@@ -329,7 +330,7 @@ void main() {
       await _settle(tester, 4);
       expect(tester.takeException(), isNull);
       expect(tester.widget<DabblerChip>(find.byType(DabblerChip)).emoji, '✨');
-      expect(_badgeEmoji(tester, 'Padel'), '🎾');
+      expect(_badgeEmoji(tester, 'Padel'), '🏓');
       expect(l.composer_create_post, isNotEmpty);
       await _shoot(tester, 'filled-$lang');
     }, variant: desktop);

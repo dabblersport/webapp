@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,6 +21,7 @@ const Map<String, String> kSportArtworkFiles = <String, String>{
   'road_cycling': 'Cycling.svg',
   'cricket': 'Cricket.svg',
   'gym_training': 'GYM.svg',
+  'gym': 'GYM.svg',
   'tennis': 'Tennis.svg',
   'padel': 'Padel.svg',
   'golf': 'Golf.svg',
@@ -34,9 +36,12 @@ const Map<String, String> kSportArtworkFiles = <String, String>{
 
 const String kSportArtworkFolder = 'assets/sport-icon';
 
-/// The asset path for [sportKey], or null when no supplied artwork is mapped.
+/// The asset path for [sportKey] (any spelling, KAN-1081), or null when no
+/// supplied artwork is mapped.
 String? sportArtworkAsset(String? sportKey) {
-  final String? file = kSportArtworkFiles[sportKey?.trim()];
+  final String? file =
+      kSportArtworkFiles[sportKey?.trim()] ??
+      kSportArtworkFiles[canonicalSportKey(sportKey)];
   return file == null ? null : '$kSportArtworkFolder/$file';
 }
 
@@ -66,10 +71,9 @@ class SportArtwork extends StatelessWidget {
         semanticsLabel: semanticLabel,
       );
     }
-    final String? key = sportKey?.trim();
     return DabblerSportIcon.fromKey(
       // The design system names sports in kebab-case; the data uses snake_case.
-      key == null || key.isEmpty ? 'unknown' : key.replaceAll('_', '-'),
+      designSportKey(sportKey) ?? 'unknown',
       size: size,
       semanticLabel: semanticLabel,
     );

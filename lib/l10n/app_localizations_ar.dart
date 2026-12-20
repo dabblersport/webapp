@@ -12099,7 +12099,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get venue_sport_running => 'الجري';
 
   @override
-  String get venue_sport_gym => 'الصالة الرياضية';
+  String get venue_sport_gym => 'الجيم';
+
+  @override
+  String get venue_sport_badminton => 'الريشة الطائرة';
+
+  @override
+  String get venue_sport_volleyball => 'الكرة الطائرة';
+
+  @override
+  String get venue_sport_cycling => 'ركوب الدراجات';
 
   @override
   String get venue_sport_yoga => 'اليوغا';

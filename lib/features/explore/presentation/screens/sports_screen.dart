@@ -147,6 +147,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     {'name': 'Badminton', 'description': 'Find badminton venues and matches'},
     {'name': 'Running', 'description': 'Explore running routes and events'},
     {'name': 'Swimming', 'description': 'Find swimming pools and sessions'},
+    {'name': 'Volleyball', 'description': 'Find volleyball courts and games'},
+    {'name': 'Cycling', 'description': 'Join group rides near you'},
+    {'name': 'Gym', 'description': 'Find gym sessions and partners'},
     {
       'name': 'Equestrian',
       'description': 'Discover equestrian venues and activities',

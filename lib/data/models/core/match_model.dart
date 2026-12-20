@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'venue_model.dart';
 
 // Game format for matches
@@ -387,9 +388,74 @@ class GameFormats {
     defaultDuration: Duration(minutes: 60),
   );
 
+  // KAN-1081 formats
+  static const badmintonSingles = GameFormat(
+    name: 'Singles',
+    description: '1 vs 1',
+    totalPlayers: 2,
+    playersPerSide: 1,
+    defaultDuration: Duration(minutes: 45),
+  );
+
+  static const badmintonDoubles = GameFormat(
+    name: 'Doubles',
+    description: '2 vs 2',
+    totalPlayers: 4,
+    playersPerSide: 2,
+    defaultDuration: Duration(minutes: 60),
+  );
+
+  static const volleyballIndoor = GameFormat(
+    name: 'Indoor',
+    description: '6 vs 6',
+    totalPlayers: 12,
+    playersPerSide: 6,
+    defaultDuration: Duration(minutes: 90),
+  );
+
+  static const volleyballBeach = GameFormat(
+    name: 'Beach',
+    description: '2 vs 2',
+    totalPlayers: 4,
+    playersPerSide: 2,
+    defaultDuration: Duration(minutes: 60),
+  );
+
+  static const gymSession = GameFormat(
+    name: 'Group Session',
+    description: 'Train together',
+    totalPlayers: 10,
+    playersPerSide: 10,
+    defaultDuration: Duration(minutes: 60),
+  );
+
+  static const cyclingGroupRide = GameFormat(
+    name: 'Group Ride',
+    description: 'Ride together',
+    totalPlayers: 20,
+    playersPerSide: 20,
+    defaultDuration: Duration(minutes: 120),
+  );
+
+  static const runningGroupRun = GameFormat(
+    name: 'Group Run',
+    description: 'Run together',
+    totalPlayers: 20,
+    playersPerSide: 20,
+    defaultDuration: Duration(minutes: 60),
+  );
+
+  static const swimmingSession = GameFormat(
+    name: 'Swim Session',
+    description: 'Swim together',
+    totalPlayers: 8,
+    playersPerSide: 8,
+    defaultDuration: Duration(minutes: 60),
+  );
+
   // Get all formats for a sport
   static List<GameFormat> getFormatsForSport(String sport) {
-    switch (sport.toLowerCase()) {
+    switch (canonicalSportKey(sport)) {
       case 'football':
         return [futsal, competitive, substitutional, association];
       case 'basketball':
@@ -402,6 +468,18 @@ class GameFormats {
         return [cricketT20, cricketODI, cricketTest, cricketPractice];
       case 'squash':
         return [squashSingles, squashDoubles];
+      case 'badminton':
+        return [badmintonSingles, badmintonDoubles];
+      case 'volleyball':
+        return [volleyballIndoor, volleyballBeach];
+      case 'gym_training':
+        return [gymSession];
+      case 'road_cycling':
+        return [cyclingGroupRide];
+      case 'running':
+        return [runningGroupRun];
+      case 'swimming':
+        return [swimmingSession];
       default:
         return [];
     }

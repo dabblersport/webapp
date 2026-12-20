@@ -77,8 +77,8 @@ void main() {
     expect(sportArtworkAsset('beach_volleyball'), isNull);
     expect(sportArtworkAsset(null), isNull);
     expect(sportArtworkAsset(''), isNull);
-    // Keys are the data's, exact: no case folding that would guess.
-    expect(sportArtworkAsset('Football'), isNull);
+    // KAN-1081: any spelling of an active sport resolves to its artwork.
+    expect(sportArtworkAsset('Football'), '$kSportArtworkFolder/Football.svg');
   });
 
   test('Frame 5.svg is baseball (CEO ruling, KAN-591 R2)', () {
