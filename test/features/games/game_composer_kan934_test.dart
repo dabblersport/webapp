@@ -255,7 +255,6 @@ void main() {
       tester,
     ) async {
       await _pump(tester, PersonaType.player);
-      expect(find.text(l.game_create_as), findsNothing);
       await _fill(tester, l, price: '0');
       await _tap(tester, _submit);
       expect(_creates.single.$1, SupabaseConfig.rpcCreateGameFn);
@@ -264,35 +263,29 @@ void main() {
 
     testWidgets('an organiser creates as organiser', (tester) async {
       await _pump(tester, PersonaType.organiser);
-      expect(find.text(l.game_create_as), findsNothing);
       await _fill(tester, l, price: '0');
       await _tap(tester, _submit);
       expect(_creates.single.$2['p_actor_type'], 'organiser');
     });
 
-    testWidgets('a contributor picks Organiser and creates as organiser', (
+    testWidgets('a contributor creates as player, with no choice', (
       tester,
     ) async {
       await _pump(tester, PersonaType.contributor);
-      expect(find.text(l.game_create_as), findsOneWidget);
-      await _tap(tester, find.text(l.persona_organiser_name));
+      expect(
+        find.byKey(const ValueKey<String>('game-composer-actor')),
+        findsNothing,
+      );
       await _fill(tester, l, price: '0');
       await _tap(tester, _submit);
-      expect(_creates.single.$2['p_actor_type'], 'organiser');
+      expect(_creates.single.$2['p_actor_type'], 'player');
     });
 
-    test('actorFor: one capability decides; both take the choice', () {
-      expect(gameComposerActorFor(PersonaType.player, null), 'player');
-      expect(
-        gameComposerActorFor(PersonaType.organiser, 'player'),
-        'organiser',
-      );
-      expect(gameComposerActorFor(PersonaType.contributor, null), 'player');
-      expect(
-        gameComposerActorFor(PersonaType.contributor, 'organiser'),
-        'organiser',
-      );
-      expect(gameComposerActorFor(null, null), 'player');
+    test('actorFor: player when the persona can play, else organiser', () {
+      expect(gameComposerActorFor(PersonaType.player), 'player');
+      expect(gameComposerActorFor(PersonaType.organiser), 'organiser');
+      expect(gameComposerActorFor(PersonaType.contributor), 'player');
+      expect(gameComposerActorFor(null), 'player');
     });
   });
 

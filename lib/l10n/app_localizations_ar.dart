@@ -375,9 +375,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_welcome_list_title => 'لا تنسَ';
 
   @override
-  String get persona_player_name => 'اللاعب';
-
-  @override
   String get persona_player_headline => 'أنت جاهز. هيّا نلعب.';
 
   @override
@@ -481,9 +478,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get persona_contributor_organise_cta => 'أنشئ مباراتي الأولى';
-
-  @override
-  String get persona_organiser_name => 'المنظّم';
 
   @override
   String get persona_organiser_headline => 'حان وقت تنظيم المباراة.';
@@ -6372,9 +6366,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get game_err_paid_space_price =>
       'هذه المساحة مدفوعة. أدخل سعرًا أكبر من 0.';
-
-  @override
-  String get game_create_as => 'الإنشاء بصفة';
 
   @override
   String get meetups_err_create_refused =>

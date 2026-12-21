@@ -118,7 +118,6 @@ class _ComposerState {
     this.venueGeoLocationId,
     this.venueAreaId,
     this.venueJoiningRule,
-    this.actorChoice,
     this.repeat = GameRepeat.none,
     this.repeatEnd,
     this.repeatSwitchedOffForPrice = false,
@@ -182,10 +181,6 @@ class _ComposerState {
   /// KAN-934: the chosen space's `venue_spaces.joining_rule` ('paid' / 'free').
   /// At a paid space the price must be above 0.
   final String? venueJoiningRule;
-
-  /// KAN-934: the actor a Contributor picked ('player' / 'organiser'); null
-  /// until picked. A one-capability persona never sets it.
-  final String? actorChoice;
 
   /// KAN-697: how the game repeats, and the optional last date of the series.
   final GameRepeat repeat;
@@ -263,7 +258,6 @@ class _ComposerState {
     String? venueGeoLocationId,
     String? venueAreaId,
     String? venueJoiningRule,
-    String? actorChoice,
     GameRepeat? repeat,
     DateTime? repeatEnd,
     bool? repeatSwitchedOffForPrice,
@@ -322,7 +316,6 @@ class _ComposerState {
       venueJoiningRule: clearVenue
           ? null
           : venueJoiningRule ?? this.venueJoiningRule,
-      actorChoice: actorChoice ?? this.actorChoice,
       repeat: repeat ?? this.repeat,
       repeatEnd: clearRepeatEnd ? null : repeatEnd ?? this.repeatEnd,
       repeatSwitchedOffForPrice:
@@ -664,9 +657,6 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
     }
     return true;
   }
-
-  void setActorChoice(String actor) =>
-      state = state.copyWith(actorChoice: actor);
 
   void setRepeat(GameRepeat v) {
     if (v != GameRepeat.none && state.isPaid) return;
@@ -1026,7 +1016,6 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     s.minPlayers,
     s.maxPlayers,
     s.priceText,
-    s.actorChoice,
   ];
 
   /// The signed-in profile's saved place for a series (KAN-697): the primary
@@ -1085,10 +1074,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
         .submit(
           requestId: requestId,
           profileLocation: _profileSeriesLocation,
-          actorType: gameComposerActorFor(
-            ref.read(activePersonaProvider),
-            ref.read(_gameComposerProvider).actorChoice,
-          ),
+          actorType: gameComposerActorFor(ref.read(activePersonaProvider)),
         );
     if (ok && !_isEditing) {
       _requestId.clear();
@@ -1119,12 +1105,6 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     final state = ref.watch(_gameComposerProvider);
     final notifier = ref.read(_gameComposerProvider.notifier);
     final l = AppLocalizations.of(context);
-    final persona = ref.watch(activePersonaProvider);
-    // KAN-934: only a persona that can create as both picks the actor.
-    final picksActor =
-        !_isEditing &&
-        (persona?.hasPlayerCapabilities ?? false) &&
-        (persona?.hasOrganiserCapabilities ?? false);
 
     // The Create game frame's scroller (`Home Feed.dc.html:934-1061`): one
     // column, `gap:12px`; the DS sheet supplies the 18 gutters and the 18 at
@@ -1138,19 +1118,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
       child: Builder(
         builder: (context) => DabblerSheetBody(
           children: <Widget>[
-            if (picksActor) ...<Widget>[
-              GameSectionLabel(l.game_create_as, first: true),
-              GameOptionPills<String>(
-                key: const ValueKey<String>('game-composer-actor'),
-                options: <(String, String)>[
-                  ('player', l.persona_player_name),
-                  ('organiser', l.persona_organiser_name),
-                ],
-                selected: gameComposerActorFor(persona, state.actorChoice),
-                onSelect: notifier.setActorChoice,
-              ),
-            ],
-            GameSectionLabel(l.game_sport, first: !picksActor),
+            GameSectionLabel(l.game_sport, first: true),
             // Sport is locked in edit mode — capacity and the roster derive from
             // the sport/format chosen at creation.
             DabblerInert(

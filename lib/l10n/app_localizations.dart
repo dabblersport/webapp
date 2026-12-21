@@ -770,12 +770,6 @@ abstract class AppLocalizations {
   /// **'Don’t forget'**
   String get auth_welcome_list_title;
 
-  /// No description provided for @persona_player_name.
-  ///
-  /// In en, this message translates to:
-  /// **'Player'**
-  String get persona_player_name;
-
   /// No description provided for @persona_player_headline.
   ///
   /// In en, this message translates to:
@@ -961,12 +955,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create my first game'**
   String get persona_contributor_organise_cta;
-
-  /// No description provided for @persona_organiser_name.
-  ///
-  /// In en, this message translates to:
-  /// **'Organiser'**
-  String get persona_organiser_name;
 
   /// No description provided for @persona_organiser_headline.
   ///
@@ -11326,12 +11314,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This venue space is paid. Enter a price above 0.'**
   String get game_err_paid_space_price;
-
-  /// No description provided for @game_create_as.
-  ///
-  /// In en, this message translates to:
-  /// **'Create as'**
-  String get game_create_as;
 
   /// No description provided for @meetups_err_create_refused.
   ///

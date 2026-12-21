@@ -381,9 +381,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_welcome_list_title => 'Don’t forget';
 
   @override
-  String get persona_player_name => 'Player';
-
-  @override
   String get persona_player_headline => 'You’re in. Let’s play.';
 
   @override
@@ -491,9 +488,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get persona_contributor_organise_cta => 'Create my first game';
-
-  @override
-  String get persona_organiser_name => 'Organiser';
 
   @override
   String get persona_organiser_headline => 'Time to bring the game together.';
@@ -6321,9 +6315,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get game_err_paid_space_price =>
       'This venue space is paid. Enter a price above 0.';
-
-  @override
-  String get game_create_as => 'Create as';
 
   @override
   String get meetups_err_create_refused =>
