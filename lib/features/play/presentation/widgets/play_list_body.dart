@@ -1,0 +1,247 @@
+// KAN-1090: one Play tab page — the games and meetups of one sport (or of all
+// the tab's sports), fetched in parallel with the existing queries and merged
+// by start time. Each row keeps its own card.
+
+import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
+import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
+import 'package:dabbler/features/games/presentation/providers/games_following_provider.dart';
+import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
+import 'package:dabbler/features/games/presentation/widgets/games_listing_card.dart';
+import 'package:dabbler/features/location/domain/models/nearby_sort_order.dart';
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
+import 'package:dabbler/features/location/providers/listing_city.dart';
+import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
+import 'package:dabbler/features/meetups/presentation/providers/meetup_filters.dart';
+import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
+import 'package:dabbler/features/meetups/presentation/providers/meetup_setting.dart';
+import 'package:dabbler/features/meetups/presentation/widgets/meetup_listing_card.dart';
+import 'package:dabbler/features/meetups/presentation/widgets/meetup_load_more.dart';
+import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/utils/constants/route_constants.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// The games query for [sportId] under Play's shared filters.
+NearbyGamesParams playGamesParams(WidgetRef ref, String? sportId) {
+  final nearby = ref.watch(playNearbyProvider);
+  final loc = nearby ? ref.watch(activeLocationProvider).valueOrNull : null;
+  final location = loc is ActiveLocationReady ? loc.location : null;
+  return (
+    lat: location?.lat,
+    lng: location?.lng,
+    radiusMeters: location == null ? null : ref.watch(playRadiusProvider),
+    sportId: sportId,
+    sortOrder: ref.watch(playSortProvider) == PlaySort.nearest
+        ? NearbySortOrder.nearest
+        : NearbySortOrder.defaultOrder,
+    city: ref.watch(listingCityProvider),
+  );
+}
+
+class PlayListBody extends ConsumerWidget {
+  const PlayListBody({
+    super.key,
+    required this.sportId,
+    required this.includeGames,
+    required this.includeMeetups,
+    this.gameScopeNames,
+    this.meetupScopeIds,
+    this.sportLabel,
+    required this.onChangeFilters,
+  });
+
+  final String? sportId;
+  final bool includeGames;
+  final bool includeMeetups;
+
+  /// On the "All" tab while the viewer's sports narrow it: the games' sports
+  /// (English names, lower case) and the meetups' sport ids. Null lists all.
+  final Set<String>? gameScopeNames;
+  final Set<String>? meetupScopeIds;
+
+  /// A game's sport (the RPC's English name) in the viewer's language.
+  final String? Function(String? name)? sportLabel;
+  final VoidCallback onChangeFilters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    if (ref.watch(listingCityPendingProvider)) {
+      return const ListingSkeletons(kind: DabblerListingSkeletonKind.game);
+    }
+    if (ref.watch(listingCityMissingProvider)) {
+      return const ListingChooseCity(icon: 'game');
+    }
+    final city = ref.watch(listingCityProvider);
+    final cityAreas = city == null || !includeMeetups
+        ? null
+        : ref.watch(listingCityAreaIdsProvider(city));
+    if (cityAreas != null && !cityAreas.hasValue && !cityAreas.hasError) {
+      return const ListingSkeletons(kind: DabblerListingSkeletonKind.game);
+    }
+
+    final params = playGamesParams(ref, sportId);
+    const empty = AsyncValue<List<Never>>.data(<Never>[]);
+    final AsyncValue<List<NearbyGameModel>> gamesAsync = includeGames
+        ? ref.watch(nearbyGamesProvider(params))
+        : empty;
+    final AsyncValue<List<MeetupListItem>> meetupsAsync = includeMeetups
+        ? ref.watch(meetupListProvider(sportId))
+        : empty;
+
+    Future<void> refresh() => ref.read(listingRefresherProvider('play')).run(
+      () async {
+        if (includeGames) ref.invalidate(nearbyGamesProvider);
+        if (includeMeetups) ref.invalidate(meetupListProvider);
+        await Future.wait(<Future<void>>[
+          if (includeGames)
+            settle(ref.read(nearbyGamesProvider(params).future)),
+          if (includeMeetups)
+            settle(ref.read(meetupListProvider(sportId).future)),
+        ]);
+        final failed =
+            (includeGames &&
+                refreshFailedWithRows(ref.read(nearbyGamesProvider(params)))) ||
+            (includeMeetups &&
+                refreshFailedWithRows(ref.read(meetupListProvider(sportId))));
+        if (failed && context.mounted) showListingRefreshFailedToast(context);
+      },
+    );
+
+    void retry() {
+      ref.invalidate(nearbyGamesProvider);
+      ref.invalidate(meetupListProvider);
+      if (city != null) ref.invalidate(listingCityAreaIdsProvider(city));
+    }
+
+    final games = gamesAsync.valueOrNull;
+    final meetups = meetupsAsync.valueOrNull;
+    if ((games == null && gamesAsync.isLoading) ||
+        (meetups == null && meetupsAsync.isLoading && !meetupsAsync.hasError)) {
+      return const ListingSkeletons(kind: DabblerListingSkeletonKind.game);
+    }
+
+    final now = ref.read(meetupClockProvider)();
+    final date = ref.watch(playDateProvider);
+    final skill = ref.watch(playSkillProvider);
+    final sort = ref.watch(playSortProvider) ?? PlaySort.soonest;
+    final nearby = ref.watch(playNearbyProvider);
+    final distances = includeMeetups
+        ? ref.watch(meetupDistancesProvider)
+        : const <String, double>{};
+
+    final listedGames = watchGamesWithFollowing(ref, <NearbyGameModel>[
+      for (final g in games ?? const <NearbyGameModel>[])
+        if (_inGameScope(g) &&
+            playGamePasses(g, date: date, skill: skill, now: now))
+          g,
+    ]);
+    final scopeIds = meetupScopeIds;
+    final listedMeetups = applyMeetupFilters(
+      <MeetupListItem>[
+        for (final m in meetups ?? const <MeetupListItem>[])
+          if (!m.isCancelled &&
+              (scopeIds == null || scopeIds.contains(m.sportId)))
+            m,
+      ],
+      distances: distances,
+      radiusMeters: nearby ? ref.watch(playRadiusProvider) : null,
+      areaIds: cityAreas == null ? null : <String>{...?cityAreas.valueOrNull},
+      date: meetupDateFor(date),
+      indoor: ref.watch(playIndoorProvider),
+      settings: includeMeetups
+          ? ref.watch(meetupSettingsProvider).valueOrNull ??
+                const <String, bool?>{}
+          : const <String, bool?>{},
+      now: now,
+    );
+    final pages = includeMeetups
+        ? ref.watch(meetupListPagesProvider(sportId))
+        : 1;
+    final items = mergePlayItems(
+      games: listedGames,
+      meetups: listedMeetups,
+      meetupDistances: distances,
+      sort: sort,
+      meetupsHaveMore: meetups != null && meetupListHasMore(meetups, pages),
+    );
+
+    final anyFailed =
+        (gamesAsync.hasError && games == null) ||
+        (meetupsAsync.hasError && meetups == null) ||
+        (cityAreas != null && !cityAreas.hasValue);
+    if (items.isEmpty && anyFailed) {
+      return ListingError(
+        title: l.play_load_failed,
+        retryLabel: l.feed_retry,
+        onRetry: retry,
+        onRefresh: refresh,
+      );
+    }
+    if (items.isEmpty) {
+      return ListingEmpty(
+        icon: 'game',
+        title: l.play_none_title,
+        text: l.play_none_text,
+        action: DabblerButton(
+          label: l.listing_change_filters,
+          onPressed: onChangeFilters,
+        ),
+        onRefresh: refresh,
+      );
+    }
+
+    const gutter = EdgeInsetsDirectional.symmetric(
+      horizontal: ListingLayout.gutter,
+    );
+    final settings = includeMeetups
+        ? ref.watch(meetupSettingsProvider).valueOrNull ??
+              const <String, bool?>{}
+        : const <String, bool?>{};
+    return DabblerRefresh(
+      onRefresh: refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsetsDirectional.only(
+          top: ListingLayout.listTop,
+          bottom: ListingLayout.listBottom + ShellOverlayInset.of(context),
+        ),
+        children: <Widget>[
+          for (var i = 0; i < items.length; i++) ...<Widget>[
+            if (i > 0) const DabblerGap.v(ListingLayout.cardGap),
+            Padding(
+              padding: gutter,
+              child: switch (items[i]) {
+                PlayGame(:final game) => GamesListingCard(
+                  game: game,
+                  sportLabel: sportLabel?.call(game.sportName),
+                ),
+                PlayMeetup(:final meetup) => MeetupListingCard(
+                  meetup: meetup,
+                  distanceMeters: distances[meetup.id],
+                  isIndoor: settings[meetup.id],
+                  now: now,
+                  onOpen: () =>
+                      context.push(RoutePaths.meetupDetail(meetup.id)),
+                ),
+              },
+            ),
+          ],
+          if (includeMeetups) MeetupLoadMore(sportId: sportId),
+        ],
+      ),
+    );
+  }
+
+  bool _inGameScope(NearbyGameModel g) {
+    final names = gameScopeNames;
+    if (names == null) return true;
+    final n = g.sportName?.toLowerCase();
+    return n != null && names.contains(n);
+  }
+}

@@ -1,8 +1,10 @@
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
@@ -20,6 +22,7 @@ class ClassManageScreen extends ConsumerStatefulWidget {
   final String classId;
 
   static const cancelKey = ValueKey<String>('class-manage-cancel');
+  static const editKey = ValueKey<String>('class-manage-edit');
 
   @override
   ConsumerState<ClassManageScreen> createState() => _ClassManageScreenState();
@@ -93,6 +96,17 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
           if (roster != null && !roster.isCancelled) ...<Widget>[
             const DabblerGap.v(DabblerSpacing.space3),
             DabblerButton(
+              key: ClassManageScreen.editKey,
+              label: l.classes_edit,
+              icon: 'edit',
+              tone: DabblerButtonTone.outlined,
+              fullWidth: true,
+              disabled: _busy,
+              onPressed: () =>
+                  context.push(RoutePaths.classEdit(widget.classId)),
+            ),
+            const DabblerGap.v(DabblerSpacing.space3),
+            DabblerButton(
               key: ClassManageScreen.cancelKey,
               label: l.classes_cancel_class,
               tone: DabblerButtonTone.destructive,
@@ -113,6 +127,8 @@ class CourseManageScreen extends ConsumerStatefulWidget {
   const CourseManageScreen({super.key, required this.courseId});
 
   final String courseId;
+
+  static const editKey = ValueKey<String>('course-manage-edit');
 
   static ValueKey<String> sessionKey(String classId) =>
       ValueKey<String>('course-session-$classId');
@@ -233,6 +249,17 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
                   onPressed: () => openClassChat(context, c.conversationId!),
                 ),
               if (!c.isCancelled) ...<Widget>[
+                const DabblerGap.v(DabblerSpacing.space3),
+                DabblerButton(
+                  key: CourseManageScreen.editKey,
+                  label: l.classes_edit,
+                  icon: 'edit',
+                  tone: DabblerButtonTone.outlined,
+                  fullWidth: true,
+                  disabled: _busy,
+                  onPressed: () =>
+                      context.push(RoutePaths.courseEdit(c.courseId)),
+                ),
                 const DabblerGap.v(DabblerSpacing.space3),
                 DabblerButton(
                   label: l.classes_cancel_course,

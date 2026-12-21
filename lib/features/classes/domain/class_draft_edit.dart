@@ -1,0 +1,151 @@
+import 'class_draft.dart';
+import 'class_models.dart';
+
+/// Editing a published class or course (KAN-1086): the composer's draft,
+/// prefilled from the detail, and the `rpc_update_class` /
+/// `rpc_update_course` parameters for what changed.
+///
+/// The RPCs take title, description, level, capacity and price (and, for a
+/// class, its start and end). Sport, location, the booking mode and a
+/// course's schedule are not editable, so they stay read-only.
+class ClassEdit {
+  ClassEdit._(this.id, this.draft, {this.courseSession = false})
+    : _orig = _snapshot(draft);
+
+  /// A class, prefilled from its detail.
+  factory ClassEdit.ofClass(ClassDetail c) {
+    final d = ClassDraft()
+      ..type = ClassDraftType.single
+      ..sportId = c.sport.id
+      ..title = c.title
+      ..level = ClassLevel.parse(c.level)
+      ..description = c.description ?? ''
+      ..placeLabel = c.placeLabel
+      ..pinLat = c.pinLat
+      ..pinLng = c.pinLng
+      ..date = DateTime(c.startAt.year, c.startAt.month, c.startAt.day)
+      ..startMinutes = c.startAt.hour * 60 + c.startAt.minute
+      ..durationMinutes = c.endAt.difference(c.startAt).inMinutes
+      ..capacity = c.capacity
+      ..priceAed = c.priceAed;
+    return ClassEdit._(c.classId, d, courseSession: c.courseId != null);
+  }
+
+  /// A course, prefilled from its detail.
+  factory ClassEdit.ofCourse(CourseDetail c) {
+    final parts = c.startTime.split(':');
+    final first = c.sessions.isEmpty ? null : c.sessions.first.startAt;
+    final d = ClassDraft()
+      ..type = ClassDraftType.course
+      ..sportId = c.sport.id
+      ..title = c.title
+      ..level = ClassLevel.parse(c.level)
+      ..description = c.description ?? ''
+      ..placeLabel = c.placeLabel
+      ..pinLat = c.pinLat
+      ..pinLng = c.pinLng
+      ..date = first == null
+          ? null
+          : DateTime(first.year, first.month, first.day)
+      ..startMinutes = parts.length < 2
+          ? null
+          : (int.tryParse(parts[0]) ?? 0) * 60 + (int.tryParse(parts[1]) ?? 0)
+      ..durationMinutes = c.durationMinutes
+      ..sessionCount = c.sessionCount
+      ..capacity = c.capacity
+      ..bookingMode = c.bookingMode
+      ..coursePriceAed = c.coursePriceAed
+      ..dropInPriceAed = c.dropInPriceAed;
+    d.weekdays.addAll(c.daysOfWeek);
+    return ClassEdit._(c.courseId, d);
+  }
+
+  /// The class or course id.
+  final String id;
+  final ClassDraft draft;
+
+  /// A session of a course: its price is set on the course.
+  final bool courseSession;
+  final Map<String, Object?> _orig;
+
+  bool get isCourse => draft.isCourse;
+
+  /// A course's schedule is not editable; a class's is.
+  bool get scheduleLocked => isCourse;
+
+  /// The price of a course session lives on the course.
+  bool get priceLocked => courseSession;
+
+  static Map<String, Object?> _snapshot(ClassDraft d) => {
+    'title': d.title.trim(),
+    'description': d.description.trim(),
+    'level': d.level,
+    'capacity': d.capacity,
+    'start': d.startAt,
+    'duration': d.durationMinutes,
+    'price': d.priceAed,
+    'coursePrice': d.coursePriceAed,
+    'dropInPrice': d.dropInPriceAed,
+  };
+
+  bool _changed(String k) => _snapshot(draft)[k] != _orig[k];
+
+  bool get _scheduleChanged =>
+      !isCourse && (_changed('start') || _changed('duration'));
+
+  /// The draft's problems for [step], less those of read-only fields.
+  List<ClassDraftError> errorsFor(int step, DateTime now) {
+    if (step == 3 && scheduleLocked) return const <ClassDraftError>[];
+    return draft.errorsFor(step, now).where((e) {
+      switch (e) {
+        case ClassDraftError.sport || ClassDraftError.location:
+          return false;
+        case ClassDraftError.startInPast:
+          return _scheduleChanged;
+        case ClassDraftError.price:
+          return !priceLocked;
+        default:
+          return true;
+      }
+    }).toList();
+  }
+
+  /// The RPC parameters for what changed (the id alone when nothing did).
+  Map<String, dynamic> params() {
+    final p = <String, dynamic>{isCourse ? 'p_course_id' : 'p_class_id': id};
+    if (_changed('title')) p['p_title'] = draft.title.trim();
+    if (_changed('description')) {
+      p['p_description'] = draft.description.trim();
+    }
+    if (_changed('level')) {
+      if (draft.level == null) {
+        p['p_clear_level'] = true;
+      } else {
+        p['p_level'] = draft.level!.name;
+      }
+    }
+    if (_changed('capacity')) p['p_capacity'] = draft.capacity;
+    if (isCourse) {
+      final m = draft.bookingMode;
+      if (m.allowsCourse && _changed('coursePrice')) {
+        p['p_course_price_aed'] = draft.coursePriceAed;
+      }
+      if (m.allowsDropIn && _changed('dropInPrice')) {
+        p['p_drop_in_price_aed'] = draft.dropInPriceAed;
+      }
+    } else {
+      if (_scheduleChanged) {
+        final s = draft.startAt!;
+        p['p_start_at'] = s.toUtc().toIso8601String();
+        p['p_end_at'] = s
+            .add(Duration(minutes: draft.durationMinutes))
+            .toUtc()
+            .toIso8601String();
+      }
+      if (!priceLocked && _changed('price')) p['p_price_aed'] = draft.priceAed;
+    }
+    return p;
+  }
+
+  bool get hasChanges => params().length > 1;
+}

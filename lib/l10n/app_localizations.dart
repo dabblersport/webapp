@@ -3602,6 +3602,48 @@ abstract class AppLocalizations {
   /// **'Meetups'**
   String get nav_meetups;
 
+  /// No description provided for @nav_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get nav_play;
+
+  /// No description provided for @play_none_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to play yet'**
+  String get play_none_title;
+
+  /// No description provided for @play_none_text.
+  ///
+  /// In en, this message translates to:
+  /// **'No games or meetups match. Try another sport, date or distance.'**
+  String get play_none_text;
+
+  /// No description provided for @play_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load games and meetups'**
+  String get play_load_failed;
+
+  /// No description provided for @play_show_results.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get play_show_results;
+
+  /// No description provided for @play_group_skill_games.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill level (games)'**
+  String get play_group_skill_games;
+
+  /// No description provided for @play_group_setting_meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting (meetups)'**
+  String get play_group_setting_meetups;
+
   /// No description provided for @nav_create_post.
   ///
   /// In en, this message translates to:
@@ -22338,6 +22380,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 player} other{{count} players}}'**
   String classes_players_count(int count);
+
+  /// No description provided for @classes_edit_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit class'**
+  String get classes_edit_class;
+
+  /// No description provided for @classes_edit_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit course'**
+  String get classes_edit_course;
+
+  /// No description provided for @classes_save_changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get classes_save_changes;
+
+  /// No description provided for @classes_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get classes_saved;
+
+  /// No description provided for @classes_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be changed after publishing'**
+  String get classes_locked;
 
   /// No description provided for @classes_edit.
   ///

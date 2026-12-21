@@ -36,8 +36,11 @@ enum NavigationBranch {
   home,
   community,
   venues,
-  games,
-  meetups,
+
+  /// KAN-1090: games and meetups in one list.
+  play,
+
+  /// KAN-1087: always visible, always last.
   classes;
 
   int get shellIndex => index;
@@ -54,13 +57,11 @@ class MainNavigationScreen extends ConsumerStatefulWidget {
       _MainNavigationScreenState();
 }
 
-/// The section theme the shell takes for [branch]: Games the sport palette
-/// (KAN-454, superseding the design file's `gamesTheme: 'main'` adopted in
-/// 76880f6f), Meetups the active palette, every other branch (Venues
+/// The section theme the shell takes for [branch]: Play the sport palette
+/// (KAN-454's Games palette, kept by KAN-1090), every other branch (Venues
 /// included) the app's own main theme.
 DabblerTheme? sectionThemeFor(NavigationBranch branch) => switch (branch) {
-  NavigationBranch.games => DabblerTheme.sport,
-  NavigationBranch.meetups => DabblerTheme.active,
+  NavigationBranch.play => DabblerTheme.sport,
   _ => null,
 };
 
@@ -228,8 +229,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   static const String _idHome = 'home';
   static const String _idCommunity = 'community';
   static const String _idVenues = 'venues';
-  static const String _idGames = 'games';
-  static const String _idMeetups = 'meetups';
+  static const String _idPlay = 'play';
   static const String _idClasses = 'classes';
 
   static const String _createPost = 'post';
@@ -245,10 +245,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         return FeatureFlags.enableCommunityMobileNav ? _idCommunity : _idHome;
       case NavigationBranch.venues:
         return _idVenues;
-      case NavigationBranch.games:
-        return _idGames;
-      case NavigationBranch.meetups:
-        return _idMeetups;
+      case NavigationBranch.play:
+        return _idPlay;
       case NavigationBranch.classes:
         return _idClasses;
     }
@@ -262,10 +260,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         _goBranch(NavigationBranch.community);
       case _idVenues:
         _goBranch(NavigationBranch.venues);
-      case _idGames:
-        _goBranch(NavigationBranch.games);
-      case _idMeetups:
-        _goBranch(NavigationBranch.meetups);
+      case _idPlay:
+        _goBranch(NavigationBranch.play);
       case _idClasses:
         _goBranch(NavigationBranch.classes);
     }
@@ -375,14 +371,17 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     ref.watch(initializeProfileDataProvider);
 
     final l = AppLocalizations.of(context);
-    // KAN-1052: Games and Meetups follow the viewer's sports; a hidden branch
+    // KAN-1052: Play follows the viewer's sports (KAN-1090: shown when they
+    // show games or meetups); a hidden branch
     // that is current (e.g. its last sport was just removed) falls back Home.
     // KAN-1056: null while loading; the gated tabs wait for the data.
     final mySports = ref.watch(mySportsNavProvider);
     final branch = NavigationBranch.values[_currentIndex];
-    if (mySports != null &&
-        ((branch == NavigationBranch.games && !mySports.showsGames) ||
-            (branch == NavigationBranch.meetups && !mySports.showsMeetups))) {
+    final showsPlay =
+        mySports != null &&
+        (mySports.showsGames ||
+            (FeatureFlags.enableMeetups && mySports.showsMeetups));
+    if (mySports != null && branch == NavigationBranch.play && !showsPlay) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _goBranch(NavigationBranch.home);
       });
@@ -476,18 +475,11 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                   icon: 'location',
                   label: l.nav_venues,
                 ),
-                if (mySports?.showsGames ?? false)
+                if (showsPlay)
                   DabblerNavigationItem(
-                    id: _idGames,
+                    id: _idPlay,
                     icon: 'game',
-                    label: l.nav_games,
-                  ),
-                if (FeatureFlags.enableMeetups &&
-                    (mySports?.showsMeetups ?? false))
-                  DabblerNavigationItem(
-                    id: _idMeetups,
-                    icon: 'calendar-1',
-                    label: l.nav_meetups,
+                    label: l.nav_play,
                   ),
                 DabblerNavigationItem(
                   id: _idClasses,

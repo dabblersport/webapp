@@ -95,10 +95,10 @@ void main() {
     final h = await pumpShell(tester);
     expect(h.status.payload, isNull);
     expect(h.state.surface, ShellSurface.current);
-    await tester.tap(find.bySemanticsLabel('Games'));
+    await tester.tap(find.bySemanticsLabel('Play'));
     await tester.pumpAndSettle();
-    expect(h.location, '/games');
-    expect(h.status.bar.active, 'games');
+    expect(h.location, '/play');
+    expect(h.status.bar.active, 'play');
     expect(h.state.branchIndex, 3);
     // Back from a non-home branch returns Home (unchanged behaviour).
     await tester.binding.handlePopRoute();
@@ -161,9 +161,9 @@ void main() {
     expect(h.state.current, isNull);
     expect(h.status.payload, isNull);
     // Navigation is intact after returning to idle.
-    await tester.tap(find.bySemanticsLabel('Games'));
+    await tester.tap(find.bySemanticsLabel('Play'));
     await tester.pumpAndSettle();
-    expect(h.location, '/games');
+    expect(h.location, '/play');
   });
 
   testWidgets('processing -> error -> Retry -> success', (tester) async {
@@ -233,13 +233,13 @@ void main() {
       scope: FeedbackScope.page,
     );
     await h.advance(300);
-    await tester.tap(find.bySemanticsLabel('Games'));
+    await tester.tap(find.bySemanticsLabel('Play'));
     await h.advance(600);
-    expect(h.location, '/games');
+    expect(h.location, '/play');
     expect(h.state.current?.id, shellOp);
     expect(h.state.queue, isEmpty);
     expect(h.status.payload, isA<DabblerNavigationStatusActivity>());
-    expect(h.status.bar.active, 'games');
+    expect(h.status.bar.active, 'play');
     semantics.dispose();
   });
 

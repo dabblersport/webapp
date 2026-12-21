@@ -1991,6 +1991,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_meetups => 'Meetups';
 
   @override
+  String get nav_play => 'Play';
+
+  @override
+  String get play_none_title => 'Nothing to play yet';
+
+  @override
+  String get play_none_text =>
+      'No games or meetups match. Try another sport, date or distance.';
+
+  @override
+  String get play_load_failed => 'Couldn\'t load games and meetups';
+
+  @override
+  String get play_show_results => 'Show results';
+
+  @override
+  String get play_group_skill_games => 'Skill level (games)';
+
+  @override
+  String get play_group_setting_meetups => 'Setting (meetups)';
+
+  @override
   String get nav_create_post => 'Create post';
 
   @override
@@ -12955,6 +12977,21 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get classes_edit_class => 'Edit class';
+
+  @override
+  String get classes_edit_course => 'Edit course';
+
+  @override
+  String get classes_save_changes => 'Save changes';
+
+  @override
+  String get classes_saved => 'Changes saved';
+
+  @override
+  String get classes_locked => 'Can\'t be changed after publishing';
 
   @override
   String get classes_edit => 'Edit';

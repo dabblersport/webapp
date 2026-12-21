@@ -27,11 +27,11 @@
 -	-	StatefulShellBranch
 /sports/venues	venues-tab	GoRoute
 -	-	StatefulShellBranch
-/sports/games	games-tab	GoRoute
--	-	StatefulShellBranch
-/meetups	meetups	GoRoute
+/play	play	GoRoute
 -	-	StatefulShellBranch
 /classes	classes	GoRoute
+/sports/games	-	GoRoute
+/meetups	-	GoRoute
 /sports/games/:gameId	game-detail	GoRoute
 /meetups/:meetupId	meetup-detail	GoRoute
 /meetup/:meetupId	-	GoRoute
@@ -39,8 +39,10 @@
 /meetups/:meetupId/edit	meetup-edit	GoRoute
 /classes/:classId	class-detail	GoRoute
 /classes/:classId/manage	class-manage	GoRoute
+/classes/:classId/edit	class-edit	GoRoute
 /courses/:courseId	course-detail	GoRoute
 /courses/:courseId/manage	course-manage	GoRoute
+/courses/:courseId/edit	course-edit	GoRoute
 /create-class	create-class	GoRoute
 /my-classes	my-classes	GoRoute
 /check-in/:eventId	check-in	GoRoute

@@ -85,7 +85,8 @@ Future<void> _pump(
             '/home',
             '/community',
             '/venues',
-            '/games',
+            '/play',
+            '/classes',
           ])
             StatefulShellBranch(
               routes: <RouteBase>[
@@ -340,10 +341,12 @@ const Map<String, List<double>> _dLtrClosed = <String, List<double>>{
   'label Feeds (15/15 w500)': <double>[77, 792.5, 33.11, 15],
   'item Venues': <double>[134.11, 778, 44, 44],
   'glyph Venues (linear 24)': <double>[144.11, 788, 24, 24],
-  'item Games': <double>[184.11, 778, 44, 44],
-  'glyph Games (linear 24)': <double>[194.11, 788, 24, 24],
-  'item Meetups': <double>[234.11, 778, 44, 44],
-  'glyph Meetups (linear 24)': <double>[244.11, 788, 24, 24],
+  'item Play': <double>[184.11, 778, 44, 44],
+  'glyph Play (linear 24)': <double>[194.11, 788, 24, 24],
+  // KAN-1087: Classes, a fourth item at the frame's 50 px item pitch (44 +
+  // the 6 px gap); the pill grows by the same 50.
+  'item Classes': <double>[234.11, 778, 44, 44],
+  'glyph Classes (linear 24)': <double>[244.11, 788, 24, 24],
   'create button': <double>[319, 772, 56, 56],
   'create glyph (bold 26)': <double>[334, 787, 26, 26],
 };
@@ -357,10 +360,10 @@ const Map<String, List<double>> _dRtlClosed = <String, List<double>>{
   'label Feeds (15/15 w500)': <double>[77, 792.5, 46.98, 15],
   'item Venues': <double>[147.98, 778, 44, 44],
   'glyph Venues (linear 24)': <double>[157.98, 788, 24, 24],
-  'item Games': <double>[197.98, 778, 44, 44],
-  'glyph Games (linear 24)': <double>[207.98, 788, 24, 24],
-  'item Meetups': <double>[247.98, 778, 44, 44],
-  'glyph Meetups (linear 24)': <double>[257.98, 788, 24, 24],
+  'item Play': <double>[197.98, 778, 44, 44],
+  'glyph Play (linear 24)': <double>[207.98, 788, 24, 24],
+  'item Classes': <double>[247.98, 778, 44, 44],
+  'glyph Classes (linear 24)': <double>[257.98, 788, 24, 24],
   'create button': <double>[319, 772, 56, 56],
   'create glyph (bold 26)': <double>[334, 787, 26, 26],
 };
@@ -420,10 +423,10 @@ Map<String, Rect?> _appClosed(WidgetTester t, {required String active}) {
     'label Feeds (15/15 w500)': _centred(_rect(t, find.text(active)), 15),
     'item Venues': hits[1],
     'glyph Venues (linear 24)': icons[1],
-    'item Games': hits[2],
-    'glyph Games (linear 24)': icons[2],
-    'item Meetups': hits[3],
-    'glyph Meetups (linear 24)': icons[3],
+    'item Play': hits[2],
+    'glyph Play (linear 24)': icons[2],
+    'item Classes': hits[3],
+    'glyph Classes (linear 24)': icons[3],
     'create button': hits[4],
     'create glyph (bold 26)': icons[4],
   };
@@ -503,7 +506,7 @@ void main() {
       _closedFacts(tester, dir, rtl, active);
       // Inactive items carry accessible names.
       expect(find.bySemanticsLabel(rtl ? 'ملاعب' : 'Venues'), findsOneWidget);
-      expect(find.bySemanticsLabel(rtl ? 'مباريات' : 'Games'), findsOneWidget);
+      expect(find.bySemanticsLabel(rtl ? 'العب' : 'Play'), findsOneWidget);
       // The pill is on the frame's physical side in both directions.
       expect(_pill(tester).left, 18);
       expect(_hits(tester).last.right, 393 - 18);
@@ -515,7 +518,7 @@ void main() {
     for (final ({String id, String en, String ar}) item
         in const <({String id, String en, String ar})>[
           (id: 'venues', en: 'Venues', ar: 'ملاعب'),
-          (id: 'games', en: 'Games', ar: 'مباريات'),
+          (id: 'play', en: 'Play', ar: 'العب'),
         ]) {
       testWidgets('active ${item.id}: one white chip with its label — $dir', (
         tester,
@@ -606,9 +609,12 @@ void _closedFacts(WidgetTester t, String dir, bool rtl, String active) {
   expect(icons[0].color, colors.brandPrimary);
   expect(icons[1].weight, DabblerIconWeight.linear);
   expect(icons[1].color, colors.borderDefault);
-  // The Meetups destination draws the design's dot-grid calendar, which is
-  // `calendar-1` in iconsax_flutter (plain `calendar` draws an "8").
-  expect(icons[3].name, 'calendar-1');
+  // KAN-1090: Play (games and meetups) draws `game`.
+  expect(icons[2].name, 'game');
+  expect(icons[2].weight, DabblerIconWeight.linear);
+  expect(icons[2].color, colors.borderDefault);
+  // KAN-1087: Classes draws `teacher`, always shown, last before create.
+  expect(icons[3].name, 'teacher');
   expect(icons[3].weight, DabblerIconWeight.linear);
   expect(icons[3].color, colors.borderDefault);
   expect(icons[4].weight, DabblerIconWeight.bold);
@@ -674,7 +680,7 @@ void _closedFacts(WidgetTester t, String dir, bool rtl, String active) {
     'closed $dir',
     'inactive item accessible names',
     'none in the frame (no aria-label)',
-    rtl ? 'ملاعب, مباريات' : 'Venues, Games',
+    rtl ? 'ملاعب, العب' : 'Venues, Play',
     'DS supplies Semantics(button, label) per item',
   );
   _fact(
@@ -801,19 +807,19 @@ Map<String, _Exception> _pillExceptions(bool rtl) => rtl
           '$_kArabicType (shifts the items after it)',
           _r(155.16, 788, 24, 24),
         ),
-        'item Games': _Exception(
+        'item Play': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(195.16, 778, 44, 44),
         ),
-        'glyph Games (linear 24)': _Exception(
+        'glyph Play (linear 24)': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(205.16, 788, 24, 24),
         ),
-        'item Meetups': _Exception(
+        'item Classes': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(245.16, 778, 44, 44),
         ),
-        'glyph Meetups (linear 24)': _Exception(
+        'glyph Classes (linear 24)': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(255.16, 788, 24, 24),
         ),

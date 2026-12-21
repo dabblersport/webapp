@@ -68,12 +68,15 @@ class RoutePaths {
       '/onboarding-interests-selection';
   static const String onboardingPrimarySport = '/onboarding-primary-sport';
 
-
   // Main App
   static const String home = '/home';
   static const String community = '/community';
   static const String venuesTab = '/sports/venues';
   static const String gamesTab = '/sports/games';
+
+  /// KAN-1090: the Play tab, games and meetups in one list. The old list
+  /// paths ([gamesTab], [meetups]) redirect here.
+  static const String play = '/play';
   static const String profile = '/profile';
   static const String sportProfile = '/profile/sport';
   static const String games = '/games';
@@ -109,6 +112,8 @@ class RoutePaths {
   static String classManage(String classId) => '/classes/$classId/manage';
   static String courseDetail(String courseId) => '/courses/$courseId';
   static String courseManage(String courseId) => '/courses/$courseId/manage';
+  static String classEdit(String classId) => '/classes/$classId/edit';
+  static String courseEdit(String courseId) => '/courses/$courseId/edit';
   static String venueDetail(String venueId) => '/sports/venues/$venueId';
 
   /// KAN-998 (G-04): the player check-in screen of one event (games.id and
@@ -144,6 +149,7 @@ class RoutePaths {
     path: path,
     queryParameters: title == null || title.isEmpty ? null : {'title': title},
   ).toString();
+
   /// KAN-1003 (W2-F6): the review of one security notice ([kind] is
   /// `new_signin`, `password_changed` or `email_changed`; [signInId] the
   /// ledger row of a new sign-in) and the sign-in list.
@@ -235,7 +241,6 @@ class RouteNames {
       'onboarding-interests-selection';
   static const String onboardingPrimarySport = 'onboarding-primary-sport';
 
-
   // Feature Routes
   static const String profile = 'profile';
   static const String sportProfile = 'sport-profile';
@@ -254,6 +259,8 @@ class RouteNames {
   static const String classManage = 'class-manage';
   static const String courseDetail = 'course-detail';
   static const String courseManage = 'course-manage';
+  static const String classEdit = 'class-edit';
+  static const String courseEdit = 'course-edit';
   static const String checkIn = 'check-in';
   static const String attendance = 'attendance';
   static const String noShow = 'no-show';
@@ -311,6 +318,7 @@ class RouteNames {
   static const String community = 'community';
   static const String venuesTab = 'venues-tab';
   static const String gamesTab = 'games-tab';
+  static const String play = 'play';
   static const String activities = 'activities';
 
   // Rewards & Leaderboard

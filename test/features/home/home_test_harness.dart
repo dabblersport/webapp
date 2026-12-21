@@ -217,7 +217,7 @@ Future<({FakeFeed feed, List<String> pushed})> pumpHome(
                 ),
                 StatefulShellBranch(
                   routes: [
-                    GoRoute(path: '/games', builder: (_, __) => empty()),
+                    GoRoute(path: '/play', builder: (_, __) => empty()),
                   ],
                 ),
               ],

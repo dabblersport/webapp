@@ -6,6 +6,7 @@ import 'package:dabbler/app/app_router.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
+import 'package:dabbler/features/classes/presentation/screens/class_edit_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/course_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/my_classes_screen.dart';
@@ -39,6 +40,28 @@ RouteBase get classManageRoute => GoRoute(
   pageBuilder: (context, state) => _page(
     state,
     ClassManageScreen(classId: state.pathParameters['classId']!),
+  ),
+);
+
+// /classes/:classId/edit — the partner edits a published class.
+RouteBase get classEditRoute => GoRoute(
+  path: '/classes/:classId/edit',
+  name: RouteNames.classEdit,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => _page(
+    state,
+    ClassEditScreen.ofClass(classId: state.pathParameters['classId']!),
+  ),
+);
+
+// /courses/:courseId/edit — the partner edits a published course.
+RouteBase get courseEditRoute => GoRoute(
+  path: '/courses/:courseId/edit',
+  name: RouteNames.courseEdit,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => _page(
+    state,
+    ClassEditScreen.ofCourse(courseId: state.pathParameters['courseId']!),
   ),
 );
 

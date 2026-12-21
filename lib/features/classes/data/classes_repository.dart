@@ -3,6 +3,7 @@ import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 
 import '../domain/class_draft.dart';
+import '../domain/class_draft_edit.dart';
 import '../domain/class_models.dart';
 import 'class_failures.dart';
 import 'classes_datasource.dart';
@@ -51,6 +52,16 @@ class ClassesRepository {
             SupabaseConfig.rpcCreateClassFn,
             d.classParams(profileId, requestId),
           ),
+  );
+
+  /// Saves an edit through `rpc_update_class` / `rpc_update_course`.
+  Future<Result<void, Failure>> update(ClassEdit e) => _g(
+    () => _ds.call(
+      e.isCourse
+          ? SupabaseConfig.rpcUpdateCourseFn
+          : SupabaseConfig.rpcUpdateClassFn,
+      e.params(),
+    ),
   );
 
   Future<Result<ClassBookOutcome, Failure>> bookClass(

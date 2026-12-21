@@ -26,6 +26,11 @@ String classDraftErrorText(AppLocalizations l, ClassDraftError e) =>
       ClassDraftError.dropInPrice => l.classes_err_price,
     };
 
+/// [child] read-only when [locked]: taps are ignored and [ComposerField]
+/// says why.
+Widget composerLock(bool locked, Widget child) =>
+    IgnorePointer(ignoring: locked, child: child);
+
 /// A labelled block of the form with its error, if any.
 class ComposerField extends StatelessWidget {
   const ComposerField({
@@ -52,10 +57,12 @@ class ComposerField extends StatelessWidget {
           children: <Widget>[
             Expanded(child: DabblerText(label, style: DabblerType.headline)),
             if (caption != null)
-              DabblerText(
-                caption!,
-                style: DabblerType.footnote,
-                tone: DabblerTextTone.tertiary,
+              Flexible(
+                child: DabblerText(
+                  caption!,
+                  style: DabblerType.footnote,
+                  tone: DabblerTextTone.tertiary,
+                ),
               ),
           ],
         ),
@@ -118,6 +125,7 @@ class ClassDetailsStep extends ConsumerWidget {
   const ClassDetailsStep({
     super.key,
     required this.draft,
+    this.locked = false,
     required this.errors,
     required this.onChanged,
     required this.onPickPlace,
@@ -127,6 +135,9 @@ class ClassDetailsStep extends ConsumerWidget {
   final List<ClassDraftError> errors;
   final VoidCallback onChanged;
   final VoidCallback onPickPlace;
+
+  /// Editing: sport and location are fixed.
+  final bool locked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -140,22 +151,26 @@ class ClassDetailsStep extends ConsumerWidget {
       children: <Widget>[
         ComposerField(
           label: l.classes_sport,
+          caption: locked ? l.classes_locked : null,
           error: err(ClassDraftError.sport),
-          child: Wrap(
-            spacing: DabblerSpacing.space2,
-            runSpacing: DabblerSpacing.space2,
-            children: <Widget>[
-              for (final s in sports)
-                DabblerChip(
-                  label: s.name(ar),
-                  emoji: s.emoji,
-                  selected: draft.sportId == s.id,
-                  onTap: () {
-                    draft.sportId = s.id;
-                    onChanged();
-                  },
-                ),
-            ],
+          child: composerLock(
+            locked,
+            Wrap(
+              spacing: DabblerSpacing.space2,
+              runSpacing: DabblerSpacing.space2,
+              children: <Widget>[
+                for (final s in sports)
+                  DabblerChip(
+                    label: s.name(ar),
+                    emoji: s.emoji,
+                    selected: draft.sportId == s.id,
+                    onTap: () {
+                      draft.sportId = s.id;
+                      onChanged();
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
         ComposerField(
@@ -191,16 +206,20 @@ class ClassDetailsStep extends ConsumerWidget {
         ),
         ComposerField(
           label: l.classes_location,
+          caption: locked ? l.classes_locked : null,
           error: err(ClassDraftError.location),
-          child: DabblerListGroup(
-            children: <Widget>[
-              DabblerListRow(
-                leading: const DabblerIcon('location'),
-                title: draft.placeLabel ?? l.classes_location_pick,
-                showChevron: true,
-                onTap: onPickPlace,
-              ),
-            ],
+          child: composerLock(
+            locked,
+            DabblerListGroup(
+              children: <Widget>[
+                DabblerListRow(
+                  leading: const DabblerIcon('location'),
+                  title: draft.placeLabel ?? l.classes_location_pick,
+                  showChevron: !locked,
+                  onTap: onPickPlace,
+                ),
+              ],
+            ),
           ),
         ),
         ComposerField(
@@ -226,6 +245,7 @@ class ClassScheduleStep extends StatelessWidget {
   const ClassScheduleStep({
     super.key,
     required this.draft,
+    this.locked = false,
     required this.errors,
     required this.onChanged,
     required this.onPickDate,
@@ -237,6 +257,9 @@ class ClassScheduleStep extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onPickDate;
   final VoidCallback onPickTime;
+
+  /// Editing a course: its schedule is fixed.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -259,12 +282,13 @@ class ClassScheduleStep extends StatelessWidget {
           showChevron: true,
           onTap: onTap,
         );
-    return Column(
+    final Widget form = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (draft.isCourse)
           ComposerField(
             label: l.classes_weekdays,
+            caption: locked ? l.classes_locked : null,
             error: err(ClassDraftError.weekdays),
             child: Wrap(
               spacing: DabblerSpacing.space2,
@@ -340,6 +364,7 @@ class ClassScheduleStep extends StatelessWidget {
           ),
       ],
     );
+    return composerLock(locked, form);
   }
 }
 
@@ -350,7 +375,15 @@ class ClassCapacityStep extends StatelessWidget {
     required this.draft,
     required this.errors,
     required this.onChanged,
+    this.modeLocked = false,
+    this.priceLocked = false,
   });
+
+  /// Editing a course: its booking mode is fixed.
+  final bool modeLocked;
+
+  /// Editing a course session: its price is set on the course.
+  final bool priceLocked;
 
   final ClassDraft draft;
   final List<ClassDraftError> errors;
@@ -397,22 +430,26 @@ class ClassCapacityStep extends StatelessWidget {
         if (draft.isCourse)
           ComposerField(
             label: l.classes_booking_mode,
-            child: Column(
-              spacing: DabblerSpacing.space2,
-              children: <Widget>[
-                for (final m in CourseBookingMode.values)
-                  DabblerSelectableCard(
-                    title: classModeLabel(l, m),
-                    selected: draft.bookingMode == m,
-                    onChanged: (_) {
-                      draft.bookingMode = m;
-                      onChanged();
-                    },
-                  ),
-              ],
+            caption: modeLocked ? l.classes_locked : null,
+            child: composerLock(
+              modeLocked,
+              Column(
+                spacing: DabblerSpacing.space2,
+                children: <Widget>[
+                  for (final m in CourseBookingMode.values)
+                    DabblerSelectableCard(
+                      title: classModeLabel(l, m),
+                      selected: draft.bookingMode == m,
+                      onChanged: (_) {
+                        draft.bookingMode = m;
+                        onChanged();
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
-        if (!draft.isCourse)
+        if (!draft.isCourse && !priceLocked)
           price(
             l.classes_price,
             draft.priceAed,

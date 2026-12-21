@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/class_draft.dart';
+import '../../domain/class_draft_edit.dart';
 import '../providers/classes_providers.dart';
 import '../widgets/class_composer_steps.dart';
 import '../widgets/class_formatters.dart';
@@ -16,8 +17,24 @@ import '../widgets/class_formatters.dart';
 /// Create class (KAN-1086, design §4): a full-screen five-step flow, type →
 /// details → schedule → capacity, mode and prices → review and publish.
 /// Partners only; the server refuses anyone else (`not_partner`).
+///
+/// With [edit] it edits a published class or course: it opens on the
+/// details, prefilled, keeps the fields the update RPCs don't take
+/// read-only, and saves through `rpc_update_class` / `rpc_update_course`.
 class ClassComposerScreen extends ConsumerStatefulWidget {
-  const ClassComposerScreen({super.key, this.onPublished, this.draft});
+  const ClassComposerScreen({
+    super.key,
+    this.onPublished,
+    this.draft,
+    this.edit,
+    this.onSaved,
+  });
+
+  /// The class or course being edited, or null to create one.
+  final ClassEdit? edit;
+
+  /// Called after an edit is saved; defaults to going back.
+  final VoidCallback? onSaved;
 
   /// Called with the new class or course id; defaults to opening it.
   final void Function(String id, bool isCourse)? onPublished;
@@ -33,15 +50,23 @@ class ClassComposerScreen extends ConsumerStatefulWidget {
 }
 
 class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
-  static const int _steps = 5;
-  late final ClassDraft _d = widget.draft ?? ClassDraft();
+  late final ClassEdit? _edit = widget.edit;
+  late final ClassDraft _d = _edit?.draft ?? widget.draft ?? ClassDraft();
   final CreateRequestId _requestId = CreateRequestId();
-  int _step = 1;
+
+  /// An edit skips step 1: the type of a published class is fixed.
+  late final int _first = _edit == null ? 1 : 2;
+  static const int _last = 5;
+  late int _step = _first;
   bool _showErrors = false;
   bool _busy = false;
 
-  List<ClassDraftError> get _errors =>
-      _d.errorsFor(_step, ref.read(classesNowProvider)());
+  List<ClassDraftError> _errorsOf(int step) {
+    final now = ref.read(classesNowProvider)();
+    return _edit?.errorsFor(step, now) ?? _d.errorsFor(step, now);
+  }
+
+  List<ClassDraftError> get _errors => _errorsOf(_step);
 
   void _changed() => setState(() {
     // An edit after a failure makes the next Publish a new attempt.
@@ -49,14 +74,48 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
   });
 
   void _back() {
-    if (_step > 1) {
+    if (_step > _first) {
       setState(() {
         _step--;
         _showErrors = false;
       });
     } else {
-      context.canPop() ? context.pop() : context.go(RoutePaths.classes);
+      _leave();
     }
+  }
+
+  void _leave() {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) {
+      Navigator.of(context).maybePop();
+    } else {
+      router.canPop() ? router.pop() : router.go(RoutePaths.classes);
+    }
+  }
+
+  Future<void> _save(ClassEdit edit) async {
+    final l = AppLocalizations.of(context);
+    if (!edit.hasChanges) {
+      _leave();
+      return;
+    }
+    setState(() => _busy = true);
+    final r = await ref.read(classesRepositoryProvider).update(edit);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    r.fold((f) => classToast(context, classErrorText(l, f)), (_) {
+      if (edit.isCourse) {
+        ref.invalidate(courseDetailProvider(edit.id));
+      } else {
+        ref.invalidate(classDetailProvider(edit.id));
+        ref.invalidate(classRosterProvider(edit.id));
+      }
+      ref.invalidate(classListProvider);
+      ref.invalidate(myClassesProvider);
+      classToast(context, l.classes_saved, error: false);
+      final done = widget.onSaved;
+      done != null ? done() : _leave();
+    });
   }
 
   void _continue() {
@@ -73,7 +132,7 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
   Future<void> _publish() async {
     final l = AppLocalizations.of(context);
     for (var s = 2; s <= 4; s++) {
-      if (_d.errorsFor(s, ref.read(classesNowProvider)()).isNotEmpty) {
+      if (_errorsOf(s).isNotEmpty) {
         setState(() {
           _step = s;
           _showErrors = true;
@@ -81,6 +140,8 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
         return;
       }
     }
+    final edit = _edit;
+    if (edit != null) return _save(edit);
     final pid = ref.read(classesProfileIdProvider);
     if (pid == null) {
       classToast(context, l.classes_err_not_authenticated);
@@ -147,43 +208,61 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
       1 => ClassTypeStep(draft: _d, onChanged: _changed),
       2 => ClassDetailsStep(
         draft: _d,
+        locked: _edit != null,
         errors: errors,
         onChanged: _changed,
         onPickPlace: _pickPlace,
       ),
       3 => ClassScheduleStep(
         draft: _d,
+        locked: _edit?.scheduleLocked ?? false,
         errors: errors,
         onChanged: _changed,
         onPickDate: _pickDate,
         onPickTime: _pickTime,
       ),
-      4 => ClassCapacityStep(draft: _d, errors: errors, onChanged: _changed),
+      4 => ClassCapacityStep(
+        draft: _d,
+        errors: errors,
+        onChanged: _changed,
+        modeLocked: _edit != null,
+        priceLocked: _edit?.priceLocked ?? false,
+      ),
       _ => _review(context),
     };
-    final last = _step == _steps;
+    final last = _step == _last;
+    final edit = _edit;
+    final String title;
+    if (last) {
+      title = l.classes_review;
+    } else if (edit != null) {
+      title = edit.isCourse ? l.classes_edit_course : l.classes_edit_class;
+    } else {
+      title = l.nav_create_class;
+    }
     return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(
-        title: _step == _steps ? l.classes_review : l.nav_create_class,
-        onBack: _back,
-      ),
+      topBar: DabblerNavigationTopBar.titled(title: title, onBack: _back),
       body: ListView(
         padding: const EdgeInsetsDirectional.all(DabblerSpacing.space6),
         children: <Widget>[
           DabblerText(
-            l.classes_step_of(_step, _steps),
+            l.classes_step_of(_step - _first + 1, _last - _first + 1),
             style: DabblerType.footnote,
             tone: DabblerTextTone.secondary,
           ),
           const DabblerGap.v(DabblerSpacing.space2),
-          DabblerProgressBar(value: _step / _steps),
+          DabblerProgressBar(
+            value: (_step - _first + 1) / (_last - _first + 1),
+          ),
           const DabblerGap.v(DabblerSpacing.space5),
           body,
           const DabblerGap.v(DabblerSpacing.space6),
           DabblerButton(
             key: ClassComposerScreen.continueKey,
             label: last
-                ? (_d.isCourse
+                ? (edit != null
+                      ? l.classes_save_changes
+                      : _d.isCourse
                       ? l.classes_publish_course
                       : l.classes_publish_class)
                 : l.classes_continue,
@@ -237,13 +316,16 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
           _d.dropInPriceAed != null)
         classPrice(l, _d.dropInPriceAed!),
     ].join(' · ');
+    final locked = _edit?.scheduleLocked ?? false;
     Widget row(String overline, String title, int step) => DabblerListRow(
       overline: overline,
       title: title,
-      trailing: DabblerTextLink(
-        label: l.classes_edit,
-        onPressed: () => setState(() => _step = step),
-      ),
+      trailing: step == 3 && locked
+          ? null
+          : DabblerTextLink(
+              label: l.classes_edit,
+              onPressed: () => setState(() => _step = step),
+            ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
