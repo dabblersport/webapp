@@ -1,0 +1,239 @@
+import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/utils/constants/route_constants.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../domain/class_models.dart';
+import '../providers/classes_providers.dart';
+import '../widgets/class_card.dart';
+import '../widgets/class_formatters.dart';
+
+/// The Classes tab (KAN-1087): sport chips, a List / Calendar toggle, and the
+/// upcoming classes grouped by day, each with its Class/Course tag and the
+/// viewer's status. Visible to everyone.
+class ClassesScreen extends ConsumerWidget {
+  const ClassesScreen({super.key, this.onOpen});
+
+  /// Opens a class; defaults to pushing its detail route.
+  final ValueChanged<ClassListing>? onOpen;
+
+  static const listKey = ValueKey<String>('classes-list');
+  static const calendarKey = ValueKey<String>('classes-calendar');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final view = ref.watch(classesViewProvider);
+    final open =
+        onOpen ??
+        (ClassListing c) => context.push(RoutePaths.classDetail(c.classId));
+    final bottom = ShellOverlayInset.of(context);
+    return DabblerPage(
+      topBar: DabblerNavigationTopBar.titled(title: l.classes_title),
+      body: ListView(
+        padding: EdgeInsetsDirectional.only(
+          start: DabblerSpacing.space6,
+          end: DabblerSpacing.space6,
+          top: DabblerSpacing.space4,
+          bottom: DabblerSpacing.space6 + bottom,
+        ),
+        children: <Widget>[
+          const _SportChips(),
+          const DabblerGap.v(DabblerSpacing.space4),
+          DabblerTabs(
+            variant: DabblerTabsVariant.segmented,
+            fullWidth: true,
+            value: view.name,
+            onChanged: (v) => ref.read(classesViewProvider.notifier).state =
+                ClassesView.values.byName(v),
+            items: <DabblerTabItem>[
+              DabblerTabItem(
+                id: ClassesView.list.name,
+                label: l.classes_view_list,
+              ),
+              DabblerTabItem(
+                id: ClassesView.calendar.name,
+                label: l.classes_view_calendar,
+              ),
+            ],
+          ),
+          const DabblerGap.v(DabblerSpacing.space4),
+          if (view == ClassesView.calendar) const _CalendarPart(),
+          _Results(open: open),
+        ],
+      ),
+    );
+  }
+}
+
+class _SportChips extends ConsumerWidget {
+  const _SportChips();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final sports = ref.watch(classSportsProvider).valueOrNull ?? const [];
+    final picked = ref.watch(classesSportFilterProvider);
+    final ar = classesArabic(context);
+    void set(Set<String> s) =>
+        ref.read(classesSportFilterProvider.notifier).state = s;
+    return DabblerChipRail(
+      items: <DabblerChipRailItem>[
+        DabblerChipRailItem(
+          label: l.classes_all_sports,
+          selected: picked.isEmpty,
+          onTap: () => set(<String>{}),
+        ),
+        for (final s in sports)
+          DabblerChipRailItem(
+            label: [?s.emoji, s.name(ar)].join(' '),
+            selected: picked.contains(s.id),
+            onTap: () => set(
+              picked.contains(s.id)
+                  ? ({...picked}..remove(s.id))
+                  : {...picked, s.id},
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _CalendarPart extends ConsumerWidget {
+  const _CalendarPart();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final month = ref.watch(classesMonthProvider);
+    final day = ref.watch(classesCalendarDayProvider);
+    final rows = ref.watch(classListProvider).valueOrNull ?? const [];
+    final counts = <DateTime, int>{};
+    for (final r in rows) {
+      final d = DateTime(r.startAt.year, r.startAt.month, r.startAt.day);
+      counts[d] = (counts[d] ?? 0) + 1;
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space4),
+      child: DabblerCalendar(
+        key: ClassesScreen.calendarKey,
+        month: month,
+        showActions: false,
+        selected: <DateTime>{?day},
+        onSelect: (d) => ref.read(classesCalendarDayProvider.notifier).state =
+            DateTime(d.year, d.month, d.day),
+        onMonthChanged: (m) {
+          ref.read(classesMonthProvider.notifier).state = DateTime(
+            m.year,
+            m.month,
+          );
+          ref.read(classesCalendarDayProvider.notifier).state = null;
+        },
+        dayStatus: (d) => (counts[DateTime(d.year, d.month, d.day)] ?? 0) > 0
+            ? DabblerCalendarDayStatus.available
+            : DabblerCalendarDayStatus.none,
+      ),
+    );
+  }
+}
+
+class _Results extends ConsumerWidget {
+  const _Results({required this.open});
+
+  final ValueChanged<ClassListing> open;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final async = ref.watch(classListProvider);
+    final now = ref.watch(classesNowProvider)();
+    final view = ref.watch(classesViewProvider);
+    final day = ref.watch(classesCalendarDayProvider);
+    return async.when(
+      loading: () => const Padding(
+        padding: EdgeInsetsDirectional.only(top: DabblerSpacing.space8),
+        child: Center(child: DabblerSpinner()),
+      ),
+      error: (_, __) => DabblerEmptyState.error(
+        title: l.classes_load_failed,
+        retryLabel: l.classes_retry,
+        onRetry: () => ref.invalidate(classListProvider),
+      ),
+      data: (all) {
+        var rows = all;
+        if (view == ClassesView.calendar && day != null) {
+          rows = [
+            for (final r in all)
+              if (DateUtils.isSameDay(r.startAt, day)) r,
+          ];
+        }
+        if (rows.isEmpty) {
+          final filtered = ref.watch(classesSportFilterProvider).isNotEmpty;
+          return DabblerEmptyState(
+            icon: 'calendar-1',
+            title: l.classes_empty_title,
+            text: l.classes_empty_body,
+            action: filtered
+                ? DabblerButton(
+                    label: l.classes_clear_filters,
+                    tone: DabblerButtonTone.outlined,
+                    onPressed: () =>
+                        ref.read(classesSportFilterProvider.notifier).state =
+                            <String>{},
+                  )
+                : null,
+          );
+        }
+        final groups = <DateTime, List<ClassListing>>{};
+        for (final r in rows) {
+          final d = DateTime(r.startAt.year, r.startAt.month, r.startAt.day);
+          (groups[d] ??= <ClassListing>[]).add(r);
+        }
+        return Column(
+          key: ClassesScreen.listKey,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (view == ClassesView.calendar && day != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  bottom: DabblerSpacing.space2,
+                ),
+                child: DabblerText(
+                  l.classes_on_day(rows.length, classDay(context, day)),
+                  style: DabblerType.subheadline,
+                  tone: DabblerTextTone.secondary,
+                ),
+              ),
+            for (final e in groups.entries) ...<Widget>[
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  top: DabblerSpacing.space4,
+                  bottom: DabblerSpacing.space2,
+                ),
+                child: DabblerText(
+                  classDayHeading(context, e.key, now),
+                  style: DabblerType.headline,
+                ),
+              ),
+              for (final c in e.value)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    bottom: DabblerSpacing.space3,
+                  ),
+                  child: ClassCard(item: c, onTap: () => open(c)),
+                ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Day equality without importing Material.
+abstract final class DateUtils {
+  static bool isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+}

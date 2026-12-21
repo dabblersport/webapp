@@ -100,6 +100,15 @@ class RoutePaths {
   static String meetupDetail(String meetupId) => '/meetups/$meetupId';
   static String meetupManage(String meetupId) => '/meetups/$meetupId/manage';
   static String meetupEdit(String meetupId) => '/meetups/$meetupId/edit';
+
+  // Classes and courses (KAN-1086/1087).
+  static const String classes = '/classes';
+  static const String createClass = '/create-class';
+  static const String myClasses = '/my-classes';
+  static String classDetail(String classId) => '/classes/$classId';
+  static String classManage(String classId) => '/classes/$classId/manage';
+  static String courseDetail(String courseId) => '/courses/$courseId';
+  static String courseManage(String courseId) => '/courses/$courseId/manage';
   static String venueDetail(String venueId) => '/sports/venues/$venueId';
 
   /// KAN-998 (G-04): the player check-in screen of one event (games.id and
@@ -238,6 +247,13 @@ class RouteNames {
   static const String meetupDetail = 'meetup-detail';
   static const String meetupManage = 'meetup-manage';
   static const String meetupEdit = 'meetup-edit';
+  static const String classes = 'classes';
+  static const String createClass = 'create-class';
+  static const String myClasses = 'my-classes';
+  static const String classDetail = 'class-detail';
+  static const String classManage = 'class-manage';
+  static const String courseDetail = 'course-detail';
+  static const String courseManage = 'course-manage';
   static const String checkIn = 'check-in';
   static const String attendance = 'attendance';
   static const String noShow = 'no-show';

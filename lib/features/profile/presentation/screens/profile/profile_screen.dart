@@ -1,3 +1,4 @@
+import 'package:dabbler/features/classes/presentation/widgets/my_classes_entry.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
@@ -249,6 +250,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
         onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         backLabel: l10n.auth_back,
         actions: [
+          myClassesAction(context),
           DabblerNavigationAction(
             icon: 'setting-2',
             label: l10n.settings_header_title,

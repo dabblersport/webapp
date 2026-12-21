@@ -1,0 +1,212 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:dabbler/core/data/supabase_client.dart';
+import 'package:dabbler/core/fp/failure.dart';
+import 'package:dabbler/core/fp/result.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart';
+
+import '../../data/classes_datasource.dart';
+import '../../data/classes_repository.dart';
+import '../../domain/class_models.dart';
+
+// infra -> repo ---------------------------------------------------------------
+
+final classesDataSourceProvider = Provider<ClassesDataSource>(
+  (ref) => SupabaseClassesDataSource(ref.watch(supabaseClientProvider)),
+);
+
+final classesRepositoryProvider = Provider<ClassesRepository>(
+  (ref) => ClassesRepository(ref.watch(classesDataSourceProvider)),
+);
+
+Future<T> _unwrap<T>(Future<Result<T, Failure>> f) async {
+  final r = await f;
+  return r.fold((e) => throw e, (v) => v);
+}
+
+/// The clock the screens read; tests override it.
+final classesNowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// The signed-in profile that books and hosts.
+final classesProfileIdProvider = Provider<String?>(
+  (ref) => ref.watch(profileControllerProvider).profile?.id,
+);
+
+/// True when the active persona is Partner: Create class is offered.
+final isPartnerProvider = Provider<bool>(
+  (ref) => isPartnerPersona(ref.watch(activePersonaProvider)?.name),
+);
+
+// list -------------------------------------------------------------------------
+
+/// List or calendar.
+enum ClassesView { list, calendar }
+
+final classesViewProvider = StateProvider<ClassesView>(
+  (ref) => ClassesView.list,
+);
+
+/// The selected sport chips; empty means every sport.
+final classesSportFilterProvider = StateProvider<Set<String>>(
+  (ref) => <String>{},
+);
+
+/// The month the calendar shows (its first day).
+final classesMonthProvider = StateProvider<DateTime>((ref) {
+  final now = ref.watch(classesNowProvider)();
+  return DateTime(now.year, now.month);
+});
+
+/// The day picked in the calendar, or null.
+final classesCalendarDayProvider = StateProvider<DateTime?>((ref) => null);
+
+final classSportsProvider = FutureProvider.autoDispose<List<ClassSport>>(
+  (ref) => _unwrap(ref.watch(classesRepositoryProvider).sports()),
+);
+
+/// Upcoming classes for the list (from now) or the calendar month.
+final classListProvider = FutureProvider.autoDispose<List<ClassListing>>((ref) {
+  final view = ref.watch(classesViewProvider);
+  final sports = ref.watch(classesSportFilterProvider);
+  final now = ref.watch(classesNowProvider)();
+  final repo = ref.watch(classesRepositoryProvider);
+  if (view == ClassesView.calendar) {
+    final m = ref.watch(classesMonthProvider);
+    final start = m.isBefore(now) ? now : m;
+    return _unwrap(
+      repo.list(
+        sportIds: sports.toList(),
+        from: start,
+        to: DateTime(m.year, m.month + 1),
+      ),
+    );
+  }
+  return _unwrap(repo.list(sportIds: sports.toList(), from: now));
+});
+
+// detail -----------------------------------------------------------------------
+
+final classDetailProvider = FutureProvider.autoDispose
+    .family<ClassDetail, String>(
+      (ref, id) => _unwrap(ref.watch(classesRepositoryProvider).getClass(id)),
+    );
+
+final courseDetailProvider = FutureProvider.autoDispose
+    .family<CourseDetail, String>(
+      (ref, id) => _unwrap(ref.watch(classesRepositoryProvider).getCourse(id)),
+    );
+
+final classRosterProvider = FutureProvider.autoDispose
+    .family<ClassRoster, String>(
+      (ref, id) => _unwrap(ref.watch(classesRepositoryProvider).roster(id)),
+    );
+
+/// `(role, when)`: `hosting|booked`, `upcoming|past`.
+final myClassesProvider = FutureProvider.autoDispose
+    .family<List<MyClassRow>, (String, String)>(
+      (ref, k) =>
+          _unwrap(ref.watch(classesRepositoryProvider).myClasses(k.$1, k.$2)),
+    );
+
+// mutations --------------------------------------------------------------------
+
+/// Mutations return the raw Result and refresh what they touch.
+class ClassActions {
+  ClassActions(this._ref);
+  final Ref _ref;
+
+  ClassesRepository get _repo => _ref.read(classesRepositoryProvider);
+
+  static const Failure _noProfile = Failure(
+    category: FailureCode.unauthenticated,
+    code: 'not_authenticated',
+    message: 'not_authenticated',
+  );
+
+  void _refresh({String? classId, String? courseId}) {
+    _ref.invalidate(classListProvider);
+    _ref.invalidate(myClassesProvider);
+    if (classId != null) {
+      _ref.invalidate(classDetailProvider(classId));
+      _ref.invalidate(classRosterProvider(classId));
+    }
+    if (courseId != null) _ref.invalidate(courseDetailProvider(courseId));
+  }
+
+  Future<Result<T, Failure>> _withProfile<T>(
+    Future<Result<T, Failure>> Function(String profileId) body, {
+    String? classId,
+    String? courseId,
+  }) async {
+    final pid = _ref.read(classesProfileIdProvider);
+    if (pid == null) return const Err(_noProfile);
+    final r = await body(pid);
+    _refresh(classId: classId, courseId: courseId);
+    return r;
+  }
+
+  Future<Result<ClassBookOutcome, Failure>> bookClass(
+    String classId, {
+    String? courseId,
+  }) => _withProfile(
+    (p) => _repo.bookClass(classId, p),
+    classId: classId,
+    courseId: courseId,
+  );
+
+  Future<Result<ClassBookOutcome, Failure>> bookCourse(String courseId) =>
+      _withProfile((p) => _repo.bookCourse(courseId, p), courseId: courseId);
+
+  Future<Result<void, Failure>> leaveClass(
+    String classId, {
+    String? courseId,
+  }) => _withProfile(
+    (p) => _repo.leaveClass(classId, p),
+    classId: classId,
+    courseId: courseId,
+  );
+
+  Future<Result<void, Failure>> leaveCourse(String courseId) =>
+      _withProfile((p) => _repo.leaveCourse(courseId, p), courseId: courseId);
+
+  Future<Result<void, Failure>> cancelClass(
+    String classId,
+    String? reason, {
+    String? courseId,
+  }) async {
+    final r = await _repo.cancelClass(classId, reason);
+    _refresh(classId: classId, courseId: courseId);
+    return r;
+  }
+
+  Future<Result<void, Failure>> cancelCourse(
+    String courseId,
+    String? reason,
+  ) async {
+    final r = await _repo.cancelCourse(courseId, reason);
+    _refresh(courseId: courseId);
+    return r;
+  }
+
+  Future<Result<void, Failure>> markPaid(
+    String classId,
+    String bookingId,
+    bool paid,
+  ) async {
+    final r = await _repo.markPaid(bookingId, paid);
+    _ref.invalidate(classRosterProvider(classId));
+    return r;
+  }
+
+  Future<Result<void, Failure>> promote(
+    String classId,
+    String profileId,
+  ) async {
+    final r = await _repo.promote(classId, profileId);
+    _refresh(classId: classId);
+    return r;
+  }
+}
+
+final classActionsProvider = Provider<ClassActions>((ref) => ClassActions(ref));

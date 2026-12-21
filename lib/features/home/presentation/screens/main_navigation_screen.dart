@@ -16,6 +16,7 @@ import 'package:dabbler/features/meetups/presentation/providers/meetup_create_en
 import 'package:dabbler/features/meetups/presentation/screens/meetup_composer_screen.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
@@ -36,7 +37,8 @@ enum NavigationBranch {
   community,
   venues,
   games,
-  meetups;
+  meetups,
+  classes;
 
   int get shellIndex => index;
 }
@@ -228,10 +230,12 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   static const String _idVenues = 'venues';
   static const String _idGames = 'games';
   static const String _idMeetups = 'meetups';
+  static const String _idClasses = 'classes';
 
   static const String _createPost = 'post';
   static const String _createGame = 'game';
   static const String _createMeetup = 'meetup';
+  static const String _createClass = 'class';
 
   String get _activeId {
     switch (NavigationBranch.values[_currentIndex]) {
@@ -245,6 +249,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         return _idGames;
       case NavigationBranch.meetups:
         return _idMeetups;
+      case NavigationBranch.classes:
+        return _idClasses;
     }
   }
 
@@ -260,6 +266,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         _goBranch(NavigationBranch.games);
       case _idMeetups:
         _goBranch(NavigationBranch.meetups);
+      case _idClasses:
+        _goBranch(NavigationBranch.classes);
     }
   }
 
@@ -280,6 +288,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         showGameComposerSheet(context);
       case _createMeetup:
         showMeetupComposerSheet(context);
+      case _createClass:
+        router.push(RoutePaths.createClass);
     }
   }
 
@@ -378,6 +388,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       });
     }
     final canCreateMeetup = ref.watch(canOfferCreateMeetupProvider);
+    // KAN-1086: Create class is for partners only.
+    final canCreateClass = isPartnerPersona(
+      ref.watch(activePersonaProvider)?.name,
+    );
     // Create game follows the persona rule alone (unknown persona: hidden).
     final canCreateGame = canCreateGameOrMeetup(
       ref.watch(activePersonaProvider),
@@ -475,6 +489,11 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                     icon: 'calendar-1',
                     label: l.nav_meetups,
                   ),
+                DabblerNavigationItem(
+                  id: _idClasses,
+                  icon: 'teacher',
+                  label: l.nav_classes,
+                ),
               ],
               active: _activeId,
               onSelect: _onSelect,
@@ -517,6 +536,13 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                     // `--tile-accent-surface` (`[role="menu"] > button:nth-child(3)`
                     // in the frame's page CSS).
                     iconTone: DabblerNavigationIconTone.accent,
+                  ),
+                if (canCreateClass)
+                  DabblerNavigationCreateItem(
+                    id: _createClass,
+                    icon: 'teacher',
+                    label: l.nav_create_class,
+                    iconTone: DabblerNavigationIconTone.info,
                   ),
               ],
               onCreate: _onCreate,

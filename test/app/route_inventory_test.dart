@@ -113,12 +113,12 @@ void main() {
       );
     });
 
-    test('GoRoute count is 111', () {
+    test('GoRoute count is 118', () {
       final goRoutes = inventory.where((e) => e.type == 'GoRoute').length;
-      expect(goRoutes, 111);
+      expect(goRoutes, 118);
     });
 
-    test('exactly one StatefulShellRoute.indexedStack, with 5 branches', () {
+    test('exactly one StatefulShellRoute.indexedStack, with 6 branches', () {
       final shells = AppRouter.router.configuration.routes
           .whereType<StatefulShellRoute>()
           .toList();
@@ -127,12 +127,12 @@ void main() {
         hasLength(1),
         reason: 'expected exactly one StatefulShellRoute at the top level',
       );
-      expect(shells.single.branches, hasLength(5));
+      expect(shells.single.branches, hasLength(6));
 
       final branchEntries = inventory
           .where((e) => e.type.contains('StatefulShellBranch'))
           .length;
-      expect(branchEntries, 5);
+      expect(branchEntries, 6);
     });
   });
 }

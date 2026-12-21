@@ -238,6 +238,24 @@ class SupabaseConfig {
   static const String rpcMeetupDecideRequestFn = 'rpc_meetup_decide_request';
   static const String rpcMeetupRemoveAttendeeFn = 'rpc_meetup_remove_attendee';
   static const String getNearbyMeetupsFn = 'getnearbymeetups';
+  // Classes and courses (KAN-1082).
+  static const String rpcListClassesFn = 'rpc_list_classes';
+  static const String rpcGetClassFn = 'rpc_get_class';
+  static const String rpcGetCourseFn = 'rpc_get_course';
+  static const String rpcCreateClassFn = 'rpc_create_class';
+  static const String rpcCreateCourseFn = 'rpc_create_course';
+  static const String rpcUpdateClassFn = 'rpc_update_class';
+  static const String rpcUpdateCourseFn = 'rpc_update_course';
+  static const String rpcCancelClassFn = 'rpc_cancel_class';
+  static const String rpcCancelCourseFn = 'rpc_cancel_course';
+  static const String rpcBookClassFn = 'rpc_book_class';
+  static const String rpcBookCourseFn = 'rpc_book_course';
+  static const String rpcLeaveClassFn = 'rpc_leave_class';
+  static const String rpcLeaveCourseFn = 'rpc_leave_course';
+  static const String rpcClassMarkPaidFn = 'rpc_class_mark_paid';
+  static const String rpcClassRosterFn = 'rpc_class_roster';
+  static const String rpcClassPromoteWaitlistFn = 'rpc_class_promote_waitlist';
+  static const String rpcMyClassesFn = 'rpc_my_classes';
   static const String canCreateMeetupFn = 'can_create_meetup';
   static const String canCurrentUserRsvpMeetupFn =
       'can_current_user_rsvp_meetup';

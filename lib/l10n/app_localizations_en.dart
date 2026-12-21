@@ -12584,4 +12584,629 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get post_delete_confirm_action => 'Delete';
+
+  @override
+  String get nav_classes => 'Classes';
+
+  @override
+  String get nav_create_class => 'Create class';
+
+  @override
+  String get classes_title => 'Classes';
+
+  @override
+  String get classes_view_list => 'List';
+
+  @override
+  String get classes_view_calendar => 'Calendar';
+
+  @override
+  String get classes_all_sports => 'All';
+
+  @override
+  String get classes_tag_class => 'Class';
+
+  @override
+  String get classes_tag_course => 'Course';
+
+  @override
+  String get classes_level_beginner => 'Beginner';
+
+  @override
+  String get classes_level_intermediate => 'Intermediate';
+
+  @override
+  String get classes_level_advanced => 'Advanced';
+
+  @override
+  String get classes_level_all => 'All levels';
+
+  @override
+  String classes_session_of(int index, int count) {
+    return 'Session $index of $count';
+  }
+
+  @override
+  String classes_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left',
+      one: '1 spot left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_full_waitlist => 'Full · waitlist open';
+
+  @override
+  String get classes_status_booked => 'Booked';
+
+  @override
+  String classes_status_waitlisted(int position) {
+    return 'Waitlisted #$position';
+  }
+
+  @override
+  String get classes_status_cancelled => 'Cancelled';
+
+  @override
+  String classes_price_aed(String price) {
+    return 'AED $price';
+  }
+
+  @override
+  String classes_today(String date) {
+    return 'Today · $date';
+  }
+
+  @override
+  String classes_tomorrow(String date) {
+    return 'Tomorrow · $date';
+  }
+
+  @override
+  String classes_on_day(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes on $date',
+      one: '1 class on $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_empty_title => 'No classes yet';
+
+  @override
+  String get classes_empty_body =>
+      'Nothing near you this week. Try another sport or week.';
+
+  @override
+  String get classes_clear_filters => 'Clear filters';
+
+  @override
+  String get classes_load_failed => 'Couldn\'t load classes';
+
+  @override
+  String get classes_retry => 'Try again';
+
+  @override
+  String get classes_hosted_by => 'Hosted by';
+
+  @override
+  String get classes_view_course => 'View course';
+
+  @override
+  String classes_duration_min(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get classes_venue => 'Venue';
+
+  @override
+  String get classes_open_maps => 'Open in Maps';
+
+  @override
+  String get classes_per_session => 'per session';
+
+  @override
+  String get classes_pay_at_venue => 'Pay at venue';
+
+  @override
+  String get classes_pay_at_venue_note =>
+      'You pay the coach on arrival. No card needed in the app.';
+
+  @override
+  String get classes_players => 'Players';
+
+  @override
+  String classes_booked_of(int booked, int capacity) {
+    return '$booked of $capacity booked';
+  }
+
+  @override
+  String get classes_about => 'About';
+
+  @override
+  String get classes_book => 'Book';
+
+  @override
+  String get classes_join_waitlist => 'Join waitlist';
+
+  @override
+  String classes_on_waitlist(int position) {
+    return 'You\'re #$position on the waitlist';
+  }
+
+  @override
+  String get classes_leave_waitlist => 'Leave waitlist';
+
+  @override
+  String get classes_booked_title => 'You\'re booked';
+
+  @override
+  String classes_hours_left(int hours) {
+    return '$hours h left to leave';
+  }
+
+  @override
+  String get classes_leave_class => 'Leave class';
+
+  @override
+  String get classes_leave_locked_note =>
+      'Less than 12 hours to start. Message the coach if you can\'t make it.';
+
+  @override
+  String get classes_leave_locked => 'Leave locked';
+
+  @override
+  String get classes_cancelled_title => 'This class was cancelled';
+
+  @override
+  String get classes_find_another => 'Find another class';
+
+  @override
+  String get classes_started => 'This class has started';
+
+  @override
+  String get classes_manage => 'Manage';
+
+  @override
+  String get classes_open_chat => 'Open chat';
+
+  @override
+  String get classes_schedule => 'Schedule';
+
+  @override
+  String get classes_course_or_dropin => 'Course or drop-in';
+
+  @override
+  String get classes_course_only => 'Course only';
+
+  @override
+  String get classes_dropin_only => 'Drop-in only';
+
+  @override
+  String classes_enrolled_left(int enrolled, int left) {
+    return '$enrolled enrolled · $left left';
+  }
+
+  @override
+  String get classes_full_course => 'full course';
+
+  @override
+  String get classes_drop_in => 'drop-in';
+
+  @override
+  String classes_save_vs_dropin(String amount) {
+    return 'Save AED $amount vs drop-in';
+  }
+
+  @override
+  String get classes_sessions => 'Sessions';
+
+  @override
+  String classes_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_session_done => 'Done';
+
+  @override
+  String get classes_session_next => 'Next';
+
+  @override
+  String get classes_book_course => 'Book full course';
+
+  @override
+  String get classes_drop_in_session => 'Drop in to a session';
+
+  @override
+  String get classes_leave_course => 'Leave course';
+
+  @override
+  String get classes_course_booked => 'You\'re enrolled in this course';
+
+  @override
+  String get classes_course_cancelled => 'This course was cancelled';
+
+  @override
+  String classes_schedule_line(
+    String days,
+    String time,
+    int minutes,
+    String sessions,
+    String date,
+  ) {
+    return '$days · $time · $minutes min · $sessions from $date';
+  }
+
+  @override
+  String classes_step_of(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get classes_what_running => 'What are you running?';
+
+  @override
+  String get classes_type_single => 'Single class';
+
+  @override
+  String get classes_type_single_sub => 'One session at a set date and time.';
+
+  @override
+  String get classes_type_course_sub =>
+      'A series of sessions on fixed weekdays.';
+
+  @override
+  String get classes_continue => 'Continue';
+
+  @override
+  String get classes_sport => 'Sport';
+
+  @override
+  String get classes_title_label => 'Title';
+
+  @override
+  String get classes_title_hint => 'Kids football, ages 10–14';
+
+  @override
+  String get classes_level => 'Level';
+
+  @override
+  String get classes_optional => 'Optional';
+
+  @override
+  String get classes_location => 'Location';
+
+  @override
+  String get classes_location_pick => 'Choose a place';
+
+  @override
+  String get classes_description => 'Description';
+
+  @override
+  String get classes_date => 'Date';
+
+  @override
+  String get classes_weekdays => 'Weekdays';
+
+  @override
+  String get classes_start_time => 'Start time';
+
+  @override
+  String get classes_duration => 'Duration';
+
+  @override
+  String get classes_start_date => 'Start date';
+
+  @override
+  String get classes_session_count => 'Number of sessions';
+
+  @override
+  String classes_last_session(String date) {
+    return 'Last session $date';
+  }
+
+  @override
+  String get classes_capacity => 'Capacity';
+
+  @override
+  String get classes_booking_mode => 'Booking mode';
+
+  @override
+  String get classes_prices => 'Prices';
+
+  @override
+  String get classes_price => 'Price per session (AED)';
+
+  @override
+  String get classes_course_price => 'Course price (AED)';
+
+  @override
+  String get classes_dropin_price => 'Drop-in price (AED)';
+
+  @override
+  String get classes_pay_note_partner =>
+      'Players pay you at the venue. You mark who paid.';
+
+  @override
+  String get classes_review => 'Review & publish';
+
+  @override
+  String classes_players_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_edit => 'Edit';
+
+  @override
+  String get classes_publish_class => 'Publish class';
+
+  @override
+  String get classes_publish_course => 'Publish course';
+
+  @override
+  String get classes_choose => 'Choose';
+
+  @override
+  String get classes_err_sport => 'Choose a sport';
+
+  @override
+  String get classes_err_title => 'Title must be 3 to 80 characters';
+
+  @override
+  String get classes_err_location => 'Choose a location';
+
+  @override
+  String get classes_err_date => 'Choose a date';
+
+  @override
+  String get classes_err_time => 'Choose a start time';
+
+  @override
+  String get classes_err_weekdays => 'Choose at least one weekday';
+
+  @override
+  String get classes_err_sessions => '1 to 104 sessions';
+
+  @override
+  String get classes_err_capacity => '1 to 500 players';
+
+  @override
+  String get classes_err_price => 'Enter a price';
+
+  @override
+  String get classes_created => 'Published';
+
+  @override
+  String get classes_manage_class => 'Manage class';
+
+  @override
+  String get classes_manage_course => 'Manage course';
+
+  @override
+  String get classes_partner_view => 'Partner view';
+
+  @override
+  String get classes_stat_booked => 'Booked';
+
+  @override
+  String get classes_stat_paid => 'paid';
+
+  @override
+  String get classes_stat_waitlist => 'Waitlist';
+
+  @override
+  String get classes_roster => 'Roster';
+
+  @override
+  String classes_paid_of(int paid, int booked) {
+    return '$paid of $booked paid';
+  }
+
+  @override
+  String get classes_paid => 'Paid';
+
+  @override
+  String get classes_promote => 'Promote';
+
+  @override
+  String get classes_message_group => 'Message group';
+
+  @override
+  String get classes_cancel_class => 'Cancel class';
+
+  @override
+  String get classes_cancel_course => 'Cancel course';
+
+  @override
+  String get classes_cancel_title => 'Cancel this class?';
+
+  @override
+  String get classes_cancel_course_title => 'Cancel this course?';
+
+  @override
+  String classes_cancel_body(int booked, int waiting) {
+    return '$booked booked players and $waiting on the waitlist will be notified. This can\'t be undone.';
+  }
+
+  @override
+  String get classes_cancel_course_body =>
+      'Everyone booked will be notified. This can\'t be undone.';
+
+  @override
+  String get classes_cancel_reason => 'Reason (shared with players)';
+
+  @override
+  String get classes_keep_class => 'Keep class';
+
+  @override
+  String get classes_sessions_roster => 'Sessions roster';
+
+  @override
+  String get classes_roster_empty => 'Nobody booked yet';
+
+  @override
+  String classes_session_label(int index, String date) {
+    return 'Session $index · $date';
+  }
+
+  @override
+  String get classes_my => 'My classes';
+
+  @override
+  String get classes_hosting => 'Hosting';
+
+  @override
+  String get classes_booked_tab => 'Booked';
+
+  @override
+  String get classes_upcoming => 'Upcoming';
+
+  @override
+  String get classes_past => 'Past';
+
+  @override
+  String get classes_cancelled_by_coach => 'Cancelled by coach';
+
+  @override
+  String get classes_my_empty => 'Nothing here yet';
+
+  @override
+  String get classes_toast_booked =>
+      'Booked! Bring cash or card for the coach.';
+
+  @override
+  String classes_toast_waitlisted(int position) {
+    return 'You\'re on the waitlist · #$position';
+  }
+
+  @override
+  String get classes_toast_left => 'You left';
+
+  @override
+  String get classes_leave_confirm_title => 'Leave this class?';
+
+  @override
+  String get classes_leave_confirm_body =>
+      'Your spot goes to the next person on the waitlist.';
+
+  @override
+  String get classes_stay => 'Stay';
+
+  @override
+  String get classes_leave => 'Leave';
+
+  @override
+  String get classes_toast_cancelled => 'Cancelled';
+
+  @override
+  String get classes_err_generic => 'Something went wrong. Try again.';
+
+  @override
+  String get classes_err_not_authenticated => 'Sign in to continue.';
+
+  @override
+  String get classes_err_profile_not_owned => 'This profile isn\'t yours.';
+
+  @override
+  String get classes_err_not_partner => 'Only partners can create classes.';
+
+  @override
+  String get classes_err_not_player => 'Your profile can\'t book classes.';
+
+  @override
+  String get classes_err_not_owner => 'Only the partner can do this.';
+
+  @override
+  String get classes_err_sport_not_active => 'This sport isn\'t available.';
+
+  @override
+  String get classes_err_invalid_level => 'Choose a valid level.';
+
+  @override
+  String get classes_err_location_venue_space_or_pin => 'Choose one location.';
+
+  @override
+  String get classes_err_venue_space_not_found =>
+      'That venue isn\'t available.';
+
+  @override
+  String get classes_err_start_in_past => 'The start must be in the future.';
+
+  @override
+  String get classes_err_price_is_on_course =>
+      'The price is set on the course.';
+
+  @override
+  String get classes_err_reason_too_long =>
+      'The reason is too long (500 characters max).';
+
+  @override
+  String get classes_err_capacity_below_booked =>
+      'Capacity can\'t go below the players already booked.';
+
+  @override
+  String get classes_err_cancelled => 'This class was cancelled.';
+
+  @override
+  String get classes_err_started => 'This class has already started.';
+
+  @override
+  String get classes_err_own_class => 'You can\'t book your own class.';
+
+  @override
+  String get classes_err_course_only => 'This course is booked as a whole.';
+
+  @override
+  String get classes_err_drop_in_only => 'This course is drop-in only.';
+
+  @override
+  String get classes_err_no_future_sessions => 'No sessions left to book.';
+
+  @override
+  String get classes_err_too_late_to_leave =>
+      'Less than 12 hours to start: you can\'t leave now.';
+
+  @override
+  String get classes_err_not_booked => 'You\'re not booked.';
+
+  @override
+  String get classes_err_not_on_waitlist =>
+      'They\'re no longer on the waitlist.';
+
+  @override
+  String get classes_err_not_found => 'This class isn\'t available.';
+
+  @override
+  String get classes_err_class_full => 'The class is full.';
+
+  @override
+  String get classes_err_frozen => 'Your account is frozen.';
+
+  @override
+  String get classes_err_banned => 'You can\'t join this partner\'s classes.';
+
+  @override
+  String get classes_err_blocked => 'You can\'t book with this partner.';
 }

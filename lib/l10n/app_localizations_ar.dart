@@ -12687,4 +12687,637 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get post_delete_confirm_action => 'حذف';
+
+  @override
+  String get nav_classes => 'الحصص';
+
+  @override
+  String get nav_create_class => 'إنشاء حصة';
+
+  @override
+  String get classes_title => 'الحصص';
+
+  @override
+  String get classes_view_list => 'قائمة';
+
+  @override
+  String get classes_view_calendar => 'التقويم';
+
+  @override
+  String get classes_all_sports => 'الكل';
+
+  @override
+  String get classes_tag_class => 'حصة';
+
+  @override
+  String get classes_tag_course => 'دورة';
+
+  @override
+  String get classes_level_beginner => 'مبتدئ';
+
+  @override
+  String get classes_level_intermediate => 'متوسط';
+
+  @override
+  String get classes_level_advanced => 'متقدم';
+
+  @override
+  String get classes_level_all => 'كل المستويات';
+
+  @override
+  String classes_session_of(int index, int count) {
+    return 'الحصة $index من $count';
+  }
+
+  @override
+  String classes_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكان متبقٍ',
+      many: '$count مكانًا متبقيًا',
+      few: '$count أماكن متبقية',
+      two: 'مكانان متبقيان',
+      one: 'مكان واحد متبقٍ',
+      zero: 'لا أماكن متبقية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_full_waitlist => 'مكتمل · الانتظار متاح';
+
+  @override
+  String get classes_status_booked => 'محجوز';
+
+  @override
+  String classes_status_waitlisted(int position) {
+    return 'قائمة انتظار #$position';
+  }
+
+  @override
+  String get classes_status_cancelled => 'ملغاة';
+
+  @override
+  String classes_price_aed(String price) {
+    return '$price درهم';
+  }
+
+  @override
+  String classes_today(String date) {
+    return 'اليوم · $date';
+  }
+
+  @override
+  String classes_tomorrow(String date) {
+    return 'غدًا · $date';
+  }
+
+  @override
+  String classes_on_day(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة يوم $date',
+      many: '$count حصة يوم $date',
+      few: '$count حصص يوم $date',
+      two: 'حصتان يوم $date',
+      one: 'حصة واحدة يوم $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_empty_title => 'لا حصص بعد';
+
+  @override
+  String get classes_empty_body =>
+      'لا شيء بالقرب منك هذا الأسبوع. جرّب رياضة أو أسبوعًا آخر.';
+
+  @override
+  String get classes_clear_filters => 'مسح الفلاتر';
+
+  @override
+  String get classes_load_failed => 'تعذّر تحميل الحصص';
+
+  @override
+  String get classes_retry => 'حاول مرة أخرى';
+
+  @override
+  String get classes_hosted_by => 'يقدّمها';
+
+  @override
+  String get classes_view_course => 'عرض الدورة';
+
+  @override
+  String classes_duration_min(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get classes_venue => 'المكان';
+
+  @override
+  String get classes_open_maps => 'افتح في الخرائط';
+
+  @override
+  String get classes_per_session => 'للحصة';
+
+  @override
+  String get classes_pay_at_venue => 'الدفع في المكان';
+
+  @override
+  String get classes_pay_at_venue_note =>
+      'تدفع للمدرب عند الوصول. لا تحتاج إلى بطاقة في التطبيق.';
+
+  @override
+  String get classes_players => 'اللاعبون';
+
+  @override
+  String classes_booked_of(int booked, int capacity) {
+    return '$booked من $capacity محجوز';
+  }
+
+  @override
+  String get classes_about => 'نبذة';
+
+  @override
+  String get classes_book => 'احجز';
+
+  @override
+  String get classes_join_waitlist => 'انضم لقائمة الانتظار';
+
+  @override
+  String classes_on_waitlist(int position) {
+    return 'أنت رقم $position في قائمة الانتظار';
+  }
+
+  @override
+  String get classes_leave_waitlist => 'مغادرة قائمة الانتظار';
+
+  @override
+  String get classes_booked_title => 'تم حجزك';
+
+  @override
+  String classes_hours_left(int hours) {
+    return 'باقي $hours ساعة للمغادرة';
+  }
+
+  @override
+  String get classes_leave_class => 'مغادرة الحصة';
+
+  @override
+  String get classes_leave_locked_note =>
+      'أقل من 12 ساعة على البداية. راسل المدرب إن لم تستطع الحضور.';
+
+  @override
+  String get classes_leave_locked => 'المغادرة مقفلة';
+
+  @override
+  String get classes_cancelled_title => 'تم إلغاء هذه الحصة';
+
+  @override
+  String get classes_find_another => 'ابحث عن حصة أخرى';
+
+  @override
+  String get classes_started => 'بدأت هذه الحصة';
+
+  @override
+  String get classes_manage => 'إدارة';
+
+  @override
+  String get classes_open_chat => 'افتح الدردشة';
+
+  @override
+  String get classes_schedule => 'الجدول';
+
+  @override
+  String get classes_course_or_dropin => 'دورة أو حضور فردي';
+
+  @override
+  String get classes_course_only => 'دورة فقط';
+
+  @override
+  String get classes_dropin_only => 'حضور فردي فقط';
+
+  @override
+  String classes_enrolled_left(int enrolled, int left) {
+    return '$enrolled مسجّل · $left متبقية';
+  }
+
+  @override
+  String get classes_full_course => 'الدورة كاملة';
+
+  @override
+  String get classes_drop_in => 'حضور فردي';
+
+  @override
+  String classes_save_vs_dropin(String amount) {
+    return 'وفّر $amount درهمًا مقارنة بالحضور الفردي';
+  }
+
+  @override
+  String get classes_sessions => 'الحصص';
+
+  @override
+  String classes_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      many: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتان',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_session_done => 'انتهت';
+
+  @override
+  String get classes_session_next => 'التالية';
+
+  @override
+  String get classes_book_course => 'احجز الدورة كاملة';
+
+  @override
+  String get classes_drop_in_session => 'احضر حصة واحدة';
+
+  @override
+  String get classes_leave_course => 'مغادرة الدورة';
+
+  @override
+  String get classes_course_booked => 'أنت مسجّل في هذه الدورة';
+
+  @override
+  String get classes_course_cancelled => 'تم إلغاء هذه الدورة';
+
+  @override
+  String classes_schedule_line(
+    String days,
+    String time,
+    int minutes,
+    String sessions,
+    String date,
+  ) {
+    return '$days · $time · $minutes دقيقة · $sessions من $date';
+  }
+
+  @override
+  String classes_step_of(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get classes_what_running => 'ماذا ستقدم؟';
+
+  @override
+  String get classes_type_single => 'حصة واحدة';
+
+  @override
+  String get classes_type_single_sub => 'جلسة واحدة في تاريخ ووقت محددين.';
+
+  @override
+  String get classes_type_course_sub => 'سلسلة حصص في أيام ثابتة من الأسبوع.';
+
+  @override
+  String get classes_continue => 'متابعة';
+
+  @override
+  String get classes_sport => 'الرياضة';
+
+  @override
+  String get classes_title_label => 'العنوان';
+
+  @override
+  String get classes_title_hint => 'كرة قدم للأطفال، 10–14 سنة';
+
+  @override
+  String get classes_level => 'المستوى';
+
+  @override
+  String get classes_optional => 'اختياري';
+
+  @override
+  String get classes_location => 'الموقع';
+
+  @override
+  String get classes_location_pick => 'اختر مكانًا';
+
+  @override
+  String get classes_description => 'الوصف';
+
+  @override
+  String get classes_date => 'التاريخ';
+
+  @override
+  String get classes_weekdays => 'أيام الأسبوع';
+
+  @override
+  String get classes_start_time => 'وقت البداية';
+
+  @override
+  String get classes_duration => 'المدة';
+
+  @override
+  String get classes_start_date => 'تاريخ البدء';
+
+  @override
+  String get classes_session_count => 'عدد الحصص';
+
+  @override
+  String classes_last_session(String date) {
+    return 'آخر حصة $date';
+  }
+
+  @override
+  String get classes_capacity => 'السعة';
+
+  @override
+  String get classes_booking_mode => 'طريقة الحجز';
+
+  @override
+  String get classes_prices => 'الأسعار';
+
+  @override
+  String get classes_price => 'سعر الحصة (درهم)';
+
+  @override
+  String get classes_course_price => 'سعر الدورة (درهم)';
+
+  @override
+  String get classes_dropin_price => 'سعر الحضور الفردي (درهم)';
+
+  @override
+  String get classes_pay_note_partner =>
+      'يدفع اللاعبون لك في المكان. وأنت تحدد من دفع.';
+
+  @override
+  String get classes_review => 'مراجعة ونشر';
+
+  @override
+  String classes_players_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لاعب',
+      many: '$count لاعبًا',
+      few: '$count لاعبين',
+      two: 'لاعبان',
+      one: 'لاعب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_edit => 'تعديل';
+
+  @override
+  String get classes_publish_class => 'نشر الحصة';
+
+  @override
+  String get classes_publish_course => 'نشر الدورة';
+
+  @override
+  String get classes_choose => 'اختر';
+
+  @override
+  String get classes_err_sport => 'اختر رياضة';
+
+  @override
+  String get classes_err_title => 'يجب أن يكون العنوان من 3 إلى 80 حرفًا';
+
+  @override
+  String get classes_err_location => 'اختر الموقع';
+
+  @override
+  String get classes_err_date => 'اختر التاريخ';
+
+  @override
+  String get classes_err_time => 'اختر وقت البداية';
+
+  @override
+  String get classes_err_weekdays => 'اختر يومًا واحدًا على الأقل';
+
+  @override
+  String get classes_err_sessions => 'من 1 إلى 104 حصص';
+
+  @override
+  String get classes_err_capacity => 'من 1 إلى 500 لاعب';
+
+  @override
+  String get classes_err_price => 'أدخل السعر';
+
+  @override
+  String get classes_created => 'تم النشر';
+
+  @override
+  String get classes_manage_class => 'إدارة الحصة';
+
+  @override
+  String get classes_manage_course => 'إدارة الدورة';
+
+  @override
+  String get classes_partner_view => 'عرض الشريك';
+
+  @override
+  String get classes_stat_booked => 'محجوز';
+
+  @override
+  String get classes_stat_paid => 'دفعوا';
+
+  @override
+  String get classes_stat_waitlist => 'قائمة الانتظار';
+
+  @override
+  String get classes_roster => 'قائمة الحضور';
+
+  @override
+  String classes_paid_of(int paid, int booked) {
+    return '$paid من $booked دفعوا';
+  }
+
+  @override
+  String get classes_paid => 'مدفوع';
+
+  @override
+  String get classes_promote => 'ترقية';
+
+  @override
+  String get classes_message_group => 'راسل المجموعة';
+
+  @override
+  String get classes_cancel_class => 'إلغاء الحصة';
+
+  @override
+  String get classes_cancel_course => 'إلغاء الدورة';
+
+  @override
+  String get classes_cancel_title => 'إلغاء هذه الحصة؟';
+
+  @override
+  String get classes_cancel_course_title => 'إلغاء هذه الدورة؟';
+
+  @override
+  String classes_cancel_body(int booked, int waiting) {
+    return 'سيتم إبلاغ $booked لاعبين محجوزين و$waiting في قائمة الانتظار. لا يمكن التراجع.';
+  }
+
+  @override
+  String get classes_cancel_course_body =>
+      'سيتم إبلاغ كل المحجوزين. لا يمكن التراجع.';
+
+  @override
+  String get classes_cancel_reason => 'السبب (يُرسل للاعبين)';
+
+  @override
+  String get classes_keep_class => 'إبقاء الحصة';
+
+  @override
+  String get classes_sessions_roster => 'قائمة كل حصة';
+
+  @override
+  String get classes_roster_empty => 'لم يحجز أحد بعد';
+
+  @override
+  String classes_session_label(int index, String date) {
+    return 'الحصة $index · $date';
+  }
+
+  @override
+  String get classes_my => 'حصصي';
+
+  @override
+  String get classes_hosting => 'أستضيفها';
+
+  @override
+  String get classes_booked_tab => 'المحجوزة';
+
+  @override
+  String get classes_upcoming => 'قادمة';
+
+  @override
+  String get classes_past => 'سابقة';
+
+  @override
+  String get classes_cancelled_by_coach => 'ألغاها المدرب';
+
+  @override
+  String get classes_my_empty => 'لا شيء هنا بعد';
+
+  @override
+  String get classes_toast_booked => 'تم الحجز! أحضر نقدًا أو بطاقة للمدرب.';
+
+  @override
+  String classes_toast_waitlisted(int position) {
+    return 'أنت في قائمة الانتظار · #$position';
+  }
+
+  @override
+  String get classes_toast_left => 'غادرت';
+
+  @override
+  String get classes_leave_confirm_title => 'مغادرة هذه الحصة؟';
+
+  @override
+  String get classes_leave_confirm_body =>
+      'سيذهب مكانك للشخص التالي في قائمة الانتظار.';
+
+  @override
+  String get classes_stay => 'البقاء';
+
+  @override
+  String get classes_leave => 'مغادرة';
+
+  @override
+  String get classes_toast_cancelled => 'تم الإلغاء';
+
+  @override
+  String get classes_err_generic => 'حدث خطأ. حاول مرة أخرى.';
+
+  @override
+  String get classes_err_not_authenticated => 'سجّل الدخول للمتابعة.';
+
+  @override
+  String get classes_err_profile_not_owned => 'هذا الملف ليس لك.';
+
+  @override
+  String get classes_err_not_partner => 'الشركاء فقط يمكنهم إنشاء الحصص.';
+
+  @override
+  String get classes_err_not_player => 'ملفك لا يسمح بحجز الحصص.';
+
+  @override
+  String get classes_err_not_owner => 'الشريك فقط يمكنه فعل ذلك.';
+
+  @override
+  String get classes_err_sport_not_active => 'هذه الرياضة غير متاحة.';
+
+  @override
+  String get classes_err_invalid_level => 'اختر مستوى صحيحًا.';
+
+  @override
+  String get classes_err_location_venue_space_or_pin => 'اختر موقعًا واحدًا.';
+
+  @override
+  String get classes_err_venue_space_not_found => 'هذا المكان غير متاح.';
+
+  @override
+  String get classes_err_start_in_past => 'يجب أن تكون البداية في المستقبل.';
+
+  @override
+  String get classes_err_price_is_on_course => 'السعر محدد على الدورة.';
+
+  @override
+  String get classes_err_reason_too_long =>
+      'السبب طويل جدًا (500 حرف كحد أقصى).';
+
+  @override
+  String get classes_err_capacity_below_booked =>
+      'لا يمكن أن تقل السعة عن عدد المحجوزين.';
+
+  @override
+  String get classes_err_cancelled => 'تم إلغاء هذه الحصة.';
+
+  @override
+  String get classes_err_started => 'بدأت هذه الحصة بالفعل.';
+
+  @override
+  String get classes_err_own_class => 'لا يمكنك حجز حصتك.';
+
+  @override
+  String get classes_err_course_only => 'هذه الدورة تُحجز كاملة.';
+
+  @override
+  String get classes_err_drop_in_only => 'هذه الدورة للحضور الفردي فقط.';
+
+  @override
+  String get classes_err_no_future_sessions => 'لا حصص متبقية للحجز.';
+
+  @override
+  String get classes_err_too_late_to_leave =>
+      'أقل من 12 ساعة على البداية: لا يمكنك المغادرة الآن.';
+
+  @override
+  String get classes_err_not_booked => 'أنت غير محجوز.';
+
+  @override
+  String get classes_err_not_on_waitlist => 'لم يعد في قائمة الانتظار.';
+
+  @override
+  String get classes_err_not_found => 'هذه الحصة غير متاحة.';
+
+  @override
+  String get classes_err_class_full => 'الحصة مكتملة.';
+
+  @override
+  String get classes_err_frozen => 'حسابك مجمّد.';
+
+  @override
+  String get classes_err_banned => 'لا يمكنك الانضمام لحصص هذا الشريك.';
+
+  @override
+  String get classes_err_blocked => 'لا يمكنك الحجز مع هذا الشريك.';
 }

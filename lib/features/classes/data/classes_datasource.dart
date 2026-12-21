@@ -1,0 +1,100 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:dabbler/core/config/supabase_config.dart';
+
+/// Raw access to the class RPCs (KAN-1082). Returns the JSON as sent; the
+/// repository parses it and maps errors.
+abstract class ClassesDataSource {
+  Future<List<Map<String, dynamic>>> sports();
+  Future<List<Map<String, dynamic>>> list({
+    List<String>? sportIds,
+    required DateTime from,
+    DateTime? to,
+  });
+  Future<Map<String, dynamic>> getClass(String classId);
+  Future<Map<String, dynamic>> getCourse(String courseId);
+  Future<String> create(String fn, Map<String, dynamic> params);
+  Future<Map<String, dynamic>> call(String fn, Map<String, dynamic> params);
+  Future<List<Map<String, dynamic>>> myClasses(String role, String when);
+}
+
+class SupabaseClassesDataSource implements ClassesDataSource {
+  SupabaseClassesDataSource(this._client);
+  final SupabaseClient _client;
+
+  static List<Map<String, dynamic>> _rows(dynamic data) =>
+      <Map<String, dynamic>>[
+        for (final r in (data as List<dynamic>))
+          Map<String, dynamic>.from(r as Map),
+      ];
+
+  @override
+  Future<List<Map<String, dynamic>>> sports() async => _rows(
+    await _client
+        .from(SupabaseConfig.sportsTable)
+        .select('id,name_en,name_ar,emoji')
+        .eq('is_active', true)
+        .order('name_en'),
+  );
+
+  @override
+  Future<List<Map<String, dynamic>>> list({
+    List<String>? sportIds,
+    required DateTime from,
+    DateTime? to,
+  }) async => _rows(
+    await _client.rpc(
+      SupabaseConfig.rpcListClassesFn,
+      params: {
+        'p_sport_ids': (sportIds == null || sportIds.isEmpty) ? null : sportIds,
+        'p_from': from.toUtc().toIso8601String(),
+        'p_to': to?.toUtc().toIso8601String(),
+        'p_kind': null,
+      },
+    ),
+  );
+
+  @override
+  Future<Map<String, dynamic>> getClass(String classId) async =>
+      Map<String, dynamic>.from(
+        await _client.rpc(
+              SupabaseConfig.rpcGetClassFn,
+              params: {'p_class_id': classId},
+            )
+            as Map,
+      );
+
+  @override
+  Future<Map<String, dynamic>> getCourse(String courseId) async =>
+      Map<String, dynamic>.from(
+        await _client.rpc(
+              SupabaseConfig.rpcGetCourseFn,
+              params: {'p_course_id': courseId},
+            )
+            as Map,
+      );
+
+  @override
+  Future<String> create(String fn, Map<String, dynamic> params) async =>
+      (await _client.rpc(fn, params: params)) as String;
+
+  @override
+  Future<Map<String, dynamic>> call(
+    String fn,
+    Map<String, dynamic> params,
+  ) async {
+    final data = await _client.rpc(fn, params: params);
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> myClasses(
+    String role,
+    String when,
+  ) async => _rows(
+    await _client.rpc(
+      SupabaseConfig.rpcMyClassesFn,
+      params: {'p_role': role, 'p_when': when, 'p_limit': 50},
+    ),
+  );
+}

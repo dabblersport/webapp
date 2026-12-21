@@ -21732,6 +21732,1086 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get post_delete_confirm_action;
+
+  /// No description provided for @nav_classes.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get nav_classes;
+
+  /// No description provided for @nav_create_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Create class'**
+  String get nav_create_class;
+
+  /// No description provided for @classes_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get classes_title;
+
+  /// No description provided for @classes_view_list.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get classes_view_list;
+
+  /// No description provided for @classes_view_calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get classes_view_calendar;
+
+  /// No description provided for @classes_all_sports.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get classes_all_sports;
+
+  /// No description provided for @classes_tag_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get classes_tag_class;
+
+  /// No description provided for @classes_tag_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get classes_tag_course;
+
+  /// No description provided for @classes_level_beginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get classes_level_beginner;
+
+  /// No description provided for @classes_level_intermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get classes_level_intermediate;
+
+  /// No description provided for @classes_level_advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get classes_level_advanced;
+
+  /// No description provided for @classes_level_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All levels'**
+  String get classes_level_all;
+
+  /// No description provided for @classes_session_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {index} of {count}'**
+  String classes_session_of(int index, int count);
+
+  /// No description provided for @classes_spots_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot left} other{{count} spots left}}'**
+  String classes_spots_left(int count);
+
+  /// No description provided for @classes_full_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Full · waitlist open'**
+  String get classes_full_waitlist;
+
+  /// No description provided for @classes_status_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_status_booked;
+
+  /// No description provided for @classes_status_waitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlisted #{position}'**
+  String classes_status_waitlisted(int position);
+
+  /// No description provided for @classes_status_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get classes_status_cancelled;
+
+  /// No description provided for @classes_price_aed.
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price}'**
+  String classes_price_aed(String price);
+
+  /// No description provided for @classes_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {date}'**
+  String classes_today(String date);
+
+  /// No description provided for @classes_tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · {date}'**
+  String classes_tomorrow(String date);
+
+  /// No description provided for @classes_on_day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class on {date}} other{{count} classes on {date}}}'**
+  String classes_on_day(int count, String date);
+
+  /// No description provided for @classes_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes yet'**
+  String get classes_empty_title;
+
+  /// No description provided for @classes_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing near you this week. Try another sport or week.'**
+  String get classes_empty_body;
+
+  /// No description provided for @classes_clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get classes_clear_filters;
+
+  /// No description provided for @classes_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load classes'**
+  String get classes_load_failed;
+
+  /// No description provided for @classes_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get classes_retry;
+
+  /// No description provided for @classes_hosted_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted by'**
+  String get classes_hosted_by;
+
+  /// No description provided for @classes_view_course.
+  ///
+  /// In en, this message translates to:
+  /// **'View course'**
+  String get classes_view_course;
+
+  /// No description provided for @classes_duration_min.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String classes_duration_min(int minutes);
+
+  /// No description provided for @classes_venue.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get classes_venue;
+
+  /// No description provided for @classes_open_maps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get classes_open_maps;
+
+  /// No description provided for @classes_per_session.
+  ///
+  /// In en, this message translates to:
+  /// **'per session'**
+  String get classes_per_session;
+
+  /// No description provided for @classes_pay_at_venue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at venue'**
+  String get classes_pay_at_venue;
+
+  /// No description provided for @classes_pay_at_venue_note.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the coach on arrival. No card needed in the app.'**
+  String get classes_pay_at_venue_note;
+
+  /// No description provided for @classes_players.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get classes_players;
+
+  /// No description provided for @classes_booked_of.
+  ///
+  /// In en, this message translates to:
+  /// **'{booked} of {capacity} booked'**
+  String classes_booked_of(int booked, int capacity);
+
+  /// No description provided for @classes_about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get classes_about;
+
+  /// No description provided for @classes_book.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get classes_book;
+
+  /// No description provided for @classes_join_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Join waitlist'**
+  String get classes_join_waitlist;
+
+  /// No description provided for @classes_on_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re #{position} on the waitlist'**
+  String classes_on_waitlist(int position);
+
+  /// No description provided for @classes_leave_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave waitlist'**
+  String get classes_leave_waitlist;
+
+  /// No description provided for @classes_booked_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re booked'**
+  String get classes_booked_title;
+
+  /// No description provided for @classes_hours_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h left to leave'**
+  String classes_hours_left(int hours);
+
+  /// No description provided for @classes_leave_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave class'**
+  String get classes_leave_class;
+
+  /// No description provided for @classes_leave_locked_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than 12 hours to start. Message the coach if you can\'t make it.'**
+  String get classes_leave_locked_note;
+
+  /// No description provided for @classes_leave_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave locked'**
+  String get classes_leave_locked;
+
+  /// No description provided for @classes_cancelled_title.
+  ///
+  /// In en, this message translates to:
+  /// **'This class was cancelled'**
+  String get classes_cancelled_title;
+
+  /// No description provided for @classes_find_another.
+  ///
+  /// In en, this message translates to:
+  /// **'Find another class'**
+  String get classes_find_another;
+
+  /// No description provided for @classes_started.
+  ///
+  /// In en, this message translates to:
+  /// **'This class has started'**
+  String get classes_started;
+
+  /// No description provided for @classes_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get classes_manage;
+
+  /// No description provided for @classes_open_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get classes_open_chat;
+
+  /// No description provided for @classes_schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get classes_schedule;
+
+  /// No description provided for @classes_course_or_dropin.
+  ///
+  /// In en, this message translates to:
+  /// **'Course or drop-in'**
+  String get classes_course_or_dropin;
+
+  /// No description provided for @classes_course_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Course only'**
+  String get classes_course_only;
+
+  /// No description provided for @classes_dropin_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-in only'**
+  String get classes_dropin_only;
+
+  /// No description provided for @classes_enrolled_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{enrolled} enrolled · {left} left'**
+  String classes_enrolled_left(int enrolled, int left);
+
+  /// No description provided for @classes_full_course.
+  ///
+  /// In en, this message translates to:
+  /// **'full course'**
+  String get classes_full_course;
+
+  /// No description provided for @classes_drop_in.
+  ///
+  /// In en, this message translates to:
+  /// **'drop-in'**
+  String get classes_drop_in;
+
+  /// No description provided for @classes_save_vs_dropin.
+  ///
+  /// In en, this message translates to:
+  /// **'Save AED {amount} vs drop-in'**
+  String classes_save_vs_dropin(String amount);
+
+  /// No description provided for @classes_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get classes_sessions;
+
+  /// No description provided for @classes_sessions_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String classes_sessions_count(int count);
+
+  /// No description provided for @classes_session_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get classes_session_done;
+
+  /// No description provided for @classes_session_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get classes_session_next;
+
+  /// No description provided for @classes_book_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Book full course'**
+  String get classes_book_course;
+
+  /// No description provided for @classes_drop_in_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop in to a session'**
+  String get classes_drop_in_session;
+
+  /// No description provided for @classes_leave_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave course'**
+  String get classes_leave_course;
+
+  /// No description provided for @classes_course_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re enrolled in this course'**
+  String get classes_course_booked;
+
+  /// No description provided for @classes_course_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This course was cancelled'**
+  String get classes_course_cancelled;
+
+  /// No description provided for @classes_schedule_line.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} · {time} · {minutes} min · {sessions} from {date}'**
+  String classes_schedule_line(
+    String days,
+    String time,
+    int minutes,
+    String sessions,
+    String date,
+  );
+
+  /// No description provided for @classes_step_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String classes_step_of(int step, int total);
+
+  /// No description provided for @classes_what_running.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you running?'**
+  String get classes_what_running;
+
+  /// No description provided for @classes_type_single.
+  ///
+  /// In en, this message translates to:
+  /// **'Single class'**
+  String get classes_type_single;
+
+  /// No description provided for @classes_type_single_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'One session at a set date and time.'**
+  String get classes_type_single_sub;
+
+  /// No description provided for @classes_type_course_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A series of sessions on fixed weekdays.'**
+  String get classes_type_course_sub;
+
+  /// No description provided for @classes_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get classes_continue;
+
+  /// No description provided for @classes_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get classes_sport;
+
+  /// No description provided for @classes_title_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get classes_title_label;
+
+  /// No description provided for @classes_title_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kids football, ages 10–14'**
+  String get classes_title_hint;
+
+  /// No description provided for @classes_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get classes_level;
+
+  /// No description provided for @classes_optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get classes_optional;
+
+  /// No description provided for @classes_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get classes_location;
+
+  /// No description provided for @classes_location_pick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a place'**
+  String get classes_location_pick;
+
+  /// No description provided for @classes_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get classes_description;
+
+  /// No description provided for @classes_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get classes_date;
+
+  /// No description provided for @classes_weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get classes_weekdays;
+
+  /// No description provided for @classes_start_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get classes_start_time;
+
+  /// No description provided for @classes_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get classes_duration;
+
+  /// No description provided for @classes_start_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get classes_start_date;
+
+  /// No description provided for @classes_session_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of sessions'**
+  String get classes_session_count;
+
+  /// No description provided for @classes_last_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Last session {date}'**
+  String classes_last_session(String date);
+
+  /// No description provided for @classes_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get classes_capacity;
+
+  /// No description provided for @classes_booking_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking mode'**
+  String get classes_booking_mode;
+
+  /// No description provided for @classes_prices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get classes_prices;
+
+  /// No description provided for @classes_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per session (AED)'**
+  String get classes_price;
+
+  /// No description provided for @classes_course_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Course price (AED)'**
+  String get classes_course_price;
+
+  /// No description provided for @classes_dropin_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-in price (AED)'**
+  String get classes_dropin_price;
+
+  /// No description provided for @classes_pay_note_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Players pay you at the venue. You mark who paid.'**
+  String get classes_pay_note_partner;
+
+  /// No description provided for @classes_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & publish'**
+  String get classes_review;
+
+  /// No description provided for @classes_players_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
+  String classes_players_count(int count);
+
+  /// No description provided for @classes_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get classes_edit;
+
+  /// No description provided for @classes_publish_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish class'**
+  String get classes_publish_class;
+
+  /// No description provided for @classes_publish_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish course'**
+  String get classes_publish_course;
+
+  /// No description provided for @classes_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get classes_choose;
+
+  /// No description provided for @classes_err_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a sport'**
+  String get classes_err_sport;
+
+  /// No description provided for @classes_err_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title must be 3 to 80 characters'**
+  String get classes_err_title;
+
+  /// No description provided for @classes_err_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a location'**
+  String get classes_err_location;
+
+  /// No description provided for @classes_err_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get classes_err_date;
+
+  /// No description provided for @classes_err_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a start time'**
+  String get classes_err_time;
+
+  /// No description provided for @classes_err_weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one weekday'**
+  String get classes_err_weekdays;
+
+  /// No description provided for @classes_err_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 104 sessions'**
+  String get classes_err_sessions;
+
+  /// No description provided for @classes_err_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 500 players'**
+  String get classes_err_capacity;
+
+  /// No description provided for @classes_err_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price'**
+  String get classes_err_price;
+
+  /// No description provided for @classes_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get classes_created;
+
+  /// No description provided for @classes_manage_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage class'**
+  String get classes_manage_class;
+
+  /// No description provided for @classes_manage_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage course'**
+  String get classes_manage_course;
+
+  /// No description provided for @classes_partner_view.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner view'**
+  String get classes_partner_view;
+
+  /// No description provided for @classes_stat_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_stat_booked;
+
+  /// No description provided for @classes_stat_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get classes_stat_paid;
+
+  /// No description provided for @classes_stat_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist'**
+  String get classes_stat_waitlist;
+
+  /// No description provided for @classes_roster.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster'**
+  String get classes_roster;
+
+  /// No description provided for @classes_paid_of.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {booked} paid'**
+  String classes_paid_of(int paid, int booked);
+
+  /// No description provided for @classes_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get classes_paid;
+
+  /// No description provided for @classes_promote.
+  ///
+  /// In en, this message translates to:
+  /// **'Promote'**
+  String get classes_promote;
+
+  /// No description provided for @classes_message_group.
+  ///
+  /// In en, this message translates to:
+  /// **'Message group'**
+  String get classes_message_group;
+
+  /// No description provided for @classes_cancel_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel class'**
+  String get classes_cancel_class;
+
+  /// No description provided for @classes_cancel_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel course'**
+  String get classes_cancel_course;
+
+  /// No description provided for @classes_cancel_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this class?'**
+  String get classes_cancel_title;
+
+  /// No description provided for @classes_cancel_course_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this course?'**
+  String get classes_cancel_course_title;
+
+  /// No description provided for @classes_cancel_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{booked} booked players and {waiting} on the waitlist will be notified. This can\'t be undone.'**
+  String classes_cancel_body(int booked, int waiting);
+
+  /// No description provided for @classes_cancel_course_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone booked will be notified. This can\'t be undone.'**
+  String get classes_cancel_course_body;
+
+  /// No description provided for @classes_cancel_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (shared with players)'**
+  String get classes_cancel_reason;
+
+  /// No description provided for @classes_keep_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep class'**
+  String get classes_keep_class;
+
+  /// No description provided for @classes_sessions_roster.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions roster'**
+  String get classes_sessions_roster;
+
+  /// No description provided for @classes_roster_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody booked yet'**
+  String get classes_roster_empty;
+
+  /// No description provided for @classes_session_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {index} · {date}'**
+  String classes_session_label(int index, String date);
+
+  /// No description provided for @classes_my.
+  ///
+  /// In en, this message translates to:
+  /// **'My classes'**
+  String get classes_my;
+
+  /// No description provided for @classes_hosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get classes_hosting;
+
+  /// No description provided for @classes_booked_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_booked_tab;
+
+  /// No description provided for @classes_upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get classes_upcoming;
+
+  /// No description provided for @classes_past.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get classes_past;
+
+  /// No description provided for @classes_cancelled_by_coach.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by coach'**
+  String get classes_cancelled_by_coach;
+
+  /// No description provided for @classes_my_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get classes_my_empty;
+
+  /// No description provided for @classes_toast_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked! Bring cash or card for the coach.'**
+  String get classes_toast_booked;
+
+  /// No description provided for @classes_toast_waitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist · #{position}'**
+  String classes_toast_waitlisted(int position);
+
+  /// No description provided for @classes_toast_left.
+  ///
+  /// In en, this message translates to:
+  /// **'You left'**
+  String get classes_toast_left;
+
+  /// No description provided for @classes_leave_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this class?'**
+  String get classes_leave_confirm_title;
+
+  /// No description provided for @classes_leave_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spot goes to the next person on the waitlist.'**
+  String get classes_leave_confirm_body;
+
+  /// No description provided for @classes_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get classes_stay;
+
+  /// No description provided for @classes_leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get classes_leave;
+
+  /// No description provided for @classes_toast_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get classes_toast_cancelled;
+
+  /// No description provided for @classes_err_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get classes_err_generic;
+
+  /// No description provided for @classes_err_not_authenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue.'**
+  String get classes_err_not_authenticated;
+
+  /// No description provided for @classes_err_profile_not_owned.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile isn\'t yours.'**
+  String get classes_err_profile_not_owned;
+
+  /// No description provided for @classes_err_not_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only partners can create classes.'**
+  String get classes_err_not_partner;
+
+  /// No description provided for @classes_err_not_player.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile can\'t book classes.'**
+  String get classes_err_not_player;
+
+  /// No description provided for @classes_err_not_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the partner can do this.'**
+  String get classes_err_not_owner;
+
+  /// No description provided for @classes_err_sport_not_active.
+  ///
+  /// In en, this message translates to:
+  /// **'This sport isn\'t available.'**
+  String get classes_err_sport_not_active;
+
+  /// No description provided for @classes_err_invalid_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid level.'**
+  String get classes_err_invalid_level;
+
+  /// No description provided for @classes_err_location_venue_space_or_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one location.'**
+  String get classes_err_location_venue_space_or_pin;
+
+  /// No description provided for @classes_err_venue_space_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'That venue isn\'t available.'**
+  String get classes_err_venue_space_not_found;
+
+  /// No description provided for @classes_err_start_in_past.
+  ///
+  /// In en, this message translates to:
+  /// **'The start must be in the future.'**
+  String get classes_err_start_in_past;
+
+  /// No description provided for @classes_err_price_is_on_course.
+  ///
+  /// In en, this message translates to:
+  /// **'The price is set on the course.'**
+  String get classes_err_price_is_on_course;
+
+  /// No description provided for @classes_err_reason_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'The reason is too long (500 characters max).'**
+  String get classes_err_reason_too_long;
+
+  /// No description provided for @classes_err_capacity_below_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity can\'t go below the players already booked.'**
+  String get classes_err_capacity_below_booked;
+
+  /// No description provided for @classes_err_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This class was cancelled.'**
+  String get classes_err_cancelled;
+
+  /// No description provided for @classes_err_started.
+  ///
+  /// In en, this message translates to:
+  /// **'This class has already started.'**
+  String get classes_err_started;
+
+  /// No description provided for @classes_err_own_class.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t book your own class.'**
+  String get classes_err_own_class;
+
+  /// No description provided for @classes_err_course_only.
+  ///
+  /// In en, this message translates to:
+  /// **'This course is booked as a whole.'**
+  String get classes_err_course_only;
+
+  /// No description provided for @classes_err_drop_in_only.
+  ///
+  /// In en, this message translates to:
+  /// **'This course is drop-in only.'**
+  String get classes_err_drop_in_only;
+
+  /// No description provided for @classes_err_no_future_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions left to book.'**
+  String get classes_err_no_future_sessions;
+
+  /// No description provided for @classes_err_too_late_to_leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than 12 hours to start: you can\'t leave now.'**
+  String get classes_err_too_late_to_leave;
+
+  /// No description provided for @classes_err_not_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not booked.'**
+  String get classes_err_not_booked;
+
+  /// No description provided for @classes_err_not_on_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'re no longer on the waitlist.'**
+  String get classes_err_not_on_waitlist;
+
+  /// No description provided for @classes_err_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This class isn\'t available.'**
+  String get classes_err_not_found;
+
+  /// No description provided for @classes_err_class_full.
+  ///
+  /// In en, this message translates to:
+  /// **'The class is full.'**
+  String get classes_err_class_full;
+
+  /// No description provided for @classes_err_frozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is frozen.'**
+  String get classes_err_frozen;
+
+  /// No description provided for @classes_err_banned.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this partner\'s classes.'**
+  String get classes_err_banned;
+
+  /// No description provided for @classes_err_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t book with this partner.'**
+  String get classes_err_blocked;
 }
 
 class _AppLocalizationsDelegate

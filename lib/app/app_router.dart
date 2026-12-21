@@ -29,6 +29,7 @@ import 'routes/attendance_routes.dart';
 import 'routes/post_activity_routes.dart';
 import 'routes/security_routes.dart';
 import 'routes/meetups_routes.dart';
+import 'routes/classes_routes.dart';
 import 'routes/squads_routes.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
 import 'package:dabbler/features/messaging/presentation/meetup_chat_route.dart';
@@ -439,6 +440,12 @@ class AppRouter {
     if (FeatureFlags.enableMeetups) legacyMeetupRedirectRoute,
     if (FeatureFlags.enableMeetups) meetupManageRoute,
     if (FeatureFlags.enableMeetups) meetupEditRoute,
+    classDetailRoute,
+    classManageRoute,
+    courseDetailRoute,
+    courseManageRoute,
+    createClassRoute,
+    myClassesRoute,
     if (FeatureFlags.playerCheckIn) checkInRoute,
     if (FeatureFlags.organiserAttendance) attendanceRoute,
     if (FeatureFlags.organiserAttendance) noShowRoute,

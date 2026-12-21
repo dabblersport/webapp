@@ -8,6 +8,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/meetups/presentation/screens/meetups_screen.dart';
+import 'package:dabbler/features/classes/presentation/screens/classes_screen.dart';
 import 'package:dabbler/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:dabbler/features/home/presentation/screens/home_screen.dart';
 import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart';
@@ -94,5 +95,19 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
           ),
         ],
       ),
+
+    // Branch — Classes (KAN-1087), visible to everyone.
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: RoutePaths.classes,
+          name: RouteNames.classes,
+          pageBuilder: (context, state) => FadeThroughTransitionPage(
+            key: state.pageKey,
+            child: const ClassesScreen(),
+          ),
+        ),
+      ],
+    ),
   ],
 );
