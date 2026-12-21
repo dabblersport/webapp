@@ -1,3 +1,5 @@
+import 'package:dabbler/features/social/presentation/widgets/post_delete_confirm.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -370,27 +372,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   Future<void> _confirmDeletePost(String postId) async {
-    final confirmed = await showDabblerDialog<bool>(
-      context: context,
-      builder: (ctx) => DabblerDialog(
-        title: 'Delete post?',
-        description: 'This cannot be undone.',
-        destructive: true,
-        onClose: () => Navigator.pop(ctx, false),
-        secondaryAction: DabblerDialogAction(
-          label: AppLocalizations.of(context).composer_cancel,
-          onPressed: () => Navigator.pop(ctx, false),
-        ),
-        primaryAction: DabblerDialogAction(
-          label: 'Delete',
-          onPressed: () => Navigator.pop(ctx, true),
-        ),
-      ),
-    );
-    if (confirmed == true && mounted) {
-      await ref.read(postActionsProvider.notifier).deletePost(postId);
-      if (mounted) Navigator.of(context).pop();
-    }
+    if (!await confirmDeletePost(context) || !mounted) return;
+    await ref.read(postActionsProvider.notifier).deletePost(postId);
+    if (mounted) Navigator.of(context).pop();
   }
 
   void _showCommentMenu(PostComment comment, String? myProfileId) {
@@ -587,11 +571,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       badgeLabel: post.postType == PostType.dab
           ? AppLocalizations.of(context).composer_type_dab
           : null,
-      roleLabel: post.personaTypeSnapshot == null
+      roleLabel: (post.personaTypeSnapshot ?? '').isEmpty
           ? null
-          : (post.personaTypeSnapshot == 'organiser'
-                ? AppLocalizations.of(context).post_detail_org
-                : AppLocalizations.of(context).post_detail_player),
+          : personaLabel(context, post.personaTypeSnapshot),
       handle: (post.authorUsername ?? '').isEmpty
           ? null
           : '@${post.authorUsername}',

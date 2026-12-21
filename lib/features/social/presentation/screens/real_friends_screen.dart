@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -433,7 +434,9 @@ class _ProfileTileState extends ConsumerState<_ProfileTile> {
       ),
       title: _displayName,
       verified: _verified,
-      subtitle: '@$_username',
+      subtitle: isPartnerPersona(widget.profile['persona_type'] as String?)
+          ? '@$_username · ${personaLabel(context, 'partner')}'
+          : '@$_username',
       trailing: action,
     );
   }

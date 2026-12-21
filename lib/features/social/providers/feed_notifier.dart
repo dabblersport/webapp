@@ -279,6 +279,12 @@ class FeedNotifier extends StateNotifier<FeedState> {
   void _onPostDeleted(PostgresChangePayload payload) {
     final postId = payload.oldRecord['id'] as String?;
     if (postId == null || !mounted) return;
+    removePost(postId);
+  }
+
+  /// Drops [postId] from the loaded feed at once, e.g. after its author
+  /// deletes it (KAN-1084).
+  void removePost(String postId) {
     final data = state;
     if (data is! FeedData) return;
     state = data.copyWith(

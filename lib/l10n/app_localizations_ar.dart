@@ -12678,4 +12678,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String inv_waitlist_position(int position) {
     return 'رقم $position';
   }
+
+  @override
+  String get post_delete_confirm_title => 'حذف المنشور؟';
+
+  @override
+  String get post_delete_confirm_body => 'لا يمكن التراجع عن هذا.';
+
+  @override
+  String get post_delete_confirm_action => 'حذف';
 }

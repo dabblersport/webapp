@@ -1,5 +1,5 @@
 // KAN-1085: the organiser's "Invite player" sheet. A people search (the
-// shared searchProfilesProvider, which already leaves out partners, blocked
+// searchPlayerProfilesProvider, which leaves out partners, blocked
 // users and the caller), then Invite on a row. A sent invite toasts; a
 // refusal toasts its own words. The sheet stays open so several players can
 // be invited in a row.
@@ -10,7 +10,7 @@ import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/invites/data/invites_repository.dart';
 import 'package:dabbler/features/invites/presentation/invite_text.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
-    show myProfileIdProvider, searchProfilesProvider;
+    show myProfileIdProvider, searchPlayerProfilesProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -148,7 +148,7 @@ class _InvitePlayerSheetState extends ConsumerState<InvitePlayerSheet> {
     }
     final me = ref.watch(myProfileIdProvider).valueOrNull ?? '';
     final async = ref.watch(
-      searchProfilesProvider((query: _query, currentProfileId: me)),
+      searchPlayerProfilesProvider((query: _query, currentProfileId: me)),
     );
     return async.when(
       loading: () => const Center(child: DabblerSpinner()),

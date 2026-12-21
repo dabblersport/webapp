@@ -130,6 +130,7 @@ Future<void> _pump(
   Key key, {
   List<PostComment> comments = const <PostComment>[],
   String? attachedImage,
+  String myProfileId = 'someone-else',
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -144,7 +145,7 @@ Future<void> _pump(
         hasRepostedProvider.overrideWith((ref, id) async => false),
         isFollowingProvider.overrideWith((ref, params) async => false),
         myReactionsProvider.overrideWith((ref, id) async => <String>{}),
-        myProfileIdProvider.overrideWith((ref) async => 'someone-else'),
+        myProfileIdProvider.overrideWith((ref) async => myProfileId),
         sportsProvider.overrideWith((ref) async => []),
         vibesProvider.overrideWith((ref) async => _vibes),
       ],
@@ -302,6 +303,38 @@ void main() {
         findsOneWidget,
       );
       await _shoot(tester, key, 'post-detail-vibes-$dir');
+      await _settle(tester);
+    });
+
+    // KAN-1084: the author's role reads Contributor (the snapshot is the
+    // legacy `player`), matching the feed card, never Player.
+    testWidgets('author role label is Contributor — $dir', (tester) async {
+      await _pump(tester, locale, key);
+      final AppLocalizations l10n = lookupAppLocalizations(locale);
+      expect(
+        tester.widget<DabblerOpenPost>(find.byType(DabblerOpenPost)).roleLabel,
+        l10n.persona_label_contributor,
+      );
+      expect(find.text(l10n.post_detail_player), findsNothing);
+      await _settle(tester);
+    });
+
+    testWidgets('own post menu offers Delete, not Report — $dir', (
+      tester,
+    ) async {
+      await _pump(tester, locale, key, myProfileId: 'prof-a');
+      final AppLocalizations l10n = lookupAppLocalizations(locale);
+      await tester.tap(find.bySemanticsLabel(l10n.post_detail_more).first);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(l10n.post_detail_delete_post), findsOneWidget);
+      expect(find.text('Report post'), findsNothing);
+      await tester.tap(find.text(l10n.post_detail_delete_post));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(l10n.post_delete_confirm_title), findsOneWidget);
       await _settle(tester);
     });
   }

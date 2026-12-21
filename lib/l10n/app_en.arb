@@ -5367,5 +5367,9 @@
   "inv_waitlist_failed": "Couldn't load the waitlist.",
   "@inv_waitlist_failed": {"description": "KAN-1085 invites and waitlist."},
   "inv_waitlist_position": "#{position}",
-  "@inv_waitlist_position": {"description": "KAN-1085 invites and waitlist.", "placeholders": {"position": {"type": "int"}}}
+  "@inv_waitlist_position": {"description": "KAN-1085 invites and waitlist.", "placeholders": {"position": {"type": "int"}}},
+  "post_delete_confirm_title": "Delete post?",
+  "@post_delete_confirm_title": {"description": "KAN-1084 confirm deleting own post."},
+  "post_delete_confirm_body": "This cannot be undone.",
+  "post_delete_confirm_action": "Delete"
 }

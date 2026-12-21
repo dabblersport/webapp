@@ -624,7 +624,11 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
   }
 
   Future<void> deletePost(String postId) async {
-    await _repo.deletePost(postId);
+    final result = await _repo.deletePost(postId);
+    if (result.isSuccess) {
+      _ref.read(feedNotifierProvider.notifier).removePost(postId);
+      _ref.invalidate(userPostsProvider);
+    }
     _ref.invalidate(homeFeedProvider);
   }
 

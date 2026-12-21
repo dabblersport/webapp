@@ -12575,4 +12575,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String inv_waitlist_position(int position) {
     return '#$position';
   }
+
+  @override
+  String get post_delete_confirm_title => 'Delete post?';
+
+  @override
+  String get post_delete_confirm_body => 'This cannot be undone.';
+
+  @override
+  String get post_delete_confirm_action => 'Delete';
 }

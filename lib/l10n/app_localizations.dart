@@ -21714,6 +21714,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'#{position}'**
   String inv_waitlist_position(int position);
+
+  /// KAN-1084 confirm deleting own post.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post?'**
+  String get post_delete_confirm_title;
+
+  /// No description provided for @post_delete_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get post_delete_confirm_body;
+
+  /// No description provided for @post_delete_confirm_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get post_delete_confirm_action;
 }
 
 class _AppLocalizationsDelegate

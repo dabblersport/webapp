@@ -95,6 +95,14 @@ Future<void> _pump(
               'display_name': 'Sara',
               'username': 'sara',
             },
+            // A partner can't be invited (invitee_not_player): hidden here.
+            {
+              'id': 'p3',
+              'user_id': 'u3',
+              'display_name': 'Venue Co',
+              'username': 'venueco',
+              'persona_type': 'partner',
+            },
           ],
         ),
       ],
@@ -147,6 +155,7 @@ void main() {
           await t.pump(const Duration(milliseconds: 50));
         }
         expect(find.text('Sara'), findsOneWidget);
+        expect(find.text('Venue Co'), findsNothing);
         await t.tap(find.byKey(const ValueKey('invite-send-u2')));
         await t.pump(const Duration(milliseconds: 50));
         expect(repo.invited, ['u2']);

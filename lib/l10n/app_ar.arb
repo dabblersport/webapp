@@ -4081,5 +4081,8 @@
   "inv_err_no_profile": "أنشئ ملفك الشخصي أولاً.",
   "inv_waitlist_title": "قائمة الانتظار",
   "inv_waitlist_failed": "تعذّر تحميل قائمة الانتظار.",
-  "inv_waitlist_position": "رقم {position}"
+  "inv_waitlist_position": "رقم {position}",
+  "post_delete_confirm_title": "حذف المنشور؟",
+  "post_delete_confirm_body": "لا يمكن التراجع عن هذا.",
+  "post_delete_confirm_action": "حذف"
 }

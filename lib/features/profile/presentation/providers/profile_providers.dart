@@ -761,7 +761,7 @@ final followersCountProvider = FutureProvider.autoDispose.family<int, String>((
 });
 
 /// Following list: full profile data for profiles this user follows.
-/// Excludes host profiles and blocked users (via unified user_blocks).
+/// Excludes blocked users (via unified user_blocks); partners show (KAN-1084).
 final followingListProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, String>((ref, profileId) async {
       final supabase = Supabase.instance.client;
@@ -840,7 +840,8 @@ final isBlockedProvider = FutureProvider.autoDispose
     });
 
 /// Search profiles by display name or username (for People / discover tab).
-/// Excludes hosts, blocked users, and current profile.
+/// Excludes blocked users and the current profile. Partners show (KAN-1084);
+/// use [searchPlayerProfilesProvider] where only players can act.
 final searchProfilesProvider = FutureProvider.autoDispose
     .family<
       List<Map<String, dynamic>>,
@@ -867,7 +868,6 @@ final searchProfilesProvider = FutureProvider.autoDispose
       final List<Map<String, dynamic>> results = [];
       for (final row in (response as List)) {
         final profile = Map<String, dynamic>.from(row);
-        if (isPartnerPersona(profile['persona_type'] as String?)) continue;
         final userId = profile['user_id'] as String?;
         if (userId != null && blockedUserIds.contains(userId)) continue;
         results.add(profile);
@@ -875,8 +875,23 @@ final searchProfilesProvider = FutureProvider.autoDispose
       return results;
     });
 
+/// [searchProfilesProvider] without partners (and legacy hosts), for
+/// surfaces where the result must be able to play, e.g. inviting a player:
+/// the backend refuses a partner invitee (`invitee_not_player`).
+final searchPlayerProfilesProvider = FutureProvider.autoDispose
+    .family<
+      List<Map<String, dynamic>>,
+      ({String query, String currentProfileId})
+    >((ref, params) async {
+      final all = await ref.watch(searchProfilesProvider(params).future);
+      return [
+        for (final p in all)
+          if (!isPartnerPersona(p['persona_type'] as String?)) p,
+      ];
+    });
+
 /// Followers list: full profile data for profiles following this user.
-/// Excludes host profiles and blocked users (via unified user_blocks).
+/// Excludes blocked users (via unified user_blocks); partners show (KAN-1084).
 final followersListProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, String>((ref, profileId) async {
       final supabase = Supabase.instance.client;
@@ -896,7 +911,6 @@ final followersListProvider = FutureProvider.autoDispose
         final profile = row['profiles'] as Map<String, dynamic>?;
         if (profile == null) continue;
         if (profile['is_active'] != true) continue;
-        if (isPartnerPersona(profile['persona_type'] as String?)) continue;
         final userId = profile['user_id'] as String?;
         if (userId != null && blockedUserIds.contains(userId)) continue;
         profiles.add(profile);

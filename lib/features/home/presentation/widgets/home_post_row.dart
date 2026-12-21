@@ -15,6 +15,7 @@ import 'package:dabbler/features/profile/presentation/providers/profile_provider
 import 'package:dabbler/features/social/block_providers.dart';
 import 'package:dabbler/features/social/presentation/widgets/post_media_carousel.dart';
 import 'package:dabbler/features/social/presentation/widgets/post_sport_tap.dart';
+import 'package:dabbler/features/social/presentation/widgets/post_delete_confirm.dart';
 import 'package:dabbler/features/social/presentation/widgets/quote_repost_sheet.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
@@ -335,23 +336,34 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
           const DabblerDivider(),
           // 12 of gap and 12 of padding before the actions.
           const SizedBox(height: DabblerSpacing.space8),
-          DabblerActionRow(
-            metrics: DabblerFeedMetrics.drawn,
-            icon: 'danger',
-            label: l10n.home_post_report,
-            note: l10n.home_post_report_note,
-            destructive: true,
-            onTap: () {
-              Navigator.of(ctx).pop();
-              // The report form is the shared dialog (legacy widgets).
-              _showLegacyReportDialog(
-                context,
-                postId: post.id,
-                authorUserId: post.authorUserId,
-              );
-            },
-          ),
-          if (!isAuthor) ...[
+          if (isAuthor)
+            DabblerActionRow(
+              metrics: DabblerFeedMetrics.drawn,
+              icon: 'trash',
+              label: l10n.post_detail_delete_post,
+              destructive: true,
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _deletePost();
+              },
+            )
+          else ...[
+            DabblerActionRow(
+              metrics: DabblerFeedMetrics.drawn,
+              icon: 'danger',
+              label: l10n.home_post_report,
+              note: l10n.home_post_report_note,
+              destructive: true,
+              onTap: () {
+                Navigator.of(ctx).pop();
+                // The report form is the shared dialog (legacy widgets).
+                _showLegacyReportDialog(
+                  context,
+                  postId: post.id,
+                  authorUserId: post.authorUserId,
+                );
+              },
+            ),
             const SizedBox(height: DabblerSpacing.space3),
             DabblerActionRow(
               metrics: DabblerFeedMetrics.drawn,
@@ -369,6 +381,11 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
         ],
       ),
     );
+  }
+
+  Future<void> _deletePost() async {
+    if (!await confirmDeletePost(context) || !mounted) return;
+    await ref.read(postActionsProvider.notifier).deletePost(post.id);
   }
 
   Future<void> _blockAuthor() async {
