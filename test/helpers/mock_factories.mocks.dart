@@ -469,31 +469,6 @@ class MockGamesRepository extends _i1.Mock implements _i8.GamesRepository {
           as _i4.Future<_i9.Either<_i6.Failure, bool>>);
 
   @override
-  _i4.Future<_i9.Either<_i6.Failure, bool>> invitePlayersToGame(
-    String? gameId,
-    List<String>? playerIds,
-    String? message,
-  ) =>
-      (super.noSuchMethod(
-            Invocation.method(#invitePlayersToGame, [
-              gameId,
-              playerIds,
-              message,
-            ]),
-            returnValue: _i4.Future<_i9.Either<_i6.Failure, bool>>.value(
-              _i11.dummyValue<_i9.Either<_i6.Failure, bool>>(
-                this,
-                Invocation.method(#invitePlayersToGame, [
-                  gameId,
-                  playerIds,
-                  message,
-                ]),
-              ),
-            ),
-          )
-          as _i4.Future<_i9.Either<_i6.Failure, bool>>);
-
-  @override
   _i4.Future<_i9.Either<_i6.Failure, bool>> respondToGameInvitation(
     String? gameId,
     String? playerId,

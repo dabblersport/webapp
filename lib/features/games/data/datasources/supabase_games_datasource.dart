@@ -755,27 +755,6 @@ class SupabaseGamesDataSource implements GamesRemoteDataSource {
   }
 
   @override
-  Future<bool> invitePlayersToGame(
-    String gameId,
-    List<String> playerIds,
-    String? message,
-  ) async {
-    try {
-      await _supabaseClient.rpc(
-        'invite_players_to_game',
-        params: {
-          'game_id': gameId,
-          'player_ids': playerIds,
-          'invitation_message': message,
-        },
-      );
-      return true;
-    } catch (e) {
-      throw GameServerException('Failed to invite players: ${e.toString()}');
-    }
-  }
-
-  @override
   Future<bool> respondToGameInvitation(
     String gameId,
     String playerId,

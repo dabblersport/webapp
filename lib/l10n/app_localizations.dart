@@ -21504,6 +21504,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mobility'**
   String get explore_opt_mobility;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite player'**
+  String get inv_invite_player;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a player'**
+  String get inv_sheet_title;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or username'**
+  String get inv_search_hint;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters'**
+  String get inv_search_min;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'No players found'**
+  String get inv_no_results;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get inv_invite;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent to {name}'**
+  String inv_sent(String name);
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the invite. Try again.'**
+  String get inv_failed;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only players can be invited.'**
+  String get inv_err_not_player;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'re already in.'**
+  String get inv_err_on_roster;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t invite this person.'**
+  String get inv_err_blocked;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the organiser can do this.'**
+  String get inv_err_not_host;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue.'**
+  String get inv_err_auth;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re invited'**
+  String get inv_pending_title;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to join.'**
+  String inv_pending_body(String name);
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been invited to join.'**
+  String get inv_pending_body_anon;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get inv_accept;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get inv_decline;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in!'**
+  String get inv_joined;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist (#{position}).'**
+  String inv_waitlisted(int position);
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist.'**
+  String get inv_waitlisted_plain;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in.'**
+  String get inv_already_in;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite declined.'**
+  String get inv_declined;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t answer the invite. Try again.'**
+  String get inv_accept_failed;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite no longer exists.'**
+  String get inv_err_not_found;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You already declined this invite.'**
+  String get inv_err_declined;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser withdrew this invite.'**
+  String get inv_err_withdrawn;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has expired.'**
+  String get inv_err_expired;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You accepted this invite and later left.'**
+  String get inv_err_accepted_left;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This was cancelled.'**
+  String get inv_err_cancelled;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This has already started.'**
+  String get inv_err_started;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is frozen.'**
+  String get inv_err_frozen;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to your player profile to accept.'**
+  String get inv_err_not_a_player;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this.'**
+  String get inv_err_banned;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your profile first.'**
+  String get inv_err_no_profile;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist'**
+  String get inv_waitlist_title;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the waitlist.'**
+  String get inv_waitlist_failed;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'#{position}'**
+  String inv_waitlist_position(int position);
 }
 
 class _AppLocalizationsDelegate

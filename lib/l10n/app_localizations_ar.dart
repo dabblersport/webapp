@@ -12565,4 +12565,126 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get explore_opt_mobility => 'مرونة';
+
+  @override
+  String get inv_invite_player => 'دعوة لاعب';
+
+  @override
+  String get inv_sheet_title => 'دعوة لاعب';
+
+  @override
+  String get inv_search_hint => 'ابحث بالاسم أو اسم المستخدم';
+
+  @override
+  String get inv_search_min => 'اكتب حرفين على الأقل';
+
+  @override
+  String get inv_no_results => 'لم يتم العثور على لاعبين';
+
+  @override
+  String get inv_invite => 'دعوة';
+
+  @override
+  String inv_sent(String name) {
+    return 'تم إرسال الدعوة إلى $name';
+  }
+
+  @override
+  String get inv_failed => 'تعذّر إرسال الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get inv_err_not_player => 'يمكن دعوة اللاعبين فقط.';
+
+  @override
+  String get inv_err_on_roster => 'هذا اللاعب منضم بالفعل.';
+
+  @override
+  String get inv_err_blocked => 'لا يمكنك دعوة هذا الشخص.';
+
+  @override
+  String get inv_err_not_host => 'المنظم فقط يمكنه القيام بذلك.';
+
+  @override
+  String get inv_err_auth => 'سجّل الدخول للمتابعة.';
+
+  @override
+  String get inv_pending_title => 'لديك دعوة';
+
+  @override
+  String inv_pending_body(String name) {
+    return 'دعاك $name للانضمام.';
+  }
+
+  @override
+  String get inv_pending_body_anon => 'تمت دعوتك للانضمام.';
+
+  @override
+  String get inv_accept => 'قبول';
+
+  @override
+  String get inv_decline => 'رفض';
+
+  @override
+  String get inv_joined => 'لقد انضممت!';
+
+  @override
+  String inv_waitlisted(int position) {
+    return 'أنت على قائمة الانتظار (رقم $position).';
+  }
+
+  @override
+  String get inv_waitlisted_plain => 'أنت على قائمة الانتظار.';
+
+  @override
+  String get inv_already_in => 'أنت منضم بالفعل.';
+
+  @override
+  String get inv_declined => 'تم رفض الدعوة.';
+
+  @override
+  String get inv_accept_failed => 'تعذّر الرد على الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get inv_err_not_found => 'هذه الدعوة لم تعد موجودة.';
+
+  @override
+  String get inv_err_declined => 'لقد رفضت هذه الدعوة من قبل.';
+
+  @override
+  String get inv_err_withdrawn => 'قام المنظم بسحب هذه الدعوة.';
+
+  @override
+  String get inv_err_expired => 'انتهت صلاحية هذه الدعوة.';
+
+  @override
+  String get inv_err_accepted_left => 'لقد قبلت هذه الدعوة ثم غادرت.';
+
+  @override
+  String get inv_err_cancelled => 'تم إلغاء هذا النشاط.';
+
+  @override
+  String get inv_err_started => 'لقد بدأ هذا النشاط بالفعل.';
+
+  @override
+  String get inv_err_frozen => 'حسابك مجمّد.';
+
+  @override
+  String get inv_err_not_a_player => 'انتقل إلى ملفك كلاعب لقبول الدعوة.';
+
+  @override
+  String get inv_err_banned => 'لا يمكنك الانضمام إلى هذا.';
+
+  @override
+  String get inv_err_no_profile => 'أنشئ ملفك الشخصي أولاً.';
+
+  @override
+  String get inv_waitlist_title => 'قائمة الانتظار';
+
+  @override
+  String get inv_waitlist_failed => 'تعذّر تحميل قائمة الانتظار.';
+
+  @override
+  String inv_waitlist_position(int position) {
+    return 'رقم $position';
+  }
 }

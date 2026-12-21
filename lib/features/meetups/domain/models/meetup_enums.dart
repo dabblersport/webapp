@@ -50,7 +50,8 @@ enum RsvpStatus {
   }
 }
 
-/// `p_action` accepted by `rpc_meetup_rsvp` (accept_invite is deferred).
+/// `p_action` accepted by `rpc_meetup_rsvp`. An invite is accepted with
+/// `rpc_accept_meetup_invite` (KAN-1085), never through this RPC.
 enum RsvpAction {
   going('going'),
   interested('interested'),

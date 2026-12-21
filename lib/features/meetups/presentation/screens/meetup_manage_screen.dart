@@ -1,5 +1,7 @@
 import 'package:dabbler/features/attendance/presentation/attendance_list_entry.dart';
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
+import 'package:dabbler/features/invites/data/invites_repository.dart';
+import 'package:dabbler/features/invites/presentation/invite_player_sheet.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_enums.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
@@ -218,6 +220,12 @@ class _MeetupManageScreenState extends ConsumerState<MeetupManageScreen> {
               vertical: DabblerSpacing.space4,
             ),
             children: <Widget>[
+              InvitePlayerEntry(
+                kind: InviteKind.meetup,
+                entityId: widget.meetupId,
+                show: true,
+              ),
+              const DabblerGap.v(DabblerSpacing.space4),
               if (pending.isEmpty && going.isEmpty && interested.isEmpty)
                 DabblerEmptyState(
                   icon: 'people',

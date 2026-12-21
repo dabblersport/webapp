@@ -8,6 +8,8 @@ import 'package:dabbler/features/games/presentation/providers/nearby_games_provi
     show gamesSkillTierFor, gamesSkillTierLabel;
 import 'package:dabbler/features/attendance/presentation/check_in_entry.dart';
 import 'package:dabbler/features/lifecycle/presentation/event_lifecycle_card.dart';
+import 'package:dabbler/features/invites/data/invites_repository.dart';
+import 'package:dabbler/features/invites/presentation/pending_invite_card.dart';
 import 'package:dabbler/features/post_activity/presentation/post_activity_entry.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_enums.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
@@ -346,6 +348,12 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             if (faces.isNotEmpty) _names(l, faces, c.counts.going),
           ].join(' · '),
         ),
+        if (!c.isHost && !c.isCancelled)
+          PendingInviteCard(
+            kind: InviteKind.meetup,
+            entityId: c.id,
+            onAnswered: () => ref.invalidate(meetupCardProvider(c.id)),
+          ),
         EventLifecycleCard(eventId: c.eventId ?? c.id),
         if (!c.isHost && c.myStatus == 'going')
           CheckInEntry(eventId: c.eventId ?? c.id),

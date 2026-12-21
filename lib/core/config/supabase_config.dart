@@ -508,6 +508,16 @@ class SupabaseConfig {
   /// Cancel my place action (KAN-992).
   static const String rpcCancelWaitlistPlace = 'rpc_cancel_waitlist_place';
 
+  // KAN-1085: invites. Errors are raised as P0001 with the code as message.
+  static const String rpcInviteUserFn = 'rpc_invite_user';
+  static const String rpcMeetupInviteUserFn = 'rpc_meetup_invite_user';
+  static const String rpcAcceptGameInviteFn = 'rpc_accept_game_invite';
+  static const String rpcAcceptMeetupInviteFn = 'rpc_accept_meetup_invite';
+  static const String rpcDeclineGameInviteFn = 'rpc_decline_game_invite';
+  static const String rpcDeclineMeetupInviteFn = 'rpc_decline_meetup_invite';
+  static const String rpcMyPendingInvitesFn = 'rpc_my_pending_invites';
+  static const String rpcGameWaitlistFn = 'rpc_game_waitlist';
+
   /// KAN-1001: a user's show-up rate from settled attendance (KAN-994).
   static const String rpcShowUpRate = 'rpc_showup_rate';
 

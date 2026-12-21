@@ -12461,4 +12461,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get explore_opt_mobility => 'Mobility';
+
+  @override
+  String get inv_invite_player => 'Invite player';
+
+  @override
+  String get inv_sheet_title => 'Invite a player';
+
+  @override
+  String get inv_search_hint => 'Search by name or username';
+
+  @override
+  String get inv_search_min => 'Type at least 2 letters';
+
+  @override
+  String get inv_no_results => 'No players found';
+
+  @override
+  String get inv_invite => 'Invite';
+
+  @override
+  String inv_sent(String name) {
+    return 'Invite sent to $name';
+  }
+
+  @override
+  String get inv_failed => 'Couldn\'t send the invite. Try again.';
+
+  @override
+  String get inv_err_not_player => 'Only players can be invited.';
+
+  @override
+  String get inv_err_on_roster => 'They\'re already in.';
+
+  @override
+  String get inv_err_blocked => 'You can\'t invite this person.';
+
+  @override
+  String get inv_err_not_host => 'Only the organiser can do this.';
+
+  @override
+  String get inv_err_auth => 'Sign in to continue.';
+
+  @override
+  String get inv_pending_title => 'You\'re invited';
+
+  @override
+  String inv_pending_body(String name) {
+    return '$name invited you to join.';
+  }
+
+  @override
+  String get inv_pending_body_anon => 'You\'ve been invited to join.';
+
+  @override
+  String get inv_accept => 'Accept';
+
+  @override
+  String get inv_decline => 'Decline';
+
+  @override
+  String get inv_joined => 'You\'re in!';
+
+  @override
+  String inv_waitlisted(int position) {
+    return 'You\'re on the waitlist (#$position).';
+  }
+
+  @override
+  String get inv_waitlisted_plain => 'You\'re on the waitlist.';
+
+  @override
+  String get inv_already_in => 'You\'re already in.';
+
+  @override
+  String get inv_declined => 'Invite declined.';
+
+  @override
+  String get inv_accept_failed => 'Couldn\'t answer the invite. Try again.';
+
+  @override
+  String get inv_err_not_found => 'This invite no longer exists.';
+
+  @override
+  String get inv_err_declined => 'You already declined this invite.';
+
+  @override
+  String get inv_err_withdrawn => 'The organiser withdrew this invite.';
+
+  @override
+  String get inv_err_expired => 'This invite has expired.';
+
+  @override
+  String get inv_err_accepted_left =>
+      'You accepted this invite and later left.';
+
+  @override
+  String get inv_err_cancelled => 'This was cancelled.';
+
+  @override
+  String get inv_err_started => 'This has already started.';
+
+  @override
+  String get inv_err_frozen => 'Your account is frozen.';
+
+  @override
+  String get inv_err_not_a_player => 'Switch to your player profile to accept.';
+
+  @override
+  String get inv_err_banned => 'You can\'t join this.';
+
+  @override
+  String get inv_err_no_profile => 'Set up your profile first.';
+
+  @override
+  String get inv_waitlist_title => 'Waitlist';
+
+  @override
+  String get inv_waitlist_failed => 'Couldn\'t load the waitlist.';
+
+  @override
+  String inv_waitlist_position(int position) {
+    return '#$position';
+  }
 }

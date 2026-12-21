@@ -16,6 +16,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dabbler/features/games/presentation/controllers/game_view_controller.dart';
+import 'package:dabbler/features/invites/presentation/game_invite_sections.dart';
 import 'package:dabbler/features/games/presentation/controllers/join_action_toast.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_content.dart';
 import 'package:dabbler/features/games/data/repositories/game_host_repository.dart';
@@ -219,6 +220,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       bottomBar: _actionBar(state, ctrl),
       children: [
         gameHeadcount(context, state),
+        ...gameInviteTop(game, isHost: ctrl.isHost, onAnswered: ctrl.refresh),
         ?gameCheckInEntry(game, show: ctrl.isOnRoster && !ctrl.isHost),
         AttendanceListEntry(eventId: game.id, show: ctrl.isHost),
         gameLifecycleCard(game),
@@ -261,6 +263,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
           sectionKey: _playersKey,
           onRemove: (p) => _confirmRemove(ctrl, p),
         ),
+        GameWaitlistSection(gameId: game.id, show: ctrl.isHost),
         ?where,
       ],
     );
