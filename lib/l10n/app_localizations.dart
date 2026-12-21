@@ -10466,7 +10466,7 @@ abstract class AppLocalizations {
   /// No description provided for @composer_players_count.
   ///
   /// In en, this message translates to:
-  /// **'{count} players'**
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
   String composer_players_count(int count);
 
   /// Vibe sheet subtitle: how many vibes are available for the selected post kind. {kind} is the localized post-kind name (composer_type_moment, composer_type_dab or composer_type_kickin); in English the caller lowercases it (design: 'dab'), in Arabic pass it as is.

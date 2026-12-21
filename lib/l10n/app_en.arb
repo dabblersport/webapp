@@ -2046,7 +2046,7 @@
   "@composer_use_typed": {"placeholders": {"query": {"type": "String"}}},
   "composer_format_title": "{sport} format",
   "@composer_format_title": {"placeholders": {"sport": {"type": "String"}}},
-  "composer_players_count": "{count} players",
+  "composer_players_count": "{count, plural, =1{1 player} other{{count} players}}",
   "@composer_players_count": {"placeholders": {"count": {"type": "int"}}},
   "composer_vibe_count": "{count, plural, =1{1 vibe for {kind}} other{{count} vibes for {kind}}}",
   "@composer_vibe_count": {"description": "Vibe sheet subtitle: how many vibes are available for the selected post kind. {kind} is the localized post-kind name (composer_type_moment, composer_type_dab or composer_type_kickin); in English the caller lowercases it (design: 'dab'), in Arabic pass it as is.", "placeholders": {"count": {"type": "int"}, "kind": {"type": "String"}}},

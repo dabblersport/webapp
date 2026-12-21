@@ -5810,7 +5810,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String composer_players_count(int count) {
-    return '$count players';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
   }
 
   @override
