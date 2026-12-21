@@ -22812,6 +22812,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can\'t book with this partner.'**
   String get classes_err_blocked;
+
+  /// No description provided for @classes_status_on_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'On the waitlist'**
+  String get classes_status_on_waitlist;
 }
 
 class _AppLocalizationsDelegate

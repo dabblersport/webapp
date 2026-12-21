@@ -13209,4 +13209,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classes_err_blocked => 'You can\'t book with this partner.';
+
+  @override
+  String get classes_status_on_waitlist => 'On the waitlist';
 }

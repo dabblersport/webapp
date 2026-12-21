@@ -22,7 +22,9 @@ import 'class_formatters.dart';
       tone: DabblerTextTone.success,
     ),
     ClassMyStatus.waitlisted => (
-      text: l.classes_status_waitlisted(position ?? 0),
+      text: position == null
+          ? l.classes_status_on_waitlist
+          : l.classes_status_waitlisted(position),
       tone: DabblerTextTone.warning,
     ),
     ClassMyStatus.none when spotsLeft <= 0 => (
@@ -63,17 +65,25 @@ class ClassCard extends StatelessWidget {
         spacing: DabblerSpacing.space2,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: DabblerSpacing.space2,
             children: <Widget>[
-              DabblerChip(
-                label: item.isCourse
-                    ? l.classes_tag_course
-                    : l.classes_tag_class,
-                tag: true,
-                emoji: item.sport.emoji,
+              Expanded(
+                child: Wrap(
+                  spacing: DabblerSpacing.space2,
+                  runSpacing: DabblerSpacing.space2,
+                  children: <Widget>[
+                    DabblerChip(
+                      label: item.isCourse
+                          ? l.classes_tag_course
+                          : l.classes_tag_class,
+                      tag: true,
+                      emoji: item.sport.emoji,
+                    ),
+                    if (level != null) DabblerChip(label: level, tag: true),
+                  ],
+                ),
               ),
-              if (level != null) DabblerChip(label: level, tag: true),
-              const Spacer(),
               DabblerText(
                 classTime(context, item.startAt),
                 style: DabblerType.subheadline,

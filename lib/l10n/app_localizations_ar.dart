@@ -13320,4 +13320,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_err_blocked => 'لا يمكنك الحجز مع هذا الشريك.';
+
+  @override
+  String get classes_status_on_waitlist => 'في قائمة الانتظار';
 }

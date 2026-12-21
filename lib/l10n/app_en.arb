@@ -5572,5 +5572,6 @@
   "classes_err_class_full": "The class is full.",
   "classes_err_frozen": "Your account is frozen.",
   "classes_err_banned": "You can't join this partner's classes.",
-  "classes_err_blocked": "You can't book with this partner."
+  "classes_err_blocked": "You can't book with this partner.",
+  "classes_status_on_waitlist": "On the waitlist"
 }

@@ -190,14 +190,16 @@ void main() {
     final post = rtl ? 'منشور جديد' : 'Create post';
     final game = rtl ? 'مباراة جديدة' : 'Create game';
     final meetup = rtl ? 'لقاء جديد' : 'Create meetup';
+    // KAN-1086: partners (host, partner) also create classes.
+    final klass = rtl ? 'إنشاء حصة' : 'Create class';
     for (final c in <(String, PersonaType?, bool, List<String>)>[
       ('player', PersonaType.player, true, [post, game, meetup]),
       ('organiser', PersonaType.organiser, true, [post, game, meetup]),
       ('socialiser', PersonaType.socialiser, true, [post]),
-      ('host', PersonaType.host, true, [post]),
+      ('host', PersonaType.host, true, [post, klass]),
       // KAN-1084: the two live personas.
       ('contributor', PersonaType.contributor, true, [post, game, meetup]),
-      ('partner', PersonaType.partner, true, [post]),
+      ('partner', PersonaType.partner, true, [post, klass]),
       ('persona not known yet', null, true, [post]),
       ('player, meetups flag off', PersonaType.player, false, [post, game]),
       ('organiser, meetups flag off', PersonaType.organiser, false, [post, game]),

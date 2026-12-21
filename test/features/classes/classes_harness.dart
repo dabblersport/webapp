@@ -1,0 +1,262 @@
+import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/features/classes/data/classes_datasource.dart';
+import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/themes/dabbler_design_system_theme.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The fixed clock of the classes tests: Mon 5 Jan 2030, 10:00.
+final DateTime kNow = DateTime(2030, 1, 5, 10);
+
+String iso(DateTime d) => d.toUtc().toIso8601String();
+
+/// A class row as `rpc_list_classes` / `kan1082_class_json` send it.
+Map<String, dynamic> classRow({
+  String id = 'c1',
+  String? courseId,
+  int? sessionIndex,
+  int? sessionCount,
+  String title = 'Padel Fundamentals',
+  DateTime? start,
+  int capacity = 12,
+  int spotsLeft = 3,
+  String? myStatus,
+  int? position,
+  bool cancelled = false,
+  String? reason,
+  bool owner = false,
+  double? price = 120,
+  String? mode,
+  String? conversationId,
+}) {
+  final s = start ?? DateTime(2030, 1, 5, 18);
+  return <String, dynamic>{
+    'class_id': id,
+    'course_id': courseId,
+    'session_index': sessionIndex,
+    'session_count': sessionCount,
+    'kind': courseId == null ? 'individual' : 'course',
+    'title': title,
+    'sport_id': 's1',
+    'sport_name_en': 'Padel',
+    'sport_name_ar': 'بادل',
+    'sport_emoji': '🎾',
+    'level': 'beginner',
+    'partner_name': 'Coach Karim',
+    'place_label': 'Padel Pro JLT',
+    'pin_lat': 25.1,
+    'pin_lng': 55.2,
+    'start_at': iso(s),
+    'end_at': iso(s.add(const Duration(hours: 1))),
+    'capacity': capacity,
+    'spots_left': spotsLeft,
+    'price_aed': price,
+    'booking_mode': mode,
+    'my_status': myStatus,
+    'my_waitlist_position': position,
+    'my_booking_id': myStatus == 'booked' ? 'b-me' : null,
+    'is_cancelled': cancelled,
+    'cancel_reason': reason,
+    'is_owner': owner,
+    'conversation_id': conversationId,
+  };
+}
+
+Map<String, dynamic> courseRow({
+  String id = 'co1',
+  String mode = 'both',
+  bool booked = false,
+  bool owner = false,
+}) => <String, dynamic>{
+  'course_id': id,
+  'title': 'Junior Football Skills',
+  'sport_id': 's2',
+  'sport_name_en': 'Football',
+  'sport_name_ar': 'كرة القدم',
+  'sport_emoji': '⚽',
+  'level': 'beginner',
+  'partner_name': 'Coach Karim',
+  'place_label': 'Al Quoz Pitch 3',
+  'pin_lat': 25.1,
+  'pin_lng': 55.2,
+  'capacity': 16,
+  'days_of_week': <int>[1, 3],
+  'start_time': '18:00:00',
+  'duration_minutes': 60,
+  'session_count': 3,
+  'booking_mode': mode,
+  'course_price_aed': mode == 'drop_in_only' ? null : 100,
+  'drop_in_price_aed': mode == 'course_only' ? null : 60,
+  'is_owner': owner,
+  'my_course_booked': booked,
+  'is_cancelled': false,
+  'sessions': <Map<String, dynamic>>[
+    classRow(
+      id: 'k1',
+      courseId: id,
+      sessionIndex: 1,
+      start: DateTime(2030, 1, 3, 18),
+      price: null,
+    ),
+    classRow(
+      id: 'k2',
+      courseId: id,
+      sessionIndex: 2,
+      start: DateTime(2030, 1, 7, 18),
+      price: null,
+      spotsLeft: 4,
+      capacity: 16,
+    ),
+    classRow(
+      id: 'k3',
+      courseId: id,
+      sessionIndex: 3,
+      start: DateTime(2030, 1, 9, 18),
+      price: null,
+    ),
+  ],
+};
+
+Map<String, dynamic> rosterRow({bool full = false}) => <String, dynamic>{
+  'class_id': 'c1',
+  'title': 'Padel Fundamentals',
+  'start_at': iso(DateTime(2030, 1, 6, 18)),
+  'capacity': full ? 2 : 3,
+  'booked_count': 2,
+  'paid_count': 1,
+  'waitlist_count': 1,
+  'is_cancelled': false,
+  'booked': <Map<String, dynamic>>[
+    {
+      'booking_id': 'b1',
+      'profile_id': 'p1',
+      'display_name': 'Sara M.',
+      'paid': true,
+    },
+    {
+      'booking_id': 'b2',
+      'profile_id': 'p2',
+      'display_name': 'Omar K.',
+      'paid': false,
+    },
+  ],
+  'waitlist': <Map<String, dynamic>>[
+    {'profile_id': 'p3', 'display_name': 'Adam S.', 'rank': 1},
+  ],
+};
+
+/// An in-memory [ClassesDataSource] that records every call.
+class FakeClassesDataSource implements ClassesDataSource {
+  List<Map<String, dynamic>> listRows = <Map<String, dynamic>>[];
+  Map<String, Map<String, dynamic>> classes = <String, Map<String, dynamic>>{};
+  Map<String, Map<String, dynamic>> courses = <String, Map<String, dynamic>>{};
+  Map<String, dynamic> roster = rosterRow();
+  List<Map<String, dynamic>> mine = <Map<String, dynamic>>[];
+  final List<(String, Map<String, dynamic>)> calls =
+      <(String, Map<String, dynamic>)>[];
+  Object? failWith;
+
+  @override
+  Future<List<Map<String, dynamic>>> sports() async => <Map<String, dynamic>>[
+    {'id': 's1', 'name_en': 'Padel', 'name_ar': 'بادل', 'emoji': '🎾'},
+    {'id': 's2', 'name_en': 'Football', 'name_ar': 'كرة القدم', 'emoji': '⚽'},
+  ];
+
+  @override
+  Future<List<Map<String, dynamic>>> list({
+    List<String>? sportIds,
+    required DateTime from,
+    DateTime? to,
+  }) async => <Map<String, dynamic>>[
+    for (final r in listRows)
+      if (sportIds == null ||
+          sportIds.isEmpty ||
+          sportIds.contains(r['sport_id']))
+        r,
+  ];
+
+  @override
+  Future<Map<String, dynamic>> getClass(String classId) async =>
+      classes[classId] ?? (throw Exception('not_found'));
+
+  @override
+  Future<Map<String, dynamic>> getCourse(String courseId) async =>
+      courses[courseId] ?? (throw Exception('not_found'));
+
+  @override
+  Future<String> create(String fn, Map<String, dynamic> params) async {
+    calls.add((fn, params));
+    if (failWith != null) throw failWith!;
+    return 'new-id';
+  }
+
+  @override
+  Future<Map<String, dynamic>> call(
+    String fn,
+    Map<String, dynamic> params,
+  ) async {
+    calls.add((fn, params));
+    if (failWith != null) throw failWith!;
+    if (fn == SupabaseConfig.rpcClassRosterFn) return roster;
+    if (fn == SupabaseConfig.rpcBookClassFn) {
+      return {'status': 'booked', 'booking_id': 'b-me'};
+    }
+    return <String, dynamic>{};
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> myClasses(String role, String when) async {
+    calls.add((
+      SupabaseConfig.rpcMyClassesFn,
+      {'p_role': role, 'p_when': when},
+    ));
+    return mine;
+  }
+
+  List<String> get fns => [for (final c in calls) c.$1];
+}
+
+/// Pumps [home] with the fake data source, LTR or RTL.
+Future<void> pumpClasses(
+  WidgetTester tester,
+  Widget home,
+  FakeClassesDataSource ds, {
+  Locale locale = const Locale('en'),
+  bool partner = false,
+  Size size = const Size(393, 1400),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        classesDataSourceProvider.overrideWithValue(ds),
+        classesNowProvider.overrideWithValue(() => kNow),
+        classesProfileIdProvider.overrideWithValue('me'),
+        isPartnerProvider.overrideWithValue(partner),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => DabblerToastProvider(child: child!),
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: DabblerDesignSystemTheme.withTokens(ThemeData.light()),
+        home: home,
+      ),
+    ),
+  );
+  await settle(tester);
+}
+
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+const locales = <Locale>[Locale('en'), Locale('ar')];

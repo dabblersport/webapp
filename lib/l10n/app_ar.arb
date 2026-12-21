@@ -4263,5 +4263,6 @@
   "classes_err_class_full": "الحصة مكتملة.",
   "classes_err_frozen": "حسابك مجمّد.",
   "classes_err_banned": "لا يمكنك الانضمام لحصص هذا الشريك.",
-  "classes_err_blocked": "لا يمكنك الحجز مع هذا الشريك."
+  "classes_err_blocked": "لا يمكنك الحجز مع هذا الشريك.",
+  "classes_status_on_waitlist": "في قائمة الانتظار"
 }
