@@ -21036,6 +21036,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove the other members before deleting the squad.'**
   String get squads_err_has_members;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get explore_title;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get explore_sport_all;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Equestrian'**
+  String get explore_sport_equestrian;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting'**
+  String get explore_sport_shooting;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not available'**
+  String get explore_location_unavailable;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get explore_library;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Search games and venues'**
+  String get explore_search_games_venues;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Search venues'**
+  String get explore_search_venues;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Soonest first'**
+  String get explore_sort_soonest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Latest first'**
+  String get explore_sort_latest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Closest first'**
+  String get explore_sort_closest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Farthest first'**
+  String get explore_sort_farthest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Location'**
+  String get explore_enable_location;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} games found'**
+  String explore_no_games(String sport);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to create one!'**
+  String get explore_no_games_hint;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} venues found around you'**
+  String explore_no_venues(String sport);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a nearby location or add a new venue'**
+  String get explore_no_venues_hint;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Results'**
+  String get explore_filter_title;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get explore_filter_area;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Area'**
+  String get explore_filter_select_area;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Range (AED)'**
+  String get explore_filter_price;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'AED {low} - AED {high}'**
+  String explore_filter_price_value(int low, int high);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Rating'**
+  String get explore_filter_min_rating;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Any rating'**
+  String get explore_filter_any_rating;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating}+ stars'**
+  String explore_filter_rating_value(String rating);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Amenities'**
+  String get explore_filter_amenities;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get explore_amenity_parking;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Showers'**
+  String get explore_amenity_showers;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor'**
+  String get explore_amenity_indoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoor'**
+  String get explore_amenity_outdoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Cafeteria'**
+  String get explore_amenity_cafeteria;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get explore_filter_apply;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Game Type'**
+  String get explore_filter_game_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Type'**
+  String get explore_filter_surface_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Match Format'**
+  String get explore_filter_match_format;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Ball Type'**
+  String get explore_filter_ball_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Over Format'**
+  String get explore_filter_over_format;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch Type'**
+  String get explore_filter_pitch_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Court Type'**
+  String get explore_filter_court_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Overs'**
+  String explore_filter_overs(int count);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get sheet_close;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Futsal'**
+  String get explore_opt_futsal;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Competitive'**
+  String get explore_opt_competitive;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual'**
+  String get explore_opt_casual;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Grass'**
+  String get explore_opt_grass;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Artificial Turf'**
+  String get explore_opt_artificial_turf;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor Court'**
+  String get explore_opt_indoor_court;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Concrete'**
+  String get explore_opt_concrete;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Match'**
+  String get explore_opt_test_match;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Box Cricket'**
+  String get explore_opt_box_cricket;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tennis Ball'**
+  String get explore_opt_tennis_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Leather Ball'**
+  String get explore_opt_leather_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Season Ball'**
+  String get explore_opt_season_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft Ball'**
+  String get explore_opt_soft_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Turf'**
+  String get explore_opt_turf;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Matting'**
+  String get explore_opt_matting;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Astro Turf'**
+  String get explore_opt_astro_turf;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Singles'**
+  String get explore_opt_singles;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubles'**
+  String get explore_opt_doubles;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed Doubles'**
+  String get explore_opt_mixed_doubles;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor'**
+  String get explore_opt_indoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoor'**
+  String get explore_opt_outdoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered'**
+  String get explore_opt_covered;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Artificial Grass'**
+  String get explore_opt_artificial_grass;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Cement'**
+  String get explore_opt_cement;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Porcelain'**
+  String get explore_opt_porcelain;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Half Court'**
+  String get explore_opt_half_court;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Ride'**
+  String get explore_opt_social_ride;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Training Ride'**
+  String get explore_opt_training_ride;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Group Ride'**
+  String get explore_opt_group_ride;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Long Run'**
+  String get explore_opt_long_run;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals'**
+  String get explore_opt_intervals;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail'**
+  String get explore_opt_trail;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool Training'**
+  String get explore_opt_pool_training;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Lane Session'**
+  String get explore_opt_lane_session;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Water'**
+  String get explore_opt_open_water;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor 6v6'**
+  String get explore_opt_indoor_6v6;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Beach 2v2'**
+  String get explore_opt_beach_2v2;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Beach 4v4'**
+  String get explore_opt_beach_4v4;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get explore_opt_strength;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Circuit'**
+  String get explore_opt_circuit;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get explore_opt_mobility;
 }
 
 class _AppLocalizationsDelegate

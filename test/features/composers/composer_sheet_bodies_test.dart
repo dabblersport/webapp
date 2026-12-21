@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_sheet_page.dart';
@@ -359,7 +360,10 @@ void main() {
       await tester.tap(find.text('open'));
       await _settle(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text('Football'), findsOneWidget);
+      expect(
+        find.text(sportLabel(lookupAppLocalizations(locale), 'football')),
+        findsOneWidget,
+      );
       await _shoot(tester, key, 'sheet-sport-$dir');
     });
 

@@ -13,6 +13,8 @@ import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/core/config/sport_filters_config.dart';
 import 'package:dabbler/core/services/location_service.dart';
 import 'package:dabbler/core/utils/sport_id_mapping.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/features/explore/presentation/widgets/explore_filter_labels.dart';
 import 'package:dabbler/features/explore/presentation/screens/sports_library_screen.dart';
 import 'package:dabbler/features/explore/presentation/widgets/location_permission_drawer.dart';
 import 'package:dabbler/core/services/location_permission_state.dart';
@@ -43,6 +45,16 @@ const EdgeInsetsDirectional _gutter = EdgeInsetsDirectional.symmetric(
 /// A sport's DS icon from its display name ('Football' -> `football`).
 Widget _sportIcon(String sport, {double size = 16, Color? color}) =>
     DabblerSportIcon.fromKey(sport.toLowerCase(), size: size, color: color);
+
+/// KAN-1081 QA D2: a chip's sport name (English, the filter key) in the
+/// viewer's language.
+String _sportChipLabel(AppLocalizations l, String name) =>
+    switch (name.trim().toLowerCase()) {
+      'all' => l.explore_sport_all,
+      'equestrian' => l.explore_sport_equestrian,
+      'shooting' => l.explore_sport_shooting,
+      _ => sportLabel(l, name),
+    };
 
 /// A venue card. Public API (map + onTap + isLoading) is unchanged; it renders
 /// the canonical DS event card row ([DabblerCardEventMedium]).
@@ -232,7 +244,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   void _showLocationDrawer() {
     showAppSheet<void>(
       context: context,
-      title: 'Enable Location',
+      title: AppLocalizations.of(context).explore_enable_location,
       detent: DabblerSheetDetent.content,
       builder: (context) {
         return LocationPermissionDrawer(
@@ -300,20 +312,24 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   String _sortTooltip(WidgetRef ref) {
     if (_mainTabIndex == 0 && FeatureFlags.enableGameBrowsing) {
-      return _isSortAscending ? 'Sort: Soonest first' : 'Sort: Latest first';
+      return _isSortAscending
+          ? AppLocalizations.of(context).explore_sort_soonest
+          : AppLocalizations.of(context).explore_sort_latest;
     }
 
     final venuesState = ref.watch(venuesControllerProvider);
     final ascending = venuesState.sortBy == vc.VenueSortBy.distance
         ? venuesState.ascending
         : true;
-    return ascending ? 'Sort: Closest first' : 'Sort: Farthest first';
+    return ascending
+        ? AppLocalizations.of(context).explore_sort_closest
+        : AppLocalizations.of(context).explore_sort_farthest;
   }
 
   void _showFilterModal() {
     showAppSheet<void>(
       context: context,
-      title: 'Filter Results',
+      title: AppLocalizations.of(context).explore_filter_title,
       detent: DabblerSheetDetent.content,
       builder: (context) => _buildFiltersBottomSheetContent(),
     );
@@ -354,6 +370,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
     return StatefulBuilder(
       builder: (context, setModalState) {
+        final l = AppLocalizations.of(context);
         Widget label(String text) => DabblerText(
           text,
           style: DabblerType.subheadline,
@@ -398,15 +415,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ],
             // Area
             DabblerSelect<String>(
-              label: 'Area',
-              placeholder: 'Select Area',
+              label: l.explore_filter_area,
+              placeholder: l.explore_filter_select_area,
               value: _selectedArea,
               options: _areaOptions(),
               onChanged: (value) => setModalState(() => _selectedArea = value),
             ),
             const DabblerGap.v(DabblerSpacing.space5),
             // Price Range
-            label('Price Range (AED)'),
+            label(l.explore_filter_price),
             DabblerSlider.range(
               values: _selectedPriceRange,
               min: 0,
@@ -416,11 +433,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   setModalState(() => _selectedPriceRange = values),
             ),
             caption(
-              'AED ${_selectedPriceRange.low.round()} - AED ${_selectedPriceRange.high.round()}',
+              l.explore_filter_price_value(
+                _selectedPriceRange.low.round(),
+                _selectedPriceRange.high.round(),
+              ),
             ),
             const DabblerGap.v(DabblerSpacing.space5),
             // Rating
-            label('Minimum Rating'),
+            label(l.explore_filter_min_rating),
             DabblerSlider(
               value: _selectedRating,
               min: 0,
@@ -431,12 +451,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
             caption(
               _selectedRating == 0
-                  ? 'Any rating'
-                  : '${_selectedRating.toStringAsFixed(1)}+ stars',
+                  ? l.explore_filter_any_rating
+                  : l.explore_filter_rating_value(
+                      _selectedRating.toStringAsFixed(1),
+                    ),
             ),
             const DabblerGap.v(DabblerSpacing.space5),
             // Amenities
-            label('Amenities'),
+            label(l.explore_filter_amenities),
             const DabblerGap.v(DabblerSpacing.space2),
             Wrap(
               spacing: DabblerSpacing.space2,
@@ -450,7 +472,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   'Cafeteria',
                 ])
                   DabblerChip(
-                    label: amenity,
+                    label: exploreFilterOptionLabel(l, amenity),
                     selected: _selectedAmenities.contains(amenity),
                     onTap: () {
                       setModalState(() {
@@ -484,7 +506,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 const DabblerGap.h(DabblerSpacing.space3),
                 Expanded(
                   child: DabblerButton(
-                    label: 'Apply Filters',
+                    label: l.explore_filter_apply,
                     fullWidth: true,
                     onPressed: () {
                       setState(() {
@@ -624,8 +646,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               if (searchFilteredGames.isEmpty) {
                 return DabblerEmptyState(
                   icon: 'game',
-                  title: 'No ${sports[selectedIndex]['name']} games found',
-                  text: 'Be the first to create one!',
+                  title: AppLocalizations.of(context).explore_no_games(
+                    _sportChipLabel(
+                      AppLocalizations.of(context),
+                      sports[selectedIndex]['name'] as String,
+                    ),
+                  ),
+                  text: AppLocalizations.of(context).explore_no_games_hint,
                 );
               }
 
@@ -761,7 +788,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DabblerText(
-                  'Sports',
+                  AppLocalizations.of(context).explore_title,
                   style: DabblerType.title1,
                   weight: DabblerTextWeight.bold,
                 ),
@@ -776,7 +803,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     const DabblerGap.h(DabblerSpacing.space1),
                     Flexible(
                       child: DabblerText(
-                        areaLabel ?? 'Location not available',
+                        areaLabel ??
+                            AppLocalizations.of(
+                              context,
+                            ).explore_location_unavailable,
                         style: DabblerType.footnote,
                         tone: DabblerTextTone.brand,
                         overflow: TextOverflow.ellipsis,
@@ -808,7 +838,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ],
           DabblerButton.icon(
             icon: 'archive',
-            semanticLabel: 'Library',
+            semanticLabel: AppLocalizations.of(context).explore_library,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -832,8 +862,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: DabblerSearchField(
               controller: _searchController,
               placeholder: FeatureFlags.enableGameBrowsing
-                  ? 'Search games and venues'
-                  : 'Search venues',
+                  ? AppLocalizations.of(context).explore_search_games_venues
+                  : AppLocalizations.of(context).explore_search_venues,
               onChanged: _onSearchChanged,
               onCleared: () => _onSearchChanged(''),
             ),
@@ -920,7 +950,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         DabblerChip(
-          label: name,
+          label: _sportChipLabel(AppLocalizations.of(context), name),
           selected: selected,
           leadingIcon: _sportIcon(name),
           onTap: onTap,
@@ -1129,8 +1159,10 @@ class _VenuesTabContentState extends ConsumerState<_VenuesTabContent> {
       padding: _gutter,
       child: DabblerEmptyState(
         icon: 'location',
-        title: 'No ${widget.selectedSport} venues found around you',
-        text: 'Try a nearby location or add a new venue',
+        title: AppLocalizations.of(context).explore_no_venues(
+          _sportChipLabel(AppLocalizations.of(context), widget.selectedSport),
+        ),
+        text: AppLocalizations.of(context).explore_no_venues_hint,
         action: DabblerButton(
           label: AppLocalizations.of(context).listing_add_venue,
           icon: 'add-circle',

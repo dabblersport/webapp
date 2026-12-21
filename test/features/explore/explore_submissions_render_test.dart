@@ -258,7 +258,10 @@ void main() {
     testWidgets('explore venues — $dir', (tester) async {
       await _pump(tester, locale, key, const ExploreScreen());
       expect(tester.takeException(), isNull);
-      expect(find.text('Sports'), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).explore_title),
+        findsOneWidget,
+      );
       expect(find.byType(DabblerSearchField), findsOneWidget);
       expect(find.byType(DabblerSportIcon), findsWidgets);
       expect(find.text('Al Quoz Sports Hub'), findsOneWidget);
@@ -286,7 +289,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(tester.takeException(), isNull);
-      expect(find.text('Apply Filters'), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).explore_filter_apply),
+        findsOneWidget,
+      );
       await _shoot(tester, key, 'explore-filters-$dir');
       _restoreOnError();
     });

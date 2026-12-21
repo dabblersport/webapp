@@ -12320,4 +12320,261 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get squads_err_has_members => 'أزل الأعضاء الآخرين قبل حذف الفريق.';
+
+  @override
+  String get explore_title => 'الرياضات';
+
+  @override
+  String get explore_sport_all => 'الكل';
+
+  @override
+  String get explore_sport_equestrian => 'الفروسية';
+
+  @override
+  String get explore_sport_shooting => 'الرماية';
+
+  @override
+  String get explore_location_unavailable => 'الموقع غير متاح';
+
+  @override
+  String get explore_library => 'المكتبة';
+
+  @override
+  String get explore_search_games_venues => 'ابحث عن مباريات وملاعب';
+
+  @override
+  String get explore_search_venues => 'ابحث عن ملاعب';
+
+  @override
+  String get explore_sort_soonest => 'الترتيب: الأقرب موعدًا أولًا';
+
+  @override
+  String get explore_sort_latest => 'الترتيب: الأبعد موعدًا أولًا';
+
+  @override
+  String get explore_sort_closest => 'الترتيب: الأقرب مسافة أولًا';
+
+  @override
+  String get explore_sort_farthest => 'الترتيب: الأبعد مسافة أولًا';
+
+  @override
+  String get explore_enable_location => 'تفعيل الموقع';
+
+  @override
+  String explore_no_games(String sport) {
+    return 'لا توجد مباريات $sport';
+  }
+
+  @override
+  String get explore_no_games_hint => 'كن أول من ينشئ مباراة!';
+
+  @override
+  String explore_no_venues(String sport) {
+    return 'لا توجد ملاعب $sport بالقرب منك';
+  }
+
+  @override
+  String get explore_no_venues_hint =>
+      'جرّب موقعًا قريبًا أو أضف ملعبًا جديدًا';
+
+  @override
+  String get explore_filter_title => 'تصفية النتائج';
+
+  @override
+  String get explore_filter_area => 'المنطقة';
+
+  @override
+  String get explore_filter_select_area => 'اختر المنطقة';
+
+  @override
+  String get explore_filter_price => 'نطاق السعر (درهم)';
+
+  @override
+  String explore_filter_price_value(int low, int high) {
+    return '$low - $high درهم';
+  }
+
+  @override
+  String get explore_filter_min_rating => 'الحد الأدنى للتقييم';
+
+  @override
+  String get explore_filter_any_rating => 'أي تقييم';
+
+  @override
+  String explore_filter_rating_value(String rating) {
+    return '$rating+ نجوم';
+  }
+
+  @override
+  String get explore_filter_amenities => 'المرافق';
+
+  @override
+  String get explore_amenity_parking => 'موقف سيارات';
+
+  @override
+  String get explore_amenity_showers => 'دُشّ';
+
+  @override
+  String get explore_amenity_indoor => 'داخلي';
+
+  @override
+  String get explore_amenity_outdoor => 'خارجي';
+
+  @override
+  String get explore_amenity_cafeteria => 'كافتيريا';
+
+  @override
+  String get explore_filter_apply => 'تطبيق الفلاتر';
+
+  @override
+  String get explore_filter_game_type => 'نوع المباراة';
+
+  @override
+  String get explore_filter_surface_type => 'نوع الأرضية';
+
+  @override
+  String get explore_filter_match_format => 'صيغة المباراة';
+
+  @override
+  String get explore_filter_ball_type => 'نوع الكرة';
+
+  @override
+  String get explore_filter_over_format => 'عدد الأوفرات';
+
+  @override
+  String get explore_filter_pitch_type => 'نوع الملعب';
+
+  @override
+  String get explore_filter_court_type => 'نوع الملعب';
+
+  @override
+  String explore_filter_overs(int count) {
+    return '$count أوفر';
+  }
+
+  @override
+  String get sheet_close => 'إغلاق';
+
+  @override
+  String get explore_opt_futsal => 'فوتسال';
+
+  @override
+  String get explore_opt_competitive => 'تنافسي';
+
+  @override
+  String get explore_opt_casual => 'ودي';
+
+  @override
+  String get explore_opt_grass => 'عشب طبيعي';
+
+  @override
+  String get explore_opt_artificial_turf => 'عشب صناعي';
+
+  @override
+  String get explore_opt_indoor_court => 'ملعب داخلي';
+
+  @override
+  String get explore_opt_concrete => 'خرسانة';
+
+  @override
+  String get explore_opt_test_match => 'مباراة تيست';
+
+  @override
+  String get explore_opt_box_cricket => 'كريكيت صندوقي';
+
+  @override
+  String get explore_opt_tennis_ball => 'كرة تنس';
+
+  @override
+  String get explore_opt_leather_ball => 'كرة جلدية';
+
+  @override
+  String get explore_opt_season_ball => 'كرة موسمية';
+
+  @override
+  String get explore_opt_soft_ball => 'كرة لينة';
+
+  @override
+  String get explore_opt_turf => 'عشب';
+
+  @override
+  String get explore_opt_matting => 'حصيرة';
+
+  @override
+  String get explore_opt_astro_turf => 'عشب أسترو';
+
+  @override
+  String get explore_opt_singles => 'فردي';
+
+  @override
+  String get explore_opt_doubles => 'زوجي';
+
+  @override
+  String get explore_opt_mixed_doubles => 'زوجي مختلط';
+
+  @override
+  String get explore_opt_indoor => 'داخلي';
+
+  @override
+  String get explore_opt_outdoor => 'خارجي';
+
+  @override
+  String get explore_opt_covered => 'مغطى';
+
+  @override
+  String get explore_opt_artificial_grass => 'عشب صناعي';
+
+  @override
+  String get explore_opt_cement => 'أسمنت';
+
+  @override
+  String get explore_opt_porcelain => 'بورسلين';
+
+  @override
+  String get explore_opt_half_court => 'نصف ملعب';
+
+  @override
+  String get explore_opt_social_ride => 'جولة اجتماعية';
+
+  @override
+  String get explore_opt_training_ride => 'جولة تدريبية';
+
+  @override
+  String get explore_opt_group_ride => 'جولة جماعية';
+
+  @override
+  String get explore_opt_long_run => 'جري طويل';
+
+  @override
+  String get explore_opt_intervals => 'فترات متقطعة';
+
+  @override
+  String get explore_opt_trail => 'مسارات طبيعية';
+
+  @override
+  String get explore_opt_pool_training => 'تدريب في المسبح';
+
+  @override
+  String get explore_opt_lane_session => 'حصة في المسار';
+
+  @override
+  String get explore_opt_open_water => 'مياه مفتوحة';
+
+  @override
+  String get explore_opt_indoor_6v6 => 'داخلي 6 ضد 6';
+
+  @override
+  String get explore_opt_beach_2v2 => 'شاطئي 2 ضد 2';
+
+  @override
+  String get explore_opt_beach_4v4 => 'شاطئي 4 ضد 4';
+
+  @override
+  String get explore_opt_strength => 'قوة';
+
+  @override
+  String get explore_opt_circuit => 'دائري';
+
+  @override
+  String get explore_opt_mobility => 'مرونة';
 }

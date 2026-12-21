@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -155,7 +156,7 @@ Future<T?> showAppSheet<T>({
   WidgetBuilder? headerActionBuilder,
   WidgetBuilder? footerBuilder,
   bool dismissible = true,
-  String closeLabel = DabblerSheet.defaultCloseLabel,
+  String? closeLabel,
   String scrimLabel = DabblerSheet.defaultScrimLabel,
   DabblerSheetDetent detent = DabblerSheetDetent.fractions,
   double contentMaxFraction = DabblerSheet.defaultContentMaxFraction,
@@ -176,7 +177,14 @@ Future<T?> showAppSheet<T>({
       headerActionBuilder: headerActionBuilder,
       footerBuilder: footerBuilder,
       dismissible: dismissible,
-      closeLabel: closeLabel,
+      // KAN-1081 QA D6: the close button speaks the viewer's language.
+      closeLabel:
+          closeLabel ??
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.sheet_close ??
+          DabblerSheet.defaultCloseLabel,
       scrimLabel: scrimLabel,
       detent: detent,
       contentMaxFraction: contentMaxFraction,

@@ -1,5 +1,7 @@
 import 'package:dabbler/core/config/sport_filters_config.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/features/explore/presentation/widgets/explore_filter_labels.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -37,7 +39,7 @@ abstract class SportSpecificFilters extends StatelessWidget {
             (selectedValue == null && option == 'All');
 
         return DabblerChip(
-          label: option,
+          label: exploreFilterOptionLabel(AppLocalizations.of(context), option),
           selected: isSelected,
           onTap: () {
             // A chip is only ever selected here, never toggled off.
@@ -64,14 +66,20 @@ class FootballFilters extends SportSpecificFilters {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        buildSectionTitle(context, 'Game Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_game_type,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.footballGameTypes,
           'gameType',
         ),
         const DabblerGap.v(DabblerSpacing.space7),
-        buildSectionTitle(context, 'Surface Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_surface_type,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.footballSurfaceTypes,
@@ -95,28 +103,40 @@ class CricketFilters extends SportSpecificFilters {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        buildSectionTitle(context, 'Match Format'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_match_format,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.cricketGameTypes,
           'gameType',
         ),
         const DabblerGap.v(DabblerSpacing.space7),
-        buildSectionTitle(context, 'Ball Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_ball_type,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.cricketBallTypes,
           'ballType',
         ),
         const DabblerGap.v(DabblerSpacing.space7),
-        buildSectionTitle(context, 'Over Format'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_over_format,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.cricketOverFormats,
           'overFormat',
         ),
         const DabblerGap.v(DabblerSpacing.space7),
-        buildSectionTitle(context, 'Pitch Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_pitch_type,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.cricketPitchTypes,
@@ -140,17 +160,26 @@ class PadelFilters extends SportSpecificFilters {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        buildSectionTitle(context, 'Game Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_game_type,
+        ),
         buildChipGroup(context, SportFiltersConfig.padelGameTypes, 'gameType'),
         const DabblerGap.v(DabblerSpacing.space7),
-        buildSectionTitle(context, 'Court Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_court_type,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.padelCourtTypes,
           'courtType',
         ),
         const DabblerGap.v(DabblerSpacing.space7),
-        buildSectionTitle(context, 'Surface Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_surface_type,
+        ),
         buildChipGroup(
           context,
           SportFiltersConfig.padelSurfaceTypes,
@@ -177,7 +206,10 @@ class GameTypeFilters extends SportSpecificFilters {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        buildSectionTitle(context, 'Game Type'),
+        buildSectionTitle(
+          context,
+          AppLocalizations.of(context).explore_filter_game_type,
+        ),
         buildChipGroup(context, gameTypes, 'gameType'),
       ],
     );
@@ -208,7 +240,8 @@ class SportSpecificFiltersFactory {
           onFilterChanged: onFilterChanged,
         );
       default:
-        final types = SportFiltersConfig.extraGameTypes[canonicalSportKey(sport)];
+        final types =
+            SportFiltersConfig.extraGameTypes[canonicalSportKey(sport)];
         return types == null
             ? null
             : GameTypeFilters(

@@ -87,11 +87,14 @@ void main() {
     });
   }
 
-  test('each active sport has its own emoji; tennis and padel differ', () {
-    final emojis = [for (final k in kActiveSportKeys) sportEmoji(k)];
-    expect(emojis.toSet().length, kActiveSportKeys.length);
+  test('each active sport has its own emoji; padel shares tennis', () {
+    final emojis = [
+      for (final k in kActiveSportKeys)
+        if (k != 'padel') sportEmoji(k),
+    ];
+    expect(emojis.toSet().length, kActiveSportKeys.length - 1);
     expect(sportEmoji('tennis'), '🎾');
-    expect(sportEmoji('padel'), isNot(sportEmoji('tennis')));
+    expect(sportEmoji('padel'), sportEmoji('tennis'));
     expect(sportEmoji('badminton'), '🏸');
     expect(sportEmoji('basketball'), '🏀');
     expect(sportEmoji('cycling'), '🚴');

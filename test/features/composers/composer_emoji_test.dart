@@ -180,7 +180,7 @@ void main() {
     expect(composerVibeEmoji('not-in-design'), isNull);
     expect(composerVibeEmoji(null), isNull);
     expect(composerSportEmojiByKey.length, 11);
-    expect(composerSportEmoji('padel'), '🏓');
+    expect(composerSportEmoji('padel'), '🎾');
     expect(composerSportEmoji('tennis'), '🎾');
     expect(composerSportEmoji('Football'), '⚽️');
     expect(composerSportEmoji('yoga'), isNull);
@@ -263,7 +263,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final DabblerChip vibe = tester.widget(find.byType(DabblerChip));
       expect(vibe.emoji, '✨');
-      expect(_badgeEmoji(tester, lang == 'ar' ? 'بادل' : 'Padel'), '🏓');
+      expect(_badgeEmoji(tester, lang == 'ar' ? 'بادل' : 'Padel'), '🎾');
       expect(_badgeEmoji(tester, 'Nad Al Sheba'), '📍');
       expect(_badgeEmoji(tester, 'Padel doubles'), '🗓️');
       // KAN-456 retained: one height across vibe, sport, place and game.
@@ -330,7 +330,7 @@ void main() {
       await _settle(tester, 4);
       expect(tester.takeException(), isNull);
       expect(tester.widget<DabblerChip>(find.byType(DabblerChip)).emoji, '✨');
-      expect(_badgeEmoji(tester, 'Padel'), '🏓');
+      expect(_badgeEmoji(tester, 'Padel'), '🎾');
       expect(l.composer_create_post, isNotEmpty);
       await _shoot(tester, 'filled-$lang');
     }, variant: desktop);

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/widgets/sport_selection_sheet.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/presentation/composer_emoji.dart';
@@ -115,6 +116,10 @@ DabblerInputRow _row(WidgetTester tester, String title) => tester.widget(
   find.ancestor(of: find.text(title), matching: find.byType(DabblerInputRow)),
 );
 
+/// The sport's name as the sheet shows it in [locale] (KAN-1081 QA).
+String _n(Locale locale, String key) =>
+    sportLabel(lookupAppLocalizations(locale), key);
+
 void main() {
   setUpAll(() async {
     await initHomeTestSupabase();
@@ -136,14 +141,22 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       for (final e in _mapped.entries) {
-        final row = _row(tester, e.value);
+        final row = _row(tester, _n(locale, e.key));
         expect(row.emoji, composerSportEmoji(e.key), reason: e.key);
         expect(row.emoji, isNotNull, reason: e.key);
         expect(row.leading, isNull, reason: 'emoji replaces the icon');
       }
-      expect(_row(tester, 'Football').emoji, '⚽️');
+      expect(_row(tester, _n(locale, 'football')).emoji, '⚽️');
       for (final e in _unmapped.entries) {
-        final row = _row(tester, e.value);
+        final row = _row(
+          tester,
+          localizedSportName(
+            lookupAppLocalizations(locale),
+            languageCode: locale.languageCode,
+            key: e.key,
+            nameEn: e.value,
+          ),
+        );
         expect(row.emoji, isNull, reason: e.key);
         expect(row.leading, isA<DabblerSportIcon>(), reason: e.key);
       }
@@ -158,7 +171,7 @@ void main() {
         createPost: true,
       );
       final rowFinder = find.ancestor(
-        of: find.text('Football'),
+        of: find.text(_n(locale, 'football')),
         matching: find.byType(DabblerInputRow),
       );
       final emojiText = find.descendant(
@@ -177,7 +190,7 @@ void main() {
       expect(emojiStyle.fontSize, 20);
       expect(emojiStyle.fontSize! * emojiStyle.height!, closeTo(25, 0.001));
       final emojiX = tester.getCenter(slot).dx;
-      final titleX = tester.getCenter(find.text('Football')).dx;
+      final titleX = tester.getCenter(find.text(_n(locale, 'football'))).dx;
       if (dir == 'ltr') {
         expect(emojiX, lessThan(titleX));
       } else {
@@ -205,7 +218,7 @@ void main() {
       final h = tester
           .getSize(
             find.ancestor(
-              of: find.text('Football'),
+              of: find.text(_n(locale, 'football')),
               matching: find.byType(DabblerInputRow),
             ),
           )
@@ -224,15 +237,15 @@ void main() {
         createPost: true,
       );
       final rowFinder = find.ancestor(
-        of: find.text('Football'),
+        of: find.text(_n(locale, 'football')),
         matching: find.byType(DabblerInputRow),
       );
       expect(tester.getSize(rowFinder).height, _baselineRowHeight);
-      await tester.tap(find.text('Padel'));
+      await tester.tap(find.text(_n(locale, 'padel')));
       await tester.pump(const Duration(milliseconds: 100));
-      final padel = _row(tester, 'Padel');
+      final padel = _row(tester, _n(locale, 'padel'));
       expect(padel.trailing, isNotNull);
-      expect(_row(tester, 'Football').trailing, isNull);
+      expect(_row(tester, _n(locale, 'football')).trailing, isNull);
     });
   }
 

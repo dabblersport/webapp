@@ -1,7 +1,9 @@
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
+import 'package:dabbler/core/widgets/fitted_emoji_tile.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_inputs.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
@@ -392,11 +394,13 @@ class _MeetupComposerScreenState extends ConsumerState<MeetupComposerScreen> {
         ('closed', l.meetups_policy_closed),
       ];
 
-  String _sportName(MeetupSport s) =>
-      Directionality.of(context) == TextDirection.rtl &&
-          (s.nameAr ?? '').isNotEmpty
-      ? s.nameAr!
-      : s.nameEn;
+  String _sportName(MeetupSport s) => localizedSportName(
+    AppLocalizations.of(context),
+    languageCode: Localizations.localeOf(context).languageCode,
+    key: s.sportKey,
+    nameEn: s.nameEn,
+    nameAr: s.nameAr,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -434,7 +438,7 @@ class _MeetupComposerScreenState extends ConsumerState<MeetupComposerScreen> {
               runSpacing: DabblerSpacing.space3,
               children: <Widget>[
                 for (final s in list)
-                  DabblerEmojiTile(
+                  FittedEmojiTile(
                     emoji: s.emoji ?? '',
                     label: _sportName(s),
                     selected: _sport?.id == s.id,

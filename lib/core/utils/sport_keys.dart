@@ -66,10 +66,10 @@ String? designSportKey(String? raw) {
 }
 
 /// The per-sport emoji used by badges, achievements and chips. Each active
-/// sport has its own; padel uses the paddle so it never matches tennis.
+/// sport has its own, except padel, which shares tennis's ball (CEO call).
 const Map<String, String> kSportEmoji = <String, String>{
   'football': '⚽️',
-  'padel': '🏓',
+  'padel': '🎾',
   'cricket': '🏏',
   'gym_training': '🏋️',
   'badminton': '🏸',
@@ -117,3 +117,29 @@ String sportLabel(AppLocalizations l10n, String? raw) =>
       'yoga' => l10n.venue_sport_yoga,
       _ => l10n.venue_sport_other,
     };
+
+/// A sport row's display name in the viewer's language (KAN-1081 QA): in
+/// Arabic the row's `name_ar`, else the ARB name of its key or English name;
+/// in any other language `name_en`, else the ARB name. Never English text in
+/// an Arabic screen for an active sport.
+String localizedSportName(
+  AppLocalizations l10n, {
+  required String languageCode,
+  String? key,
+  String? nameEn,
+  String? nameAr,
+}) {
+  final ar = nameAr?.trim();
+  final en = nameEn?.trim();
+  if (languageCode == 'ar') {
+    if (ar != null && ar.isNotEmpty) return ar;
+    final label = sportLabel(l10n, key ?? en);
+    // A sport outside the ARB set keeps its own name, not the generic one.
+    if (label == l10n.venue_sport_other && en != null && en.isNotEmpty) {
+      return en;
+    }
+    return label;
+  }
+  if (en != null && en.isNotEmpty) return en;
+  return sportLabel(l10n, key);
+}

@@ -15,7 +15,9 @@ import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
 import 'package:dabbler/core/utils/instant.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
+import 'package:dabbler/core/widgets/fitted_emoji_tile.dart';
 import 'package:dabbler/features/games/domain/models/game_recurrence.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show activePersonaProvider;
@@ -1577,7 +1579,13 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     );
     await showGamePickSheet<void>(
       context,
-      title: l.composer_format_title(state.sportNameEn ?? ''),
+      title: l.composer_format_title(
+        composerSportName(
+          context,
+          state.sports.where((s) => s['id'] == state.sportId).firstOrNull ??
+              <String, dynamic>{'name_en': state.sportNameEn},
+        ),
+      ),
       confirm: ComposerSheetConfirm(
         label: l.composer_confirm,
         onTap: () {
@@ -1808,12 +1816,8 @@ class _SportTiles extends StatelessWidget {
     AppLocalizations l,
     Map<String, dynamic> sport,
   ) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final nameAr = (sport['name_ar'] as String?)?.trim();
-    final name = ar && nameAr != null && nameAr.isNotEmpty
-        ? nameAr
-        : sport['name_en'] as String? ?? l.game_sport;
-    return DabblerEmojiTile(
+    final name = composerSportName(context, sport);
+    return FittedEmojiTile(
       emoji: sport['emoji'] as String? ?? '',
       label: name,
       semanticLabel: l.game_sport_tile_semantic(name),
@@ -2160,3 +2164,13 @@ String _skillText(AppLocalizations l, String? key) => switch (key) {
   'Advanced' => l.listing_skill_advanced,
   _ => key ?? l.game_any_level,
 };
+
+/// A `sports` row's name in the viewer's language (KAN-1081 D3/D5).
+String composerSportName(BuildContext context, Map<String, dynamic> sport) =>
+    localizedSportName(
+      AppLocalizations.of(context),
+      languageCode: Localizations.localeOf(context).languageCode,
+      key: sport['sport_key'] as String?,
+      nameEn: sport['name_en'] as String?,
+      nameAr: sport['name_ar'] as String?,
+    );

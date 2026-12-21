@@ -12210,4 +12210,261 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get squads_err_has_members =>
       'Remove the other members before deleting the squad.';
+
+  @override
+  String get explore_title => 'Sports';
+
+  @override
+  String get explore_sport_all => 'All';
+
+  @override
+  String get explore_sport_equestrian => 'Equestrian';
+
+  @override
+  String get explore_sport_shooting => 'Shooting';
+
+  @override
+  String get explore_location_unavailable => 'Location not available';
+
+  @override
+  String get explore_library => 'Library';
+
+  @override
+  String get explore_search_games_venues => 'Search games and venues';
+
+  @override
+  String get explore_search_venues => 'Search venues';
+
+  @override
+  String get explore_sort_soonest => 'Sort: Soonest first';
+
+  @override
+  String get explore_sort_latest => 'Sort: Latest first';
+
+  @override
+  String get explore_sort_closest => 'Sort: Closest first';
+
+  @override
+  String get explore_sort_farthest => 'Sort: Farthest first';
+
+  @override
+  String get explore_enable_location => 'Enable Location';
+
+  @override
+  String explore_no_games(String sport) {
+    return 'No $sport games found';
+  }
+
+  @override
+  String get explore_no_games_hint => 'Be the first to create one!';
+
+  @override
+  String explore_no_venues(String sport) {
+    return 'No $sport venues found around you';
+  }
+
+  @override
+  String get explore_no_venues_hint =>
+      'Try a nearby location or add a new venue';
+
+  @override
+  String get explore_filter_title => 'Filter Results';
+
+  @override
+  String get explore_filter_area => 'Area';
+
+  @override
+  String get explore_filter_select_area => 'Select Area';
+
+  @override
+  String get explore_filter_price => 'Price Range (AED)';
+
+  @override
+  String explore_filter_price_value(int low, int high) {
+    return 'AED $low - AED $high';
+  }
+
+  @override
+  String get explore_filter_min_rating => 'Minimum Rating';
+
+  @override
+  String get explore_filter_any_rating => 'Any rating';
+
+  @override
+  String explore_filter_rating_value(String rating) {
+    return '$rating+ stars';
+  }
+
+  @override
+  String get explore_filter_amenities => 'Amenities';
+
+  @override
+  String get explore_amenity_parking => 'Parking';
+
+  @override
+  String get explore_amenity_showers => 'Showers';
+
+  @override
+  String get explore_amenity_indoor => 'Indoor';
+
+  @override
+  String get explore_amenity_outdoor => 'Outdoor';
+
+  @override
+  String get explore_amenity_cafeteria => 'Cafeteria';
+
+  @override
+  String get explore_filter_apply => 'Apply Filters';
+
+  @override
+  String get explore_filter_game_type => 'Game Type';
+
+  @override
+  String get explore_filter_surface_type => 'Surface Type';
+
+  @override
+  String get explore_filter_match_format => 'Match Format';
+
+  @override
+  String get explore_filter_ball_type => 'Ball Type';
+
+  @override
+  String get explore_filter_over_format => 'Over Format';
+
+  @override
+  String get explore_filter_pitch_type => 'Pitch Type';
+
+  @override
+  String get explore_filter_court_type => 'Court Type';
+
+  @override
+  String explore_filter_overs(int count) {
+    return '$count Overs';
+  }
+
+  @override
+  String get sheet_close => 'Close';
+
+  @override
+  String get explore_opt_futsal => 'Futsal';
+
+  @override
+  String get explore_opt_competitive => 'Competitive';
+
+  @override
+  String get explore_opt_casual => 'Casual';
+
+  @override
+  String get explore_opt_grass => 'Grass';
+
+  @override
+  String get explore_opt_artificial_turf => 'Artificial Turf';
+
+  @override
+  String get explore_opt_indoor_court => 'Indoor Court';
+
+  @override
+  String get explore_opt_concrete => 'Concrete';
+
+  @override
+  String get explore_opt_test_match => 'Test Match';
+
+  @override
+  String get explore_opt_box_cricket => 'Box Cricket';
+
+  @override
+  String get explore_opt_tennis_ball => 'Tennis Ball';
+
+  @override
+  String get explore_opt_leather_ball => 'Leather Ball';
+
+  @override
+  String get explore_opt_season_ball => 'Season Ball';
+
+  @override
+  String get explore_opt_soft_ball => 'Soft Ball';
+
+  @override
+  String get explore_opt_turf => 'Turf';
+
+  @override
+  String get explore_opt_matting => 'Matting';
+
+  @override
+  String get explore_opt_astro_turf => 'Astro Turf';
+
+  @override
+  String get explore_opt_singles => 'Singles';
+
+  @override
+  String get explore_opt_doubles => 'Doubles';
+
+  @override
+  String get explore_opt_mixed_doubles => 'Mixed Doubles';
+
+  @override
+  String get explore_opt_indoor => 'Indoor';
+
+  @override
+  String get explore_opt_outdoor => 'Outdoor';
+
+  @override
+  String get explore_opt_covered => 'Covered';
+
+  @override
+  String get explore_opt_artificial_grass => 'Artificial Grass';
+
+  @override
+  String get explore_opt_cement => 'Cement';
+
+  @override
+  String get explore_opt_porcelain => 'Porcelain';
+
+  @override
+  String get explore_opt_half_court => 'Half Court';
+
+  @override
+  String get explore_opt_social_ride => 'Social Ride';
+
+  @override
+  String get explore_opt_training_ride => 'Training Ride';
+
+  @override
+  String get explore_opt_group_ride => 'Group Ride';
+
+  @override
+  String get explore_opt_long_run => 'Long Run';
+
+  @override
+  String get explore_opt_intervals => 'Intervals';
+
+  @override
+  String get explore_opt_trail => 'Trail';
+
+  @override
+  String get explore_opt_pool_training => 'Pool Training';
+
+  @override
+  String get explore_opt_lane_session => 'Lane Session';
+
+  @override
+  String get explore_opt_open_water => 'Open Water';
+
+  @override
+  String get explore_opt_indoor_6v6 => 'Indoor 6v6';
+
+  @override
+  String get explore_opt_beach_2v2 => 'Beach 2v2';
+
+  @override
+  String get explore_opt_beach_4v4 => 'Beach 4v4';
+
+  @override
+  String get explore_opt_strength => 'Strength';
+
+  @override
+  String get explore_opt_circuit => 'Circuit';
+
+  @override
+  String get explore_opt_mobility => 'Mobility';
 }
