@@ -204,36 +204,38 @@ final currentUserIdProvider = Provider<String?>((ref) {
 /// The user's upcoming games read through the on-device cache (KAN-655):
 /// fresh when online (and written through), the cached copy marked stale when
 /// offline or the fetch fails on the network, a typed offline `Err` on a miss.
-final userUpcomingGamesReadProvider = FutureProvider.autoDispose<
-  fp.Result<CachedRead<List<Game>>, Failure>
->((ref) async {
-  final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) {
-    return const Ok(CachedRead<List<Game>>(value: <Game>[]));
-  }
+final userUpcomingGamesReadProvider =
+    FutureProvider.autoDispose<fp.Result<CachedRead<List<Game>>, Failure>>((
+      ref,
+    ) async {
+      final userId = ref.watch(currentUserIdProvider);
+      if (userId == null) {
+        return const Ok(CachedRead<List<Game>>(value: <Game>[]));
+      }
 
-  final repository = ref.watch(gamesRepositoryProvider);
-  return readThrough<List<Game>>(
-    cache: ref.read(offlineCacheProvider),
-    accountId: ref.watch(cacheAccountIdProvider),
-    key: 'games.upcoming.$userId',
-    isOffline: () => ref.read(connectivityProvider) == ConnectionStatus.offline,
-    fetch: () async {
-      final r = await repository.getMyGames(
-        userId,
-        status: 'upcoming',
-        limit: kUpcomingGamesFirstPage,
+      final repository = ref.watch(gamesRepositoryProvider);
+      return readThrough<List<Game>>(
+        cache: ref.read(offlineCacheProvider),
+        accountId: ref.watch(cacheAccountIdProvider),
+        key: 'games.upcoming.$userId',
+        isOffline: () =>
+            ref.read(connectivityProvider) == ConnectionStatus.offline,
+        fetch: () async {
+          final r = await repository.getMyGames(
+            userId,
+            status: 'upcoming',
+            limit: kUpcomingGamesFirstPage,
+          );
+          return r.fold(
+            (failure) => Err<List<Game>, Failure>(failure),
+            (games) => Ok<List<Game>, Failure>(games),
+          );
+        },
+        encode: encodeGames,
+        decode: decodeGames,
+        cap: (games) => games.take(kUpcomingGamesFirstPage).toList(),
       );
-      return r.fold(
-        (failure) => Err<List<Game>, Failure>(failure),
-        (games) => Ok<List<Game>, Failure>(games),
-      );
-    },
-    encode: encodeGames,
-    decode: decodeGames,
-    cap: (games) => games.take(kUpcomingGamesFirstPage).toList(),
-  );
-});
+    });
 
 /// First page kept per key for the upcoming-games cache.
 const int kUpcomingGamesFirstPage = 50;

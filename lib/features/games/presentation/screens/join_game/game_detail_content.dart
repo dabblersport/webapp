@@ -164,9 +164,7 @@ Widget _playerRow(
               if (isMe && (isHost || tag != null))
                 const DabblerGap.h(DabblerSpacing.space2),
               if (isHost)
-                DabblerBadge(
-                  label: AppLocalizations.of(context).gd_host,
-                ),
+                DabblerBadge(label: AppLocalizations.of(context).gd_host),
               if (!isHost && tag != null)
                 DabblerBadge(label: tag, tone: DabblerBadgeTone.withIcon),
               if (onRemove != null) ...[
