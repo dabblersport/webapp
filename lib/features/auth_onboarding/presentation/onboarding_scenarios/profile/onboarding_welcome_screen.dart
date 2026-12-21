@@ -213,7 +213,9 @@ class _ProfileOnboardingWelcomeScreenState
     } catch (e) {
       throw UnifiedOnboardingFailure(UnifiedOnboardingError.unknown, cause: e);
     }
-    return input.intention == OnboardingIntention.hostGames ? 'host' : 'player';
+    return input.intention == OnboardingIntention.hostGames
+        ? 'partner'
+        : 'contributor';
   }
 
   /// An explicitly existing legacy profile resuming its old flow. The

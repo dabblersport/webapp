@@ -52,7 +52,6 @@
   "auth_welcome_btn_apple": "Continue with Apple",
   "auth_welcome_btn_email": "Continue with Email",
   "auth_welcome_btn_login": "Already have an account? Log in",
-  "auth_welcome_apple_soon": "Apple sign-in is coming soon.",
   "auth_welcome_google_error": "Could not sign in with Google: {error}",
   "@auth_welcome_google_error": {
     "placeholders": {
@@ -137,6 +136,8 @@
   "persona_player_item2": "Respect the organiser’s rules and kickoff time.",
   "persona_player_item3": "Turning up is what builds your reputation.",
   "persona_player_cta": "Find my first game",
+  "persona_label_contributor": "Contributor",
+  "persona_label_partner": "Partner",
   "persona_contributor_name": "Contributor",
   "persona_contributor_headline": "You’re in. Let’s play.",
   "persona_contributor_principle": "Join a game this week, or start one of your own.",
@@ -222,7 +223,6 @@
   "email_password_error_invalid_creds": "Invalid email or password",
   "email_password_error_login_failed": "Login failed.",
   "email_password_error_otp_failed": "Failed to send OTP. Please try again.",
-  "email_password_apple_soon": "Apple sign-in is coming soon.",
   "email_password_google_failed": "Google sign-in failed.",
   "email_password_validate_email_hint": "Enter a valid email address.",
 
@@ -723,8 +723,6 @@
 
   "post_card_author_anonymous": "Anonymous",
   "post_card_user_fallback": "User",
-  "post_card_persona_organiser": "Organiser",
-  "post_card_persona_player": "Player",
   "post_card_near_you": "Near you",
   "post_card_edited": "edited",
   "post_card_menu_repost": "Repost",
@@ -854,8 +852,6 @@
     }
   },
 
-  "persona_label_host": "Host",
-  "persona_label_socialiser": "Socialiser",
 
   "profile_header_fallback": "Profile",
   "profile_section_sports": "Sports",

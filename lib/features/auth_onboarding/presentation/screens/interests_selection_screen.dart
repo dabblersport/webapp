@@ -4,23 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
-import 'package:dabbler/features/profile/presentation/providers/add_persona_provider.dart';
-import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/onboarding_step_frame.dart';
 
-enum InterestsSelectionMode { onboarding, addPersona }
-
 class InterestsSelectionScreen extends ConsumerStatefulWidget {
-  final InterestsSelectionMode mode;
-
-  const InterestsSelectionScreen({
-    super.key,
-    this.mode = InterestsSelectionMode.onboarding,
-  });
+  const InterestsSelectionScreen({super.key});
 
   @override
   ConsumerState<InterestsSelectionScreen> createState() =>
@@ -62,25 +53,20 @@ class _InterestsSelectionScreenState
     try {
       final sportIds = _selectedSportIds.toList();
 
-      if (widget.mode == InterestsSelectionMode.addPersona) {
-        ref.read(addPersonaDataProvider.notifier).setInterests(sportIds);
-        if (mounted) context.push(RoutePaths.addPersonaPrimarySport);
-      } else {
-        final firstSport = _loadedSports.isNotEmpty
-            ? _loadedSports.firstWhere(
-                (s) => s.id == sportIds.first,
-                orElse: () => _loadedSports.first,
-              )
-            : null;
-        ref
-            .read(onboardingDataProvider.notifier)
-            .setSports(
-              preferredSport: sportIds.first,
-              interests: sportIds,
-              preferredSportName: firstSport?.nameEn,
-            );
-        if (mounted) context.push(RoutePaths.onboardingPrimarySport);
-      }
+      final firstSport = _loadedSports.isNotEmpty
+          ? _loadedSports.firstWhere(
+              (s) => s.id == sportIds.first,
+              orElse: () => _loadedSports.first,
+            )
+          : null;
+      ref
+          .read(onboardingDataProvider.notifier)
+          .setSports(
+            preferredSport: sportIds.first,
+            interests: sportIds,
+            preferredSportName: firstSport?.nameEn,
+          );
+      if (mounted) context.push(RoutePaths.onboardingPrimarySport);
     } catch (e) {
       if (mounted) {
         showOnboardingError(context, 'Error: $e');
@@ -93,19 +79,10 @@ class _InterestsSelectionScreenState
   /// The persona the copy is written for: `player`, `organiser`, `host` or
   /// `socialiser`.
   String _personaKey() {
-    if (widget.mode == InterestsSelectionMode.addPersona) {
-      final targetPersona = ref.read(addPersonaDataProvider)?.targetPersona;
-      return switch (targetPersona) {
-        PersonaType.organiser => 'organiser',
-        PersonaType.host || PersonaType.partner => 'host',
-        PersonaType.socialiser => 'socialiser',
-        _ => 'player',
-      };
-    }
     final intention = ref.read(onboardingDataProvider)?.intention;
     return switch (intention) {
       'organiser' => 'organiser',
-      'host' => 'host',
+      'host' || 'partner' => 'host',
       'socialiser' => 'socialiser',
       _ => 'player',
     };
@@ -113,8 +90,7 @@ class _InterestsSelectionScreenState
 
   (String, String) _copy(AppLocalizations l10n) {
     // The design writes one Contributor copy for every intention but Host.
-    if (widget.mode == InterestsSelectionMode.onboarding &&
-        _personaKey() != 'host') {
+    if (_personaKey() != 'host') {
       return (
         l10n.onb_sports_title_contributor,
         l10n.onb_sports_subtitle_contributor,
@@ -138,9 +114,6 @@ class _InterestsSelectionScreenState
       };
 
   void _handleBack() {
-    if (widget.mode == InterestsSelectionMode.addPersona) {
-      ref.read(addPersonaDataProvider.notifier).clear();
-    }
     context.pop();
   }
 

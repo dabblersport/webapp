@@ -160,9 +160,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_welcome_btn_login => 'لديك حساب بالفعل؟ سجّل دخولك';
 
   @override
-  String get auth_welcome_apple_soon => 'تسجيل الدخول عبر Apple قادم قريبًا.';
-
-  @override
   String auth_welcome_google_error(String error) {
     return 'تعذّر تسجيل الدخول عبر Google: $error';
   }
@@ -400,6 +397,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get persona_player_cta => 'ابحث عن مباراتي الأولى';
+
+  @override
+  String get persona_label_contributor => 'مساهم';
+
+  @override
+  String get persona_label_partner => 'شريك';
 
   @override
   String get persona_contributor_name => 'المساهم';
@@ -669,9 +672,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get email_password_error_otp_failed =>
       'تعذّر إرسال رمز التحقق. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get email_password_apple_soon => 'تسجيل الدخول عبر Apple قادم قريبًا.';
 
   @override
   String get email_password_google_failed => 'فشل تسجيل الدخول عبر Google.';
@@ -1874,12 +1874,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get post_card_user_fallback => 'مستخدم';
 
   @override
-  String get post_card_persona_organiser => 'منظّم';
-
-  @override
-  String get post_card_persona_player => 'لاعب';
-
-  @override
   String get post_card_near_you => 'قريب منك';
 
   @override
@@ -2228,12 +2222,6 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return 'سيؤدي هذا إلى تعطيل ملفك بصفة $fromPersona وإنشاء ملف جديد بصفة $toPersona.\n\nستبقى بيانات حسابك (العمر والجنس) كما هي.';
   }
-
-  @override
-  String get persona_label_host => 'مضيف';
-
-  @override
-  String get persona_label_socialiser => 'اجتماعي';
 
   @override
   String get profile_header_fallback => 'الملف الشخصي';

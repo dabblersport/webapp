@@ -227,7 +227,7 @@ void addPostRows(
     ltr: rc(150.56, 341, 28.42, 14),
     rtl: rc(221.75, 343.5, 21.63, 18),
     basis: Basis.text,
-    app: () => _r(tester, inPost(find.text(l.post_card_persona_player))),
+    app: () => _r(tester, inPost(find.text(l.persona_label_contributor))),
   );
   row(
     t,

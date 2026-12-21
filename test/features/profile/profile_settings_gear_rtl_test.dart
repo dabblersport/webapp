@@ -8,7 +8,6 @@ import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/games/presentation/controllers/game_counts.dart';
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
 import 'package:dabbler/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/controllers/sports_profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_game_counts_provider.dart';
@@ -24,7 +23,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/render_mode.dart';
 import '../home/home_test_harness.dart';
@@ -42,14 +40,6 @@ class _Sports extends StateNotifier<SportsProfileState>
     : super(SportsProfileState(profiles: profiles));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Persona extends PersonaServiceNotifier {
-  _Persona(PersonaState initial) : super(Supabase.instance.client) {
-    state = initial;
-  }
-  @override
-  Future<void> fetchUserPersonas() async {}
 }
 
 class _Acts extends StateNotifier<PublicActivitiesState>
@@ -203,9 +193,6 @@ Future<_Landed> _pump(
         userActivitiesProvider.overrideWith((ref, id) => _Acts()),
         activeProfileTypeProvider.overrideWith((ref) => _persona),
         availableProfilesProvider.overrideWith((ref) async => <UserProfile>[]),
-        personaServiceProvider.overrideWith(
-          (ref) => _Persona(const PersonaState()),
-        ),
       ],
       child: MaterialApp.router(
         routerConfig: router,

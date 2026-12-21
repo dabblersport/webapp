@@ -11,7 +11,6 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/header_collapse.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/settings_profiles.dart';
@@ -50,13 +49,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     _searchFocus.addListener(
       () => _collapse.pinnedCompact = _searchFocus.hasFocus,
     );
-    // Fetch user's active personas for dynamic "Add Profile" section
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final uid = ref.read(currentUserIdProvider);
       if (uid != null) {
         ref.read(privacyControllerProvider.notifier).loadPrivacySettings(uid);
       }
-      ref.read(personaServiceProvider.notifier).fetchUserPersonas();
     });
   }
 

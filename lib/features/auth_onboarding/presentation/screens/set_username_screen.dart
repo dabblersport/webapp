@@ -5,16 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
-import 'package:dabbler/features/profile/presentation/providers/add_persona_provider.dart';
-import 'package:dabbler/features/profile/domain/services/profile_creation_service.dart';
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
 import 'package:dabbler/features/username_engine/providers.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'dart:async';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/onboarding_step_frame.dart';
-
-enum SetUsernameMode { onboarding, addPersona }
 
 /// Where the username check stands, which decides the helper, the error and
 /// the suffix of the username field.
@@ -29,9 +24,7 @@ enum _UsernameState {
 }
 
 class SetUsernameScreen extends ConsumerStatefulWidget {
-  final SetUsernameMode mode;
-
-  const SetUsernameScreen({super.key, this.mode = SetUsernameMode.onboarding});
+  const SetUsernameScreen({super.key});
 
   @override
   ConsumerState<SetUsernameScreen> createState() => _SetUsernameScreenState();
@@ -57,17 +50,6 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
   void initState() {
     super.initState();
     _displayNameController.addListener(_onDisplayNameChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.mode == SetUsernameMode.addPersona) {
-        final personaState = ref.read(personaServiceProvider);
-        final primaryProfile = personaState.primaryProfile;
-        if (primaryProfile != null &&
-            primaryProfile.displayName != null &&
-            primaryProfile.displayName!.isNotEmpty) {
-          _displayNameController.text = primaryProfile.displayName!;
-        }
-      }
-    });
   }
 
   @override
@@ -122,19 +104,13 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
     });
 
     try {
-      final onboardingData = widget.mode == SetUsernameMode.onboarding
-          ? ref.read(onboardingDataProvider)
-          : null;
-      final addPersonaData = widget.mode == SetUsernameMode.addPersona
-          ? ref.read(addPersonaDataProvider)
-          : null;
+      final onboardingData = ref.read(onboardingDataProvider);
 
       final email = Supabase.instance.client.auth.currentUser?.email ?? '';
       final emailPrefix = email.contains('@') ? email.split('@').first : '';
       final sportName = onboardingData?.preferredSportName ?? '';
       final age = onboardingData?.age;
-      final intention =
-          onboardingData?.intention ?? addPersonaData?.targetPersona.name ?? '';
+      final intention = onboardingData?.intention ?? '';
       final year2 = (DateTime.now().year % 100).toString();
 
       final rawVariants = [
@@ -233,11 +209,7 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
       if (username.isEmpty) throw Exception('Username cannot be empty.');
       if (displayName.isEmpty) throw Exception('Display name cannot be empty.');
 
-      if (widget.mode == SetUsernameMode.addPersona) {
-        await _handleAddPersonaSubmit(displayName, username);
-      } else {
-        await _handleOnboardingSubmit(displayName, username);
-      }
+      await _handleOnboardingSubmit(displayName, username);
     } catch (e) {
       if (mounted) {
         showOnboardingError(context, 'Error: $e');
@@ -285,51 +257,6 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
 
     if (mounted) {
       context.push(RoutePaths.onboardingWelcome);
-    }
-  }
-
-  Future<void> _handleAddPersonaSubmit(
-    String displayName,
-    String username,
-  ) async {
-    final addPersonaData = ref.read(addPersonaDataProvider);
-    if (addPersonaData == null) {
-      showOnboardingError(context, 'Missing data. Please start over.');
-      context.go('/settings');
-      return;
-    }
-
-    ref
-        .read(addPersonaDataProvider.notifier)
-        .setIdentity(displayName: displayName, username: username);
-
-    final completeData = ref.read(addPersonaDataProvider)!;
-    final service = ProfileCreationService(Supabase.instance.client);
-    try {
-      await service.createProfile(
-        data: completeData,
-        deactivateProfileId: completeData.existingProfileId,
-      );
-    } on ProfileLimitException catch (e) {
-      if (mounted) {
-        showOnboardingError(context, e.message);
-      }
-      return;
-    }
-
-    ref.read(addPersonaDataProvider.notifier).clear();
-    await ref.read(personaServiceProvider.notifier).fetchUserPersonas();
-
-    if (mounted) {
-      context.go(
-        RoutePaths.welcome,
-        extra: {
-          'displayName': displayName,
-          'personaType': completeData.targetPersona.name,
-          'isFirstTime': false,
-          'isConversion': completeData.isConversion,
-        },
-      );
     }
   }
 
@@ -397,38 +324,19 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final addPersonaData = widget.mode == SetUsernameMode.addPersona
-        ? ref.watch(addPersonaDataProvider)
-        : null;
-
     final l10n = AppLocalizations.of(context);
-    final isPersona = widget.mode == SetUsernameMode.addPersona;
-    final title = isPersona
-        ? (addPersonaData?.isConversion == true
-              ? l10n.set_username_title_conversion
-              : l10n.set_username_title_new_profile)
-        : l10n.onb_identity_title;
-
-    final subtitle = isPersona
-        ? l10n.set_username_subtitle_persona(
-            addPersonaData?.targetPersona.displayName ?? '',
-          )
-        : l10n.onb_identity_subtitle;
-
-    final buttonText = isPersona
-        ? (addPersonaData?.isConversion == true
-              ? l10n.set_username_btn_complete_conversion
-              : l10n.set_username_btn_create_profile)
-        : l10n.onb_create_account;
+    final title = l10n.onb_identity_title;
+    final subtitle = l10n.onb_identity_subtitle;
+    final buttonText = l10n.onb_create_account;
 
     final colors = DabblerColors.of(context);
 
     return DabblerFlowPage(
       onBack: () => context.pop(),
       backLabel: l10n.onb_back,
-      stepCount: isPersona ? null : 5,
-      stepIndex: isPersona ? null : 4,
-      stepLabel: isPersona ? null : l10n.onb_step_label(5, 5),
+      stepCount: 5,
+      stepIndex: 4,
+      stepLabel: l10n.onb_step_label(5, 5),
       title: title,
       subtitle: subtitle,
       titleStyle: DabblerType.displayStep,
@@ -482,14 +390,6 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
       primaryLabel: buttonText,
       primaryLoading: _isLoading,
       onPrimary: _canSubmit ? _handleSubmit : null,
-      secondary: isPersona
-          ? DabblerButton(
-              label: l10n.set_username_back,
-              tone: DabblerButtonTone.text,
-              fullWidth: true,
-              onPressed: () => context.pop(),
-            )
-          : null,
     );
   }
 }

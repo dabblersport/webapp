@@ -48,7 +48,6 @@
   "auth_welcome_btn_apple": "المتابعة عبر Apple",
   "auth_welcome_btn_email": "المتابعة بالبريد الإلكتروني",
   "auth_welcome_btn_login": "لديك حساب بالفعل؟ سجّل دخولك",
-  "auth_welcome_apple_soon": "تسجيل الدخول عبر Apple قادم قريبًا.",
   "auth_welcome_google_error": "تعذّر تسجيل الدخول عبر Google: {error}",
   "@auth_welcome_google_error": {
     "placeholders": {
@@ -128,6 +127,8 @@
   "persona_player_item2": "احترم قواعد المنظّم وموعد البداية.",
   "persona_player_item3": "الحضور هو ما يبني سمعتك.",
   "persona_player_cta": "ابحث عن مباراتي الأولى",
+  "persona_label_contributor": "مساهم",
+  "persona_label_partner": "شريك",
   "persona_contributor_name": "المساهم",
   "persona_contributor_headline": "أنت جاهز. هيّا نلعب.",
   "persona_contributor_principle": "انضم إلى مباراة هذا الأسبوع، أو ابدأ مباراتك الخاصة.",
@@ -211,7 +212,6 @@
   "email_password_error_invalid_creds": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
   "email_password_error_login_failed": "فشل تسجيل الدخول.",
   "email_password_error_otp_failed": "تعذّر إرسال رمز التحقق. يرجى المحاولة مرة أخرى.",
-  "email_password_apple_soon": "تسجيل الدخول عبر Apple قادم قريبًا.",
   "email_password_google_failed": "فشل تسجيل الدخول عبر Google.",
   "email_password_validate_email_hint": "أدخل بريدًا إلكترونيًا صالحًا.",
   "email_verify_appbar": "تأكيد البريد الإلكتروني",
@@ -720,8 +720,6 @@
   "register_btn": "إنشاء حساب",
   "post_card_author_anonymous": "مجهول",
   "post_card_user_fallback": "مستخدم",
-  "post_card_persona_organiser": "منظّم",
-  "post_card_persona_player": "لاعب",
   "post_card_near_you": "قريب منك",
   "post_card_edited": "معدَّل",
   "post_card_menu_repost": "إعادة نشر",
@@ -895,8 +893,6 @@
       }
     }
   },
-  "persona_label_host": "مضيف",
-  "persona_label_socialiser": "اجتماعي",
   "profile_header_fallback": "الملف الشخصي",
   "profile_section_sports": "الرياضات",
   "profile_complete_your_profile": "أكمل ملفك الشخصي",

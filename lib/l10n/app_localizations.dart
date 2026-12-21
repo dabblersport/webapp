@@ -386,12 +386,6 @@ abstract class AppLocalizations {
   /// **'Already have an account? Log in'**
   String get auth_welcome_btn_login;
 
-  /// No description provided for @auth_welcome_apple_soon.
-  ///
-  /// In en, this message translates to:
-  /// **'Apple sign-in is coming soon.'**
-  String get auth_welcome_apple_soon;
-
   /// No description provided for @auth_welcome_google_error.
   ///
   /// In en, this message translates to:
@@ -823,6 +817,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find my first game'**
   String get persona_player_cta;
+
+  /// No description provided for @persona_label_contributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Contributor'**
+  String get persona_label_contributor;
+
+  /// No description provided for @persona_label_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get persona_label_partner;
 
   /// No description provided for @persona_contributor_name.
   ///
@@ -1309,12 +1315,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to send OTP. Please try again.'**
   String get email_password_error_otp_failed;
-
-  /// No description provided for @email_password_apple_soon.
-  ///
-  /// In en, this message translates to:
-  /// **'Apple sign-in is coming soon.'**
-  String get email_password_apple_soon;
 
   /// No description provided for @email_password_google_failed.
   ///
@@ -3410,18 +3410,6 @@ abstract class AppLocalizations {
   /// **'User'**
   String get post_card_user_fallback;
 
-  /// No description provided for @post_card_persona_organiser.
-  ///
-  /// In en, this message translates to:
-  /// **'Organiser'**
-  String get post_card_persona_organiser;
-
-  /// No description provided for @post_card_persona_player.
-  ///
-  /// In en, this message translates to:
-  /// **'Player'**
-  String get post_card_persona_player;
-
   /// No description provided for @post_card_near_you.
   ///
   /// In en, this message translates to:
@@ -4066,18 +4054,6 @@ abstract class AppLocalizations {
     String fromPersona,
     String toPersona,
   );
-
-  /// No description provided for @persona_label_host.
-  ///
-  /// In en, this message translates to:
-  /// **'Host'**
-  String get persona_label_host;
-
-  /// No description provided for @persona_label_socialiser.
-  ///
-  /// In en, this message translates to:
-  /// **'Socialiser'**
-  String get persona_label_socialiser;
 
   /// No description provided for @profile_header_fallback.
   ///

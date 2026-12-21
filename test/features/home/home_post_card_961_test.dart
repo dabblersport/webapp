@@ -158,7 +158,7 @@ void main() {
       expect(find.text(age), findsOneWidget);
       expect(row.distance, type, reason: 'the type pill off the Nearby tab');
       expect(find.text(type), findsOneWidget);
-      expect(row.roleLabel, lang == 'ar' ? 'لاعب' : 'Player');
+      expect(row.roleLabel, lang == 'ar' ? 'مساهم' : 'Contributor');
       expect(row.likeLabel, like, reason: 'action names are localised');
       expect(row.segments!.where((s) => s.link).map((s) => s.text), <String>[
         '#dabblersport',

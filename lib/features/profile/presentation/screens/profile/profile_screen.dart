@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
 import 'package:dabbler/features/squads/presentation/widgets/profile_squads_entry.dart';
@@ -449,7 +450,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                       : OwnProfileSportPicker.sportKeyOf(selected),
                 ),
               },
-              heroTone: personaType == 'host'
+              heroTone: isPartnerPersona(personaType)
                   ? DabblerStatTileTone.amber
                   : DabblerStatTileTone.brand,
               // Selected sport: its personal Sport Profile. All sports: no

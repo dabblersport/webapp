@@ -68,11 +68,6 @@ class RoutePaths {
       '/onboarding-interests-selection';
   static const String onboardingPrimarySport = '/onboarding-primary-sport';
 
-  // Add Persona Flow (from Settings)
-  static const String addPersonaInterests = '/add-persona/interests';
-  static const String addPersonaPrimarySport = '/add-persona/primary-sport';
-  static const String addPersonaUsername = '/add-persona/username';
-  static const String addPersonaWelcome = '/add-persona/welcome';
 
   // Main App
   static const String home = '/home';
@@ -231,11 +226,6 @@ class RouteNames {
       'onboarding-interests-selection';
   static const String onboardingPrimarySport = 'onboarding-primary-sport';
 
-  // Add Persona Flow Routes
-  static const String addPersonaInterests = 'add-persona-interests';
-  static const String addPersonaPrimarySport = 'add-persona-primary-sport';
-  static const String addPersonaUsername = 'add-persona-username';
-  static const String addPersonaWelcome = 'add-persona-welcome';
 
   // Feature Routes
   static const String profile = 'profile';

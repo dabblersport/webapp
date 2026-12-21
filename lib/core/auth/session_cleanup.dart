@@ -8,7 +8,6 @@ import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_pro
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_profile_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     as profile_p;
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/social/block_providers.dart';
 import 'package:dabbler/features/social/providers.dart' as squads_p;
@@ -47,9 +46,6 @@ void resetUserScopedProviders(Ref ref) {
   ref.invalidate(profile_p.myProfileIdProvider);
   ref.invalidate(profile_p.currentUserProvider);
   ref.invalidate(profile_p.availableProfilesProvider);
-
-  // --- Persona ---
-  ref.invalidate(personaServiceProvider);
 
   // --- Posts (families: invalidating clears every instance) ---
   ref.invalidate(userPostsProvider);

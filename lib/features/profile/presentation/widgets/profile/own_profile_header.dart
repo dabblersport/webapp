@@ -112,7 +112,7 @@ class OwnProfileHeader extends StatelessWidget {
       switch (persona?.toLowerCase()) {
         'player' => 'activity',
         'organiser' => 'calendar',
-        'host' => 'location',
+        'host' || 'partner' => 'location',
         _ => 'people',
       };
 

@@ -50,7 +50,7 @@ List<_Vignette> _vignettes(AppLocalizations l) => <_Vignette>[
   _Vignette(
     seed: 'The Sevens Stadium',
     name: 'The Sevens',
-    role: l.persona_host_name,
+    role: l.persona_label_partner,
     quote: l.landing_vignette_sevens_quote,
     want: l.landing_vignette_sevens_want,
   ),

@@ -6,10 +6,6 @@ import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
-import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
-    show activePersonaProvider;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +48,6 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 final appRouter = AppRouter.router;
 
 class AppRouter {
-
   // Analytics Observer
   static final _routeObserver = RouteObserver<ModalRoute<void>>();
   static RouteObserver<ModalRoute<void>> get routeObserver => _routeObserver;
@@ -66,7 +61,8 @@ class AppRouter {
     navigatorKey: rootNavigatorKey,
     // Show landing immediately after the native splash.
     initialLocation: RoutePaths.landing,
-    debugLogDiagnostics: kDebugMode, // Only log navigation diagnostics in debug builds
+    debugLogDiagnostics:
+        kDebugMode, // Only log navigation diagnostics in debug builds
     observers: [_routeObserver],
     errorBuilder: (context, state) => ErrorPage(message: state.error?.message),
     // Restore redirects for proper navigation flow
@@ -100,10 +96,14 @@ class AppRouter {
       // so the unauthenticated/authenticated branches further down redirect
       // it correctly on their own.
       final requestedLocation = state.matchedLocation;
-      final hasMatchingRoute =
-          router.configuration.findMatch(requestedLocation).matches.isNotEmpty;
+      final hasMatchingRoute = router.configuration
+          .findMatch(requestedLocation)
+          .matches
+          .isNotEmpty;
       if (!hasMatchingRoute) {
-        logRoute('redirect (no matching route for $requestedLocation) -> ${RoutePaths.landing}');
+        logRoute(
+          'redirect (no matching route for $requestedLocation) -> ${RoutePaths.landing}',
+        );
         return RoutePaths.landing;
       }
 
@@ -133,7 +133,6 @@ class AppRouter {
         RoutePaths.setUsername,
         RoutePaths.emailVerification,
         RoutePaths.onboardingWelcome, // Progress screen — must not be gated
-
         // New DB-authoritative onboarding routes
         RoutePaths.onboardingPersonaSelection,
         RoutePaths.onboardingInterestsSelection,
@@ -150,7 +149,6 @@ class AppRouter {
         RoutePaths.interestsSelection,
         RoutePaths.setUsername,
         RoutePaths.onboardingWelcome, // Progress screen — must not be gated
-
         // New DB-authoritative onboarding routes
         RoutePaths.onboardingPersonaSelection,
         RoutePaths.onboardingInterestsSelection,
@@ -169,28 +167,6 @@ class AppRouter {
       if (authState.isLoading) {
         logRoute('allow (auth loading)');
         return null;
-      }
-
-      // KAN-647: one-profile accounts (contributor/partner) have no Add /
-      // Convert persona flow. A deep link into it is sent back to settings.
-      // (Cold links before the profile loads are refused by the creation
-      // service and the server, which never create a second profile.)
-      if (isAuthenticated && loc.startsWith('/add-persona/')) {
-        final target = singleProfileRedirect(
-          location: loc,
-          isAuthenticated: isAuthenticated,
-          personas: [
-            container.read(activePersonaProvider),
-            ...container
-                .read(personaServiceProvider)
-                .activeProfiles
-                .map((p) => p.personaType),
-          ],
-        );
-        if (target != null) {
-          logRoute('redirect (single-profile account, $loc) -> $target');
-          return target;
-        }
       }
 
       // KAN-602: a sign-in screen is checking the profile; stay on it until it
@@ -350,7 +326,9 @@ class AppRouter {
         // If onboarding needs a specific route, enforce it.
         // Exception: never redirect away from the progress screen — it is
         // actively creating the profile and will navigate itself when done.
-        if (desired != null && loc != desired && loc != RoutePaths.onboardingWelcome) {
+        if (desired != null &&
+            loc != desired &&
+            loc != RoutePaths.onboardingWelcome) {
           logRoute('redirect (onboarding step) -> $desired');
           return desired;
         }
@@ -416,8 +394,7 @@ class AppRouter {
       }
       // Reaching the deep-link target directly (already signed in) — drop
       // any stale stash so it can't replay later.
-      if (isAuthenticated &&
-          routerRefreshNotifier.pendingDeepLink == loc) {
+      if (isAuthenticated && routerRefreshNotifier.pendingDeepLink == loc) {
         routerRefreshNotifier.consumePendingDeepLink();
       }
 
@@ -489,10 +466,6 @@ class AppRouter {
     profileEditRoute,
     profileSportsPreferencesRoute,
     settingsRoute,
-    addPersonaInterestsRoute,
-    addPersonaPrimarySportRoute,
-    addPersonaUsernameRoute,
-    addPersonaWelcomeRoute,
     transactionsRoute,
     createGameRoute,
     createGameBasicInfoRoute,

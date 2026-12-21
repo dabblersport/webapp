@@ -188,17 +188,15 @@ void main() {
 
   group('persona quote', () {
     final cases = <String, String Function(AppLocalizations)>{
-      'socialiser': (l) => l.persona_socialiser_principle,
-      'player': (l) => l.persona_contributor_principle,
-      'organiser': (l) => l.persona_organiser_principle,
-      'host': (l) => l.persona_host_principle,
+      'contributor': (l) => l.persona_contributor_principle,
+      'partner': (l) => l.persona_host_principle,
     };
     for (final lang in <(String, Locale, AppLocalizations)>[
       ('en', const Locale('en'), en),
       ('ar', const Locale('ar'), ar),
     ]) {
       for (final e in cases.entries) {
-        testWidgets('${e.key} shows its own quote - ${lang.$1}', (
+        testWidgets('${e.key} shows its quote - ${lang.$1}', (
           tester,
         ) async {
           await _pump(
@@ -208,12 +206,26 @@ void main() {
             locale: lang.$2,
           );
           expect(find.text(e.value(lang.$3)), findsOneWidget);
-          for (final other in cases.entries.where((o) => o.key != e.key)) {
+          for (final other in cases.entries.where(
+            (o) => o.value(lang.$3) != e.value(lang.$3),
+          )) {
             expect(find.text(other.value(lang.$3)), findsNothing);
           }
           await _shoot(tester, 'wb-quote-${e.key}-${lang.$1}-$mode');
         });
       }
+    }
+
+    for (final (legacy, live) in const [
+      ('player', 'contributor'),
+      ('organiser', 'contributor'),
+      ('socialiser', 'contributor'),
+      ('host', 'partner'),
+    ]) {
+      testWidgets('legacy $legacy shows the $live quote', (tester) async {
+        await _pump(tester, persona: legacy, sport: 'football');
+        expect(find.text(cases[live]!(en)), findsOneWidget);
+      });
     }
 
     for (final unknown in <String>['', 'robot', 'guest']) {

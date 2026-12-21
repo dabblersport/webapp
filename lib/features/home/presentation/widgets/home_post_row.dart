@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -453,9 +454,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
         : author;
     final persona = post.personaTypeSnapshot == null
         ? null
-        : (post.personaTypeSnapshot == 'organiser'
-              ? l10n.post_card_persona_organiser
-              : l10n.post_card_persona_player);
+        : personaLabel(context, post.personaTypeSnapshot);
     final canRepost = post.allowReposts && post.originType != OriginType.repost;
 
     final sports = ref.watch(sportsProvider).valueOrNull ?? const [];
@@ -628,9 +627,7 @@ class HomeRepostRow extends ConsumerWidget {
       badge: post.personaTypeSnapshot == null
           ? null
           : DabblerBadge(
-              label: post.personaTypeSnapshot == 'organiser'
-                  ? l10n.post_card_persona_organiser
-                  : l10n.post_card_persona_player,
+              label: personaLabel(context, post.personaTypeSnapshot),
             ),
       repostedLabel:
           '${l10n.post_card_kind_repost} · ${homePostAge(context, post.createdAt)}',

@@ -195,6 +195,9 @@ void main() {
       ('organiser', PersonaType.organiser, true, [post, game, meetup]),
       ('socialiser', PersonaType.socialiser, true, [post]),
       ('host', PersonaType.host, true, [post]),
+      // KAN-1084: the two live personas.
+      ('contributor', PersonaType.contributor, true, [post, game, meetup]),
+      ('partner', PersonaType.partner, true, [post]),
       ('persona not known yet', null, true, [post]),
       ('player, meetups flag off', PersonaType.player, false, [post, game]),
       ('organiser, meetups flag off', PersonaType.organiser, false, [post, game]),

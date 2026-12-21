@@ -1034,6 +1034,7 @@ class AuthService {
           profileType = 'business';
           break;
         case 'host':
+        case 'partner':
           profileType = 'venue';
           break;
         case 'socialiser':
@@ -1241,7 +1242,7 @@ class AuthService {
           // Log but don't fail completely
           debugPrint('Warning: Failed to create organiser record: $e');
         }
-      } else if (personaType == 'host') {
+      } else if (personaType == 'host' || personaType == 'partner') {
         // Create host_profiles table for hosts
         try {
           final hostProfileData = {

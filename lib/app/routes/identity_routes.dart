@@ -322,62 +322,6 @@ RouteBase get onboardingPrimarySportRoute => GoRoute(
   ),
 );
 
-// Add Persona Flow Routes (from Settings)
-RouteBase get addPersonaInterestsRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaInterests,
-  name: RouteNames.addPersonaInterests,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const InterestsSelectionScreen(
-      mode: InterestsSelectionMode.addPersona,
-    ),
-    type: SharedAxisType.horizontal,
-  ),
-);
-
-RouteBase get addPersonaPrimarySportRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaPrimarySport,
-  name: RouteNames.addPersonaPrimarySport,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const PrimarySportSelectionScreen(
-      mode: PrimarySportSelectionMode.addPersona,
-    ),
-    type: SharedAxisType.horizontal,
-  ),
-);
-
-RouteBase get addPersonaUsernameRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaUsername,
-  name: RouteNames.addPersonaUsername,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const SetUsernameScreen(mode: SetUsernameMode.addPersona),
-    type: SharedAxisType.horizontal,
-  ),
-);
-
-RouteBase get addPersonaWelcomeRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaWelcome,
-  name: RouteNames.addPersonaWelcome,
-  pageBuilder: (context, state) {
-    final extra = state.extra as Map<String, dynamic>?;
-    return FadeTransitionPage(
-      key: state.pageKey,
-      child: WelcomeScreen(
-        displayName: extra?['displayName'] as String? ?? '',
-        personaType: extra?['personaType'] as String? ?? 'player',
-        isFirstTime: extra?['isFirstTime'] as bool? ?? false,
-        isConversion: extra?['isConversion'] as bool? ?? false,
-      ),
-    );
-  },
-);
-
 RouteBase get settingsLanguageRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings/language',

@@ -5,6 +5,10 @@ library;
 
 import 'home_measure_support.dart';
 
+/// persona_kan1084
+const String kExPersonaLabelReason =
+    'KAN-1084 persona label: the frame draws the legacy "Player" role; the app shows the live persona "Contributor" (مساهم), a longer word, so the role is wider and the type badge after it shifts';
+
 /// arrule
 const String kExArabicRuleReason =
     'DS Arabic type rule: Arabic text is set at the Latin size minus 0.9 px (cxo ruling); the frame sets the same size, so the advance is narrower';
@@ -335,27 +339,51 @@ kMeasureExceptions = <String, MeasureException>{
     dh: 0.0,
     tol: 0.06,
   ),
-  'RTL|Post row|role': MeasureException(
-    kExArabicRuleReason,
-    dx: 4.13,
+  'LTR|Post row|role': MeasureException(
+    kExPersonaLabelReason,
+    dx: 0.0,
     dy: 0.0,
-    dw: -1.63,
+    dw: 24.22,
+    dh: 0.0,
+    tol: 0.06,
+  ),
+  'LTR|Post row|type badge': MeasureException(
+    kExPersonaLabelReason,
+    dx: 24.22,
+    dy: 0.0,
+    dw: -0.01,
+    dh: 0.0,
+    tol: 0.06,
+  ),
+  'LTR|Post row|badge label': MeasureException(
+    kExPersonaLabelReason,
+    dx: 24.22,
+    dy: 0.0,
+    dw: -0.01,
+    dh: 0.0,
+    tol: 0.06,
+  ),
+  'RTL|Post row|role': MeasureException(
+    kExPersonaLabelReason,
+    dx: 4.16,
+    dy: 0.0,
+    dw: 9.84,
     dh: 0.0,
     tol: 0.06,
   ),
   'RTL|Post row|type badge': MeasureException(
-    kExArabicRuleReason,
-    dx: 7.1,
+    kExPersonaLabelReason,
+    dx: -4.33,
     dy: 0.0,
-    dw: -1.35,
+    dw: -1.36,
     dh: 0.0,
     tol: 0.06,
   ),
   'RTL|Post row|badge label': MeasureException(
-    kExArabicRuleReason,
-    dx: 5.75,
+    kExPersonaLabelReason,
+    dx: -5.69,
     dy: 0.0,
-    dw: -1.35,
+    dw: -1.36,
     dh: 0.0,
     tol: 0.06,
   ),

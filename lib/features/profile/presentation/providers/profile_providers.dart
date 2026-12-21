@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/sync/settings_sync.dart';
@@ -866,7 +867,7 @@ final searchProfilesProvider = FutureProvider.autoDispose
       final List<Map<String, dynamic>> results = [];
       for (final row in (response as List)) {
         final profile = Map<String, dynamic>.from(row);
-        if (profile['persona_type'] == 'host') continue;
+        if (isPartnerPersona(profile['persona_type'] as String?)) continue;
         final userId = profile['user_id'] as String?;
         if (userId != null && blockedUserIds.contains(userId)) continue;
         results.add(profile);
@@ -895,7 +896,7 @@ final followersListProvider = FutureProvider.autoDispose
         final profile = row['profiles'] as Map<String, dynamic>?;
         if (profile == null) continue;
         if (profile['is_active'] != true) continue;
-        if (profile['persona_type'] == 'host') continue;
+        if (isPartnerPersona(profile['persona_type'] as String?)) continue;
         final userId = profile['user_id'] as String?;
         if (userId != null && blockedUserIds.contains(userId)) continue;
         profiles.add(profile);

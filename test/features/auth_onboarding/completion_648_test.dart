@@ -109,7 +109,9 @@ RegistrationOnboardingData _data(
   username: 'sam',
   age: 30,
   gender: 'male',
-  intention: intention == OnboardingIntention.hostGames ? 'host' : 'player',
+  intention: intention == OnboardingIntention.hostGames
+      ? 'partner'
+      : 'contributor',
   onboardingIntention: intention,
   preferredSport: primary,
   interests: interests,
@@ -210,12 +212,12 @@ void main() {
       );
     });
 
-    test('legacy persona: first three are the same, host_games is Host', () {
+    test('legacy persona: first three are the same, host_games is Partner', () {
       expect(
         OnboardingIntention.values.map(
-          (i) => i == OnboardingIntention.hostGames ? 'host' : 'player',
+          (i) => i == OnboardingIntention.hostGames ? 'partner' : 'contributor',
         ),
-        ['player', 'player', 'player', 'host'],
+        ['contributor', 'contributor', 'contributor', 'partner'],
       );
     });
   });
@@ -283,7 +285,7 @@ void main() {
         expect(data.onboardingIntention, i);
         expect(
           data.intention,
-          i == OnboardingIntention.hostGames ? 'host' : 'player',
+          i == OnboardingIntention.hostGames ? 'partner' : 'contributor',
         );
         expect(find.text('interests-step'), findsOneWidget);
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -433,7 +435,7 @@ void main() {
         final extra = welcomeExtra as Map;
         expect(
           extra['personaType'],
-          i == OnboardingIntention.hostGames ? 'host' : 'player',
+          i == OnboardingIntention.hostGames ? 'partner' : 'contributor',
         );
         await tester.pumpWidget(const SizedBox());
       }
@@ -553,7 +555,7 @@ void main() {
         data: _data(OnboardingIntention.organise),
         legacyResume: true,
       );
-      expect(gateway.calls, ['legacy:player']);
+      expect(gateway.calls, ['legacy:contributor']);
       expect(gateway.inputs, isEmpty);
     });
 

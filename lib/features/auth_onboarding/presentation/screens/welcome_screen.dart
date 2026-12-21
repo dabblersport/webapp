@@ -94,13 +94,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   /// persona (then the card shows the greeting alone).
   String? _returningQuote(AppLocalizations l) {
     switch (widget.personaType.trim().toLowerCase()) {
-      case 'socialiser':
-        return l.persona_socialiser_principle;
       case 'contributor':
       case 'player':
-        return l.persona_contributor_principle;
       case 'organiser':
-        return l.persona_organiser_principle;
+      case 'socialiser':
+        return l.persona_contributor_principle;
+      case 'partner':
       case 'host':
         return l.persona_host_principle;
       default:
@@ -361,24 +360,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   _PersonaContent _personaContent(String persona) {
     final l = AppLocalizations.of(context);
     switch (persona.toLowerCase()) {
-      case 'organiser':
-        return _PersonaContent(
-          icon: 'calendar',
-          name: l.persona_organiser_name,
-          headline: l.persona_organiser_headline,
-          principle: l.persona_organiser_principle,
-          listTitle: l.persona_organiser_list_title,
-          items: [
-            l.persona_organiser_item1,
-            l.persona_organiser_item2,
-            l.persona_organiser_item3,
-          ],
-          cta: l.persona_organiser_cta,
-        );
       case 'host':
+      case 'partner':
         return _PersonaContent(
           icon: 'location',
-          name: l.persona_host_name,
+          name: l.persona_label_partner,
           headline: l.persona_host_headline,
           principle: l.persona_host_principle,
           listTitle: l.persona_host_list_title,
@@ -389,25 +375,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           ],
           cta: l.persona_host_cta,
         );
-      case 'socialiser':
-        return _PersonaContent(
-          icon: 'people',
-          name: l.persona_socialiser_name,
-          headline: l.persona_socialiser_headline,
-          principle: l.persona_socialiser_principle,
-          listTitle: l.persona_socialiser_list_title,
-          items: [
-            l.persona_socialiser_item1,
-            l.persona_socialiser_item2,
-            l.persona_socialiser_item3,
-          ],
-          cta: l.persona_socialiser_cta,
-        );
       // KAN-681: the design's Contributor. The first three intentions all
       // store the existing 'player' value, so the welcome variant is chosen
       // from the intention the onboarding already holds (read only).
-      case 'contributor':
-      case 'player':
       default:
         return switch (_onboardingIntention()) {
           OnboardingIntention.connectPlay => _PersonaContent(

@@ -138,7 +138,7 @@ void main() {
       final Rect row = tester.getRect(find.byType(DabblerPostRow).first);
       expect(row.left, DabblerSpacing.space6);
       expect(row.right, 393 - DabblerSpacing.space6);
-      expect(find.text(lookupAppLocalizations(locale).post_card_persona_player), findsNWidgets(2));
+      expect(find.text(lookupAppLocalizations(locale).persona_label_contributor), findsNWidgets(2));
       expect(find.text('Nad Al Sheba'), findsNWidgets(2));
       await _shoot(tester, key, 'hashtag-feed-posts-$dir');
     }, variant: desktop);

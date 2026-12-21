@@ -163,9 +163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_welcome_btn_login => 'Already have an account? Log in';
 
   @override
-  String get auth_welcome_apple_soon => 'Apple sign-in is coming soon.';
-
-  @override
   String auth_welcome_google_error(String error) {
     return 'Could not sign in with Google: $error';
   }
@@ -408,6 +405,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get persona_player_cta => 'Find my first game';
+
+  @override
+  String get persona_label_contributor => 'Contributor';
+
+  @override
+  String get persona_label_partner => 'Partner';
 
   @override
   String get persona_contributor_name => 'Contributor';
@@ -680,9 +683,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get email_password_error_otp_failed =>
       'Failed to send OTP. Please try again.';
-
-  @override
-  String get email_password_apple_soon => 'Apple sign-in is coming soon.';
 
   @override
   String get email_password_google_failed => 'Google sign-in failed.';
@@ -1889,12 +1889,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get post_card_user_fallback => 'User';
 
   @override
-  String get post_card_persona_organiser => 'Organiser';
-
-  @override
-  String get post_card_persona_player => 'Player';
-
-  @override
   String get post_card_near_you => 'Near you';
 
   @override
@@ -2247,12 +2241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'This will deactivate your $fromPersona profile and create a new $toPersona profile.\n\nYour account data (age, gender) will be preserved.';
   }
-
-  @override
-  String get persona_label_host => 'Host';
-
-  @override
-  String get persona_label_socialiser => 'Socialiser';
 
   @override
   String get profile_header_fallback => 'Profile';
