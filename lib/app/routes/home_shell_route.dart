@@ -6,12 +6,10 @@
 // preserved by lib/app/app_router.dart's `_routes`, not by this file.
 
 import 'package:go_router/go_router.dart';
-import 'package:dabbler/core/config/feature_flags.dart';
-import 'package:dabbler/features/meetups/presentation/screens/meetups_screen.dart';
 import 'package:dabbler/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:dabbler/features/home/presentation/screens/home_screen.dart';
 import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart';
-import 'package:dabbler/features/explore/presentation/screens/games_screen.dart';
+import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
 import 'package:dabbler/features/social/presentation/screens/real_friends_screen.dart'
     show RealFriendsScreen;
 import 'package:dabbler/features/social/presentation/screens/real_friends_screen.dart';
@@ -66,33 +64,27 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
       ],
     ),
 
-    // Branch 3 — Games
+    // Branch 3 — Play (KAN-1090): games and meetups in one list.
     StatefulShellBranch(
       routes: [
         GoRoute(
-          path: RoutePaths.gamesTab,
-          name: RouteNames.gamesTab,
+          path: RoutePaths.play,
+          name: RouteNames.play,
           pageBuilder: (context, state) => FadeThroughTransitionPage(
             key: state.pageKey,
-            child: const GamesScreen(),
+            child: const PlayScreen(),
           ),
         ),
       ],
     ),
-
-    // Branch 4 — Meetups (only while FeatureFlags.enableMeetups)
-    if (FeatureFlags.enableMeetups)
-      StatefulShellBranch(
-        routes: [
-          GoRoute(
-            path: RoutePaths.meetups,
-            name: RouteNames.meetups,
-            pageBuilder: (context, state) => FadeThroughTransitionPage(
-              key: state.pageKey,
-              child: const MeetupsScreen(),
-            ),
-          ),
-        ],
-      ),
   ],
 );
+
+// KAN-1090: the old Games and Meetups list paths open Play. Their detail
+// routes (/sports/games/:gameId, /meetups/:meetupId) are separate routes and
+// keep working.
+RouteBase get legacyGamesTabRedirectRoute =>
+    GoRoute(path: RoutePaths.gamesTab, redirect: (_, __) => RoutePaths.play);
+
+RouteBase get legacyMeetupsTabRedirectRoute =>
+    GoRoute(path: RoutePaths.meetups, redirect: (_, __) => RoutePaths.play);

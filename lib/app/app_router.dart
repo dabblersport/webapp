@@ -434,6 +434,8 @@ class AppRouter {
     onboardingInterestsSelectionRoute,
     onboardingPrimarySportRoute,
     homeShellRoute,
+    legacyGamesTabRedirectRoute,
+    legacyMeetupsTabRedirectRoute,
     sportsGamesGameIdRoute,
     if (FeatureFlags.enableMeetups) meetupDetailRoute,
     if (FeatureFlags.enableMeetups) legacyMeetupRedirectRoute,

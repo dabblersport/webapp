@@ -27,9 +27,9 @@
 -	-	StatefulShellBranch
 /sports/venues	venues-tab	GoRoute
 -	-	StatefulShellBranch
-/sports/games	games-tab	GoRoute
--	-	StatefulShellBranch
-/meetups	meetups	GoRoute
+/play	play	GoRoute
+/sports/games	-	GoRoute
+/meetups	-	GoRoute
 /sports/games/:gameId	game-detail	GoRoute
 /meetups/:meetupId	meetup-detail	GoRoute
 /meetup/:meetupId	-	GoRoute

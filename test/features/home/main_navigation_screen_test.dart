@@ -22,7 +22,7 @@ import 'home_test_harness.dart' show FakeFeed, initHomeTestSupabase;
 import '../../support/render_mode.dart';
 
 /// The app shell: a [DabblerPage] holding the active branch and a
-/// [DabblerNavigationBottomBar] (Feeds, Venues, Games, Meetups; create = post + game).
+/// [DabblerNavigationBottomBar] (Feeds, Venues, Play; create = post + game).
 Future<GoRouter> _pump(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
@@ -52,10 +52,7 @@ Future<GoRouter> _pump(
             GoRoute(path: '/venues', builder: (_, __) => branch('venues-branch')),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/games', builder: (_, __) => branch('games-branch')),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: RoutePaths.meetups, builder: (_, __) => branch('meetups-branch')),
+            GoRoute(path: RoutePaths.play, builder: (_, __) => branch('play-branch')),
           ]),
         ],
       ),
@@ -123,7 +120,7 @@ void main() {
     await loadRenderFonts();
   });
 
-  testWidgets('a DabblerPage with the DS bottom bar: Feeds, Venues, Games, Meetups', (
+  testWidgets('a DabblerPage with the DS bottom bar: Feeds, Venues, Play', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -134,8 +131,10 @@ void main() {
     // The active item shows its label; every item is a named button.
     expect(find.text('Feeds'), findsOneWidget);
     expect(find.bySemanticsLabel('Venues'), findsOneWidget);
-    expect(find.bySemanticsLabel('Games'), findsOneWidget);
-    expect(find.bySemanticsLabel('Meetups'), findsOneWidget);
+    // KAN-1090: one Play item replaces Games and Meetups.
+    expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    expect(find.bySemanticsLabel('Games'), findsNothing);
+    expect(find.bySemanticsLabel('Meetups'), findsNothing);
     expect(find.text('home-branch'), findsOneWidget);
     semantics.dispose();
     expect(tester.takeException(), isNull);
@@ -144,19 +143,16 @@ void main() {
   testWidgets('tapping a bar item switches the shell branch', (tester) async {
     final semantics = tester.ensureSemantics();
     final router = await _pump(tester);
-    await tester.tap(find.bySemanticsLabel('Games'));
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.toString(), '/games');
-    await tester.tap(find.bySemanticsLabel('Venues'));
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.toString(), '/venues');
-    await tester.tap(find.bySemanticsLabel('Meetups'));
+    await tester.tap(find.bySemanticsLabel('Play'));
     await tester.pumpAndSettle();
     expect(
       router.routeInformationProvider.value.uri.toString(),
-      RoutePaths.meetups,
+      RoutePaths.play,
     );
-    expect(find.text('meetups-branch'), findsOneWidget);
+    expect(find.text('play-branch'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Venues'));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.toString(), '/venues');
     semantics.dispose();
   });
 

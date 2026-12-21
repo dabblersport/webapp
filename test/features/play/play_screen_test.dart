@@ -1,0 +1,128 @@
+// KAN-1090: the Play screen renders games and meetups as one list, in start
+// order, in English (LTR) and Arabic (RTL); indoor/outdoor narrows meetups
+// only.
+
+import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
+import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
+import 'package:dabbler/features/location/providers/listing_city.dart';
+import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
+import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
+import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
+import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
+import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/social/providers/post_providers.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/themes/dabbler_design_system_theme.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../meetups/meetup_screens_harness.dart';
+import '../../support/render_mode.dart';
+import '../home/home_test_harness.dart' show initHomeTestSupabase;
+
+class _Location extends ActiveLocationNotifier {
+  @override
+  Future<ActiveLocationState> build() async => ActiveLocationDenied();
+}
+
+const List<Sport> _sports = <Sport>[
+  Sport(
+    id: 's1',
+    nameEn: 'Football',
+    nameAr: 'كرة القدم',
+    sportKey: 'football',
+  ),
+];
+
+List<NearbyGameModel> _games() => <NearbyGameModel>[
+  for (final h in [1, 4])
+    NearbyGameModel(
+      id: 'g$h',
+      title: 'Game at $h',
+      sportName: 'Football',
+      scheduledAt: DateTime.now().add(Duration(hours: h)),
+      status: 'upcoming',
+      venueName: 'Dubai Sports City',
+      distanceMeters: 0,
+      playerCount: 6,
+      spotsRemaining: 4,
+      isPublic: true,
+    ),
+];
+
+Future<void> _pump(WidgetTester tester, Locale locale, {bool? indoor}) async {
+  tester.view.physicalSize = const Size(393, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final repo = FakeMeetupRepository()
+    ..list = <MeetupListItem>[
+      meetupRow('m2', title: 'Meetup at 2', startsIn: const Duration(hours: 2)),
+    ];
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        meetupActorProfileIdProvider.overrideWithValue(null),
+        meetupsEnabledProvider.overrideWithValue(true),
+        activeLocationProvider.overrideWith(_Location.new),
+        listingCityMissingProvider.overrideWithValue(false),
+        listingCityPendingProvider.overrideWithValue(false),
+        activeChallengeSportsByProfileCountryProvider.overrideWith(
+          (ref) async => _sports,
+        ),
+        nearbyGamesProvider.overrideWith((ref, p) async => _games()),
+        meetupRepositoryProvider.overrideWithValue(repo),
+        isFollowingProvider.overrideWith((ref, p) async => false),
+        myProfileIdProvider.overrideWith((ref) async => 'me'),
+        if (indoor != null) playIndoorProvider.overrideWith((ref) => indoor),
+      ],
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+        home: const DabblerToastProvider(child: PlayScreen()),
+      ),
+    ),
+  );
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() async {
+    await initHomeTestSupabase();
+    await loadRenderFonts();
+  });
+
+  for (final (locale, title, dir) in [
+    (const Locale('en'), 'Play', TextDirection.ltr),
+    (const Locale('ar'), 'العب', TextDirection.rtl),
+  ]) {
+    testWidgets('one list in start order — ${locale.languageCode}', (t) async {
+      await _pump(t, locale);
+      expect(find.text(title), findsWidgets);
+      final g1 = find.text('Game at 1');
+      final m2 = find.text('Meetup at 2');
+      final g4 = find.text('Game at 4');
+      expect(g1, findsOneWidget);
+      expect(m2, findsOneWidget);
+      expect(g4, findsOneWidget);
+      expect(t.getTopLeft(g1).dy, lessThan(t.getTopLeft(m2).dy));
+      expect(t.getTopLeft(m2).dy, lessThan(t.getTopLeft(g4).dy));
+      expect(Directionality.of(t.element(g1)), dir);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('indoor narrows meetups only', (t) async {
+    await _pump(t, const Locale('en'), indoor: true);
+    expect(find.text('Game at 1'), findsOneWidget);
+    expect(find.text('Meetup at 2'), findsNothing);
+  });
+}

@@ -74,6 +74,10 @@ class RoutePaths {
   static const String community = '/community';
   static const String venuesTab = '/sports/venues';
   static const String gamesTab = '/sports/games';
+
+  /// KAN-1090: the Play tab, games and meetups in one list. The old list
+  /// paths ([gamesTab], [meetups]) redirect here.
+  static const String play = '/play';
   static const String profile = '/profile';
   static const String sportProfile = '/profile/sport';
   static const String games = '/games';
@@ -295,6 +299,7 @@ class RouteNames {
   static const String community = 'community';
   static const String venuesTab = 'venues-tab';
   static const String gamesTab = 'games-tab';
+  static const String play = 'play';
   static const String activities = 'activities';
 
   // Rewards & Leaderboard

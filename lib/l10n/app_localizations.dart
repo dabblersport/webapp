@@ -3602,6 +3602,48 @@ abstract class AppLocalizations {
   /// **'Meetups'**
   String get nav_meetups;
 
+  /// No description provided for @nav_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get nav_play;
+
+  /// No description provided for @play_none_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to play yet'**
+  String get play_none_title;
+
+  /// No description provided for @play_none_text.
+  ///
+  /// In en, this message translates to:
+  /// **'No games or meetups match. Try another sport, date or distance.'**
+  String get play_none_text;
+
+  /// No description provided for @play_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load games and meetups'**
+  String get play_load_failed;
+
+  /// No description provided for @play_show_results.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get play_show_results;
+
+  /// No description provided for @play_group_skill_games.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill level (games)'**
+  String get play_group_skill_games;
+
+  /// No description provided for @play_group_setting_meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting (meetups)'**
+  String get play_group_setting_meetups;
+
   /// No description provided for @nav_create_post.
   ///
   /// In en, this message translates to:

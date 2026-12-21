@@ -1,6 +1,8 @@
-// KAN-1052: the bottom bar hides Games without a challenge sport and Meetups
-// without a can-solo sport; a hidden current branch falls back Home.
+// KAN-1052, KAN-1090: the bottom bar shows Play when the viewer shows games
+// (a challenge sport) or meetups (a can-solo sport), and hides it with
+// neither; a hidden current branch falls back Home.
 
+import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
@@ -40,10 +42,7 @@ Future<GoRouter> _pump(
           StatefulShellBranch(routes: [route('/home', 'home-branch')]),
           StatefulShellBranch(routes: [route('/community', 'community')]),
           StatefulShellBranch(routes: [route('/venues', 'venues-branch')]),
-          StatefulShellBranch(routes: [route('/games', 'games-branch')]),
-          StatefulShellBranch(
-            routes: [route(RoutePaths.meetups, 'meetups-branch')],
-          ),
+          StatefulShellBranch(routes: [route(RoutePaths.play, 'play-branch')]),
         ],
       ),
     ],
@@ -76,32 +75,39 @@ Future<GoRouter> _pump(
   return router;
 }
 
-void main() {
-  testWidgets('unscoped: Games and Meetups both show', (tester) async {
-    await _pump(tester, MySports.none);
-    expect(find.bySemanticsLabel('Games'), findsOneWidget);
-    expect(find.bySemanticsLabel('Meetups'), findsOneWidget);
-  });
+/// A scoped viewer whose only sport is neither a challenge nor a can-solo one.
+final MySports _neither = MySports.fromIds(
+  const <Sport>[Sport(id: 'x', nameEn: 'Chess')],
+  const ['x'],
+);
 
-  testWidgets('challenge sports only: Meetups is hidden', (tester) async {
-    await _pump(tester, MySports.fromIds(catalogue, const ['fb']));
-    expect(find.bySemanticsLabel('Games'), findsOneWidget);
+void main() {
+  testWidgets('unscoped: Play shows', (tester) async {
+    await _pump(tester, MySports.none);
+    expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    expect(find.bySemanticsLabel('Games'), findsNothing);
     expect(find.bySemanticsLabel('Meetups'), findsNothing);
   });
 
-  testWidgets('can-solo sports only: Games is hidden', (tester) async {
+  testWidgets('challenge sports only: Play shows', (tester) async {
+    await _pump(tester, MySports.fromIds(catalogue, const ['fb']));
+    expect(find.bySemanticsLabel('Play'), findsOneWidget);
+  });
+
+  testWidgets('can-solo sports only: Play shows', (tester) async {
     await _pump(tester, MySports.fromIds(catalogue, const ['gym']));
-    expect(find.bySemanticsLabel('Games'), findsNothing);
-    expect(find.bySemanticsLabel('Meetups'), findsOneWidget);
+    expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    expect(find.bySemanticsLabel('Venues'), findsOneWidget);
+  });
+
+  testWidgets('neither: Play is hidden', (tester) async {
+    await _pump(tester, _neither);
+    expect(find.bySemanticsLabel('Play'), findsNothing);
     expect(find.bySemanticsLabel('Venues'), findsOneWidget);
   });
 
   testWidgets('a hidden current branch falls back Home', (tester) async {
-    await _pump(
-      tester,
-      MySports.fromIds(catalogue, const ['fb']),
-      initial: RoutePaths.meetups,
-    );
+    await _pump(tester, _neither, initial: RoutePaths.play);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('home-branch'), findsOneWidget);

@@ -1976,6 +1976,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_meetups => 'اللقاءات';
 
   @override
+  String get nav_play => 'العب';
+
+  @override
+  String get play_none_title => 'لا شيء للعب الآن';
+
+  @override
+  String get play_none_text =>
+      'لا توجد مباريات أو لقاءات مطابقة. جرّب رياضة أو موعدًا أو مسافة أخرى.';
+
+  @override
+  String get play_load_failed => 'تعذّر تحميل المباريات واللقاءات';
+
+  @override
+  String get play_show_results => 'عرض النتائج';
+
+  @override
+  String get play_group_skill_games => 'مستوى المهارة (المباريات)';
+
+  @override
+  String get play_group_setting_meetups => 'المكان (اللقاءات)';
+
+  @override
   String get nav_create_post => 'منشور جديد';
 
   @override
