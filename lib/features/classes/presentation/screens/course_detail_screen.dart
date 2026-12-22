@@ -93,6 +93,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l.classes_tag_course,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),
       ),
       body: async.when(
@@ -250,7 +251,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         DabblerButton(
           label: l.classes_manage_course,
           fullWidth: true,
-          onPressed: () => context.push(RoutePaths.courseManage(c.courseId)),
+          onPressed: () => context.go(RoutePaths.courseManage(c.courseId)),
         ),
         if (c.conversationId != null) ...<Widget>[
           const DabblerGap.v(DabblerSpacing.space3),

@@ -1,5 +1,6 @@
 import 'class_draft.dart';
 import 'class_models.dart';
+import 'class_zone.dart';
 
 /// Editing a published class or course (KAN-1086): the composer's draft,
 /// prefilled from the detail, and the `rpc_update_class` /
@@ -135,11 +136,10 @@ class ClassEdit {
       }
     } else {
       if (_scheduleChanged) {
-        final s = draft.startAt!;
-        p['p_start_at'] = s.toUtc().toIso8601String();
+        final s = ClassZone.current.toUtc(draft.startAt!);
+        p['p_start_at'] = s.toIso8601String();
         p['p_end_at'] = s
             .add(Duration(minutes: draft.durationMinutes))
-            .toUtc()
             .toIso8601String();
       }
       if (!priceLocked && _changed('price')) p['p_price_aed'] = draft.priceAed;

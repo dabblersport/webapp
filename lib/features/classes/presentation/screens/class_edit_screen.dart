@@ -37,6 +37,7 @@ class ClassEditScreen extends ConsumerWidget {
       loading: () => DabblerPage(
         topBar: DabblerNavigationTopBar.titled(
           title: isCourse ? l.classes_edit_course : l.classes_edit_class,
+          backLabel: AppLocalizations.of(context).auth_back,
           onBack: () => Navigator.of(context).maybePop(),
         ),
         body: const Center(child: DabblerSpinner()),
@@ -44,6 +45,7 @@ class ClassEditScreen extends ConsumerWidget {
       error: (_, __) => DabblerPage(
         topBar: DabblerNavigationTopBar.titled(
           title: isCourse ? l.classes_edit_course : l.classes_edit_class,
+          backLabel: AppLocalizations.of(context).auth_back,
           onBack: () => Navigator.of(context).maybePop(),
         ),
         body: Center(

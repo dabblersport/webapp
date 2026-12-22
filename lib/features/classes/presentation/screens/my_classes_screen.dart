@@ -33,6 +33,7 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l.classes_my,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),
       ),
       body: ListView(

@@ -11,20 +11,40 @@ import '../../domain/class_models.dart';
 bool classesArabic(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar';
 
+/// The language alone: a region such as `ar-EG` would switch intl to
+/// Arabic-Indic digits, and the app shows Western digits in Arabic, as games
+/// and meetups do.
 String classesLocale(BuildContext context) =>
-    Localizations.localeOf(context).toLanguageTag();
+    Localizations.localeOf(context).languageCode;
 
-/// `6:00 PM` / `6:00 م`.
+/// Arabic-Indic and Eastern Arabic-Indic digits as Western digits.
+String classWesternDigits(String s) {
+  final b = StringBuffer();
+  for (final c in s.runes) {
+    if (c >= 0x0660 && c <= 0x0669) {
+      b.writeCharCode(0x30 + c - 0x0660);
+    } else if (c >= 0x06F0 && c <= 0x06F9) {
+      b.writeCharCode(0x30 + c - 0x06F0);
+    } else {
+      b.writeCharCode(c);
+    }
+  }
+  return b.toString();
+}
+
+String _fmt(DateFormat f, DateTime at) => classWesternDigits(f.format(at));
+
+/// `6:00 PM` / `6:00 م`. [at] is a class-zone wall time (see `ClassZone`).
 String classTime(BuildContext context, DateTime at) =>
-    DateFormat.jm(classesLocale(context)).format(at);
+    _fmt(DateFormat.jm(classesLocale(context)), at);
 
 /// `Mon 5 Jan`.
 String classDay(BuildContext context, DateTime at) =>
-    DateFormat('EEE d MMM', classesLocale(context)).format(at);
+    _fmt(DateFormat('EEE d MMM', classesLocale(context)), at);
 
 /// `5 Jan`.
 String classShortDay(BuildContext context, DateTime at) =>
-    DateFormat('d MMM', classesLocale(context)).format(at);
+    _fmt(DateFormat('d MMM', classesLocale(context)), at);
 
 /// The group heading of a day in the list: Today · Mon 5 Jan, Tomorrow ·
 /// ..., or the day.

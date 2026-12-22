@@ -1,5 +1,7 @@
 import 'package:dabbler/core/utils/create_request_id.dart';
+import 'package:dabbler/features/location/presentation/widgets/point_picker_sheet.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_pickers.dart';
+import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -7,6 +9,7 @@ import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../domain/class_draft.dart';
 import '../../domain/class_draft_edit.dart';
@@ -182,6 +185,31 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     });
   }
 
+  /// Drops the pin on a map (KAN-1086 QA): the point picker the Set location
+  /// drawer uses, in pick mode.
+  Future<void> _pickOnMap() async {
+    final l = AppLocalizations.of(context);
+    final lat = _d.pinLat;
+    final lng = _d.pinLng;
+    await showAppSheet<void>(
+      context: context,
+      title: l.classes_location_map,
+      detent: DabblerSheetDetent.content,
+      builder: (_) => PointPickerSheet(
+        initial: lat == null || lng == null ? null : LatLng(lat, lng),
+        onPicked: (lat, lng, label) {
+          if (!mounted) return;
+          setState(() {
+            _d.placeLabel = label ?? l.location_point_selected;
+            _d.pinLat = lat;
+            _d.pinLng = lng;
+            _requestId.clear();
+          });
+        },
+      ),
+    );
+  }
+
   Future<void> _pickDate() async {
     final d = await pickMeetupDate(context, _d.date);
     if (d == null || !mounted) return;
@@ -212,6 +240,7 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
         errors: errors,
         onChanged: _changed,
         onPickPlace: _pickPlace,
+        onPickOnMap: _pickOnMap,
       ),
       3 => ClassScheduleStep(
         draft: _d,
@@ -234,14 +263,18 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     final edit = _edit;
     final String title;
     if (last) {
-      title = l.classes_review;
+      title = edit != null ? l.classes_review_changes : l.classes_review;
     } else if (edit != null) {
       title = edit.isCourse ? l.classes_edit_course : l.classes_edit_class;
     } else {
       title = l.nav_create_class;
     }
     return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(title: title, onBack: _back),
+      topBar: DabblerNavigationTopBar.titled(
+        title: title,
+        backLabel: AppLocalizations.of(context).auth_back,
+        onBack: _back,
+      ),
       body: ListView(
         padding: const EdgeInsetsDirectional.all(DabblerSpacing.space6),
         children: <Widget>[

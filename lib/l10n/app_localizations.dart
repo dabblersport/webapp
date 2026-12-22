@@ -22279,6 +22279,12 @@ abstract class AppLocalizations {
   /// **'Choose a place'**
   String get classes_location_pick;
 
+  /// No description provided for @classes_location_map.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on map'**
+  String get classes_location_map;
+
   /// No description provided for @classes_description.
   ///
   /// In en, this message translates to:
@@ -22374,6 +22380,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review & publish'**
   String get classes_review;
+
+  /// No description provided for @classes_review_changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get classes_review_changes;
 
   /// No description provided for @classes_players_count.
   ///

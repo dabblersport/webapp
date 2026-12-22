@@ -60,6 +60,7 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l.classes_manage_class,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),
       ),
       body: ListView(
@@ -102,8 +103,7 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
               tone: DabblerButtonTone.outlined,
               fullWidth: true,
               disabled: _busy,
-              onPressed: () =>
-                  context.push(RoutePaths.classEdit(widget.classId)),
+              onPressed: () => context.go(RoutePaths.classEdit(widget.classId)),
             ),
             const DabblerGap.v(DabblerSpacing.space3),
             DabblerButton(
@@ -170,6 +170,7 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l.classes_manage_course,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),
       ),
       body: async.when(
@@ -258,7 +259,7 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
                   fullWidth: true,
                   disabled: _busy,
                   onPressed: () =>
-                      context.push(RoutePaths.courseEdit(c.courseId)),
+                      context.go(RoutePaths.courseEdit(c.courseId)),
                 ),
                 const DabblerGap.v(DabblerSpacing.space3),
                 DabblerButton(

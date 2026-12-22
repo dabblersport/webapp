@@ -13029,6 +13029,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_location_pick => 'اختر مكانًا';
 
   @override
+  String get classes_location_map => 'اختر على الخريطة';
+
+  @override
   String get classes_description => 'الوصف';
 
   @override
@@ -13078,6 +13081,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_review => 'مراجعة ونشر';
+
+  @override
+  String get classes_review_changes => 'مراجعة التغييرات';
 
   @override
   String classes_players_count(int count) {

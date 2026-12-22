@@ -12917,6 +12917,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_location_pick => 'Choose a place';
 
   @override
+  String get classes_location_map => 'Choose on map';
+
+  @override
   String get classes_description => 'Description';
 
   @override
@@ -12966,6 +12969,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classes_review => 'Review & publish';
+
+  @override
+  String get classes_review_changes => 'Review changes';
 
   @override
   String classes_players_count(int count) {

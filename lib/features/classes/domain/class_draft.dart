@@ -1,4 +1,5 @@
 import 'class_models.dart';
+import 'class_zone.dart';
 
 /// What the partner is creating.
 enum ClassDraftType { single, course }
@@ -66,7 +67,7 @@ class ClassDraft {
   static const int minTitle = 3;
   static const int maxTitle = 80;
 
-  /// The start of a single class, local time.
+  /// The start of a single class, as the class zone's wall clock.
   DateTime? get startAt {
     final d = date;
     final m = startMinutes;
@@ -170,12 +171,12 @@ class ClassDraft {
 
   /// The `rpc_create_class` parameters.
   Map<String, dynamic> classParams(String profileId, String requestId) {
-    final s = startAt!;
+    final s = ClassZone.current.toUtc(startAt!);
     final e = s.add(Duration(minutes: durationMinutes));
     return {
       ..._common(profileId, requestId),
-      'p_start_at': s.toUtc().toIso8601String(),
-      'p_end_at': e.toUtc().toIso8601String(),
+      'p_start_at': s.toIso8601String(),
+      'p_end_at': e.toIso8601String(),
       'p_capacity': capacity,
       'p_price_aed': priceAed,
     };

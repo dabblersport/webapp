@@ -9,6 +9,7 @@ import 'package:dabbler/features/profile/utils/persona_label.dart';
 import '../../data/classes_datasource.dart';
 import '../../data/classes_repository.dart';
 import '../../domain/class_models.dart';
+import '../../domain/class_zone.dart';
 
 // infra -> repo ---------------------------------------------------------------
 
@@ -25,8 +26,11 @@ Future<T> _unwrap<T>(Future<Result<T, Failure>> f) async {
   return r.fold((e) => throw e, (v) => v);
 }
 
-/// The clock the screens read; tests override it.
-final classesNowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+/// The clock the screens read, as the class zone's wall clock; tests
+/// override it.
+final classesNowProvider = Provider<DateTime Function()>(
+  (ref) => ClassZone.current.now,
+);
 
 /// The signed-in profile that books and hosts.
 final classesProfileIdProvider = Provider<String?>(

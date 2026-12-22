@@ -1,5 +1,6 @@
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/features/classes/data/classes_datasource.dart';
+import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
@@ -8,10 +9,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The fixed clock of the classes tests: Mon 5 Jan 2030, 10:00.
+/// The fixed clock of the classes tests: Mon 5 Jan 2030, 10:00 in the
+/// class zone (Asia/Dubai). Every `DateTime` the tests build is a wall time
+/// of that zone, whatever the machine's zone is.
 final DateTime kNow = DateTime(2030, 1, 5, 10);
 
-String iso(DateTime d) => d.toUtc().toIso8601String();
+/// The server's UTC timestamp of a class-zone wall time.
+String iso(DateTime d) => ClassZone.current.toUtc(d).toIso8601String();
 
 /// A class row as `rpc_list_classes` / `kan1082_class_json` send it.
 Map<String, dynamic> classRow({

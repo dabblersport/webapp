@@ -3,8 +3,14 @@
 /// rule, these only carry what the screens show.
 library;
 
-DateTime? _date(Object? v) =>
-    v is String ? DateTime.tryParse(v)?.toLocal() : null;
+import 'class_zone.dart';
+
+/// A timestamp as the class zone's wall clock (see [ClassZone]).
+DateTime? _date(Object? v) {
+  final d = v is String ? DateTime.tryParse(v) : null;
+  return d == null ? null : ClassZone.current.wall(d);
+}
+
 double? _num(Object? v) => v is num ? v.toDouble() : null;
 int _int(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
 String? _str(Object? v) => v is String && v.isNotEmpty ? v : null;
@@ -128,8 +134,8 @@ class ClassListing {
     level: _str(j['level']),
     partnerName: _str(j['partner_name']),
     placeLabel: _str(j['place_label']),
-    startAt: _date(j['start_at']) ?? DateTime.now(),
-    endAt: _date(j['end_at']) ?? DateTime.now(),
+    startAt: _date(j['start_at']) ?? ClassZone.current.now(),
+    endAt: _date(j['end_at']) ?? ClassZone.current.now(),
     capacity: _int(j['capacity']),
     spotsLeft: _int(j['spots_left']),
     bookingMode: CourseBookingMode.parse(j['booking_mode']),
@@ -211,8 +217,8 @@ class ClassDetail {
     placeLabel: _str(j['place_label']),
     pinLat: _num(j['pin_lat']),
     pinLng: _num(j['pin_lng']),
-    startAt: _date(j['start_at']) ?? DateTime.now(),
-    endAt: _date(j['end_at']) ?? DateTime.now(),
+    startAt: _date(j['start_at']) ?? ClassZone.current.now(),
+    endAt: _date(j['end_at']) ?? ClassZone.current.now(),
     capacity: _int(j['capacity']),
     spotsLeft: _int(j['spots_left']),
     priceAed: _num(j['price_aed']),
@@ -403,7 +409,7 @@ class ClassRoster {
     title: j['title'] as String? ?? '',
     courseId: _str(j['course_id']),
     sessionIndex: (j['session_index'] as num?)?.toInt(),
-    startAt: _date(j['start_at']) ?? DateTime.now(),
+    startAt: _date(j['start_at']) ?? ClassZone.current.now(),
     capacity: _int(j['capacity']),
     bookedCount: _int(j['booked_count']),
     paidCount: _int(j['paid_count']),
@@ -469,8 +475,8 @@ class MyClassRow {
     title: j['title'] as String? ?? '',
     courseTitle: _str(j['course_title']),
     sport: ClassSport.fromRow(j),
-    startAt: _date(j['start_at']) ?? DateTime.now(),
-    endAt: _date(j['end_at']) ?? DateTime.now(),
+    startAt: _date(j['start_at']) ?? ClassZone.current.now(),
+    endAt: _date(j['end_at']) ?? ClassZone.current.now(),
     placeLabel: _str(j['place_label']),
     capacity: _int(j['capacity']),
     bookedCount: _int(j['booked_count']),

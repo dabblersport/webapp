@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/features/classes/domain/class_zone.dart';
 
 /// Raw access to the class RPCs (KAN-1082). Returns the JSON as sent; the
 /// repository parses it and maps errors.
@@ -47,8 +48,10 @@ class SupabaseClassesDataSource implements ClassesDataSource {
       SupabaseConfig.rpcListClassesFn,
       params: {
         'p_sport_ids': (sportIds == null || sportIds.isEmpty) ? null : sportIds,
-        'p_from': from.toUtc().toIso8601String(),
-        'p_to': to?.toUtc().toIso8601String(),
+        'p_from': ClassZone.current.toUtc(from).toIso8601String(),
+        'p_to': to == null
+            ? null
+            : ClassZone.current.toUtc(to).toIso8601String(),
         'p_kind': null,
       },
     ),

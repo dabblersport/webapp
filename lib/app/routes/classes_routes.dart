@@ -21,7 +21,10 @@ Page<void> _page(GoRouterState state, Widget child) => SharedAxisTransitionPage(
   type: SharedAxisType.horizontal,
 );
 
-// /classes/:classId — class detail (root-level, no bottom bar)
+// /classes/:classId — class detail (root-level, no bottom bar). Manage and
+// edit are its children so that `context.go` keeps the detail below them and
+// the browser URL shows /classes/:classId/manage or /edit (a reload lands
+// back on them).
 RouteBase get classDetailRoute => GoRoute(
   path: '/classes/:classId',
   name: RouteNames.classDetail,
@@ -30,11 +33,12 @@ RouteBase get classDetailRoute => GoRoute(
     state,
     ClassDetailScreen(classId: state.pathParameters['classId']!),
   ),
+  routes: [_classManageRoute, _classEditRoute],
 );
 
 // /classes/:classId/manage — the partner's roster, waitlist and cancel.
-RouteBase get classManageRoute => GoRoute(
-  path: '/classes/:classId/manage',
+GoRoute get _classManageRoute => GoRoute(
+  path: 'manage',
   name: RouteNames.classManage,
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
@@ -44,8 +48,8 @@ RouteBase get classManageRoute => GoRoute(
 );
 
 // /classes/:classId/edit — the partner edits a published class.
-RouteBase get classEditRoute => GoRoute(
-  path: '/classes/:classId/edit',
+GoRoute get _classEditRoute => GoRoute(
+  path: 'edit',
   name: RouteNames.classEdit,
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
@@ -55,8 +59,8 @@ RouteBase get classEditRoute => GoRoute(
 );
 
 // /courses/:courseId/edit — the partner edits a published course.
-RouteBase get courseEditRoute => GoRoute(
-  path: '/courses/:courseId/edit',
+GoRoute get _courseEditRoute => GoRoute(
+  path: 'edit',
   name: RouteNames.courseEdit,
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
@@ -74,11 +78,12 @@ RouteBase get courseDetailRoute => GoRoute(
     state,
     CourseDetailScreen(courseId: state.pathParameters['courseId']!),
   ),
+  routes: [_courseManageRoute, _courseEditRoute],
 );
 
 // /courses/:courseId/manage — per-session rosters and cancel.
-RouteBase get courseManageRoute => GoRoute(
-  path: '/courses/:courseId/manage',
+GoRoute get _courseManageRoute => GoRoute(
+  path: 'manage',
   name: RouteNames.courseManage,
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(

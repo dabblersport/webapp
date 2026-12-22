@@ -97,6 +97,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l.classes_tag_class,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),
       ),
       body: async.when(
@@ -218,7 +219,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
       case ClassActionKind.manage:
         return button(
           l.classes_manage_class,
-          onPressed: () => context.push(RoutePaths.classManage(c.classId)),
+          onPressed: () => context.go(RoutePaths.classManage(c.classId)),
         );
       case ClassActionKind.book:
         return button(l.classes_book, onPressed: () => _book(c));

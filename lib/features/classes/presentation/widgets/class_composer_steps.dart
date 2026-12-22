@@ -129,12 +129,18 @@ class ClassDetailsStep extends ConsumerWidget {
     required this.errors,
     required this.onChanged,
     required this.onPickPlace,
+    required this.onPickOnMap,
   });
 
   final ClassDraft draft;
   final List<ClassDraftError> errors;
   final VoidCallback onChanged;
   final VoidCallback onPickPlace;
+
+  /// Drops a pin on a map.
+  final VoidCallback onPickOnMap;
+
+  static const Key mapRowKey = Key('class-location-map');
 
   /// Editing: sport and location are fixed.
   final bool locked;
@@ -218,6 +224,14 @@ class ClassDetailsStep extends ConsumerWidget {
                   showChevron: !locked,
                   onTap: onPickPlace,
                 ),
+                if (!locked)
+                  DabblerListRow(
+                    key: mapRowKey,
+                    leading: const DabblerIcon('map'),
+                    title: l.classes_location_map,
+                    showChevron: true,
+                    onTap: onPickOnMap,
+                  ),
               ],
             ),
           ),

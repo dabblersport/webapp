@@ -40,17 +40,14 @@ void main() {
         ..capacity = 20
         ..priceAed = 90
         ..durationMinutes = 90;
-      final start = DateTime(2030, 1, 5, 18);
+      // 6:00 PM in Dubai is 14:00Z on any device.
       expect(e.params(), {
         'p_class_id': 'c1',
         'p_title': 'Padel Basics',
         'p_clear_level': true,
         'p_capacity': 20,
-        'p_start_at': start.toUtc().toIso8601String(),
-        'p_end_at': start
-            .add(const Duration(minutes: 90))
-            .toUtc()
-            .toIso8601String(),
+        'p_start_at': '2030-01-05T14:00:00.000Z',
+        'p_end_at': '2030-01-05T15:30:00.000Z',
         'p_price_aed': 90.0,
       });
     });
@@ -142,6 +139,12 @@ void main() {
       await _next(tester); // capacity
       await _next(tester); // review
       expect(find.text(ar ? 'حفظ التغييرات' : 'Save changes'), findsOneWidget);
+      expect(
+        find.text(ar ? 'مراجعة التغييرات' : 'Review changes'),
+        findsOneWidget,
+      );
+      expect(find.text(ar ? 'مراجعة ونشر' : 'Review & publish'), findsNothing);
+      expect(find.bySemanticsLabel(ar ? 'رجوع' : 'Back'), findsWidgets);
       await _next(tester);
       final call = ds.calls.firstWhere(
         (c) => c.$1 == SupabaseConfig.rpcUpdateClassFn,
