@@ -153,7 +153,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           when:
               '${classDay(context, c.startAt)} · ${classTime(context, c.startAt)}'
               ' · ${l.classes_duration_min(minutes)}',
-          placeLabel: c.placeLabel,
+          placeLabel: classPlaceLabel(l, c.placeLabel),
           lat: c.pinLat,
           lng: c.pinLng,
           price: price == null ? null : classPrice(l, price),
@@ -179,6 +179,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           child: _action(context, c, now, course?.bookingMode),
         ),
         if (c.conversationId != null &&
+            !c.isCancelled &&
             (c.isOwner || c.myStatus == ClassMyStatus.booked)) ...<Widget>[
           const DabblerGap.v(DabblerSpacing.space3),
           DabblerButton(
@@ -282,11 +283,12 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
               c.cancelReason,
               DabblerBannerTone.error,
             ),
-            button(
-              l.classes_find_another,
-              tone: DabblerButtonTone.outlined,
-              onPressed: () => context.go(RoutePaths.classes),
-            ),
+            if (!c.isOwner)
+              button(
+                l.classes_find_another,
+                tone: DabblerButtonTone.outlined,
+                onPressed: () => context.go(RoutePaths.classes),
+              ),
           ],
         );
       case ClassActionKind.started:

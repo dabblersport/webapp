@@ -220,7 +220,9 @@ class ClassDetailsStep extends ConsumerWidget {
               children: <Widget>[
                 DabblerListRow(
                   leading: const DabblerIcon('location'),
-                  title: draft.placeLabel ?? l.classes_location_pick,
+                  title:
+                      classPlaceLabel(l, draft.placeLabel) ??
+                      l.classes_location_pick,
                   showChevron: !locked,
                   onTap: onPickPlace,
                 ),

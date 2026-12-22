@@ -27,9 +27,14 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    // A cold load opens here before the profile has loaded: wait for the
+    // persona before choosing Hosting or Booked.
+    final pending = ref.watch(classesPersonaPendingProvider);
     final partner = ref.watch(isPartnerProvider);
     final role = _role ?? (partner ? 'hosting' : 'booked');
-    final async = ref.watch(myClassesProvider((role, _when)));
+    final async = pending
+        ? const AsyncValue<List<MyClassRow>>.loading()
+        : ref.watch(myClassesProvider((role, _when)));
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l.classes_my,
@@ -145,7 +150,7 @@ class _MyClassRow extends StatelessWidget {
           DabblerText(
             '${classDay(context, row.startAt)} · '
             '${classTime(context, row.startAt)}'
-            '${row.placeLabel == null ? '' : ' · ${row.placeLabel}'}',
+            '${row.placeLabel == null ? '' : ' · ${classPlaceLabel(l, row.placeLabel)}'}',
             style: DabblerType.footnote,
             tone: DabblerTextTone.secondary,
           ),

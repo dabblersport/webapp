@@ -27,7 +27,14 @@ GoRouter _router(String initial) => GoRouter(
     GoRoute(path: '/sports/games/:id', builder: (_, __) => _screen('game')),
     GoRoute(path: '/meetups/:id', builder: (_, __) => _screen('meetup')),
     GoRoute(path: '/check-in/:id', builder: (_, __) => _screen('check-in')),
-    GoRoute(path: RoutePaths.classes, builder: (_, __) => const Text('CLASSES')),
+    GoRoute(
+      path: RoutePaths.classes,
+      builder: (_, __) => const Text('CLASSES'),
+    ),
+    GoRoute(
+      path: RoutePaths.profile,
+      builder: (_, __) => const Text('PROFILE'),
+    ),
     GoRoute(path: '/classes/:id', builder: (_, __) => _screen('class')),
     GoRoute(path: '/classes/:id/manage', builder: (_, __) => _screen('cm')),
     GoRoute(path: '/courses/:id', builder: (_, __) => _screen('course')),
@@ -48,7 +55,7 @@ void main() {
     expect(fallbackTabFor('/classes/c1/manage'), RoutePaths.classes);
     expect(fallbackTabFor('/courses/k1'), RoutePaths.classes);
     expect(fallbackTabFor('/courses/k1/manage'), RoutePaths.classes);
-    expect(fallbackTabFor(RoutePaths.myClasses), RoutePaths.classes);
+    expect(fallbackTabFor(RoutePaths.myClasses), RoutePaths.profile);
     expect(fallbackTabFor(RoutePaths.classes), RoutePaths.home);
   });
 
@@ -60,7 +67,7 @@ void main() {
     ('/classes/c1/manage', 'CLASSES'),
     ('/courses/k1', 'CLASSES'),
     ('/courses/k1/manage', 'CLASSES'),
-    (RoutePaths.myClasses, 'CLASSES'),
+    (RoutePaths.myClasses, 'PROFILE'),
   ]) {
     testWidgets('cold start on $path: app-bar back lands on $tab', (t) async {
       await t.pumpWidget(MaterialApp.router(routerConfig: _router(path)));

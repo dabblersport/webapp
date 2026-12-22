@@ -15,12 +15,16 @@ Future<ClassCancelChoice?> showClassCancelSheet({
   required String title,
   required String description,
   required String confirmLabel,
+  String? keepLabel,
 }) => showDabblerSheet<ClassCancelChoice>(
   context: context,
   title: title,
   detent: DabblerSheetDetent.content,
-  builder: (_) =>
-      ClassCancelSheet(description: description, confirmLabel: confirmLabel),
+  builder: (_) => ClassCancelSheet(
+    description: description,
+    confirmLabel: confirmLabel,
+    keepLabel: keepLabel,
+  ),
 );
 
 class ClassCancelSheet extends StatefulWidget {
@@ -28,10 +32,14 @@ class ClassCancelSheet extends StatefulWidget {
     super.key,
     required this.description,
     required this.confirmLabel,
+    this.keepLabel,
   });
 
   final String description;
   final String confirmLabel;
+
+  /// The dismiss label; "Keep class" when null.
+  final String? keepLabel;
 
   static const reasonKey = ValueKey<String>('class-cancel-reason');
   static const confirmKey = ValueKey<String>('class-cancel-confirm');
@@ -69,7 +77,7 @@ class _ClassCancelSheetState extends State<ClassCancelSheet> {
             },
           ),
           DabblerButton(
-            label: l.classes_keep_class,
+            label: widget.keepLabel ?? l.classes_keep_class,
             fullWidth: true,
             size: DabblerButtonSize.full,
             tone: DabblerButtonTone.neutral,

@@ -60,4 +60,19 @@ void main() {
     expect(ds.calls.last.$1, SupabaseConfig.rpcMyClassesFn);
     expect(ds.calls.last.$2['p_role'], 'booked');
   });
+
+  testWidgets('cold load waits for the persona before listing', (tester) async {
+    final ds = FakeClassesDataSource()..mine = <Map<String, dynamic>>[_mine()];
+    await pumpClasses(
+      tester,
+      const MyClassesScreen(),
+      ds,
+      personaPending: true,
+    );
+    expect(find.text('Nothing here yet'), findsNothing);
+    expect(
+      ds.calls.where((c) => c.$1 == SupabaseConfig.rpcMyClassesFn),
+      isEmpty,
+    );
+  });
 }

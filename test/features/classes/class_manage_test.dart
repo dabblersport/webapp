@@ -69,6 +69,7 @@ void main() {
     await tester.tap(find.byKey(ClassManageScreen.cancelKey));
     await settle(tester);
     expect(find.text('Cancel this class?'), findsOneWidget);
+    expect(find.text('Keep class'), findsOneWidget);
     expect(
       find.text(
         "2 booked players and 1 on the waitlist will be notified. This can't be undone.",
@@ -88,6 +89,27 @@ void main() {
       (c) => c.$1 == SupabaseConfig.rpcCancelClassFn,
     );
     expect(call.$2, {'p_class_id': 'c1', 'p_reason': 'Pitch closed'});
+  });
+
+  test('the course sheet keeps the course, in EN and AR', () {
+    expect(AppLocalizationsEn().classes_keep_course, 'Keep course');
+    expect(AppLocalizationsAr().classes_keep_course, 'إبقاء الدورة');
+  });
+
+  testWidgets('the cancel sheet shows the keep label it is given', (
+    tester,
+  ) async {
+    await pumpClasses(
+      tester,
+      const ClassCancelSheet(
+        description: 'd',
+        confirmLabel: 'Cancel course',
+        keepLabel: 'Keep course',
+      ),
+      FakeClassesDataSource(),
+    );
+    expect(find.text('Keep course'), findsOneWidget);
+    expect(find.text('Keep class'), findsNothing);
   });
 
   test('every RPC error code has EN and AR copy', () {

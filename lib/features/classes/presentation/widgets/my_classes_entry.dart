@@ -9,5 +9,5 @@ DabblerNavigationAction myClassesAction(BuildContext context) =>
     DabblerNavigationAction(
       icon: 'teacher',
       label: AppLocalizations.of(context).classes_my,
-      onPressed: () => context.push(RoutePaths.myClasses),
+      onPressed: () => context.go(RoutePaths.myClasses),
     );

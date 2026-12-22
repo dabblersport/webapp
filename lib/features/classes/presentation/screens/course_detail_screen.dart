@@ -152,7 +152,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         const DabblerGap.v(DabblerSpacing.space4),
         ClassInfoRows(
           partnerName: c.partnerName,
-          placeLabel: c.placeLabel,
+          placeLabel: classPlaceLabel(l, c.placeLabel),
           lat: c.pinLat,
           lng: c.pinLng,
         ),
@@ -246,6 +246,24 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
       if (next != null) context.push(RoutePaths.classDetail(next.classId));
     }
 
+    if (c.isCancelled) {
+      return <Widget>[
+        DabblerBanner(
+          tone: DabblerBannerTone.error,
+          title: l.classes_course_cancelled,
+          message: c.cancelReason,
+        ),
+        if (!c.isOwner) ...<Widget>[
+          const DabblerGap.v(DabblerSpacing.space3),
+          DabblerButton(
+            label: l.classes_find_another,
+            tone: DabblerButtonTone.outlined,
+            fullWidth: true,
+            onPressed: () => context.go(RoutePaths.classes),
+          ),
+        ],
+      ];
+    }
     if (c.isOwner) {
       return <Widget>[
         DabblerButton(
@@ -263,22 +281,6 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
             onPressed: () => openClassChat(context, c.conversationId!),
           ),
         ],
-      ];
-    }
-    if (c.isCancelled) {
-      return <Widget>[
-        DabblerBanner(
-          tone: DabblerBannerTone.error,
-          title: l.classes_course_cancelled,
-          message: c.cancelReason,
-        ),
-        const DabblerGap.v(DabblerSpacing.space3),
-        DabblerButton(
-          label: l.classes_find_another,
-          tone: DabblerButtonTone.outlined,
-          fullWidth: true,
-          onPressed: () => context.go(RoutePaths.classes),
-        ),
       ];
     }
     if (c.myCourseBooked) {

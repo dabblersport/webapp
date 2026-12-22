@@ -13219,6 +13219,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_keep_class => 'إبقاء الحصة';
 
   @override
+  String get classes_keep_course => 'إبقاء الدورة';
+
+  @override
   String get classes_sessions_roster => 'قائمة كل حصة';
 
   @override

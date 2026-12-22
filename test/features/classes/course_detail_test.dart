@@ -68,4 +68,25 @@ void main() {
     await settle(tester);
     expect(ds.fns, contains(SupabaseConfig.rpcBookCourseFn));
   });
+
+  testWidgets('a cancelled course shows the banner, not Manage or chat', (
+    tester,
+  ) async {
+    Map<String, dynamic> cancelled({bool owner = false}) => <String, dynamic>{
+      ...courseRow(owner: owner),
+      'is_cancelled': true,
+      'cancel_reason': 'Coach unwell',
+      'conversation_id': 'conv1',
+    };
+    await _pump(tester, cancelled());
+    expect(find.text('This course was cancelled'), findsOneWidget);
+    expect(find.text('Coach unwell'), findsOneWidget);
+    expect(find.text('Find another class'), findsOneWidget);
+
+    await _pump(tester, cancelled(owner: true));
+    expect(find.text('This course was cancelled'), findsOneWidget);
+    expect(find.text('Manage course'), findsNothing);
+    expect(find.text('Open chat'), findsNothing);
+    expect(find.text('Find another class'), findsNothing);
+  });
 }

@@ -29,7 +29,7 @@ class ClassesScreen extends ConsumerWidget {
     final view = ref.watch(classesViewProvider);
     final open =
         onOpen ??
-        (ClassListing c) => context.push(RoutePaths.classDetail(c.classId));
+        (ClassListing c) => context.go(RoutePaths.classDetail(c.classId));
     final bottom = ShellOverlayInset.of(context);
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(title: l.classes_title),

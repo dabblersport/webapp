@@ -42,6 +42,14 @@ final isPartnerProvider = Provider<bool>(
   (ref) => isPartnerPersona(ref.watch(activePersonaProvider)?.name),
 );
 
+/// True while the persona is still unknown because the profile has not
+/// loaded yet: a cold load of a deep link opens before anything else has
+/// loaded it. Watching starts that load. Tests override it.
+final classesPersonaPendingProvider = Provider<bool>((ref) {
+  if (ref.watch(activePersonaProvider) != null) return false;
+  return ref.watch(initializeProfileDataProvider).isLoading;
+});
+
 // list -------------------------------------------------------------------------
 
 /// List or calendar.

@@ -230,6 +230,7 @@ Future<void> pumpClasses(
   FakeClassesDataSource ds, {
   Locale locale = const Locale('en'),
   bool partner = false,
+  bool personaPending = false,
   Size size = const Size(393, 1400),
 }) async {
   tester.view.physicalSize = size;
@@ -242,6 +243,7 @@ Future<void> pumpClasses(
         classesNowProvider.overrideWithValue(() => kNow),
         classesProfileIdProvider.overrideWithValue('me'),
         isPartnerProvider.overrideWithValue(partner),
+        classesPersonaPendingProvider.overrideWithValue(personaPending),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

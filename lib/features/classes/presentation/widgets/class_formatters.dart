@@ -137,3 +137,19 @@ void classToast(BuildContext context, String message, {bool error = true}) =>
         tone: error ? DabblerToastTone.error : DabblerToastTone.success,
       ),
     );
+
+/// The stored label of a pin dropped on the map with no place name, in either
+/// language (the composer saved it in the creator's language).
+const Set<String> _pinnedLabels = <String>{
+  'Selected location',
+  'الموقع المحدد',
+};
+
+/// [label] for display: a map pin with no place name reads in the viewer's
+/// language; any other label is shown as stored.
+String? classPlaceLabel(AppLocalizations l, String? label) {
+  if (label == null) return null;
+  return _pinnedLabels.contains(label.trim())
+      ? l.location_point_selected
+      : label;
+}

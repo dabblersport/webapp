@@ -148,6 +148,7 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
       title: l.classes_cancel_course_title,
       description: l.classes_cancel_course_body,
       confirmLabel: l.classes_cancel_course,
+      keepLabel: l.classes_keep_course,
     );
     if (choice == null || !mounted) return;
     setState(() => _busy = true);

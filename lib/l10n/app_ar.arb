@@ -4232,6 +4232,7 @@
   "classes_cancel_course_body": "سيتم إبلاغ كل المحجوزين. لا يمكن التراجع.",
   "classes_cancel_reason": "السبب (يُرسل للاعبين)",
   "classes_keep_class": "إبقاء الحصة",
+  "classes_keep_course": "إبقاء الدورة",
   "classes_sessions_roster": "قائمة كل حصة",
   "classes_roster_empty": "لم يحجز أحد بعد",
   "classes_session_label": "الحصة {index} · {date}",

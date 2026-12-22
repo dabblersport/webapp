@@ -5539,6 +5539,7 @@
   "classes_cancel_course_body": "Everyone booked will be notified. This can't be undone.",
   "classes_cancel_reason": "Reason (shared with players)",
   "classes_keep_class": "Keep class",
+  "classes_keep_course": "Keep course",
   "classes_sessions_roster": "Sessions roster",
   "classes_roster_empty": "Nobody booked yet",
   "classes_session_label": "Session {index} · {date}",

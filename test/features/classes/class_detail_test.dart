@@ -39,6 +39,13 @@ void main() {
       );
     });
 
+    test('cancelled wins over ownership', () {
+      expect(
+        classActionFor(_c(classRow(owner: true, cancelled: true)), kNow),
+        ClassActionKind.cancelled,
+      );
+    });
+
     test('booked: leave until 12 h before, locked after', () {
       final far = _c(
         classRow(myStatus: 'booked', start: DateTime(2030, 1, 6, 10)),
@@ -143,6 +150,47 @@ void main() {
       );
     });
   }
+
+  testWidgets('a cancelled class shows the banner, not Manage or chat', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      classRow(
+        cancelled: true,
+        reason: 'Coach unwell',
+        myStatus: 'booked',
+        conversationId: 'conv1',
+      ),
+    );
+    expect(inAction('This class was cancelled'), findsOneWidget);
+    expect(inAction('Coach unwell'), findsOneWidget);
+    expect(inAction('Find another class'), findsOneWidget);
+    expect(find.text('Open chat'), findsNothing);
+
+    await pump(
+      tester,
+      classRow(
+        owner: true,
+        cancelled: true,
+        reason: 'Coach unwell',
+        conversationId: 'conv1',
+      ),
+    );
+    expect(inAction('This class was cancelled'), findsOneWidget);
+    expect(find.text('Manage class'), findsNothing);
+    expect(find.text('Open chat'), findsNothing);
+    expect(find.text('Find another class'), findsNothing);
+  });
+
+  testWidgets('a pinned location reads in the viewer language', (tester) async {
+    await pump(tester, <String, dynamic>{
+      ...classRow(),
+      'place_label': 'Selected location',
+    }, locale: const Locale('ar'));
+    expect(find.text('الموقع المحدد'), findsOneWidget);
+    expect(find.text('Selected location'), findsNothing);
+  });
 
   testWidgets('Book calls rpc_book_class with the profile', (tester) async {
     final ds = await pump(tester, classRow());

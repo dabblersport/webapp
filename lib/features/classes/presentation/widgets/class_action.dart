@@ -22,7 +22,8 @@ enum ClassActionKind {
   /// Booked, under 12 h to the start: Leave locked.
   leaveLocked,
 
-  /// Cancelled: the reason and Find another class.
+  /// Cancelled: the reason, and Find another class for a player (the owner
+  /// sees the banner alone).
   cancelled,
 
   /// Started or over: nothing to do.
@@ -39,8 +40,9 @@ ClassActionKind classActionFor(
   DateTime now, {
   CourseBookingMode? mode,
 }) {
-  if (c.isOwner) return ClassActionKind.manage;
+  // Cancelled wins over ownership: the owner sees the banner, not Manage.
   if (c.isCancelled) return ClassActionKind.cancelled;
+  if (c.isOwner) return ClassActionKind.manage;
   switch (c.myStatus) {
     case ClassMyStatus.booked:
       if (!c.startAt.isAfter(now)) return ClassActionKind.started;

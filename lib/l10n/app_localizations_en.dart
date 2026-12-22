@@ -13104,6 +13104,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_keep_class => 'Keep class';
 
   @override
+  String get classes_keep_course => 'Keep course';
+
+  @override
   String get classes_sessions_roster => 'Sessions roster';
 
   @override

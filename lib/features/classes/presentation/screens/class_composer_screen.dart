@@ -372,7 +372,7 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
               [sportName, ?level].join(' · '),
               2,
             ),
-            row(l.classes_location, _d.placeLabel ?? '', 2),
+            row(l.classes_location, classPlaceLabel(l, _d.placeLabel) ?? '', 2),
             row(l.classes_schedule, when, 3),
             row(l.classes_capacity, l.classes_players_count(_d.capacity), 4),
             if (_d.isCourse)

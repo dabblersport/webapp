@@ -56,7 +56,10 @@ class ClassCard extends StatelessWidget {
       spotsLeft: item.spotsLeft,
     );
     final price = item.shownPrice;
-    final meta = <String>[?item.partnerName, ?item.placeLabel].join(' · ');
+    final meta = <String>[
+      ?item.partnerName,
+      ?classPlaceLabel(l, item.placeLabel),
+    ].join(' · ');
     return DabblerCard(
       onTap: onTap,
       semanticLabel: item.title,

@@ -22621,6 +22621,12 @@ abstract class AppLocalizations {
   /// **'Keep class'**
   String get classes_keep_class;
 
+  /// No description provided for @classes_keep_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep course'**
+  String get classes_keep_course;
+
   /// No description provided for @classes_sessions_roster.
   ///
   /// In en, this message translates to:
