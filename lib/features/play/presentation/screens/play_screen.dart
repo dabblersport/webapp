@@ -70,12 +70,13 @@ class PlayScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final mine = ref.watch(mySportsNowProvider);
     final wantsGames = mine.showsGames;
-    // QA KAN-1090: Play is the one listing that replaced the gated Meetups
-    // tab, so its meetups no longer hide behind `showsMeetups`. A viewer
-    // whose sports are all challenge sports (e.g. Padel + Football) saw no
-    // meetups at all, and "Browse all sports" could not bring them back.
-    // Their meetup sports fall back to the whole catalogue (`scope`).
+    // QA KAN-1090: Play lists the viewer's own sports. The meetup catalogue
+    // always loads, so "Browse all sports" can bring every sport's meetups
+    // back even for a viewer with no can-solo sport (it could not before).
     const wantsMeetups = FeatureFlags.enableMeetups;
+    final browseAllMeetups = ref.watch(
+      browseAllSportsProvider(SportSection.meetups),
+    );
     final gameCat = wantsGames
         ? ref.watch(activeChallengeSportsByProfileCountryProvider)
         : const AsyncValue<List<Sport>>.data(<Sport>[]);
@@ -110,12 +111,17 @@ class PlayScreen extends ConsumerWidget {
       (s) => s.id,
       browseAll: ref.watch(browseAllSportsProvider(SportSection.games)),
     );
-    final mSports = mine.scope(
-      mCatalogue,
-      SportSection.meetups,
-      (s) => s.id,
-      browseAll: ref.watch(browseAllSportsProvider(SportSection.meetups)),
-    );
+    // Unlike `scope`, no fallback to the whole catalogue: by default Play
+    // shows meetups of the viewer's own sports only, possibly none.
+    final myMeetupIds = browseAllMeetups
+        ? null
+        : mine.idsFor(SportSection.meetups);
+    final mSports = myMeetupIds == null
+        ? mCatalogue
+        : [
+            for (final s in mCatalogue)
+              if (myMeetupIds.contains(s.id)) s,
+          ];
     final tabs = unionPlaySports(
       gameSports: [
         for (final s in gSports) (id: s.id, label: s.localizedName(context)),
@@ -129,7 +135,7 @@ class PlayScreen extends ConsumerWidget {
       tabs: tabs,
       gameSports: gSports,
       includeGames: wantsGames && gameCat.hasValue,
-      includeMeetups: wantsMeetups && meetupCat.hasValue,
+      includeMeetups: wantsMeetups && meetupCat.hasValue && mSports.isNotEmpty,
       gameScopeNames: gSports.length < gCatalogue.length
           ? {for (final s in gSports) s.nameEn.toLowerCase()}
           : null,
@@ -139,8 +145,7 @@ class PlayScreen extends ConsumerWidget {
       hasMoreSports:
           (wantsGames &&
               mine.hasMore(gCatalogue, SportSection.games, (s) => s.id)) ||
-          (wantsMeetups &&
-              mine.hasMore(mCatalogue, SportSection.meetups, (s) => s.id)),
+          (wantsMeetups && mSports.length < mCatalogue.length),
     );
   }
 }

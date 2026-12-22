@@ -136,23 +136,32 @@ void main() {
     expect(find.text('Meetup at 2'), findsNothing);
   });
 
-  // QA KAN-1090 (HIGH): a viewer whose sports are all challenge sports (no
-  // can-solo sport) saw games but no meetups on Play.
-  testWidgets('challenge-only sports still list meetups', (t) async {
+  // QA KAN-1090 (HIGH): Play lists the viewer's own sports. A viewer with
+  // only challenge sports sees no other sport's meetups by default, and
+  // "Browse all sports" brings every sport's meetups back.
+  testWidgets('challenge-only viewer: own sports, then browse all', (t) async {
     await _pump(
       t,
       const Locale('en'),
       mine: const MySports(<Sport>[
         Sport(
-          id: 's1',
-          nameEn: 'Football',
-          nameAr: 'كرة القدم',
-          sportKey: 'football',
+          id: 'padel',
+          nameEn: 'Padel',
+          nameAr: 'بادل',
+          sportKey: 'padel',
           isChallengeSport: true,
         ),
       ]),
     );
     expect(find.text('Game at 1'), findsOneWidget);
+    expect(find.text('Meetup at 2'), findsNothing);
+
+    ProviderScope.containerOf(
+      t.element(find.byType(PlayScreen)),
+    ).read(browseAllSportsProvider(SportSection.meetups).notifier).state = true;
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
     expect(find.text('Meetup at 2'), findsOneWidget);
   });
 }
