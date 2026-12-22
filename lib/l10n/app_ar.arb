@@ -4276,5 +4276,9 @@
   "classes_err_frozen": "حسابك مجمّد.",
   "classes_err_banned": "لا يمكنك الانضمام لحصص هذا الشريك.",
   "classes_err_blocked": "لا يمكنك الحجز مع هذا الشريك.",
-  "classes_status_on_waitlist": "في قائمة الانتظار"
+  "classes_status_on_waitlist": "في قائمة الانتظار",
+  "inv_waitlist_empty": "لا أحد على قائمة الانتظار بعد.",
+  "post_detail_block_done": "تم حظر المستخدم. أصبح محتواه مخفيًا.",
+  "post_detail_block_failed": "تعذّر حظر هذا المستخدم. حاول مرة أخرى.",
+  "post_detail_upload_failed": "فشل الرفع. حاول مرة أخرى."
 }

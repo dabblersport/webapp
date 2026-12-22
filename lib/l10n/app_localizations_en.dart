@@ -13249,4 +13249,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classes_status_on_waitlist => 'On the waitlist';
+
+  @override
+  String get inv_waitlist_empty => 'No one is on the waitlist yet.';
+
+  @override
+  String get post_detail_block_done =>
+      'User blocked. Their content is now hidden.';
+
+  @override
+  String get post_detail_block_failed =>
+      'Couldn\'t block this user. Try again.';
+
+  @override
+  String get post_detail_upload_failed => 'Upload failed. Try again.';
 }

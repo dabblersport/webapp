@@ -1,6 +1,7 @@
 // KAN-1085: the organiser's read-only waitlist on game detail
-// (rpc_game_waitlist): position, avatar and name. Nothing for anyone else,
-// and nothing while the list is empty.
+// (rpc_game_waitlist): position, avatar and name. Nothing for anyone else.
+// QA D3: while the game takes a waitlist ([enabled]) an empty list shows the
+// section with an empty line; without a waitlist an empty list shows nothing.
 
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/invites/data/invites_repository.dart';
@@ -14,10 +15,14 @@ class GameWaitlistSection extends ConsumerWidget {
     super.key,
     required this.gameId,
     required this.show,
+    this.enabled = false,
   });
 
   final String gameId;
   final bool show;
+
+  /// The game takes a waitlist (`games.allows_waitlist`).
+  final bool enabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,7 +43,21 @@ class GameWaitlistSection extends ConsumerWidget {
         ],
       ),
       data: (list) {
-        if (list.isEmpty) return const SizedBox.shrink();
+        if (list.isEmpty && !enabled) return const SizedBox.shrink();
+        if (list.isEmpty) {
+          return DabblerSection(
+            key: const ValueKey<String>('game-waitlist'),
+            title: l.inv_waitlist_title,
+            children: <Widget>[
+              DabblerText(
+                l.inv_waitlist_empty,
+                key: const ValueKey<String>('game-waitlist-empty'),
+                style: DabblerType.footnote,
+                tone: DabblerTextTone.secondary,
+              ),
+            ],
+          );
+        }
         return DabblerSection(
           key: const ValueKey<String>('game-waitlist'),
           title: l.inv_waitlist_title,

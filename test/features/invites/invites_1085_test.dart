@@ -275,6 +275,30 @@ void main() {
         expect(find.text('منى'), findsOneWidget);
         expect(find.text(l.inv_waitlist_position(2)), findsOneWidget);
       });
+
+      // QA D3: the organiser sees the section on a waitlist game even while
+      // the list is empty; a game without a waitlist shows nothing.
+      testWidgets('empty waitlist shows its empty line', (t) async {
+        final repo = _FakeRepo()..waitlist = const Ok(<WaitlistEntry>[]);
+        await _pump(
+          t,
+          repo,
+          const Column(
+            children: [
+              GameWaitlistSection(gameId: 'g1', show: true, enabled: true),
+              GameWaitlistSection(
+                key: ValueKey('off'),
+                gameId: 'g1',
+                show: true,
+              ),
+            ],
+          ),
+          locale: locale,
+        );
+        final l = _l(t, GameWaitlistSection);
+        expect(find.byKey(const ValueKey('game-waitlist')), findsOneWidget);
+        expect(find.text(l.inv_waitlist_empty), findsOneWidget);
+      });
     });
   }
 }

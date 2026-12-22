@@ -5585,5 +5585,13 @@
   "classes_err_frozen": "Your account is frozen.",
   "classes_err_banned": "You can't join this partner's classes.",
   "classes_err_blocked": "You can't book with this partner.",
-  "classes_status_on_waitlist": "On the waitlist"
+  "classes_status_on_waitlist": "On the waitlist",
+  "inv_waitlist_empty": "No one is on the waitlist yet.",
+  "@inv_waitlist_empty": {"description": "QA KAN-1090 rework."},
+  "post_detail_block_done": "User blocked. Their content is now hidden.",
+  "@post_detail_block_done": {"description": "QA KAN-1090 rework."},
+  "post_detail_block_failed": "Couldn't block this user. Try again.",
+  "@post_detail_block_failed": {"description": "QA KAN-1090 rework."},
+  "post_detail_upload_failed": "Upload failed. Try again.",
+  "@post_detail_upload_failed": {"description": "QA KAN-1090 rework."}
 }

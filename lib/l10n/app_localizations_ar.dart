@@ -13360,4 +13360,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_status_on_waitlist => 'في قائمة الانتظار';
+
+  @override
+  String get inv_waitlist_empty => 'لا أحد على قائمة الانتظار بعد.';
+
+  @override
+  String get post_detail_block_done => 'تم حظر المستخدم. أصبح محتواه مخفيًا.';
+
+  @override
+  String get post_detail_block_failed =>
+      'تعذّر حظر هذا المستخدم. حاول مرة أخرى.';
+
+  @override
+  String get post_detail_upload_failed => 'فشل الرفع. حاول مرة أخرى.';
 }

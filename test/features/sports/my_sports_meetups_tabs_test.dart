@@ -41,8 +41,8 @@ void main() {
 
   testWidgets('the All tab lists only the viewer\'s sports', (tester) async {
     await _pump(tester);
-    expect(find.text('Beach yoga'), findsWidgets);
-    expect(find.text('Sunrise run'), findsNothing);
+    expect(find.textContaining('Beach yoga'), findsWidgets);
+    expect(find.textContaining('Sunrise run'), findsNothing);
   });
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
@@ -60,7 +60,7 @@ void main() {
         find.text(locale.languageCode == 'ar' ? 'جري' : 'Running'),
         findsWidgets,
       );
-      expect(find.text('Sunrise run'), findsWidgets);
+      expect(find.textContaining('Sunrise run'), findsWidgets);
       // The rail chip's remove goes back to the viewer's sports.
       await tester.tap(
         find.bySemanticsLabel(
@@ -70,7 +70,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Sunrise run'), findsNothing);
+      expect(find.textContaining('Sunrise run'), findsNothing);
     });
   }
 }

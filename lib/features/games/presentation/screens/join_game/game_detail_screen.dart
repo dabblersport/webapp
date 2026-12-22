@@ -263,7 +263,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
           sectionKey: _playersKey,
           onRemove: (p) => _confirmRemove(ctrl, p),
         ),
-        GameWaitlistSection(gameId: game.id, show: ctrl.isHost),
+        GameWaitlistSection(
+          gameId: game.id,
+          show: ctrl.isHost,
+          enabled: game.allowsWaitlist,
+        ),
         ?where,
       ],
     );

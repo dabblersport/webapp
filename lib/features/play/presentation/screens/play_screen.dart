@@ -70,7 +70,12 @@ class PlayScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final mine = ref.watch(mySportsNowProvider);
     final wantsGames = mine.showsGames;
-    final wantsMeetups = FeatureFlags.enableMeetups && mine.showsMeetups;
+    // QA KAN-1090: Play is the one listing that replaced the gated Meetups
+    // tab, so its meetups no longer hide behind `showsMeetups`. A viewer
+    // whose sports are all challenge sports (e.g. Padel + Football) saw no
+    // meetups at all, and "Browse all sports" could not bring them back.
+    // Their meetup sports fall back to the whole catalogue (`scope`).
+    const wantsMeetups = FeatureFlags.enableMeetups;
     final gameCat = wantsGames
         ? ref.watch(activeChallengeSportsByProfileCountryProvider)
         : const AsyncValue<List<Sport>>.data(<Sport>[]);

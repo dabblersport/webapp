@@ -368,7 +368,7 @@ void main() {
       expect(find.byType(DabblerCardUpcoming), findsOneWidget);
       expect(find.text('Tuesday 5-a-side'), findsOneWidget);
       expect(find.byType(DabblerCardGame), findsWidgets);
-      expect(find.text('Half court pickup'), findsOneWidget);
+      expect(find.textContaining('Half court pickup'), findsOneWidget);
       // One spot left reads in the singular and flags the near-full game.
       expect(find.text(l.listing_spots_almost_full(1)), findsOneWidget);
       // The full game shows the note and a disabled "Full" button; the open
@@ -392,7 +392,7 @@ void main() {
       await _shoot(tester, key, 'games-listing-$dir');
       // The full game sits further down: its note and disabled button.
       await tester.dragUntilVisible(
-        find.text('Padel doubles'),
+        find.textContaining('Padel doubles'),
         find.byType(ListView).first,
         const Offset(0, -200),
       );

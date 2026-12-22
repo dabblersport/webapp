@@ -348,7 +348,11 @@ Widget? gameWhereSection(BuildContext context, GameView game) {
 }
 
 /// KAN-1002 (W2-F5): the lifecycle card; the server's is_organiser gates the controls.
-Widget gameLifecycleCard(GameView game) => EventLifecycleCard(eventId: game.id);
+/// QA KAN-1090: a cancelled game already carries its Cancelled badge, so the
+/// lifecycle card ("Scheduled until …") is left out.
+Widget gameLifecycleCard(GameView game) => game.isCancelled
+    ? const SizedBox.shrink()
+    : EventLifecycleCard(eventId: game.id);
 
 /// The "Leave game?" confirm; true when the player confirms.
 Future<bool> confirmLeaveGame(BuildContext context) async {

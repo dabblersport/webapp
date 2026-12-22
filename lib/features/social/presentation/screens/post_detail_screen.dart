@@ -220,7 +220,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     result.fold(
       (err) {
         setState(() => _isUploading = false);
-        _toast('Upload failed: ${err.message}', tone: DabblerToastTone.error);
+        _toast(
+          AppLocalizations.of(context).post_detail_upload_failed,
+          tone: DabblerToastTone.error,
+        );
       },
       (url) => setState(() {
         _attachedImageUrl = url;
@@ -332,7 +335,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         else ...[
           _sheetButton(
             ctx,
-            'Report post',
+            AppLocalizations.of(context).home_post_report,
             'flag',
             () => showReportDialog(
               context,
@@ -344,7 +347,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           ),
           _sheetButton(
             ctx,
-            'Block user',
+            AppLocalizations.of(context).home_post_block,
             'user-remove',
             () => _blockAuthor(post.authorUserId),
             destructive: true,
@@ -360,13 +363,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         .blockUser(targetUserId);
     if (!mounted) return;
     result.fold(
-      (failure) => _toast('Failed to block user: ${failure.message}'),
+      (_) => _toast(AppLocalizations.of(context).post_detail_block_failed),
       (_) {
         ref.invalidate(blockedUserIdsProvider);
         ref
             .read(feedNotifierProvider.notifier)
             .removePostsByAuthor(targetUserId);
-        _toast('User blocked. Their content is now hidden.');
+        _toast(AppLocalizations.of(context).post_detail_block_done);
       },
     );
   }

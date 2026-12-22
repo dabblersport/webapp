@@ -14,6 +14,7 @@ import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
 import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -55,7 +56,12 @@ List<NearbyGameModel> _games() => <NearbyGameModel>[
     ),
 ];
 
-Future<void> _pump(WidgetTester tester, Locale locale, {bool? indoor}) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Locale locale, {
+  bool? indoor,
+  MySports? mine,
+}) async {
   tester.view.physicalSize = const Size(393, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -78,6 +84,7 @@ Future<void> _pump(WidgetTester tester, Locale locale, {bool? indoor}) async {
         meetupRepositoryProvider.overrideWithValue(repo),
         isFollowingProvider.overrideWith((ref, p) async => false),
         myProfileIdProvider.overrideWith((ref) async => 'me'),
+        if (mine != null) mySportsProvider.overrideWith((ref) async => mine),
         if (indoor != null) playIndoorProvider.overrideWith((ref) => indoor),
       ],
       child: MaterialApp(
@@ -106,10 +113,13 @@ void main() {
   ]) {
     testWidgets('one list in start order — ${locale.languageCode}', (t) async {
       await _pump(t, locale);
+      // QA RTL: in Arabic a user's Latin title sits in a first-strong
+      // isolate, so its words keep their own order.
+      String iso(String v) => dir == TextDirection.rtl ? '\u2068$v\u2069' : v;
       expect(find.text(title), findsWidgets);
-      final g1 = find.text('Game at 1');
-      final m2 = find.text('Meetup at 2');
-      final g4 = find.text('Game at 4');
+      final g1 = find.text(iso('Game at 1'));
+      final m2 = find.text(iso('Meetup at 2'));
+      final g4 = find.text(iso('Game at 4'));
       expect(g1, findsOneWidget);
       expect(m2, findsOneWidget);
       expect(g4, findsOneWidget);
@@ -124,5 +134,25 @@ void main() {
     await _pump(t, const Locale('en'), indoor: true);
     expect(find.text('Game at 1'), findsOneWidget);
     expect(find.text('Meetup at 2'), findsNothing);
+  });
+
+  // QA KAN-1090 (HIGH): a viewer whose sports are all challenge sports (no
+  // can-solo sport) saw games but no meetups on Play.
+  testWidgets('challenge-only sports still list meetups', (t) async {
+    await _pump(
+      t,
+      const Locale('en'),
+      mine: const MySports(<Sport>[
+        Sport(
+          id: 's1',
+          nameEn: 'Football',
+          nameAr: 'كرة القدم',
+          sportKey: 'football',
+          isChallengeSport: true,
+        ),
+      ]),
+    );
+    expect(find.text('Game at 1'), findsOneWidget);
+    expect(find.text('Meetup at 2'), findsOneWidget);
   });
 }

@@ -147,7 +147,8 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
         ref.watch(meetupFavouritesProvider).valueOrNull?[m.id] ??
         (count: 0, mine: false);
     return DabblerCardGame(
-      title: m.title ?? '',
+      // QA RTL: a Latin title in an Arabic layout keeps its own order.
+      title: context.isolate(m.title),
       // `Listings.dc.html:526`: activity in info, then the skill in its tone
       // (the meetup has no setting or requirement fields to tag).
       tags: <Widget>[

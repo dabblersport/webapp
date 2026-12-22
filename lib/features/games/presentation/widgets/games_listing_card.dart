@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'dart:async';
@@ -79,7 +80,8 @@ class GamesListingCard extends ConsumerWidget {
     );
 
     return DabblerCardGame(
-      title: game.title,
+      // QA RTL: a Latin title in an Arabic layout keeps its own order.
+      title: context.isolate(game.title),
       verified: game.hostVerified,
       verifiedLabel: l.listing_verified_host,
       // `Listings.dc.html:220`: sport in info, skill in its tone.

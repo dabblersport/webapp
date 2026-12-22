@@ -327,7 +327,7 @@ void main() {
       expect(find.text(ar ? 'اليوم' : 'Today'), findsWidgets);
       expect(find.text(ar ? 'الأكثر شعبية' : 'Most popular'), findsWidgets);
       // Today + Outdoor leaves the 3-hour run only.
-      expect(find.text(ar ? 'جري الشروق' : 'Sunrise run'), findsOneWidget);
+      expect(find.textContaining(ar ? 'جري الشروق' : 'Sunrise run'), findsOneWidget);
       expect(find.text(ar ? 'مسير حتّا' : 'Hatta trail hike'), findsNothing);
       await _shoot(tester, 'meetups-$dir-filtered');
     }, variant: desktop);

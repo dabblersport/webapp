@@ -22890,6 +22890,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the waitlist'**
   String get classes_status_on_waitlist;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is on the waitlist yet.'**
+  String get inv_waitlist_empty;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked. Their content is now hidden.'**
+  String get post_detail_block_done;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t block this user. Try again.'**
+  String get post_detail_block_failed;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Try again.'**
+  String get post_detail_upload_failed;
 }
 
 class _AppLocalizationsDelegate
