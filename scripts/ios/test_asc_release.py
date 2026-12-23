@@ -589,5 +589,159 @@ class ProfileSelection(unittest.TestCase):
         self.assertEqual(d2["method"], "app-store-connect")
 
 
+# ---- screenshots ------------------------------------------------------------------------
+
+import struct  # noqa: E402
+import tempfile  # noqa: E402
+import zlib  # noqa: E402
+
+
+def png_bytes(w, h, color_type=2, trns=False):
+    def chunk(t, b):
+        return struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b) & 0xFFFFFFFF)
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, color_type, 0, 0, 0)
+    out = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+    if trns:
+        out += chunk(b"tRNS", b"\x00\x00\x00\x00\x00\x00")
+    return out + chunk(b"IDAT", zlib.compress(b"")) + chunk(b"IEND", b"")
+
+
+def write_pngs(d, specs):
+    for name, args in specs.items():
+        with open(os.path.join(d, name), "wb") as fh:
+            fh.write(png_bytes(*args))
+
+
+class ShotClient:
+    def __init__(self, existing=2, has_set=True, state="PREPARE_FOR_SUBMISSION"):
+        self.existing, self.has_set, self.state, self.writes, self.uploads = existing, has_set, state, [], []
+
+    def get(self, path, params=None):
+        if path == "/v1/apps":
+            return {"data": [{"id": "APP1"}]}
+        if path.endswith("/appStoreVersions"):
+            return {"data": [{"id": "V1", "attributes": {"versionString": "1.8.0", "appStoreState": self.state}}]}
+        if path.endswith("/appStoreVersionLocalizations"):
+            return {"data": [{"id": "L-" + l, "attributes": {"locale": l}} for l in ("en-GB", "ar-SA")]}
+        if path.endswith("/appScreenshotSets"):
+            return {"data": [{"id": "S-" + path.split("/")[3], "attributes": {
+                "screenshotDisplayType": "APP_IPAD_PRO_3GEN_129"}}] if self.has_set else []}
+        if path.endswith("/appScreenshots"):
+            return {"data": [{"id": "OLD%d" % i} for i in range(self.existing)]}
+        if path.startswith("/v1/appScreenshots/"):
+            return {"data": {"attributes": {"assetDeliveryState": {"state": "COMPLETE"}}}}
+        raise AssertionError("unexpected GET " + path)
+
+    def request(self, method, path, params=None, body=None):
+        self.writes.append((method, path))
+        if method == "POST" and path == "/v1/appScreenshots":
+            n = sum(1 for m, p in self.writes if m == "POST" and p == path)
+            return {"data": {"id": "NEW%d" % n, "attributes": {"uploadOperations": [
+                {"method": "PUT", "url": "https://upload.example/x", "offset": 0, "length": 10, "requestHeaders": []}]}}}
+        if method == "POST":
+            return {"data": {"id": "SNEW"}}
+        return {}
+
+    def upload(self, op, chunk):
+        self.uploads.append(len(chunk))
+
+
+class ScreenshotTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = self.tmp.name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cmd(self, client, sets, confirm=False):
+        argv = ["screenshots", "--bundle-id", "b", "--key-file", "k", "--key-id", "i", "--issuer-id", "s",
+                "--version-name", "1.8.0", "--sets", sets] + (["--confirm"] if confirm else [])
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = r.main(argv, client=client)
+        return rc, json.loads(buf.getvalue())
+
+    def test_parse_sets(self):
+        got = r.parse_screenshot_sets("en-GB:APP_IPAD_PRO_3GEN_129:store/a  ar-SA:APP_IPHONE_67:store/b")
+        self.assertEqual(got, [("en-GB", "APP_IPAD_PRO_3GEN_129", "store/a"), ("ar-SA", "APP_IPHONE_67", "store/b")])
+        for bad in ("", "en-GB:APP_IPAD_PRO_3GEN_129", "en-GB:APP_WATCH:dir", "::x"):
+            with self.assertRaises(SystemExit):
+                r.parse_screenshot_sets(bad)
+
+    def test_valid_dir_sorted(self):
+        write_pngs(self.d, {"02.png": (2048, 2732), "01.png": (2064, 2752)})
+        files, problems = r.check_screenshot_dir(self.d, "APP_IPAD_PRO_3GEN_129")
+        self.assertEqual(problems, [])
+        self.assertEqual([f["fileName"] for f in files], ["01.png", "02.png"])
+
+    def test_refuses_alpha(self):
+        write_pngs(self.d, {"01.png": (2064, 2752, 6), "02.png": (2064, 2752, 2, True)})
+        _, problems = r.check_screenshot_dir(self.d, "APP_IPAD_PRO_3GEN_129")
+        self.assertEqual(len([p for p in problems if "alpha" in p]), 2)
+
+    def test_refuses_wrong_size(self):
+        write_pngs(self.d, {"01.png": (1320, 2868)})
+        _, problems = r.check_screenshot_dir(self.d, "APP_IPAD_PRO_3GEN_129")
+        self.assertTrue(any("1320x2868" in p for p in problems))
+        self.assertEqual(r.check_screenshot_dir(self.d, "APP_IPHONE_67")[1], [])
+
+    def test_refuses_too_many(self):
+        write_pngs(self.d, {"%02d.png" % i: (2064, 2752) for i in range(1, 12)})
+        _, problems = r.check_screenshot_dir(self.d, "APP_IPAD_PRO_3GEN_129")
+        self.assertTrue(any("at most 10" in p for p in problems))
+
+    def test_bad_files_stop_before_any_api_call(self):
+        write_pngs(self.d, {"01.png": (100, 100)})
+        client = ShotClient()
+        client.get = None  # any API call would raise
+        rc, out = self.run_cmd(client, "en-GB:APP_IPAD_PRO_3GEN_129:" + self.d, confirm=True)
+        self.assertEqual(rc, 1)
+        self.assertEqual(out["failed"][0]["step"], "validate files")
+
+    def test_dry_run_plan_writes_nothing(self):
+        write_pngs(self.d, {"01.png": (2064, 2752), "02.png": (2064, 2752)})
+        client = ShotClient(existing=3)
+        rc, out = self.run_cmd(client, "en-GB:APP_IPAD_PRO_3GEN_129:%s ar-SA:APP_IPAD_PRO_3GEN_129:%s" % (self.d, self.d))
+        self.assertEqual(rc, 0)
+        self.assertTrue(out["dryRun"])
+        self.assertEqual(client.writes, [])
+        self.assertEqual([s["existingCount"] for s in out["sets"]], [3, 3])
+        self.assertEqual([f["fileName"] for f in out["sets"][0]["newFiles"]], ["01.png", "02.png"])
+
+    def test_dry_run_reports_missing_set(self):
+        write_pngs(self.d, {"01.png": (2064, 2752)})
+        rc, out = self.run_cmd(ShotClient(has_set=False), "en-GB:APP_IPAD_PRO_3GEN_129:" + self.d)
+        self.assertEqual(rc, 0)
+        self.assertTrue(out["sets"][0]["createSet"])
+        self.assertEqual(out["sets"][0]["existingCount"], 0)
+
+    def test_confirm_replaces_and_orders(self):
+        write_pngs(self.d, {"01.png": (2064, 2752), "02.png": (2064, 2752)})
+        client = ShotClient(existing=2)
+        rc, out = self.run_cmd(client, "en-GB:APP_IPAD_PRO_3GEN_129:" + self.d, confirm=True)
+        self.assertEqual(rc, 0, out)
+        w = client.writes
+        self.assertEqual(w[:2], [("DELETE", "/v1/appScreenshots/OLD0"), ("DELETE", "/v1/appScreenshots/OLD1")])
+        self.assertIn(("PATCH", "/v1/appScreenshots/NEW1"), w)
+        self.assertEqual(w[-1], ("PATCH", "/v1/appScreenshotSets/S-L-en-GB/relationships/appScreenshots"))
+        self.assertEqual([u["state"] for u in out["sets"][0]["uploaded"]], ["COMPLETE", "COMPLETE"])
+
+    def test_refuses_non_editable_version(self):
+        write_pngs(self.d, {"01.png": (2064, 2752)})
+        rc, out = self.run_cmd(ShotClient(state="READY_FOR_SALE"), "en-GB:APP_IPAD_PRO_3GEN_129:" + self.d, confirm=True)
+        self.assertEqual(rc, 1)
+
+    def test_wait_delivery_bounded(self):
+        class C:
+            def get(self, path, params=None):
+                return {"data": {"attributes": {"assetDeliveryState": {"state": "UPLOAD_COMPLETE"}}}}
+        t = [0]
+        states = r.wait_delivery(C(), ["A"], timeout=30, interval=10,
+                                 sleep=lambda s: t.__setitem__(0, t[0] + s), now=lambda: t[0])
+        self.assertEqual(states, {"A": "UPLOAD_COMPLETE"})
+        self.assertEqual(t[0], 30)
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()

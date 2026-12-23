@@ -31,6 +31,13 @@ Commands
       does not exist, and copies any missing en-GB / ar-SA localization from the live version.
       Never attaches a build, never submits. Idempotent: placements already there are skipped.
       WITHOUT --confirm it is a dry run that writes nothing.
+  screenshots  --bundle-id B --version-name V --sets "<locale>:<displayType>:<dir> ..." [--confirm]
+      Replace the screenshots of each set on App Store version V. The PNGs in <dir> are read
+      sorted by name; any file with alpha, of the wrong size for the display type, or more than
+      10 files is refused before anything is written. Creates a missing screenshot set. With
+      --confirm: deletes the set's screenshots, uploads each file (reserve, PUT the parts,
+      commit with MD5), sets the order, then polls assetDeliveryState (about 5 minutes).
+      WITHOUT --confirm it is a dry run that writes nothing.
 
 Stages, kept distinct on purpose:
   uploaded    the build exists in App Store Connect
@@ -44,6 +51,9 @@ Stages, kept distinct on purpose:
               Otherwise "unconfirmed". Never announce "ready to update" on "unconfirmed".
 """
 import argparse
+import hashlib
+import os
+import struct
 import json
 import sys
 import time
@@ -287,6 +297,16 @@ class Client:
 
     def get(self, path, params=None):
         return self.request("GET", path, params)
+
+    def upload(self, op, chunk):
+        """PUT one uploadOperations part to Apple's asset host (no API token: the URL is signed)."""
+        headers = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+        req = urllib.request.Request(op["url"], data=chunk, method=op.get("method", "PUT"), headers=headers)
+        try:
+            with self._opener(req, timeout=120) as resp:
+                resp.read()
+        except urllib.error.HTTPError as err:
+            raise SystemExit(json.dumps({"ok": False, "reason": "screenshot upload part HTTP %d" % err.code}))
 
 
 def find_app(client, bundle_id):
@@ -609,10 +629,206 @@ def cmd_assets(args, client):
     return 0 if out["ok"] else 1
 
 
+# ---- screenshots ------------------------------------------------------------------------
+
+SCREENSHOT_SIZES = {
+    "APP_IPAD_PRO_3GEN_129": ((2064, 2752), (2048, 2732)),
+    "APP_IPHONE_67": ((1320, 2868), (1290, 2796)),
+}
+MAX_SCREENSHOTS = 10
+POLL_SECONDS = 300
+POLL_INTERVAL = 10
+
+
+def parse_screenshot_sets(raw):
+    """'<locale>:<displayType>:<dir> ...' -> [(locale, displayType, dir)]."""
+    out = []
+    for tok in (raw or "").split():
+        parts = tok.split(":", 2)
+        if len(parts) != 3 or not all(parts):
+            raise SystemExit(json.dumps({"ok": False, "reason": "bad screenshot set %r, want locale:displayType:dir" % tok}))
+        if parts[1] not in SCREENSHOT_SIZES:
+            raise SystemExit(json.dumps({"ok": False, "reason": "unknown display type %s (known: %s)" % (
+                parts[1], ", ".join(sorted(SCREENSHOT_SIZES)))}))
+        out.append(tuple(parts))
+    if not out:
+        raise SystemExit(json.dumps({"ok": False, "reason": "no screenshot sets given"}))
+    return out
+
+
+def png_info(data):
+    """(width, height, has_alpha) from PNG bytes; has_alpha covers RGBA/GA color types and tRNS."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+    pos, width, height, alpha = 8, None, None, False
+    while pos + 8 <= len(data):
+        length, ctype = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + length]
+        if ctype == b"IHDR":
+            width, height = struct.unpack(">II", body[:8])
+            alpha = body[9] in (4, 6)
+        elif ctype == b"tRNS":
+            alpha = True
+        elif ctype == b"IDAT":
+            break
+        pos += 12 + length
+    if width is None:
+        raise ValueError("no IHDR chunk")
+    return width, height, alpha
+
+
+def check_screenshot_dir(directory, display_type):
+    """([{fileName,path,fileSize,md5,width,height}], [problems]) for the PNGs in directory."""
+    problems, files = [], []
+    if not os.path.isdir(directory):
+        return [], ["%s is not a directory" % directory]
+    names = sorted(n for n in os.listdir(directory) if n.lower().endswith(".png"))
+    if not names:
+        problems.append("%s has no PNG files" % directory)
+    if len(names) > MAX_SCREENSHOTS:
+        problems.append("%s has %d PNG files, at most %d are allowed" % (directory, len(names), MAX_SCREENSHOTS))
+    allowed = SCREENSHOT_SIZES[display_type]
+    for name in names:
+        path = os.path.join(directory, name)
+        with open(path, "rb") as fh:
+            data = fh.read()
+        try:
+            w, h, alpha = png_info(data)
+        except ValueError as err:
+            problems.append("%s: %s" % (name, err))
+            continue
+        if alpha:
+            problems.append("%s has an alpha channel" % name)
+        if (w, h) not in allowed:
+            problems.append("%s is %dx%d, %s needs %s" % (name, w, h, display_type,
+                                                          " or ".join("%dx%d" % s for s in allowed)))
+        files.append({"fileName": name, "path": path, "fileSize": len(data),
+                      "md5": hashlib.md5(data).hexdigest(), "width": w, "height": h})  # noqa: S324 - Apple's checksum
+    return files, problems
+
+
+def screenshot_sets_of(client, loc_id):
+    res = client.get("/v1/appStoreVersionLocalizations/%s/appScreenshotSets" % loc_id, {"limit": "50"})
+    return {(s.get("attributes") or {}).get("screenshotDisplayType"): s for s in res.get("data", [])}
+
+
+def screenshots_of(client, set_id):
+    return client.get("/v1/appScreenshotSets/%s/appScreenshots" % set_id, {"limit": "50"}).get("data", [])
+
+
+def delivery_state(shot):
+    return ((shot.get("attributes") or {}).get("assetDeliveryState") or {}).get("state")
+
+
+def upload_screenshot(client, set_id, f):
+    with open(f["path"], "rb") as fh:
+        data = fh.read()
+    res = client.request("POST", "/v1/appScreenshots", body={"data": {
+        "type": "appScreenshots", "attributes": {"fileName": f["fileName"], "fileSize": f["fileSize"]},
+        "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": set_id}}}}})
+    shot = res["data"]
+    for op in (shot.get("attributes") or {}).get("uploadOperations") or []:
+        off, ln = int(op.get("offset", 0)), int(op.get("length", len(data)))
+        client.upload(op, data[off:off + ln])
+    client.request("PATCH", "/v1/appScreenshots/%s" % shot["id"], body={"data": {
+        "type": "appScreenshots", "id": shot["id"],
+        "attributes": {"uploaded": True, "sourceFileChecksum": f["md5"]}}})
+    return shot["id"]
+
+
+def wait_delivery(client, ids, timeout=POLL_SECONDS, interval=POLL_INTERVAL, sleep=time.sleep, now=time.time):
+    states, deadline = {i: None for i in ids}, now() + timeout
+    while True:
+        for i in ids:
+            if states[i] not in ("COMPLETE", "FAILED"):
+                try:
+                    states[i] = delivery_state(client.get("/v1/appScreenshots/%s" % i).get("data") or {})
+                except SystemExit:
+                    states[i] = states[i] or "UNKNOWN"
+        if all(s in ("COMPLETE", "FAILED") for s in states.values()) or now() >= deadline:
+            return states
+        sleep(interval)
+
+
+def cmd_screenshots(args, client, sleep=time.sleep):
+    sets = parse_screenshot_sets(args.sets)
+    out = {"command": "screenshots", "dryRun": not args.confirm, "versionName": args.version_name,
+           "sets": [], "failed": [], "ok": False}
+    checked = []
+    for loc, dtype, directory in sets:
+        files, problems = check_screenshot_dir(directory, dtype)
+        checked.append((loc, dtype, directory, files))
+        for p in problems:
+            out["failed"].append({"step": "validate files", "locale": loc, "displayType": dtype, "reason": p})
+    if out["failed"]:
+        out["reason"] = "screenshot files refused; nothing was changed"
+        print(json.dumps(out, indent=2))
+        return 1
+    app_id = find_app(client, args.bundle_id)
+    target = [v for v in app_store_versions(client, app_id)
+              if (v.get("attributes") or {}).get("versionString") == args.version_name]
+    if not target:
+        out["reason"] = "App Store version %s (IOS) does not exist" % args.version_name
+        print(json.dumps(out, indent=2))
+        return 1
+    vid = target[0]["id"]
+    out["version"] = {"id": vid, "state": version_state(target[0])}
+    if version_state(target[0]) not in EDITABLE_STATES:
+        out["reason"] = "App Store version %s is in state %s, which does not take screenshots" % (
+            args.version_name, version_state(target[0]))
+        print(json.dumps(out, indent=2))
+        return 1
+    locs = version_localizations(client, vid)
+    for loc, dtype, directory, files in checked:
+        entry = {"locale": loc, "displayType": dtype, "dir": directory,
+                 "newFiles": [{"fileName": f["fileName"], "fileSize": f["fileSize"],
+                               "size": "%dx%d" % (f["width"], f["height"])} for f in files]}
+        out["sets"].append(entry)
+        if loc not in locs:
+            out["failed"].append({"step": "find localization", "locale": loc,
+                                  "reason": "version %s has no %s localization" % (args.version_name, loc)})
+            continue
+        sset = screenshot_sets_of(client, locs[loc]["id"]).get(dtype)
+        existing = screenshots_of(client, sset["id"]) if sset else []
+        entry.update({"setId": sset["id"] if sset else None, "createSet": sset is None,
+                      "existingCount": len(existing)})
+        if not args.confirm:
+            continue
+        try:
+            if sset is None:
+                sset = client.request("POST", "/v1/appScreenshotSets", body={"data": {
+                    "type": "appScreenshotSets", "attributes": {"screenshotDisplayType": dtype},
+                    "relationships": {"appStoreVersionLocalization": {"data": {
+                        "type": "appStoreVersionLocalizations", "id": locs[loc]["id"]}}}}})["data"]
+                entry["setId"] = sset["id"]
+            for shot in existing:
+                client.request("DELETE", "/v1/appScreenshots/%s" % shot["id"])
+            entry["deleted"] = len(existing)
+            ids = []
+            for f in files:
+                ids.append(upload_screenshot(client, sset["id"], f))
+            client.request("PATCH", "/v1/appScreenshotSets/%s/relationships/appScreenshots" % sset["id"],
+                           body={"data": [{"type": "appScreenshots", "id": i} for i in ids]})
+        except SystemExit as err:
+            out["failed"].append({"step": "replace screenshots", "locale": loc, "displayType": dtype, "reason": str(err)})
+            continue
+        states = wait_delivery(client, ids, sleep=sleep)
+        entry["uploaded"] = [{"fileName": f["fileName"], "id": i, "state": states[i]} for f, i in zip(files, ids)]
+        for f, i in zip(files, ids):
+            if states[i] != "COMPLETE":
+                out["failed"].append({"step": "asset delivery", "locale": loc, "displayType": dtype,
+                                      "fileName": f["fileName"], "reason": "state %s" % states[i]})
+    out["ok"] = not out["failed"]
+    if not args.confirm:
+        out["note"] = "dry run: nothing was changed"
+    print(json.dumps(out, indent=2))
+    return 0 if out["ok"] else 1
+
+
 def main(argv=None, client=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
-    for name in ("check", "next", "wait", "status", "submit", "availability", "assets"):
+    for name in ("check", "next", "wait", "status", "submit", "availability", "assets", "screenshots"):
         p = sub.add_parser(name)
         p.add_argument("--bundle-id", required=True)
         p.add_argument("--key-file", required=True, help="path to the AuthKey .p8 file")
@@ -620,20 +836,23 @@ def main(argv=None, client=None):
         p.add_argument("--issuer-id", required=True)
         if name in ("check", "wait", "status", "submit"):
             p.add_argument("--build-number", required=(name != "status"))
-        if name in ("wait", "status", "submit", "assets"):
+        if name in ("wait", "status", "submit", "assets", "screenshots"):
             p.add_argument("--version-name", required=(name != "status"))
         if name == "wait":
             p.add_argument("--timeout-minutes", default="45")
-        if name in ("submit", "availability", "assets"):
+        if name in ("submit", "availability", "assets", "screenshots"):
             p.add_argument("--confirm", action="store_true")
         if name == "availability":
             p.add_argument("--exclude", required=True, help="space- or comma-separated territory codes to keep unavailable")
         if name == "assets":
             p.add_argument("--placements", default=DEFAULT_PLACEMENTS, help="locale:header|search:imageId, space-separated")
+        if name == "screenshots":
+            p.add_argument("--sets", required=True, help="locale:displayType:dir, space-separated")
     args = ap.parse_args(argv)
     client = client or Client(args.key_file, args.key_id, args.issuer_id)
     return {"check": cmd_check, "next": cmd_next, "wait": cmd_wait, "status": cmd_status,
-            "submit": cmd_submit, "availability": cmd_availability, "assets": cmd_assets}[args.command](args, client)
+            "submit": cmd_submit, "availability": cmd_availability, "assets": cmd_assets,
+            "screenshots": cmd_screenshots}[args.command](args, client)
 
 
 if __name__ == "__main__":
