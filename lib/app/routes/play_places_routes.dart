@@ -256,7 +256,7 @@ RouteBase get createPlayRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
-    child: const CreatePlayScreen(),
+    child: CreatePlayScreen(initialSportId: state.uri.queryParameters['sport']),
     type: SharedAxisType.vertical,
   ),
 );

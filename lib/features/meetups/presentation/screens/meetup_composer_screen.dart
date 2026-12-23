@@ -15,6 +15,7 @@ import 'package:dabbler/features/meetups/presentation/widgets/meetup_when_row.da
 import 'package:dabbler/features/social/presentation/widgets/composer_place_sheet.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
+import 'package:dabbler/features/create_play/presentation/widgets/create_play_sport_summary.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
@@ -441,6 +442,13 @@ class _MeetupComposerScreenState extends ConsumerState<MeetupComposerScreen> {
     // at the foot).
     return DabblerSheetBody(
       children: <Widget>[
+        // KAN-1091 QA (D1): the chosen sport, with Change back to Step 0.
+        if (_sportFromStep0(sports) && _sport != null)
+          CreatePlaySportSummary(
+            name: _sportName(_sport!),
+            sportKey: _sport!.sportKey,
+            onChange: () => changeSportFromComposer(context, _sport?.id),
+          ),
         if (!_sportFromStep0(sports)) ...<Widget>[
           _SectionLabel(l.game_sport, first: true),
           sports.when(

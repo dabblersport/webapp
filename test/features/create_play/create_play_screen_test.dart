@@ -9,6 +9,7 @@ import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,8 +43,10 @@ Future<List<(Sport, CreatePlayFlow)>> _pump(
   WidgetTester tester, {
   MySports mine = MySports.none,
   Locale locale = const Locale('en'),
+  String? initialSportId,
+  Size size = const Size(393, 852),
 }) async {
-  tester.view.physicalSize = const Size(393, 852);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final chosen = <(Sport, CreatePlayFlow)>[];
@@ -60,6 +63,7 @@ Future<List<(Sport, CreatePlayFlow)>> _pump(
         supportedLocales: AppLocalizations.supportedLocales,
         theme: DabblerDesignSystemTheme.withTokens(renderThemeBase()),
         home: CreatePlayScreen(
+          initialSportId: initialSportId,
           onContinue: (_, sport, flow) => chosen.add((sport, flow)),
         ),
       ),
@@ -73,10 +77,10 @@ void main() {
   group('createPlaySports', () {
     test("the viewer's sports, when they have any", () {
       final mine = MySports(const [_running, _football]);
-      expect(
-        createPlaySports(_catalogue, mine, meetupsEnabled: true),
-        [_football, _running],
-      );
+      expect(createPlaySports(_catalogue, mine, meetupsEnabled: true), [
+        _football,
+        _running,
+      ]);
     });
 
     test('every active sport when the viewer has none', () {
@@ -171,4 +175,54 @@ void main() {
       },
     );
   }
+
+  // KAN-1091 QA (D2): on desktop web a mouse drag on the centre card slides
+  // the sports and never opens the composer.
+  testWidgets('a mouse drag on the centre card slides, never continues', (
+    tester,
+  ) async {
+    final chosen = await _pump(tester);
+    final card = find.byKey(const ValueKey('create_play_sport_f'));
+    final gesture = await tester.startGesture(
+      tester.getCenter(card),
+      kind: PointerDeviceKind.mouse,
+    );
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(const Offset(-30, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(chosen, isEmpty);
+    expect(find.text('2/3'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a tap on a neighbour selects it; a tap on the centre continues',
+    (tester) async {
+      final chosen = await _pump(tester);
+      final padel = find.byKey(const ValueKey('create_play_sport_p'));
+      await tester.tapAt(tester.getTopLeft(padel) + const Offset(20, 100));
+      await tester.pumpAndSettle();
+      expect(chosen, isEmpty);
+      expect(find.text('2/3'), findsOneWidget);
+      await tester.tap(padel);
+      await tester.pump();
+      expect(chosen.single.$1.id, 'p');
+    },
+  );
+
+  testWidgets('opens on initialSportId (a composer\'s Change)', (tester) async {
+    await _pump(tester, initialSportId: 'r');
+    expect(find.text('3/3'), findsOneWidget);
+    expect(find.text('Continue · Running'), findsOneWidget);
+  });
+
+  testWidgets('the content is capped on a wide window', (tester) async {
+    await _pump(tester, size: const Size(1280, 800));
+    expect(
+      tester.getSize(find.byKey(CreatePlayScreen.continueKey)).width,
+      lessThanOrEqualTo(480),
+    );
+  });
 }

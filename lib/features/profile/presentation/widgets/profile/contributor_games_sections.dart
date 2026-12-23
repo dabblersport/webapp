@@ -55,14 +55,23 @@ class ContributorGamesSections extends StatelessWidget {
             context,
             l10n.profile_section_games_organised,
             organised,
-            action: DabblerTextLink(
+            // KAN-1091 QA: its own button node in the accessibility tree.
+            action: Semantics(
+              key: const ValueKey<String>('contributor-create-play'),
+              container: true,
+              button: true,
               label: l10n.nav_create_play,
-              underline: false,
-              style: DabblerType.footnote
-                  .resolveForDirection(Directionality.of(context))
-                  .copyWith(fontWeight: DabblerType.semibold),
-              onPressed:
-                  onCreateGame ?? () => context.push(RoutePaths.createPlay),
+              onTap: onCreateGame ?? () => context.push(RoutePaths.createPlay),
+              excludeSemantics: true,
+              child: DabblerTextLink(
+                label: l10n.nav_create_play,
+                underline: false,
+                style: DabblerType.footnote
+                    .resolveForDirection(Directionality.of(context))
+                    .copyWith(fontWeight: DabblerType.semibold),
+                onPressed:
+                    onCreateGame ?? () => context.push(RoutePaths.createPlay),
+              ),
             ),
           ),
       ],

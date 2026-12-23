@@ -2042,6 +2042,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get create_play_no_sports => 'لا توجد رياضات للاختيار بعد.';
 
   @override
+  String get create_play_sport_label => 'الرياضة';
+
+  @override
+  String get create_play_change => 'غيّر';
+
+  @override
+  String create_play_change_sport(String sport) {
+    return 'غيّر الرياضة، $sport مختارة';
+  }
+
+  @override
   String get nav_meetups_coming_soon => 'اللقاءات قادمة قريبًا!';
 
   @override
@@ -7847,7 +7858,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sport_overview_posts_label => 'منشورات';
 
   @override
-  String get sport_overview_create_game_or_meetup => 'إنشاء مباراة أو لقاء';
+  String get sport_overview_create_game_or_meetup => 'أنشئ ماتش أو لقاء';
 
   @override
   String sport_overview_follow_note(String sport) {
@@ -13608,7 +13619,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'حبس النفس. أخرج الزفير تحت الماء وخذ الشهيق فوقه.';
 
   @override
-  String get play_create_game_or_meetup => 'إنشاء مباراة أو لقاء';
+  String get play_create_game_or_meetup => 'أنشئ ماتش أو لقاء';
 
   @override
   String play_create_sport_game(String sport) {

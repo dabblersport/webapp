@@ -33,6 +33,7 @@ import 'package:dabbler/features/games/presentation/widgets/game_create_gate.dar
 import 'package:dabbler/features/games/presentation/widgets/game_create_guard.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_sheets.dart';
 import 'package:dabbler/core/widgets/sport_selection_sheet.dart';
+import 'package:dabbler/features/create_play/presentation/widgets/create_play_sport_summary.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show activeChallengeSportsByProfileCountryProvider;
@@ -1130,6 +1131,12 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
             // KAN-1091: a sport chosen on Step 0 is not asked again; the
             // picker stays for an entry that brought no sport (or one the
             // composer does not offer).
+            // KAN-1091 QA (D1): the chosen sport, with Change back to Step 0.
+            if (_sportFromStep0(state))
+              _ChosenSportSummary(
+                state: state,
+                onChange: () => changeSportFromComposer(context, state.sportId),
+              ),
             if (!_sportFromStep0(state)) ...<Widget>[
               GameSectionLabel(l.game_sport, first: true),
               // Sport is locked in edit mode — capacity and the roster derive
@@ -2156,3 +2163,24 @@ String composerSportName(BuildContext context, Map<String, dynamic> sport) =>
       nameEn: sport['name_en'] as String?,
       nameAr: sport['name_ar'] as String?,
     );
+
+/// The sport Step 0 chose, as the Creation design's summary row.
+class _ChosenSportSummary extends StatelessWidget {
+  const _ChosenSportSummary({required this.state, required this.onChange});
+
+  final _ComposerState state;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    Map<String, dynamic> row = <String, dynamic>{'name_en': state.sportNameEn};
+    for (final s in state.sports) {
+      if (s['id'] == state.sportId) row = s;
+    }
+    return CreatePlaySportSummary(
+      name: composerSportName(context, row),
+      sportKey: row['sport_key'] as String?,
+      onChange: onChange,
+    );
+  }
+}

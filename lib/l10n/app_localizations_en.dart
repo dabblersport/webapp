@@ -2057,6 +2057,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get create_play_no_sports => 'No sports to choose from yet.';
 
   @override
+  String get create_play_sport_label => 'Sport';
+
+  @override
+  String get create_play_change => 'Change';
+
+  @override
+  String create_play_change_sport(String sport) {
+    return 'Change sport, $sport selected';
+  }
+
+  @override
   String get nav_meetups_coming_soon => 'Meetups coming soon!';
 
   @override

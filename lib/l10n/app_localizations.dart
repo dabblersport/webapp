@@ -3728,6 +3728,24 @@ abstract class AppLocalizations {
   /// **'No sports to choose from yet.'**
   String get create_play_no_sports;
 
+  /// KAN-1091 composer sport summary label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get create_play_sport_label;
+
+  /// No description provided for @create_play_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get create_play_change;
+
+  /// No description provided for @create_play_change_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Change sport, {sport} selected'**
+  String create_play_change_sport(String sport);
+
   /// No description provided for @nav_meetups_coming_soon.
   ///
   /// In en, this message translates to:

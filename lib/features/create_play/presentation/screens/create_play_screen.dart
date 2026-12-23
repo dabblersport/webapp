@@ -16,6 +16,7 @@ import 'package:dabbler/features/sports/presentation/widgets/sport_artwork.dart'
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,7 +70,11 @@ typedef CreatePlayContinue =
 
 /// Step 0: choose the sport, then the matching create flow opens.
 class CreatePlayScreen extends ConsumerStatefulWidget {
-  const CreatePlayScreen({super.key, this.onContinue});
+  const CreatePlayScreen({super.key, this.onContinue, this.initialSportId});
+
+  /// The sport to open on (a composer's "Change"); the first when null or
+  /// not offered.
+  final String? initialSportId;
 
   /// Replaces the default (close Step 0, open the flow's sheet). Tests.
   final CreatePlayContinue? onContinue;
@@ -87,12 +92,37 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
   /// A neighbour sits a little smaller than the current sport.
   static const double _restScale = 0.92;
 
-  final PageController _pages = PageController(viewportFraction: _viewport);
+  /// Mouse and trackpad drags slide the cards too (desktop web), so the
+  /// PageView's drag wins the gesture and a drag never reads as a tap.
+  static const Set<PointerDeviceKind> _dragDevices = <PointerDeviceKind>{
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+    PointerDeviceKind.unknown,
+  };
+
+  /// Made with the first list, so it can start on [initialSportId].
+  PageController? _controller;
   int _index = 0;
+
+  PageController get _pages => _controller!;
+
+  PageController _ensurePages(List<Sport> list) {
+    final existing = _controller;
+    if (existing != null) return existing;
+    final start = list.indexWhere((s) => s.id == widget.initialSportId);
+    _index = start < 0 ? 0 : start;
+    return _controller = PageController(
+      viewportFraction: _viewport,
+      initialPage: _index,
+    );
+  }
 
   @override
   void dispose() {
-    _pages.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -124,6 +154,8 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
     final l = AppLocalizations.of(context);
     final sports = ref.watch(createPlaySportsProvider);
     return DabblerPage(
+      // A wide window shows the phone layout instead of stretching the card.
+      maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.create_play_header,
         backLabel: l.create_play_close,
@@ -154,6 +186,7 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
 
   Widget _slider(BuildContext context, List<Sport> list) {
     final l = AppLocalizations.of(context);
+    final pages = _ensurePages(list);
     final index = _index.clamp(0, list.length - 1);
     final current = list[index];
     final meetup =
@@ -190,37 +223,42 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
         ),
         const DabblerGap.v(DabblerSpacing.space6),
         Expanded(
-          child: PageView.builder(
-            controller: _pages,
-            itemCount: list.length,
-            onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (context, i) => AnimatedScale(
-              scale: i == index ? 1 : _restScale,
-              duration: DabblerMotion.reduceMotion(context)
-                  ? Duration.zero
-                  : DabblerMotion.slow,
-              curve: DabblerMotion.easeOut,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: DabblerSpacing.space2,
-                ),
-                child: _SportCard(
-                  key: ValueKey<String>('create_play_sport_${list[i].id}'),
-                  name: _name(context, list[i]),
-                  sport: list[i],
-                  meetup:
-                      createPlayFlowFor(
-                        list[i],
-                        meetupsEnabled: ref.watch(meetupsEnabledProvider),
-                      ) ==
-                      CreatePlayFlow.meetup,
-                  onTap: () => i == index
-                      ? _continue(list[i])
-                      : _pages.animateToPage(
-                          i,
-                          duration: DabblerMotion.pageTransition,
-                          curve: DabblerMotion.easeOut,
-                        ),
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(
+              context,
+            ).copyWith(dragDevices: _dragDevices),
+            child: PageView.builder(
+              controller: pages,
+              itemCount: list.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (context, i) => AnimatedScale(
+                scale: i == index ? 1 : _restScale,
+                duration: DabblerMotion.reduceMotion(context)
+                    ? Duration.zero
+                    : DabblerMotion.slow,
+                curve: DabblerMotion.easeOut,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: DabblerSpacing.space2,
+                  ),
+                  child: _SportCard(
+                    key: ValueKey<String>('create_play_sport_${list[i].id}'),
+                    name: _name(context, list[i]),
+                    sport: list[i],
+                    meetup:
+                        createPlayFlowFor(
+                          list[i],
+                          meetupsEnabled: ref.watch(meetupsEnabledProvider),
+                        ) ==
+                        CreatePlayFlow.meetup,
+                    onTap: () => i == index
+                        ? _continue(list[i])
+                        : _pages.animateToPage(
+                            i,
+                            duration: DabblerMotion.pageTransition,
+                            curve: DabblerMotion.easeOut,
+                          ),
+                  ),
                 ),
               ),
             ),
