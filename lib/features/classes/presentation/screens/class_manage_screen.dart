@@ -67,6 +67,11 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
         padding: const EdgeInsetsDirectional.all(DabblerSpacing.space6),
         children: <Widget>[
           if (roster != null) ...<Widget>[
+            DabblerText(
+              l.classes_partner_view,
+              style: DabblerType.footnote,
+              tone: DabblerTextTone.secondary,
+            ),
             DabblerText(roster.title, style: DabblerType.title2),
             DabblerText(
               '${classDay(context, roster.startAt)} · '
@@ -196,7 +201,18 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
           return ListView(
             padding: const EdgeInsetsDirectional.all(DabblerSpacing.space6),
             children: <Widget>[
+              DabblerText(
+                l.classes_partner_view,
+                style: DabblerType.footnote,
+                tone: DabblerTextTone.secondary,
+              ),
               DabblerText(c.title, style: DabblerType.title2),
+              DabblerText(
+                '${classModeLabel(l, c.bookingMode)} · '
+                '${l.classes_enrolled_left(_enrolled(c, now), _left(c, now))}',
+                style: DabblerType.subheadline,
+                tone: DabblerTextTone.secondary,
+              ),
               if (c.isCancelled) ...<Widget>[
                 const DabblerGap.v(DabblerSpacing.space3),
                 DabblerBanner(
@@ -278,3 +294,14 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
     );
   }
 }
+
+/// Booked on the next session (the course's enrolment), as the course page.
+int _enrolled(CourseDetail c, DateTime now) =>
+    (c.nextSession(now) ?? (c.sessions.isEmpty ? null : c.sessions.first))
+        ?.bookedCount ??
+    0;
+
+int _left(CourseDetail c, DateTime now) =>
+    (c.nextSession(now) ?? (c.sessions.isEmpty ? null : c.sessions.first))
+        ?.spotsLeft ??
+    0;

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/constants/timing/class_timing.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -11,6 +12,7 @@ import '../providers/classes_providers.dart';
 import '../widgets/class_action.dart';
 import '../widgets/class_detail_parts.dart';
 import '../widgets/class_formatters.dart';
+import '../widgets/class_outcome_sheets.dart';
 
 /// One class, for the player (KAN-1087, design §2): "Session 3 of 8" with
 /// View course, the coach, time, place, price, players booked, About, and one
@@ -28,6 +30,7 @@ class ClassDetailScreen extends ConsumerStatefulWidget {
 
 class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
   bool _busy = false;
+  bool _cancelShown = false;
 
   Future<void> _run(Future<String?> Function(AppLocalizations l) body) async {
     if (_busy) return;
@@ -39,43 +42,70 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     if (msg != null) classToast(context, msg);
   }
 
-  Future<void> _book(ClassDetail c) => _run((l) async {
+  Future<void> _book(ClassDetail c, {String? sessionLabel}) => _run((l) async {
     final r = await ref
         .read(classActionsProvider)
         .bookClass(c.classId, courseId: c.courseId);
     return r.fold((f) => classErrorText(l, f), (o) {
-      if (mounted) {
-        classToast(
-          context,
-          o.isWaitlisted
-              ? l.classes_toast_waitlisted(o.position ?? 0)
-              : l.classes_toast_booked,
-          error: false,
-        );
-      }
+      if (mounted) _showOutcome(c, o, sessionLabel);
       return null;
     });
   });
 
-  Future<void> _leave(ClassDetail c, {required bool waitlist}) async {
-    final l = AppLocalizations.of(context);
-    if (!waitlist) {
-      final ok = await showDabblerDialog<bool>(
+  /// 7A or 7B after a booking.
+  Future<void> _showOutcome(
+    ClassDetail c,
+    ClassBookOutcome o,
+    String? sessionLabel,
+  ) async {
+    final summary = ClassSummary.of(c, sessionLabel: sessionLabel);
+    if (o.isWaitlisted) {
+      final choice = await showClassWaitlistSheet(
         context: context,
-        builder: (ctx) => DabblerDialog(
-          title: l.classes_leave_confirm_title,
-          description: l.classes_leave_confirm_body,
-          destructive: true,
-          onClose: () => Navigator.pop(ctx, false),
-          secondaryAction: DabblerDialogAction(
-            label: l.classes_stay,
-            onPressed: () => Navigator.pop(ctx, false),
-          ),
-          primaryAction: DabblerDialogAction(
-            label: l.classes_leave,
-            onPressed: () => Navigator.pop(ctx, true),
-          ),
-        ),
+        summary: summary,
+        position: o.position ?? 0,
+      );
+      if (choice == ClassOutcomeChoice.leaveWaitlist && mounted) {
+        await _leave(c, waitlist: true);
+      }
+      return;
+    }
+    final choice = await showClassBookedSheet(
+      context: context,
+      summary: summary,
+      leaveUntil: c.startAt.subtract(ClassTiming.leaveWindow),
+      hasChat: c.conversationId != null,
+    );
+    if (choice == ClassOutcomeChoice.openChat && mounted) {
+      final fresh = ref.read(classDetailProvider(c.classId)).valueOrNull;
+      final id = fresh?.conversationId ?? c.conversationId;
+      if (id != null) openClassChat(context, id);
+    }
+  }
+
+  /// 7E: shown once when a player opens a class that was cancelled.
+  void _maybeShowCancelled(ClassDetail c) {
+    if (_cancelShown || !c.isCancelled || c.isOwner) return;
+    _cancelShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final choice = await showClassCancelledSheet(
+        context: context,
+        classTitle: c.title,
+        partnerName: c.partnerName,
+        reason: c.cancelReason,
+      );
+      if (choice == ClassOutcomeChoice.findAnother && mounted) {
+        context.go(RoutePaths.classes);
+      }
+    });
+  }
+
+  Future<void> _leave(ClassDetail c, {required bool waitlist}) async {
+    if (!waitlist) {
+      final ok = await showClassLeaveSheet(
+        context: context,
+        classTitle: c.title,
       );
       if (ok != true || !mounted) return;
     }
@@ -120,7 +150,11 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final course = c.courseId == null
         ? null
         : ref.watch(courseDetailProvider(c.courseId!)).valueOrNull;
+    _maybeShowCancelled(c);
     final ar = classesArabic(context);
+    final sessionLabel = c.courseId != null && course != null
+        ? l.classes_session_of(c.sessionIndex ?? 1, course.sessionCount)
+        : null;
     final price = c.priceAed ?? course?.dropInPriceAed;
     final minutes = c.duration.inMinutes;
     return ListView(
@@ -132,9 +166,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           isCourse: c.courseId != null,
           title: c.title,
           level: c.level,
-          subtitle: c.courseId != null && course != null
-              ? l.classes_session_of(c.sessionIndex ?? 1, course.sessionCount)
-              : null,
+          subtitle: sessionLabel,
         ),
         if (c.courseId != null) ...<Widget>[
           const DabblerGap.v(DabblerSpacing.space2),
@@ -176,7 +208,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
         const DabblerGap.v(DabblerSpacing.space6),
         KeyedSubtree(
           key: ClassDetailScreen.actionKey,
-          child: _action(context, c, now, course?.bookingMode),
+          child: _action(context, c, now, course?.bookingMode, sessionLabel),
         ),
         if (c.conversationId != null &&
             !c.isCancelled &&
@@ -199,6 +231,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     ClassDetail c,
     DateTime now,
     CourseBookingMode? mode,
+    String? sessionLabel,
   ) {
     final l = AppLocalizations.of(context);
     Widget note(String title, String? line, DabblerBannerTone tone) =>
@@ -223,12 +256,15 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           onPressed: () => context.go(RoutePaths.classManage(c.classId)),
         );
       case ClassActionKind.book:
-        return button(l.classes_book, onPressed: () => _book(c));
+        return button(
+          l.classes_book,
+          onPressed: () => _book(c, sessionLabel: sessionLabel),
+        );
       case ClassActionKind.joinWaitlist:
         return button(
           l.classes_join_waitlist,
           tone: DabblerButtonTone.secondary,
-          onPressed: () => _book(c),
+          onPressed: () => _book(c, sessionLabel: sessionLabel),
         );
       case ClassActionKind.onWaitlist:
         return Column(

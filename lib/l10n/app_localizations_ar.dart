@@ -13316,6 +13316,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_toast_cancelled => 'تم الإلغاء';
 
   @override
+  String classes_booked_see_you(String day) {
+    return 'تم الحجز! نراك يوم $day';
+  }
+
+  @override
+  String classes_booked_body(String when) {
+    return 'أحضر نقدًا أو بطاقة للمدرب. يمكنك المغادرة حتى $when.';
+  }
+
+  @override
+  String get classes_add_to_calendar => 'أضف إلى التقويم';
+
+  @override
+  String get classes_your_position => 'ترتيبك';
+
+  @override
+  String get classes_waitlist_title => 'أنت في قائمة الانتظار';
+
+  @override
+  String get classes_waitlist_body =>
+      'سنُبلغك فور توفّر مكان. لا دفع حتى تنضم إلى الحصة.';
+
+  @override
+  String get classes_waitlist_step_leaves => 'يغادر لاعب محجوز';
+
+  @override
+  String get classes_waitlist_step_notified => 'يصلك إشعار';
+
+  @override
+  String get classes_waitlist_step_moved => 'تُنقل إلى الحصة تلقائيًا';
+
+  @override
+  String get classes_got_it => 'حسنًا';
+
+  @override
+  String classes_cancelled_by_partner(String name) {
+    return 'ألغى $name هذه الحصة. لا شيء للدفع.';
+  }
+
+  @override
+  String get classes_cancelled_nothing_to_pay =>
+      'أُلغيت هذه الحصة. لا شيء للدفع.';
+
+  @override
   String get classes_err_generic => 'حدث خطأ. حاول مرة أخرى.';
 
   @override

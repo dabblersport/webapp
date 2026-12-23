@@ -101,7 +101,11 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
                         size: DabblerAvatarSize.sm,
                       ),
                       title: b.displayName ?? '',
-                      subtitle: b.paid ? l.classes_paid : null,
+                      subtitle: rosterRowSubtitle(
+                        l,
+                        b,
+                        isCourse: r.courseId != null,
+                      ),
                       trailing: DabblerToggle(
                         key: ClassRosterView.paidKey(b.bookingId ?? ''),
                         checked: b.paid,
@@ -165,4 +169,19 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
       ],
     );
   }
+}
+
+/// The roster row's second line: Course or drop-in for a course session
+/// (design §5C), then Paid.
+String? rosterRowSubtitle(
+  AppLocalizations l,
+  RosterEntry b, {
+  required bool isCourse,
+}) {
+  final parts = <String>[
+    if (isCourse && b.kind == 'course') l.classes_tag_course,
+    if (isCourse && b.kind == 'drop_in') l.classes_drop_in,
+    if (b.paid) l.classes_paid,
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
 }

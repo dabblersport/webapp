@@ -13202,6 +13202,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_toast_cancelled => 'Cancelled';
 
   @override
+  String classes_booked_see_you(String day) {
+    return 'Booked! See you $day';
+  }
+
+  @override
+  String classes_booked_body(String when) {
+    return 'Bring cash or card for the coach. You can leave until $when.';
+  }
+
+  @override
+  String get classes_add_to_calendar => 'Add to calendar';
+
+  @override
+  String get classes_your_position => 'Your position';
+
+  @override
+  String get classes_waitlist_title => 'You\'re on the waitlist';
+
+  @override
+  String get classes_waitlist_body =>
+      'We\'ll notify you the moment a spot opens. Nothing to pay until you\'re in.';
+
+  @override
+  String get classes_waitlist_step_leaves => 'A booked player leaves';
+
+  @override
+  String get classes_waitlist_step_notified => 'You get a notification';
+
+  @override
+  String get classes_waitlist_step_moved => 'You\'re moved in automatically';
+
+  @override
+  String get classes_got_it => 'Got it';
+
+  @override
+  String classes_cancelled_by_partner(String name) {
+    return '$name cancelled this class. Nothing to pay.';
+  }
+
+  @override
+  String get classes_cancelled_nothing_to_pay =>
+      'This class was cancelled. Nothing to pay.';
+
+  @override
   String get classes_err_generic => 'Something went wrong. Try again.';
 
   @override

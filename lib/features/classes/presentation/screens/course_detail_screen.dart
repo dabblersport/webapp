@@ -10,6 +10,7 @@ import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
 import '../widgets/class_detail_parts.dart';
 import '../widgets/class_formatters.dart';
+import '../widgets/class_outcome_sheets.dart';
 
 /// A course (KAN-1087, design §3): the schedule summary, enrolled and left,
 /// the full-course and drop-in prices, the sessions (Done / Next), and the
@@ -57,22 +58,11 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
 
   Future<void> _leaveCourse() async {
     final l = AppLocalizations.of(context);
-    final ok = await showDabblerDialog<bool>(
+    final course = ref.read(courseDetailProvider(widget.courseId)).valueOrNull;
+    final ok = await showClassLeaveSheet(
       context: context,
-      builder: (ctx) => DabblerDialog(
-        title: l.classes_leave_course,
-        description: l.classes_leave_confirm_body,
-        destructive: true,
-        onClose: () => Navigator.pop(ctx, false),
-        secondaryAction: DabblerDialogAction(
-          label: l.classes_stay,
-          onPressed: () => Navigator.pop(ctx, false),
-        ),
-        primaryAction: DabblerDialogAction(
-          label: l.classes_leave,
-          onPressed: () => Navigator.pop(ctx, true),
-        ),
-      ),
+      classTitle: course?.title ?? '',
+      title: l.classes_leave_course,
     );
     if (ok != true || !mounted) return;
     await _run((l) async {

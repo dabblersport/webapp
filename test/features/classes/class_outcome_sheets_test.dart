@@ -1,0 +1,205 @@
+import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
+import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_outcome_sheets.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'classes_harness.dart';
+
+/// KAN-1093: the confirmations and sheets of design §7, and the per-session
+/// roster of §5C.
+void main() {
+  Future<FakeClassesDataSource> pumpDetail(
+    WidgetTester tester,
+    FakeClassesDataSource ds, {
+    Locale locale = const Locale('en'),
+  }) async {
+    await pumpClasses(
+      tester,
+      const ClassDetailScreen(classId: 'c1'),
+      ds,
+      locale: locale,
+    );
+    return ds;
+  }
+
+  Finder inAction(String text) => find.descendant(
+    of: find.byKey(ClassDetailScreen.actionKey),
+    matching: find.text(text),
+  );
+
+  for (final locale in locales) {
+    final ar = locale.languageCode == 'ar';
+
+    testWidgets('7A booked confirmation (${locale.languageCode})', (
+      tester,
+    ) async {
+      final ds = FakeClassesDataSource()
+        ..classes = {'c1': classRow(start: DateTime(2030, 1, 7, 18))};
+      await pumpDetail(tester, ds, locale: locale);
+      await tester.tap(inAction(ar ? 'احجز' : 'Book'));
+      await settle(tester);
+      expect(find.byType(ClassBookedSheet), findsOneWidget);
+      expect(
+        find.text(ar ? 'تم الحجز! نراك يوم الاثنين' : 'Booked! See you Monday'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(ar ? 'يمكنك المغادرة حتى' : 'You can leave until'),
+        findsOneWidget,
+      );
+      expect(find.byKey(ClassBookedSheet.calendarKey), findsOneWidget);
+    });
+
+    testWidgets('7B waitlist position (${locale.languageCode})', (
+      tester,
+    ) async {
+      final ds = _WaitlistDs()..classes = {'c1': classRow(spotsLeft: 0)};
+      await pumpDetail(tester, ds, locale: locale);
+      await tester.tap(inAction(ar ? 'انضم لقائمة الانتظار' : 'Join waitlist'));
+      await settle(tester);
+      expect(find.byType(ClassWaitlistSheet), findsOneWidget);
+      expect(find.text('02'), findsOneWidget);
+      expect(
+        find.text(ar ? 'أنت في قائمة الانتظار' : "You're on the waitlist"),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          ar ? 'تُنقل إلى الحصة تلقائيًا' : "You're moved in automatically",
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(ClassWaitlistSheet.leaveKey));
+      await settle(tester);
+      expect(ds.fns, contains(SupabaseConfig.rpcLeaveClassFn));
+    });
+
+    testWidgets('7C leave sheet (${locale.languageCode})', (tester) async {
+      final ds = FakeClassesDataSource()
+        ..classes = {
+          'c1': classRow(myStatus: 'booked', start: DateTime(2030, 1, 6, 10)),
+        };
+      await pumpDetail(tester, ds, locale: locale);
+      await tester.tap(inAction(ar ? 'مغادرة الحصة' : 'Leave class'));
+      await settle(tester);
+      expect(find.byType(ClassLeaveSheet), findsOneWidget);
+      expect(
+        find.text(ar ? 'مغادرة هذه الحصة؟' : 'Leave this class?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(ClassLeaveSheet.stayKey));
+      await settle(tester);
+      expect(ds.fns, isNot(contains(SupabaseConfig.rpcLeaveClassFn)));
+      await tester.tap(inAction(ar ? 'مغادرة الحصة' : 'Leave class'));
+      await settle(tester);
+      await tester.tap(find.byKey(ClassLeaveSheet.leaveKey));
+      await settle(tester);
+      expect(ds.fns, contains(SupabaseConfig.rpcLeaveClassFn));
+    });
+
+    testWidgets('7E cancelled sheet for a player (${locale.languageCode})', (
+      tester,
+    ) async {
+      final ds = FakeClassesDataSource()
+        ..classes = {
+          'c1': classRow(
+            cancelled: true,
+            reason: 'Pitch closed for maintenance',
+            myStatus: 'booked',
+          ),
+        };
+      await pumpDetail(tester, ds, locale: locale);
+      expect(find.byType(ClassCancelledSheet), findsOneWidget);
+      expect(
+        find.text(
+          ar
+              ? 'ألغى Coach Karim هذه الحصة. لا شيء للدفع.'
+              : 'Coach Karim cancelled this class. Nothing to pay.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ClassCancelledSheet),
+          matching: find.text('Pitch closed for maintenance'),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('7E is not shown to the owner', (tester) async {
+    final ds = FakeClassesDataSource()
+      ..classes = {'c1': classRow(cancelled: true, owner: true)};
+    await pumpDetail(tester, ds);
+    expect(find.byType(ClassCancelledSheet), findsNothing);
+  });
+
+  for (final locale in locales) {
+    final ar = locale.languageCode == 'ar';
+    testWidgets('5C per-session roster (${locale.languageCode})', (
+      tester,
+    ) async {
+      final ds = FakeClassesDataSource()
+        ..courses = {'co1': courseRow(owner: true)}
+        ..roster = <String, dynamic>{
+          ...rosterRow(),
+          'course_id': 'co1',
+          'booked': <Map<String, dynamic>>[
+            {
+              'booking_id': 'b1',
+              'profile_id': 'p1',
+              'display_name': 'Sara M.',
+              'kind': 'course',
+              'paid': true,
+            },
+            {
+              'booking_id': 'b2',
+              'profile_id': 'p2',
+              'display_name': 'Adam S.',
+              'kind': 'drop_in',
+              'paid': true,
+            },
+          ],
+        };
+      await pumpClasses(
+        tester,
+        const CourseManageScreen(courseId: 'co1'),
+        ds,
+        locale: locale,
+        partner: true,
+      );
+      expect(find.text(ar ? 'عرض الشريك' : 'Partner view'), findsOneWidget);
+      expect(
+        find.text(
+          ar
+              ? 'دورة أو حضور فردي · 12 مسجّل · 4 متبقية'
+              : 'Course or drop-in · 12 enrolled · 4 left',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(ar ? 'دورة · مدفوع' : 'Course · Paid'), findsOneWidget);
+      expect(
+        find.text(ar ? 'حضور فردي · مدفوع' : 'drop-in · Paid'),
+        findsOneWidget,
+      );
+    });
+  }
+}
+
+/// Answers a booking with a waitlist place, #2.
+class _WaitlistDs extends FakeClassesDataSource {
+  @override
+  Future<Map<String, dynamic>> call(
+    String fn,
+    Map<String, dynamic> params,
+  ) async {
+    if (fn == SupabaseConfig.rpcBookClassFn) {
+      calls.add((fn, params));
+      return {'status': 'waitlisted', 'position': 2};
+    }
+    return super.call(fn, params);
+  }
+}

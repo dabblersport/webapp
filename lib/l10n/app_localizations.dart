@@ -22801,6 +22801,78 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get classes_toast_cancelled;
 
+  /// No description provided for @classes_booked_see_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked! See you {day}'**
+  String classes_booked_see_you(String day);
+
+  /// No description provided for @classes_booked_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring cash or card for the coach. You can leave until {when}.'**
+  String classes_booked_body(String when);
+
+  /// No description provided for @classes_add_to_calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get classes_add_to_calendar;
+
+  /// No description provided for @classes_your_position.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position'**
+  String get classes_your_position;
+
+  /// No description provided for @classes_waitlist_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist'**
+  String get classes_waitlist_title;
+
+  /// No description provided for @classes_waitlist_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you the moment a spot opens. Nothing to pay until you\'re in.'**
+  String get classes_waitlist_body;
+
+  /// No description provided for @classes_waitlist_step_leaves.
+  ///
+  /// In en, this message translates to:
+  /// **'A booked player leaves'**
+  String get classes_waitlist_step_leaves;
+
+  /// No description provided for @classes_waitlist_step_notified.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a notification'**
+  String get classes_waitlist_step_notified;
+
+  /// No description provided for @classes_waitlist_step_moved.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re moved in automatically'**
+  String get classes_waitlist_step_moved;
+
+  /// No description provided for @classes_got_it.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get classes_got_it;
+
+  /// No description provided for @classes_cancelled_by_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cancelled this class. Nothing to pay.'**
+  String classes_cancelled_by_partner(String name);
+
+  /// No description provided for @classes_cancelled_nothing_to_pay.
+  ///
+  /// In en, this message translates to:
+  /// **'This class was cancelled. Nothing to pay.'**
+  String get classes_cancelled_nothing_to_pay;
+
   /// No description provided for @classes_err_generic.
   ///
   /// In en, this message translates to:

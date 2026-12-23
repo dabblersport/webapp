@@ -2,6 +2,7 @@ import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/features/classes/domain/class_models.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_action.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_outcome_sheets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -167,6 +168,9 @@ void main() {
     expect(inAction('Coach unwell'), findsOneWidget);
     expect(inAction('Find another class'), findsOneWidget);
     expect(find.text('Open chat'), findsNothing);
+    // The player's 7E sheet: close it before the owner's view.
+    Navigator.of(tester.element(find.byType(ClassCancelledSheet))).pop();
+    await settle(tester);
 
     await pump(
       tester,
