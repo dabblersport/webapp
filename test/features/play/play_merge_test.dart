@@ -49,6 +49,26 @@ void main() {
     expect(out.map((e) => e.id), ['m1', 'g1', 'g2']);
   });
 
+  // KAN-1092: the `Play · filters` frame's "Lowest price" sort. Meetups carry
+  // no price in the list, so they follow the priced games, by time.
+  test('lowest price orders priced games first, unknown prices last', () {
+    NearbyGameModel priced(String id, int h, double? p) => NearbyGameModel(
+      id: id,
+      title: id,
+      scheduledAt: _t0.add(Duration(hours: h)),
+      status: 'upcoming',
+      distanceMeters: 0,
+      isPublic: true,
+      priceAed: p,
+    );
+    final out = mergePlayItems(
+      games: [priced('g1', 1, 80), priced('g2', 2, 0), priced('g3', 3, null)],
+      meetups: [_m('m1', 0)],
+      sort: PlaySort.lowestPrice,
+    );
+    expect(out.map((e) => e.id), ['g2', 'g1', 'm1', 'g3']);
+  });
+
   test('games after the last loaded meetup wait while meetups have more', () {
     final games = [_g('g1', 1), _g('g9', 9)];
     final meetups = [_m('m2', 2), _m('m5', 5)];

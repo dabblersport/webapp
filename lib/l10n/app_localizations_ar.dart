@@ -1992,10 +1992,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get play_show_results => 'عرض النتائج';
 
   @override
-  String get play_group_skill_games => 'مستوى المهارة (المباريات)';
+  String get play_group_skill_games => 'المستوى · للمباريات فقط';
 
   @override
-  String get play_group_setting_meetups => 'المكان (اللقاءات)';
+  String get play_group_setting_meetups => 'داخلي / خارجي · للقاءات فقط';
 
   @override
   String get nav_create_post => 'منشور جديد';
@@ -13382,4 +13382,149 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get post_detail_upload_failed => 'فشل الرفع. حاول مرة أخرى.';
+
+  @override
+  String get play_group_city => 'المدينة';
+
+  @override
+  String get play_city_change => 'تغيير المدينة';
+
+  @override
+  String get play_sort_lowest_price => 'الأقل سعرًا';
+
+  @override
+  String get play_empty_all_title => 'لا توجد مباريات أو لقاءات متاحة';
+
+  @override
+  String play_empty_games_title(String sport) {
+    return 'لا توجد مباريات $sport بعد';
+  }
+
+  @override
+  String play_empty_games_text(String sport) {
+    return 'كن الأول: أنشئ مباراة $sport وسيراها اللاعبون القريبون منك.';
+  }
+
+  @override
+  String play_empty_meetups_title(String sport) {
+    return 'لا توجد لقاءات $sport بعد';
+  }
+
+  @override
+  String play_empty_meetups_text(String sport) {
+    return 'كن الأول: أنشئ لقاء $sport وسيراه القريبون منك.';
+  }
+
+  @override
+  String get play_badge_team_game => 'مباراة جماعية';
+
+  @override
+  String get play_badge_meetup => 'لقاء';
+
+  @override
+  String get play_filtered_all_title =>
+      'لا توجد مباريات أو لقاءات بهذه الفلاتر';
+
+  @override
+  String play_filtered_games_title(String sport) {
+    return 'لا توجد مباريات $sport بهذه الفلاتر';
+  }
+
+  @override
+  String play_filtered_meetups_title(String sport) {
+    return 'لا توجد لقاءات $sport بهذه الفلاتر';
+  }
+
+  @override
+  String get play_filtered_games_text =>
+      'جرّب تغيير الفلاتر، أو أنشئ مباراة بنفسك.';
+
+  @override
+  String get play_filtered_text => 'جرّب تغيير الفلاتر، أو أنشئ واحدًا بنفسك.';
+
+  @override
+  String get play_clear_filters => 'مسح الفلاتر';
+
+  @override
+  String get play_tips_title => 'إلى أن يحين ذلك، استعد للعب';
+
+  @override
+  String play_tips_page(String index, String count) {
+    return 'نصيحة $index من $count';
+  }
+
+  @override
+  String get play_tip_level_title => 'اعرف مستواك';
+
+  @override
+  String get play_tip_level_text =>
+      'اختر مباريات ولقاءات تناسب مستواك، فتكون المتعة للجميع.';
+
+  @override
+  String get play_tip_bring_title => 'ماذا تحضر معك';
+
+  @override
+  String get play_tip_bring_text =>
+      'الماء والحذاء المناسب والمنشفة تكفي لمعظم الرياضات.';
+
+  @override
+  String get play_tip_warmup_title => 'الإحماء';
+
+  @override
+  String get play_tip_warmup_text =>
+      'خمس دقائق من الحركة الخفيفة قبل البدء تقيك من الإصابات.';
+
+  @override
+  String get play_tip_start_title => 'ابدأ أنت';
+
+  @override
+  String get play_tip_start_text =>
+      'لم ينشر أحد هنا بعد. أنشئ واحدًا وسينضم إليك الآخرون.';
+
+  @override
+  String get play_tip_first_title => 'أول مرة مع أشخاص جدد';
+
+  @override
+  String get play_tip_first_text =>
+      'احضر قبل الموعد بعشر دقائق، وكن صريحًا بشأن مستواك، وأخبرهم مبكرًا إن لم تستطع الحضور.';
+
+  @override
+  String get play_tip_mistake_title => 'خطأ شائع لدى المبتدئين';
+
+  @override
+  String get play_tip_padel_rules_title => 'القواعد في دقيقة';
+
+  @override
+  String get play_tip_padel_rules_text =>
+      'لاعبان ضد لاعبين، والعدّ كما في التنس. يجب أن ترتد الكرة على أرضك أولًا، وبعدها يمكن أن تلمس الزجاج وتبقى في اللعب.';
+
+  @override
+  String get play_tip_padel_bring_text =>
+      'مضرب وحذاء يثبت جيدًا على الأرض وماء. ليس لديك مضرب؟ اسأل الملعب، فكثير من الملاعب تؤجّره.';
+
+  @override
+  String get play_tip_padel_warmup_text =>
+      'خمس دقائق: هرولة خفيفة، وحرّك كتفيك ومعصميك، ثم بعض الضربات الهادئة.';
+
+  @override
+  String get play_tip_padel_mistake_text =>
+      'ضرب كل كرة بكل قوتك. البادل يكافئ التمركز والصبر.';
+
+  @override
+  String get play_tip_swim_rules_title => 'قواعد المسبح';
+
+  @override
+  String get play_tip_swim_rules_text =>
+      'استحم قبل السباحة، وارتدِ القبعة، والتزم بسرعة حارتك.';
+
+  @override
+  String get play_tip_swim_bring_text => 'نظارة سباحة وقبعة ومنشفة وشبشب.';
+
+  @override
+  String get play_tip_swim_warmup_text =>
+      'بضع دقائق من تدوير الذراعين، ثم بعض الأطوال الهادئة قبل أن تزيد السرعة.';
+
+  @override
+  String get play_tip_swim_mistake_text =>
+      'حبس النفس. أخرج الزفير تحت الماء وخذ الشهيق فوقه.';
 }

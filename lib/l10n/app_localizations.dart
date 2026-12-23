@@ -3635,13 +3635,13 @@ abstract class AppLocalizations {
   /// No description provided for @play_group_skill_games.
   ///
   /// In en, this message translates to:
-  /// **'Skill level (games)'**
+  /// **'Skill level · games only'**
   String get play_group_skill_games;
 
   /// No description provided for @play_group_setting_meetups.
   ///
   /// In en, this message translates to:
-  /// **'Setting (meetups)'**
+  /// **'Indoor / outdoor · meetups only'**
   String get play_group_setting_meetups;
 
   /// No description provided for @nav_create_post.
@@ -22932,6 +22932,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload failed. Try again.'**
   String get post_detail_upload_failed;
+
+  /// No description provided for @play_group_city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get play_group_city;
+
+  /// No description provided for @play_city_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change city'**
+  String get play_city_change;
+
+  /// No description provided for @play_sort_lowest_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get play_sort_lowest_price;
+
+  /// No description provided for @play_empty_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No games or meetups available'**
+  String get play_empty_all_title;
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} games yet'**
+  String play_empty_games_title(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first: create a {sport} game and players nearby will see it.'**
+  String play_empty_games_text(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} meetups yet'**
+  String play_empty_meetups_title(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first: create a {sport} meetup and people nearby will see it.'**
+  String play_empty_meetups_text(String sport);
+
+  /// No description provided for @play_badge_team_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Team game'**
+  String get play_badge_team_game;
+
+  /// No description provided for @play_badge_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup'**
+  String get play_badge_meetup;
+
+  /// No description provided for @play_filtered_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No games or meetups with these filters'**
+  String get play_filtered_all_title;
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} games with these filters'**
+  String play_filtered_games_title(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} meetups with these filters'**
+  String play_filtered_meetups_title(String sport);
+
+  /// No description provided for @play_filtered_games_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the filters, or create a game yourself.'**
+  String get play_filtered_games_text;
+
+  /// No description provided for @play_filtered_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the filters, or create one yourself.'**
+  String get play_filtered_text;
+
+  /// No description provided for @play_clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get play_clear_filters;
+
+  /// No description provided for @play_tips_title.
+  ///
+  /// In en, this message translates to:
+  /// **'While you wait, get ready to play'**
+  String get play_tips_title;
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip {index} of {count}'**
+  String play_tips_page(String index, String count);
+
+  /// No description provided for @play_tip_level_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your level'**
+  String get play_tip_level_title;
+
+  /// No description provided for @play_tip_level_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick games and meetups that match your level. It is more fun for everyone.'**
+  String get play_tip_level_text;
+
+  /// No description provided for @play_tip_bring_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What to bring'**
+  String get play_tip_bring_title;
+
+  /// No description provided for @play_tip_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Water, the right shoes and a towel cover most sports.'**
+  String get play_tip_bring_text;
+
+  /// No description provided for @play_tip_warmup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm up'**
+  String get play_tip_warmup_title;
+
+  /// No description provided for @play_tip_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes of light movement before you start helps avoid injuries.'**
+  String get play_tip_warmup_text;
+
+  /// No description provided for @play_tip_start_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start something'**
+  String get play_tip_start_title;
+
+  /// No description provided for @play_tip_start_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has posted here yet. Create one and people will join.'**
+  String get play_tip_start_text;
+
+  /// No description provided for @play_tip_first_title.
+  ///
+  /// In en, this message translates to:
+  /// **'First time with new people'**
+  String get play_tip_first_title;
+
+  /// No description provided for @play_tip_first_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive 10 minutes early, be honest about your level, and tell them early if you can\'t come.'**
+  String get play_tip_first_text;
+
+  /// No description provided for @play_tip_mistake_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Common beginner mistake'**
+  String get play_tip_mistake_title;
+
+  /// No description provided for @play_tip_padel_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules in a minute'**
+  String get play_tip_padel_rules_title;
+
+  /// No description provided for @play_tip_padel_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Two against two, scored like tennis. The ball must bounce on your floor first; after that it can hit the glass and stay in play.'**
+  String get play_tip_padel_rules_text;
+
+  /// No description provided for @play_tip_padel_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A racket, shoes with good grip and water. No racket? Ask the venue, many rent them.'**
+  String get play_tip_padel_bring_text;
+
+  /// No description provided for @play_tip_padel_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, loosen your shoulders and wrists, then a few easy shots.'**
+  String get play_tip_padel_warmup_text;
+
+  /// No description provided for @play_tip_padel_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Hitting everything hard. Padel rewards position and patience.'**
+  String get play_tip_padel_mistake_text;
+
+  /// No description provided for @play_tip_swim_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool rules'**
+  String get play_tip_swim_rules_title;
+
+  /// No description provided for @play_tip_swim_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shower before you swim, wear a cap, and keep to the pace of your lane.'**
+  String get play_tip_swim_rules_text;
+
+  /// No description provided for @play_tip_swim_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Goggles, a cap, a towel and flip-flops.'**
+  String get play_tip_swim_bring_text;
+
+  /// No description provided for @play_tip_swim_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A few minutes of arm circles, then some easy lengths before you push.'**
+  String get play_tip_swim_warmup_text;
+
+  /// No description provided for @play_tip_swim_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding your breath. Breathe out under water and in above it.'**
+  String get play_tip_swim_mistake_text;
 }
 
 class _AppLocalizationsDelegate

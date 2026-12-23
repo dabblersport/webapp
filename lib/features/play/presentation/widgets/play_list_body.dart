@@ -19,6 +19,7 @@ import 'package:dabbler/features/meetups/presentation/providers/meetup_setting.d
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_listing_card.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_load_more.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
+import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -52,6 +53,7 @@ class PlayListBody extends ConsumerWidget {
     this.gameScopeNames,
     this.meetupScopeIds,
     this.sportLabel,
+    this.emptySport,
     required this.onChangeFilters,
   });
 
@@ -67,6 +69,9 @@ class PlayListBody extends ConsumerWidget {
   /// A game's sport (the RPC's English name) in the viewer's language.
   final String? Function(String? name)? sportLabel;
   final VoidCallback onChangeFilters;
+
+  /// The tab's sport for its empty answer; null on the All tab.
+  final PlayEmptySport? emptySport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,14 +189,16 @@ class PlayListBody extends ConsumerWidget {
       );
     }
     if (items.isEmpty) {
-      return ListingEmpty(
-        icon: 'game',
-        title: l.play_none_title,
-        text: l.play_none_text,
-        action: DabblerButton(
-          label: l.listing_change_filters,
-          onPressed: onChangeFilters,
-        ),
+      final filtersActive =
+          date != GamesDateFilter.any ||
+          nearby ||
+          ref.watch(playSortProvider) != null ||
+          skill != GamesSkillFilter.any ||
+          ref.watch(playIndoorProvider) != null;
+      return PlayEmpty(
+        kind: playEmptyKind(filtersActive: filtersActive, sportId: sportId),
+        sport: emptySport,
+        onClearFilters: () => resetPlayFilters(ref),
         onRefresh: refresh,
       );
     }

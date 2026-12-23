@@ -11,7 +11,7 @@ import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// How Play orders its list. Null (the default) is [soonest].
-enum PlaySort { soonest, nearest }
+enum PlaySort { soonest, nearest, lowestPrice }
 
 /// Shared: the date window (games' enum, `any` is no filter).
 final playDateProvider = StateProvider<GamesDateFilter>(
@@ -59,6 +59,10 @@ sealed class PlayItem {
   String get id;
   DateTime? get startAt;
   double? get distanceMeters;
+
+  /// The price per player in AED, or null when unknown (every meetup: the
+  /// meetup list carries no price).
+  double? get priceAed => null;
 }
 
 class PlayGame extends PlayItem {
@@ -71,6 +75,8 @@ class PlayGame extends PlayItem {
   @override
   double? get distanceMeters =>
       game.distanceMeters > 0 ? game.distanceMeters : null;
+  @override
+  double? get priceAed => game.priceAed;
 }
 
 class PlayMeetup extends PlayItem {
@@ -106,7 +112,8 @@ int _bySoonest(PlayItem a, PlayItem b) {
 }
 
 /// Merges [games] and [meetups] into one list, by start time (or by distance
-/// under [PlaySort.nearest], unknown distances last, then by time). Games and
+/// under [PlaySort.nearest], or by price under [PlaySort.lowestPrice]; unknown
+/// distances or prices last, then by time). Games and
 /// meetups with the same id are kept apart by type.
 ///
 /// [meetupsHaveMore]: the meetups list is paged and more pages exist. Games
@@ -144,6 +151,12 @@ List<PlayItem> mergePlayItems({
       if (da != null && db != null && da != db) return da.compareTo(db);
       if (da != null && db == null) return -1;
       if (da == null && db != null) return 1;
+    }
+    if (sort == PlaySort.lowestPrice) {
+      final pa = a.priceAed, pb = b.priceAed;
+      if (pa != null && pb != null && pa != pb) return pa.compareTo(pb);
+      if (pa != null && pb == null) return -1;
+      if (pa == null && pb != null) return 1;
     }
     return _bySoonest(a, b);
   });

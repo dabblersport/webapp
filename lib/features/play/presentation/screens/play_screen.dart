@@ -15,6 +15,7 @@ import 'package:dabbler/features/location/providers/active_location_provider.dar
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_formatters.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
+import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_filter_sheet.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_list_body.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -32,9 +33,13 @@ class PlaySportTab {
     required this.label,
     required this.games,
     required this.meetups,
+    this.sportKey,
   });
   final String id;
   final String label;
+
+  /// The sport's key (`padel`), for its empty answer's photo and tips.
+  final String? sportKey;
 
   /// Whether this sport has a games list and a meetups list.
   final bool games;
@@ -45,6 +50,7 @@ class PlaySportTab {
 List<PlaySportTab> unionPlaySports({
   required List<({String id, String label})> gameSports,
   required List<({String id, String label})> meetupSports,
+  Map<String, String?> sportKeys = const <String, String?>{},
 }) {
   final meetupIds = {for (final s in meetupSports) s.id};
   final gameIds = {for (final s in gameSports) s.id};
@@ -55,10 +61,17 @@ List<PlaySportTab> unionPlaySports({
         label: s.label,
         games: true,
         meetups: meetupIds.contains(s.id),
+        sportKey: sportKeys[s.id],
       ),
     for (final s in meetupSports)
       if (!gameIds.contains(s.id))
-        PlaySportTab(id: s.id, label: s.label, games: false, meetups: true),
+        PlaySportTab(
+          id: s.id,
+          label: s.label,
+          games: false,
+          meetups: true,
+          sportKey: sportKeys[s.id],
+        ),
   ];
 }
 
@@ -129,6 +142,10 @@ class PlayScreen extends ConsumerWidget {
       meetupSports: [
         for (final s in mSports) (id: s.id, label: meetupSportName(context, s)),
       ],
+      sportKeys: <String, String?>{
+        for (final s in mSports) s.id: s.sportKey ?? s.nameEn,
+        for (final s in gSports) s.id: s.sportKey ?? s.nameEn,
+      },
     );
     return _PlayTabs(
       key: ValueKey(tabs.map((t) => t.id).join()),
@@ -278,6 +295,11 @@ class _PlayTabs extends ConsumerWidget {
                 includeGames: includeGames && t.games,
                 includeMeetups: includeMeetups && t.meetups,
                 sportLabel: sportLabel,
+                emptySport: PlayEmptySport(
+                  label: t.label,
+                  sportKey: t.sportKey,
+                  games: t.games,
+                ),
                 onChangeFilters: openFilters,
               ),
           ],

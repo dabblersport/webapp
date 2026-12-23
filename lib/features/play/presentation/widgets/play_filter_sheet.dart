@@ -1,11 +1,16 @@
 // KAN-1090: the Play tab's one filter sheet and its applied-filters rail.
-// Date, distance and sort apply to games and meetups; skill narrows games
-// only, indoor/outdoor narrows meetups only.
+// Distance, date, city and sort apply to games and meetups; skill narrows
+// games only, indoor/outdoor narrows meetups only (KAN-1092: the group order
+// of the `Play · filters` frame).
 
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
 import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chips.dart';
+import 'package:dabbler/features/location/presentation/active_location_label.dart';
+import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
+import 'package:dabbler/features/location/presentation/widgets/home_location_picker_sheet.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
+import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -23,6 +28,7 @@ String playDateLabel(AppLocalizations l, GamesDateFilter f) => switch (f) {
 String playSortLabel(AppLocalizations l, PlaySort s) => switch (s) {
   PlaySort.soonest => l.listing_sort_soonest,
   PlaySort.nearest => l.listing_sort_nearest,
+  PlaySort.lowestPrice => l.play_sort_lowest_price,
 };
 
 /// The rail chips, one per applied filter.
@@ -70,7 +76,19 @@ Future<void> showPlayFilterSheet(BuildContext context, WidgetRef ref) =>
     showListingFilterSheet(
       context,
       onReset: () => resetPlayFilters(ref),
-      builder: (_) => const PlayFilterBody(),
+      builder: (_) => PlayFilterBody(
+        onChangeCity: () {
+          if (!context.mounted) return;
+          final denied = activeLocationNeedsManualChange(
+            ref.read(activeLocationProvider).valueOrNull,
+          );
+          if (denied) {
+            showSetLocationDrawer(context);
+          } else {
+            HomeLocationPickerSheet.show(context);
+          }
+        },
+      ),
       footerBuilder: (ctx) => DabblerButton(
         label: AppLocalizations.of(ctx).play_show_results,
         fullWidth: true,
@@ -79,7 +97,10 @@ Future<void> showPlayFilterSheet(BuildContext context, WidgetRef ref) =>
     );
 
 class PlayFilterBody extends ConsumerWidget {
-  const PlayFilterBody({super.key});
+  const PlayFilterBody({super.key, this.onChangeCity});
+
+  /// Opens the location picker once the sheet has closed.
+  final VoidCallback? onChangeCity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,6 +110,14 @@ class PlayFilterBody extends ConsumerWidget {
     final indoor = ref.watch(playIndoorProvider);
     final sort = ref.watch(playSortProvider);
     final canUseDistance = ref.watch(distanceControlsEnabledProvider);
+    // The city is the device's listing city (KAN-588), so it changes through
+    // the location picker, never as a free filter value.
+    final city = ref.watch(listingCityProvider);
+    void changeCity() {
+      Navigator.of(context).pop();
+      onChangeCity?.call();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -114,6 +143,14 @@ class PlayFilterBody extends ConsumerWidget {
                   onTap: () => ref.read(playDateProvider.notifier).state =
                       f == date ? GamesDateFilter.any : f,
                 ),
+          ],
+        ),
+        DabblerFilterGroup(
+          label: l.play_group_city,
+          children: <Widget>[
+            if (city != null)
+              DabblerChip(label: city.name, selected: true, onTap: changeCity),
+            DabblerChip(label: l.play_city_change, onTap: changeCity),
           ],
         ),
         DabblerFilterGroup(

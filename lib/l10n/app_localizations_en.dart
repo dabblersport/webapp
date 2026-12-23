@@ -2007,10 +2007,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get play_show_results => 'Show results';
 
   @override
-  String get play_group_skill_games => 'Skill level (games)';
+  String get play_group_skill_games => 'Skill level · games only';
 
   @override
-  String get play_group_setting_meetups => 'Setting (meetups)';
+  String get play_group_setting_meetups => 'Indoor / outdoor · meetups only';
 
   @override
   String get nav_create_post => 'Create post';
@@ -13272,4 +13272,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get post_detail_upload_failed => 'Upload failed. Try again.';
+
+  @override
+  String get play_group_city => 'City';
+
+  @override
+  String get play_city_change => 'Change city';
+
+  @override
+  String get play_sort_lowest_price => 'Lowest price';
+
+  @override
+  String get play_empty_all_title => 'No games or meetups available';
+
+  @override
+  String play_empty_games_title(String sport) {
+    return 'No $sport games yet';
+  }
+
+  @override
+  String play_empty_games_text(String sport) {
+    return 'Be the first: create a $sport game and players nearby will see it.';
+  }
+
+  @override
+  String play_empty_meetups_title(String sport) {
+    return 'No $sport meetups yet';
+  }
+
+  @override
+  String play_empty_meetups_text(String sport) {
+    return 'Be the first: create a $sport meetup and people nearby will see it.';
+  }
+
+  @override
+  String get play_badge_team_game => 'Team game';
+
+  @override
+  String get play_badge_meetup => 'Meetup';
+
+  @override
+  String get play_filtered_all_title =>
+      'No games or meetups with these filters';
+
+  @override
+  String play_filtered_games_title(String sport) {
+    return 'No $sport games with these filters';
+  }
+
+  @override
+  String play_filtered_meetups_title(String sport) {
+    return 'No $sport meetups with these filters';
+  }
+
+  @override
+  String get play_filtered_games_text =>
+      'Try changing the filters, or create a game yourself.';
+
+  @override
+  String get play_filtered_text =>
+      'Try changing the filters, or create one yourself.';
+
+  @override
+  String get play_clear_filters => 'Clear filters';
+
+  @override
+  String get play_tips_title => 'While you wait, get ready to play';
+
+  @override
+  String play_tips_page(String index, String count) {
+    return 'Tip $index of $count';
+  }
+
+  @override
+  String get play_tip_level_title => 'Find your level';
+
+  @override
+  String get play_tip_level_text =>
+      'Pick games and meetups that match your level. It is more fun for everyone.';
+
+  @override
+  String get play_tip_bring_title => 'What to bring';
+
+  @override
+  String get play_tip_bring_text =>
+      'Water, the right shoes and a towel cover most sports.';
+
+  @override
+  String get play_tip_warmup_title => 'Warm up';
+
+  @override
+  String get play_tip_warmup_text =>
+      'Five minutes of light movement before you start helps avoid injuries.';
+
+  @override
+  String get play_tip_start_title => 'Start something';
+
+  @override
+  String get play_tip_start_text =>
+      'Nobody has posted here yet. Create one and people will join.';
+
+  @override
+  String get play_tip_first_title => 'First time with new people';
+
+  @override
+  String get play_tip_first_text =>
+      'Arrive 10 minutes early, be honest about your level, and tell them early if you can\'t come.';
+
+  @override
+  String get play_tip_mistake_title => 'Common beginner mistake';
+
+  @override
+  String get play_tip_padel_rules_title => 'Rules in a minute';
+
+  @override
+  String get play_tip_padel_rules_text =>
+      'Two against two, scored like tennis. The ball must bounce on your floor first; after that it can hit the glass and stay in play.';
+
+  @override
+  String get play_tip_padel_bring_text =>
+      'A racket, shoes with good grip and water. No racket? Ask the venue, many rent them.';
+
+  @override
+  String get play_tip_padel_warmup_text =>
+      'Five minutes: a light jog, loosen your shoulders and wrists, then a few easy shots.';
+
+  @override
+  String get play_tip_padel_mistake_text =>
+      'Hitting everything hard. Padel rewards position and patience.';
+
+  @override
+  String get play_tip_swim_rules_title => 'Pool rules';
+
+  @override
+  String get play_tip_swim_rules_text =>
+      'Shower before you swim, wear a cap, and keep to the pace of your lane.';
+
+  @override
+  String get play_tip_swim_bring_text =>
+      'Goggles, a cap, a towel and flip-flops.';
+
+  @override
+  String get play_tip_swim_warmup_text =>
+      'A few minutes of arm circles, then some easy lengths before you push.';
+
+  @override
+  String get play_tip_swim_mistake_text =>
+      'Holding your breath. Breathe out under water and in above it.';
 }
