@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -119,6 +120,8 @@ class _CalendarPart extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space4),
       child: DabblerCalendar(
         key: ClassesScreen.calendarKey,
+        monthLabels: calendarLabelsOf(context).months,
+        weekdayLabels: calendarLabelsOf(context).weekdays,
         month: month,
         showActions: false,
         selected: <DateTime>{?day},

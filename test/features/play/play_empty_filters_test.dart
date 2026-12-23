@@ -1,6 +1,7 @@
 // KAN-1092: the Play empty answers (all / sport / filtered) and the shared
 // filter sheet, as the Listings design's `Play ·` frames draw them.
 
+import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
@@ -132,6 +133,111 @@ void main() {
     await t.tap(find.text('Clear filters'));
     expect(cleared, 1);
   });
+
+  testWidgets('empty_filter on a sport tab: clear filters and create', (
+    t,
+  ) async {
+    var created = 0;
+    await _host(
+      t,
+      PlayEmpty(
+        kind: PlayEmptyKind.filtered,
+        sport: const PlayEmptySport(
+          label: 'Padel',
+          sportKey: 'padel',
+          games: true,
+        ),
+        onClearFilters: () {},
+        onCreate: () => created++,
+      ),
+    );
+    expect(find.text('Clear filters'), findsOneWidget);
+    await t.tap(find.text(l.play_create_sport_game('padel')));
+    expect(created, 1);
+  });
+
+  testWidgets('empty_filter on All: create game or meetup; none for a '
+      'partner', (t) async {
+    await _host(
+      t,
+      PlayEmpty(
+        kind: PlayEmptyKind.filtered,
+        onClearFilters: () {},
+        onCreate: () {},
+      ),
+    );
+    expect(find.text(l.play_create_game_or_meetup), findsOneWidget);
+    await _host(
+      t,
+      PlayEmpty(kind: PlayEmptyKind.filtered, onClearFilters: () {}),
+    );
+    expect(find.text(l.play_create_game_or_meetup), findsNothing);
+    expect(find.text('Clear filters'), findsOneWidget);
+  });
+
+  // KAN-1092 QA: the shell's bottom nav floats over the page; every empty
+  // answer pads by its inset so the create button stays tappable above it.
+  for (final kind in PlayEmptyKind.values) {
+    testWidgets('${kind.name}: create button clears the nav inset', (t) async {
+      const inset = 120.0;
+      var created = 0;
+      t.view.physicalSize = const Size(393, 700);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+            home: Stack(
+              children: <Widget>[
+                ShellOverlayInset(
+                  inset: inset,
+                  child: PlayEmpty(
+                    kind: kind,
+                    sport: kind == PlayEmptyKind.sport
+                        ? const PlayEmptySport(
+                            label: 'Padel',
+                            sportKey: 'padel',
+                            games: true,
+                          )
+                        : null,
+                    onClearFilters: () {},
+                    onCreate: () => created++,
+                  ),
+                ),
+                // The nav bar: swallows any tap in the bottom inset.
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: inset,
+                  child: AbsorbPointer(child: SizedBox.expand()),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      final label = kind == PlayEmptyKind.sport
+          ? l.play_create_sport_game('padel')
+          : l.play_create_game_or_meetup;
+      final button = find.text(label);
+      await t.scrollUntilVisible(
+        button,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await t.pumpAndSettle();
+      expect(t.getRect(button).bottom, lessThan(700 - inset));
+      await t.tap(button);
+      expect(created, 1);
+    });
+  }
 
   testWidgets('filter sheet: frame groups in order, lowest price sort', (
     t,

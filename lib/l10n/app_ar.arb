@@ -4301,6 +4301,7 @@
   "classes_err_not_booked": "أنت غير محجوز.",
   "classes_err_not_on_waitlist": "لم يعد في قائمة الانتظار.",
   "classes_err_not_found": "هذه الحصة غير متاحة.",
+  "classes_err_course_not_found": "هذه الدورة غير متاحة.",
   "classes_err_class_full": "الحصة مكتملة.",
   "classes_err_frozen": "حسابك مجمّد.",
   "classes_err_banned": "لا يمكنك الانضمام لحصص هذا الشريك.",

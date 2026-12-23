@@ -76,6 +76,18 @@ void main() {
         await tester.tap(find.text(ar ? 'التقويم' : 'Calendar'));
         await settle(tester);
         expect(find.byKey(ClassesScreen.calendarKey), findsOneWidget);
+        // KAN-1093 QA: Arabic month and weekday names in Arabic.
+        Finder inCalendar(Finder f) =>
+            find.descendant(of: find.byType(DabblerCalendar), matching: f);
+        expect(inCalendar(find.text('MO')), ar ? findsNothing : findsOneWidget);
+        expect(
+          inCalendar(find.textContaining('Jan')),
+          ar ? findsNothing : findsWidgets,
+        );
+        if (ar) {
+          expect(inCalendar(find.textContaining('يناير')), findsWidgets);
+          expect(inCalendar(find.text('س')), findsOneWidget);
+        }
         expect(find.text('Padel Fundamentals'), findsOneWidget);
         // Picking the 6th leaves only that day's class.
         await tester.tap(

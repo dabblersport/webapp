@@ -90,7 +90,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         loading: () => const Center(child: DabblerSpinner()),
         error: (_, __) => Center(
           child: DabblerEmptyState.error(
-            title: l.classes_err_not_found,
+            title: l.classes_err_course_not_found,
             retryLabel: l.classes_retry,
             onRetry: () =>
                 ref.invalidate(courseDetailProvider(widget.courseId)),

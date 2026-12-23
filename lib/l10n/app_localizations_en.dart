@@ -13335,6 +13335,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_err_not_found => 'This class isn\'t available.';
 
   @override
+  String get classes_err_course_not_found => 'This course isn\'t available.';
+
+  @override
   String get classes_err_class_full => 'The class is full.';
 
   @override

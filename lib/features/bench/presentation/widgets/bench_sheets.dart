@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/features/bench/data/bench_status.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -146,6 +147,8 @@ class _BenchEndCalendarState extends State<_BenchEndCalendar> {
     return DabblerCalendar(
       month: _month,
       selected: <DateTime>{if (initial != null) initial},
+      monthLabels: calendarLabelsOf(context).months,
+      weekdayLabels: calendarLabelsOf(context).weekdays,
       minimum: widget.first,
       showActions: false,
       onSelect: (day) => Navigator.pop(context, day),

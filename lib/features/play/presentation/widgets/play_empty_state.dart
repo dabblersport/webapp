@@ -5,8 +5,10 @@
 // - One sport, no filters: the sport's photo, a Team game / Meetup badge, a
 //   "No <sport> games/meetups yet" title and that sport's tips (padel and
 //   swimming have their own; every other sport gets the generic set).
-// - Any filter on: "No ... with these filters" and a Clear filters button.
+// - Any filter on: "No ... with these filters", a Clear filters button and,
+//   for a viewer who can create, the tab's create button.
 
+import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/core/utils/sport_background_assets.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
@@ -167,24 +169,53 @@ class PlayEmpty extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final s = sport;
     final name = s == null ? null : playSportInSentence(context, s.label);
+    final createLabel = s == null || name == null
+        ? l.play_create_game_or_meetup
+        : s.games
+        ? l.play_create_sport_game(name)
+        : l.play_create_sport_meetup(name);
+    // The shell's bottom nav floats over the page: pad by its inset so the
+    // last button stays above it and takes the tap (KAN-1092 QA).
+    final bottom = ListingLayout.listBottom + ShellOverlayInset.of(context);
     if (kind == PlayEmptyKind.filtered) {
       final title = s == null || name == null
           ? l.play_filtered_all_title
           : s.games
           ? l.play_filtered_games_title(name)
           : l.play_filtered_meetups_title(name);
-      return ListingEmpty(
-        icon: 'filter',
-        title: title,
-        text: s != null && s.games
-            ? l.play_filtered_games_text
-            : l.play_filtered_text,
-        action: DabblerButton(
-          label: l.play_clear_filters,
-          tone: DabblerButtonTone.secondary,
-          onPressed: onClearFilters,
+      final create = onCreate;
+      return _scroll(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          ListingLayout.gutter,
+          ListingLayout.emptyTop,
+          ListingLayout.gutter,
+          bottom,
         ),
-        onRefresh: onRefresh,
+        children: <Widget>[
+          DabblerEmptyState(
+            icon: 'filter',
+            title: title,
+            text: s != null && s.games
+                ? l.play_filtered_games_text
+                : l.play_filtered_text,
+            size: DabblerEmptyStateSize.listing,
+            action: DabblerButton(
+              label: l.play_clear_filters,
+              tone: DabblerButtonTone.secondary,
+              onPressed: onClearFilters,
+            ),
+          ),
+          // The frame's create button, below the answer at the page's width
+          // like the other empty answers (the empty state holds one action).
+          if (create != null) ...<Widget>[
+            const DabblerGap.v(DabblerSpacing.space4),
+            DabblerButton(
+              label: createLabel,
+              fullWidth: true,
+              onPressed: create,
+            ),
+          ],
+        ],
       );
     }
 
@@ -220,19 +251,15 @@ class PlayEmpty extends StatelessWidget {
       DabblerText(l.play_tips_title, style: DabblerType.displaySection),
       _PlayTips(tips: playTipsFor(l, s?.sportKey)),
       if (onCreate case final create?)
-        DabblerButton(
-          label: s == null || name == null
-              ? l.play_create_game_or_meetup
-              : s.games
-              ? l.play_create_sport_game(name)
-              : l.play_create_sport_meetup(name),
-          fullWidth: true,
-          onPressed: create,
-        ),
+        DabblerButton(label: createLabel, fullWidth: true, onPressed: create),
     ];
-    final list = ListView(
-      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
-      padding: ListingLayout.listPadding,
+    return _scroll(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        ListingLayout.gutter,
+        ListingLayout.listTop,
+        ListingLayout.gutter,
+        bottom,
+      ),
       children: <Widget>[
         for (var i = 0; i < children.length; i++) ...<Widget>[
           if (i > 0) const DabblerGap.v(DabblerSpacing.space4),
@@ -240,7 +267,19 @@ class PlayEmpty extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  Widget _scroll({
+    required EdgeInsetsGeometry padding,
+    required List<Widget> children,
+  }) {
     final refresh = onRefresh;
+    final list = ListView(
+      // An empty or short list must still overscroll for the pull to arm.
+      physics: refresh == null ? null : const AlwaysScrollableScrollPhysics(),
+      padding: padding,
+      children: children,
+    );
     return refresh == null
         ? list
         : DabblerRefresh(onRefresh: refresh, child: list);

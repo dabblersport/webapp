@@ -23035,6 +23035,12 @@ abstract class AppLocalizations {
   /// **'This class isn\'t available.'**
   String get classes_err_not_found;
 
+  /// No description provided for @classes_err_course_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This course isn\'t available.'**
+  String get classes_err_course_not_found;
+
   /// No description provided for @classes_err_class_full.
   ///
   /// In en, this message translates to:

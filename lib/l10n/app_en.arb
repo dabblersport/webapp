@@ -5616,6 +5616,7 @@
   "classes_err_not_booked": "You're not booked.",
   "classes_err_not_on_waitlist": "They're no longer on the waitlist.",
   "classes_err_not_found": "This class isn't available.",
+  "classes_err_course_not_found": "This course isn't available.",
   "classes_err_class_full": "The class is full.",
   "classes_err_frozen": "Your account is frozen.",
   "classes_err_banned": "You can't join this partner's classes.",

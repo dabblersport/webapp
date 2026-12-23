@@ -61,13 +61,43 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
       },
     );
 
-    final rows = response as List<dynamic>;
-    return rows
-        .map(
-          (r) => NearbyGameModel.fromJson(Map<String, dynamic>.from(r as Map)),
-        )
-        .toList();
+    final rows = <Map<String, dynamic>>[
+      for (final r in response as List<dynamic>)
+        Map<String, dynamic>.from(r as Map),
+    ];
+    await _fillPlaceNames(rows);
+    return rows.map(NearbyGameModel.fromJson).toList();
   }, mapError: (e) => Failure.from(e));
+
+  /// KAN-1092 QA: the RPC names only a venue, so a game held in an Area with
+  /// no venue came back with no place. Fill those rows' `venue_name` from
+  /// `v_game_card`'s `area_name`, the name the city list shows. A failed
+  /// lookup leaves the rows as they are.
+  Future<void> _fillPlaceNames(List<Map<String, dynamic>> rows) async {
+    final missing = <String>[
+      for (final r in rows)
+        if (placeNameOf(r) == null) r['id'] as String,
+    ];
+    if (missing.isEmpty) return;
+    try {
+      final found =
+          await _svc.client
+                  .from(SupabaseConfig.vGameCardTable)
+                  .select('id, venue_name, area_name')
+                  .inFilter('id', missing)
+              as List<dynamic>;
+      final names = <String, String>{
+        for (final f in found)
+          if (placeNameOf(Map<String, dynamic>.from(f as Map)) case final n?)
+            f['id'] as String: n,
+      };
+      for (final r in rows) {
+        r['venue_name'] ??= names[r['id']];
+      }
+    } catch (_) {
+      // Keep the RPC's rows; the card then shows the distance alone.
+    }
+  }
 
   static const _cardColumns =
       'id, title, sport_name_en, start_at, end_at, is_cancelled, '
@@ -159,7 +189,7 @@ List<NearbyGameModel> mapGameCardRows(
       sportName: row['sport_name_en'] as String?,
       scheduledAt: startAt,
       status: status,
-      venueName: (row['venue_name'] ?? row['area_name']) as String?,
+      venueName: placeNameOf(row),
       distanceMeters: _distanceFrom(originLat, originLng, row),
       playerCount: rosterCount,
       spotsRemaining: capacity > 0 ? capacity - rosterCount : null,
@@ -177,6 +207,15 @@ List<NearbyGameModel> mapGameCardRows(
       priceAed: (row['price_aed'] as num?)?.toDouble(),
     );
   }).toList();
+}
+
+/// A game card's place: its venue, else its Area (the city list's rule).
+String? placeNameOf(Map<String, dynamic> row) {
+  for (final key in const <String>['venue_name', 'area_name']) {
+    final v = row[key] as String?;
+    if (v != null && v.isNotEmpty) return v;
+  }
+  return null;
 }
 
 double _distanceFrom(double? lat, double? lng, Map<String, dynamic> row) {

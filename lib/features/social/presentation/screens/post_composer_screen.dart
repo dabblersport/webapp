@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'dart:async';
 
@@ -888,6 +889,8 @@ class _ExpiryPickerSheetState extends State<_ExpiryPickerSheet> {
     return DabblerCalendar(
       month: _month,
       selected: <DateTime>{_selected},
+      monthLabels: calendarLabelsOf(context).months,
+      weekdayLabels: calendarLabelsOf(context).weekdays,
       minimum: widget.first,
       maximum: widget.last,
       onSelect: (d) => setState(() => _selected = d),

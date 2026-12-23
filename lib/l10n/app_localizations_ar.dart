@@ -13446,6 +13446,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_err_not_found => 'هذه الحصة غير متاحة.';
 
   @override
+  String get classes_err_course_not_found => 'هذه الدورة غير متاحة.';
+
+  @override
   String get classes_err_class_full => 'الحصة مكتملة.';
 
   @override
