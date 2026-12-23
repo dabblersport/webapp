@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/core/constants/timing/play_timing.dart';
 import 'package:dabbler/core/feedback/feedback_center.dart';
 import 'package:dabbler/core/feedback/feedback_intent.dart';
@@ -12,8 +11,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
-import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
-import 'package:dabbler/features/meetups/presentation/screens/meetup_composer_screen.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
@@ -233,8 +230,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   static const String _idClasses = 'classes';
 
   static const String _createPost = 'post';
-  static const String _createGame = 'game';
-  static const String _createMeetup = 'meetup';
+
+  /// KAN-1091: one entry for Create game and Create meet-up (Step 0).
+  static const String _createPlay = 'play';
   static const String _createClass = 'class';
 
   String get _activeId {
@@ -280,10 +278,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         if (result == true && mounted) {
           feedNotifier.clearNewPostsBadge();
         }
-      case _createGame:
-        showGameComposerSheet(context);
-      case _createMeetup:
-        showMeetupComposerSheet(context);
+      case _createPlay:
+        router.push(RoutePaths.createPlay);
       case _createClass:
         router.push(RoutePaths.createClass);
     }
@@ -386,13 +382,13 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         if (mounted) _goBranch(NavigationBranch.home);
       });
     }
-    final canCreateMeetup = ref.watch(canOfferCreateMeetupProvider);
     // KAN-1086: Create class is for partners only.
     final canCreateClass = isPartnerPersona(
       ref.watch(activePersonaProvider)?.name,
     );
-    // Create game follows the persona rule alone (unknown persona: hidden).
-    final canCreateGame = canCreateGameOrMeetup(
+    // Create game or meetup follows the persona rule alone (unknown persona:
+    // hidden); partners never see it.
+    final canCreatePlay = canCreateGameOrMeetup(
       ref.watch(activePersonaProvider),
     );
 
@@ -506,33 +502,22 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               createItems: <DabblerNavigationCreateItem>[
                 DabblerNavigationCreateItem(
                   id: _createPost,
-                  icon: 'edit',
+                  icon: 'edit-2',
                   label: l.nav_create_post,
                   iconTone: DabblerNavigationIconTone.info,
                 ),
-                if (canCreateGame)
+                // "+ menu · New · player / partner" (Creation design).
+                if (canCreatePlay)
                   DabblerNavigationCreateItem(
-                    id: _createGame,
-                    icon: 'game',
-                    label: l.nav_create_game,
+                    id: _createPlay,
+                    icon: 'add-square',
+                    label: l.nav_create_play,
                     iconTone: DabblerNavigationIconTone.success,
-                  ),
-                if (canCreateMeetup)
-                  DabblerNavigationCreateItem(
-                    id: _createMeetup,
-                    // The frame's dot-grid calendar. In iconsax_flutter that glyph
-                    // is `calendar-1`; plain `calendar` draws a day number (the
-                    // DS icon audit, `foundations/icons.md`).
-                    icon: 'calendar-1',
-                    label: l.nav_create_meetup,
-                    // `--tile-accent-surface` (`[role="menu"] > button:nth-child(3)`
-                    // in the frame's page CSS).
-                    iconTone: DabblerNavigationIconTone.accent,
                   ),
                 if (canCreateClass)
                   DabblerNavigationCreateItem(
                     id: _createClass,
-                    icon: 'teacher',
+                    icon: 'calendar-tick',
                     label: l.nav_create_class,
                     iconTone: DabblerNavigationIconTone.info,
                   ),

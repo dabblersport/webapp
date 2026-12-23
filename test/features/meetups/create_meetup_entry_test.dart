@@ -132,6 +132,13 @@ Future<void> _openMenu(WidgetTester tester) async {
   await _settle(tester);
 }
 
+/// KAN-1091: the menu's one "Create game or meetup" entry goes through Step
+/// 0, so the drawer is opened the way Step 0 opens it.
+Future<void> _openDrawer(WidgetTester tester) async {
+  showMeetupComposerSheet(tester.element(find.byType(HomeScreen)));
+  await _settle(tester);
+}
+
 List<DabblerNavigationCreateItem> _items(WidgetTester tester) => tester
     .widget<DabblerNavigationBottomBar>(find.byType(DabblerNavigationBottomBar))
     .createItems;
@@ -196,7 +203,9 @@ void main() {
     final bool rtl = locale.languageCode == 'ar';
     final String dir = rtl ? 'rtl' : 'ltr';
 
-    testWidgets('menu: post, game, meetup as the frame - $dir', (tester) async {
+    testWidgets('menu: post, game or meetup as the frame - $dir', (
+      tester,
+    ) async {
       // The test binding paints box shadows hard-edged
       // (`debugDisableShadows`); the render shows the real soft ones. Reset
       // right after the shot: the binding checks it at the end of the test.
@@ -206,14 +215,9 @@ void main() {
       await _shoot(tester, 'app-$dir-menu-open');
       debugDisableShadows = true;
       final List<DabblerNavigationCreateItem> items = _items(tester);
-      expect(items.map((i) => i.id), <String>['post', 'game', 'meetup']);
-      expect(items.map((i) => i.icon), <String>['edit', 'game', 'calendar-1']);
-      // `calendar-1` is the frame's dot-grid calendar (plain `calendar` draws
-      // a day number in iconsax_flutter), and it resolves to a real glyph.
-      expect(
-        DabblerIconRegistry.resolve('calendar-1').resolvedKey,
-        'calendar_1_copy',
-      );
+      // KAN-1091 "+ menu · New · player": one entry for game and meetup.
+      expect(items.map((i) => i.id), <String>['post', 'play']);
+      expect(items.map((i) => i.icon), <String>['edit-2', 'add-square']);
       // The action shows the frame's open glyph: close-circle, upright.
       final DabblerNavigationBottomBar bar = tester
           .widget<DabblerNavigationBottomBar>(
@@ -235,22 +239,20 @@ void main() {
       expect(items.map((i) => i.iconTone), <DabblerNavigationIconTone>[
         DabblerNavigationIconTone.info,
         DabblerNavigationIconTone.success,
-        DabblerNavigationIconTone.accent,
       ]);
       expect(
         items.map((i) => i.label),
         rtl
-            ? <String>['منشور جديد', 'مباراة جديدة', 'لقاء جديد']
-            : <String>['Create post', 'Create game', 'Create meetup'],
+            ? <String>['منشور جديد', 'أنشئ ماتش أو لقاء']
+            : <String>['Create post', 'Create game or meetup'],
       );
-      // Three tiles on the menu card, left to right in both directions (the
-      // frame draws the bar unmirrored).
+      // The tiles sit left to right in both directions (the frame draws the
+      // bar unmirrored).
       final List<Rect> labels = <Rect>[
         for (final DabblerNavigationCreateItem i in items)
           tester.getRect(find.text(i.label)),
       ];
       expect(labels[0].center.dx, lessThan(labels[1].center.dx));
-      expect(labels[1].center.dx, lessThan(labels[2].center.dx));
       expect(tester.takeException(), isNull);
     }, variant: desktop);
 
@@ -263,7 +265,7 @@ void main() {
           canCreate: () => Completer<bool>().future,
         );
         await _openMenu(tester);
-        expect(_items(tester).map((i) => i.id), contains('meetup'));
+        expect(_items(tester).map((i) => i.id), contains('play'));
       },
       variant: desktop,
     );
@@ -273,7 +275,7 @@ void main() {
       (tester) async {
         await _pumpShell(tester, locale: locale, canCreate: () async => false);
         await _openMenu(tester);
-        expect(_items(tester).map((i) => i.id), contains('meetup'));
+        expect(_items(tester).map((i) => i.id), contains('play'));
         expect(find.text(_items(tester).last.label), findsOneWidget);
       },
       variant: desktop,
@@ -293,9 +295,7 @@ void main() {
         repo: repo,
         canCreate: () async => false,
       );
-      await _openMenu(tester);
-      await tester.tap(find.text(_items(tester).last.label));
-      await _settle(tester);
+      await _openDrawer(tester);
       expect(find.byType(MeetupComposerScreen), findsOneWidget);
       // The place picker is not driven here; give the open drawer a place
       // the way the Home entry would, then submit.
@@ -335,10 +335,7 @@ void main() {
       tester,
     ) async {
       await _pumpShell(tester, locale: locale);
-      await _openMenu(tester);
-      final String label = _items(tester).last.label;
-      await tester.tap(find.text(label));
-      await _settle(tester);
+      await _openDrawer(tester);
       expect(find.byType(MeetupComposerScreen), findsOneWidget);
       expect(find.byType(DabblerSheet), findsOneWidget);
       await _shoot(tester, 'app-$dir-drawer-open');
@@ -444,9 +441,7 @@ void main() {
           message: 'column sports.can_solo does not exist',
         );
       await _pumpShell(tester, locale: locale, repo: repo);
-      await _openMenu(tester);
-      await tester.tap(find.text(_items(tester).last.label));
-      await _settle(tester);
+      await _openDrawer(tester);
       expect(find.byType(DabblerBanner), findsOneWidget);
       await tester.ensureVisible(find.byType(DabblerComposerSubmit));
       await _settle(tester);
@@ -467,9 +462,7 @@ void main() {
     ) async {
       final FakeMeetupRepository repo = FakeMeetupRepository();
       await _pumpShell(tester, locale: locale, repo: repo);
-      await _openMenu(tester);
-      await tester.tap(find.text(_items(tester).last.label));
-      await _settle(tester);
+      await _openDrawer(tester);
       await tester.enterText(find.byType(EditableText).first, 'Sunrise run');
       await tester.pump();
       // No venue: the setting is required (CEO 2026-10-08).

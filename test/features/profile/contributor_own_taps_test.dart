@@ -256,7 +256,7 @@ void main() {
   });
 
   testWidgets(
-    'Upcoming and organised rows open the game; Create game opens the composer',
+    'Upcoming and organised rows open the game; Create game or meetup opens Step 0',
     (tester) async {
       final _Landed l = await _pump(tester);
       await tester.tap(
@@ -276,9 +276,10 @@ void main() {
       GoRouter.of(tester.element(find.text('landed'))).pop();
       await _settle(tester);
       l.reset();
-      await tester.tap(find.text('Create game'));
+      // KAN-1091: the one entry opens Step 0.
+      await tester.tap(find.text('Create game or meetup'));
       await _settle(tester);
-      expect(l.uri?.path, RoutePaths.createGame);
+      expect(l.uri?.path, RoutePaths.createPlay);
     },
   );
 

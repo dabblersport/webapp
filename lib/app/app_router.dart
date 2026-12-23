@@ -475,6 +475,7 @@ class AppRouter {
     settingsRoute,
     transactionsRoute,
     createGameRoute,
+    createPlayRoute,
     createGameBasicInfoRoute,
     editGameRoute,
     settingsAccountRoute,

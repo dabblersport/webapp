@@ -56,13 +56,13 @@ class ContributorGamesSections extends StatelessWidget {
             l10n.profile_section_games_organised,
             organised,
             action: DabblerTextLink(
-              label: l10n.game_create,
+              label: l10n.nav_create_play,
               underline: false,
               style: DabblerType.footnote
                   .resolveForDirection(Directionality.of(context))
                   .copyWith(fontWeight: DabblerType.semibold),
               onPressed:
-                  onCreateGame ?? () => context.push(RoutePaths.createGame),
+                  onCreateGame ?? () => context.push(RoutePaths.createPlay),
             ),
           ),
       ],

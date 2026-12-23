@@ -61,6 +61,10 @@ Future<GoRouter> _pump(
         builder: (_, __) => branch('create-game-route'),
       ),
       GoRoute(
+        path: RoutePaths.createPlay,
+        builder: (_, __) => branch('create-play-route'),
+      ),
+      GoRoute(
         path: RoutePaths.socialCreatePost,
         builder: (_, __) => branch('create-post-route'),
       ),
@@ -156,25 +160,21 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('create menu offers post, game and meetup and routes',
+  testWidgets('create menu offers post and one game-or-meetup entry (KAN-1091)',
       (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
     await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
     await tester.pumpAndSettle();
     expect(find.text('Create post'), findsOneWidget);
-    expect(find.text('Create game'), findsOneWidget);
-    expect(find.text('Create meetup'), findsOneWidget);
-    await tester.tap(find.text('Create game'));
-    await tester.pump();
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    // KAN-475: the tile opens the Create game sheet (as Create meetup does),
-    // not the route.
-    expect(find.byType(GameComposerScreen), findsOneWidget);
-    expect(find.byType(DabblerSheet), findsOneWidget);
-    expect(find.text('create-game-route'), findsNothing);
+    expect(find.text('Create game or meetup'), findsOneWidget);
+    expect(find.text('Create game'), findsNothing);
+    expect(find.text('Create meetup'), findsNothing);
+    await tester.tap(find.text('Create game or meetup'));
+    await tester.pumpAndSettle();
+    // The one entry opens Step 0 ("Choose your sport").
+    expect(find.text('create-play-route'), findsOneWidget);
+    expect(find.byType(GameComposerScreen), findsNothing);
     semantics.dispose();
   });
 
@@ -184,21 +184,23 @@ void main() {
     final rtl = locale.languageCode == 'ar';
     final dir = rtl ? 'rtl' : 'ltr';
     final post = rtl ? 'منشور جديد' : 'Create post';
+    // KAN-1091: one entry replaces Create game and Create meetup.
+    final play = rtl ? 'أنشئ ماتش أو لقاء' : 'Create game or meetup';
     final game = rtl ? 'مباراة جديدة' : 'Create game';
     final meetup = rtl ? 'لقاء جديد' : 'Create meetup';
     // KAN-1086: partners (host, partner) also create classes.
     final klass = rtl ? 'إنشاء حصة' : 'Create class';
     for (final c in <(String, PersonaType?, bool, List<String>)>[
-      ('player', PersonaType.player, true, [post, game, meetup]),
-      ('organiser', PersonaType.organiser, true, [post, game, meetup]),
+      ('player', PersonaType.player, true, [post, play]),
+      ('organiser', PersonaType.organiser, true, [post, play]),
       ('socialiser', PersonaType.socialiser, true, [post]),
       ('host', PersonaType.host, true, [post, klass]),
       // KAN-1084: the two live personas.
-      ('contributor', PersonaType.contributor, true, [post, game, meetup]),
+      ('contributor', PersonaType.contributor, true, [post, play]),
       ('partner', PersonaType.partner, true, [post, klass]),
       ('persona not known yet', null, true, [post]),
-      ('player, meetups flag off', PersonaType.player, false, [post, game]),
-      ('organiser, meetups flag off', PersonaType.organiser, false, [post, game]),
+      ('player, meetups flag off', PersonaType.player, false, [post, play]),
+      ('organiser, meetups flag off', PersonaType.organiser, false, [post, play]),
       ('socialiser, meetups flag off', PersonaType.socialiser, false, [post]),
     ]) {
       testWidgets('create menu for ${c.$1} - $dir', (tester) async {
@@ -217,12 +219,14 @@ void main() {
             )
             .createItems;
         expect(items.map((i) => i.label), c.$4);
-        for (final label in <String>[post, game, meetup]) {
+        for (final label in <String>[post, play, klass]) {
           expect(
             find.text(label),
             c.$4.contains(label) ? findsOneWidget : findsNothing,
           );
         }
+        expect(find.text(game), findsNothing);
+        expect(find.text(meetup), findsNothing);
         // Tiles sit left to right in both directions (the bar is unmirrored).
         final dx = [for (final l in c.$4) tester.getCenter(find.text(l)).dx];
         for (var i = 1; i < dx.length; i++) {

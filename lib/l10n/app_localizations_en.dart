@@ -2022,6 +2022,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_create_meetup => 'Create meetup';
 
   @override
+  String get nav_create_play => 'Create game or meetup';
+
+  @override
+  String get create_play_header => 'New game or meetup';
+
+  @override
+  String get create_play_title => 'Choose your sport';
+
+  @override
+  String get create_play_team_game => 'Team game';
+
+  @override
+  String get create_play_meetup => 'Meetup';
+
+  @override
+  String get create_play_swipe_hint => 'Swipe to change sport';
+
+  @override
+  String get create_play_next_game => 'Next: game setup';
+
+  @override
+  String get create_play_next_meetup => 'Next: meetup setup';
+
+  @override
+  String create_play_continue(String sport) {
+    return 'Continue · $sport';
+  }
+
+  @override
+  String get create_play_close => 'Close';
+
+  @override
+  String get create_play_no_sports => 'No sports to choose from yet.';
+
+  @override
   String get nav_meetups_coming_soon => 'Meetups coming soon!';
 
   @override

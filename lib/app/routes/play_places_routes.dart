@@ -20,6 +20,7 @@ import 'package:dabbler/features/explore/presentation/screens/sports_screen.dart
 import 'package:dabbler/features/venues/presentation/screens/venue_detail_screen.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_screen.dart';
 import 'package:dabbler/features/sports/presentation/screens/sport_overview_screen.dart';
+import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_create_gate.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_sheet_page.dart';
@@ -244,6 +245,19 @@ RouteBase get createGameRoute => GoRoute(
         initialSportId: state.uri.queryParameters['sport'],
       ),
     ),
+  ),
+);
+
+// KAN-1091: Step 0 "Choose your sport", full screen; Continue opens the
+// game or meet-up sheet with the sport chosen.
+RouteBase get createPlayRoute => GoRoute(
+  path: RoutePaths.createPlay,
+  name: RouteNames.createPlay,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => SharedAxisTransitionPage(
+    key: state.pageKey,
+    child: const CreatePlayScreen(),
+    type: SharedAxisType.vertical,
   ),
 );
 

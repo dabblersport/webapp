@@ -57,6 +57,7 @@ export 'package:dabbler/features/games/presentation/widgets/game_composer_error.
 Future<bool?> showGameComposerSheet(
   BuildContext context, {
   String? editGameId,
+  String? initialSportId,
 }) {
   final l = AppLocalizations.of(context);
   final editing = editGameId != null;
@@ -86,7 +87,9 @@ Future<bool?> showGameComposerSheet(
     ),
     builder: (_) => editing
         ? GameComposerScreen(editGameId: editGameId)
-        : const GameCreateGate(child: GameComposerScreen()),
+        : GameCreateGate(
+            child: GameComposerScreen(initialSportId: initialSportId),
+          ),
   );
 }
 
@@ -949,6 +952,12 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
 
   bool get _isEditing => widget.editGameId != null;
 
+  /// Opened with a sport (Step 0, a sport page) that is now selected.
+  bool _sportFromStep0(_ComposerState s) =>
+      !_isEditing &&
+      widget.initialSportId != null &&
+      s.sportId == widget.initialSportId;
+
   @override
   void initState() {
     super.initState();
@@ -1118,18 +1127,23 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
       child: Builder(
         builder: (context) => DabblerSheetBody(
           children: <Widget>[
-            GameSectionLabel(l.game_sport, first: true),
-            // Sport is locked in edit mode — capacity and the roster derive from
-            // the sport/format chosen at creation.
-            DabblerInert(
-              inert: _isEditing,
-              child: _SportTiles(
-                sports: state.sports,
-                loaded: state.sportsLoaded,
-                selectedSportId: state.sportId,
-                onSelect: notifier.selectSport,
+            // KAN-1091: a sport chosen on Step 0 is not asked again; the
+            // picker stays for an entry that brought no sport (or one the
+            // composer does not offer).
+            if (!_sportFromStep0(state)) ...<Widget>[
+              GameSectionLabel(l.game_sport, first: true),
+              // Sport is locked in edit mode — capacity and the roster derive
+              // from the sport/format chosen at creation.
+              DabblerInert(
+                inert: _isEditing,
+                child: _SportTiles(
+                  sports: state.sports,
+                  loaded: state.sportsLoaded,
+                  selectedSportId: state.sportId,
+                  onSelect: notifier.selectSport,
+                ),
               ),
-            ),
+            ],
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

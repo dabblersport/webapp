@@ -2007,6 +2007,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_create_meetup => 'لقاء جديد';
 
   @override
+  String get nav_create_play => 'أنشئ ماتش أو لقاء';
+
+  @override
+  String get create_play_header => 'ماتش أو لقاء جديد';
+
+  @override
+  String get create_play_title => 'اختار رياضتك';
+
+  @override
+  String get create_play_team_game => 'ماتش جماعي';
+
+  @override
+  String get create_play_meetup => 'لقاء';
+
+  @override
+  String get create_play_swipe_hint => 'اسحب لتغيير الرياضة';
+
+  @override
+  String get create_play_next_game => 'الخطوة الجاية: إعداد الماتش';
+
+  @override
+  String get create_play_next_meetup => 'الخطوة الجاية: إعداد اللقاء';
+
+  @override
+  String create_play_continue(String sport) {
+    return 'كمّل · $sport';
+  }
+
+  @override
+  String get create_play_close => 'إغلاق';
+
+  @override
+  String get create_play_no_sports => 'لا توجد رياضات للاختيار بعد.';
+
+  @override
   String get nav_meetups_coming_soon => 'اللقاءات قادمة قريبًا!';
 
   @override

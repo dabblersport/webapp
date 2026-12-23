@@ -3662,6 +3662,72 @@ abstract class AppLocalizations {
   /// **'Create meetup'**
   String get nav_create_meetup;
 
+  /// No description provided for @nav_create_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Create game or meetup'**
+  String get nav_create_play;
+
+  /// No description provided for @create_play_header.
+  ///
+  /// In en, this message translates to:
+  /// **'New game or meetup'**
+  String get create_play_header;
+
+  /// No description provided for @create_play_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your sport'**
+  String get create_play_title;
+
+  /// No description provided for @create_play_team_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Team game'**
+  String get create_play_team_game;
+
+  /// No description provided for @create_play_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup'**
+  String get create_play_meetup;
+
+  /// No description provided for @create_play_swipe_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to change sport'**
+  String get create_play_swipe_hint;
+
+  /// No description provided for @create_play_next_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: game setup'**
+  String get create_play_next_game;
+
+  /// No description provided for @create_play_next_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: meetup setup'**
+  String get create_play_next_meetup;
+
+  /// No description provided for @create_play_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {sport}'**
+  String create_play_continue(String sport);
+
+  /// No description provided for @create_play_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get create_play_close;
+
+  /// No description provided for @create_play_no_sports.
+  ///
+  /// In en, this message translates to:
+  /// **'No sports to choose from yet.'**
+  String get create_play_no_sports;
+
   /// No description provided for @nav_meetups_coming_soon.
   ///
   /// In en, this message translates to:

@@ -1,4 +1,5 @@
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
@@ -6,13 +7,11 @@ import 'package:dabbler/features/sports/presentation/providers/sport_overview_pr
 import 'package:dabbler/features/sports/presentation/widgets/sport_artwork.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
-import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart' show Theme, ThemeData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 const EdgeInsetsDirectional kSportGutter = EdgeInsetsDirectional.symmetric(
@@ -346,9 +345,10 @@ class SportHeader extends ConsumerWidget {
                           'calendar-add',
                           size: DabblerSizing.iconSm,
                         ),
-                        onPressed: () => context.push(
-                          '${RoutePaths.createGame}?sport=${Uri.encodeQueryComponent(sport.id)}',
-                        ),
+                        // KAN-1091: the sport is known, so Step 0 is
+                        // skipped; a solo sport opens Create meet-up.
+                        onPressed: () =>
+                            openCreateForSportId(context, ref, sport.id),
                       ),
                     ),
                   ],

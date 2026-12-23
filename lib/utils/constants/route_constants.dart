@@ -177,6 +177,8 @@ class RoutePaths {
 
   // Game Creation Routes
   static const String createGame = '/create-game';
+  // KAN-1091: Step 0, the one entry to Create game and Create meet-up.
+  static const String createPlay = '/create-play';
   static const String editGame = '/edit-game/:gameId';
   static const String createGameBasicInfo = '/create-game-basic-info';
 
@@ -273,6 +275,7 @@ class RouteNames {
   // Game Creation Routes
   static const String locationIntro = 'location-intro';
   static const String createGame = 'create-game';
+  static const String createPlay = 'create-play';
   static const String editGame = 'edit-game';
   static const String createGameBasicInfo = 'create-game-basic-info';
 

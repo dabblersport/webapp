@@ -76,6 +76,7 @@
 /settings	-	GoRoute
 /transactions	-	GoRoute
 /create-game	create-game	GoRoute
+/create-play	create-play	GoRoute
 /create-game-basic-info	create-game-basic-info	GoRoute
 /edit-game/:gameId	edit-game	GoRoute
 /settings/account	-	GoRoute
