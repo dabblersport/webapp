@@ -1,5 +1,6 @@
 // KAN-1056: the viewer's sports are interests ∪ sport_profiles ∪ primary
-// sport; the nav keeps the gated tabs out while they load; a contributor's
+// sport; the nav provider is null (not loaded) while they load (KAN-1097:
+// the Play tab no longer waits for it); a contributor's
 // primary sport gets its own message.
 
 import 'dart:async';
@@ -18,6 +19,8 @@ import 'package:dabbler/l10n/app_localizations_ar.dart';
 import 'package:dabbler/l10n/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dabbler/features/sports/presentation/providers/play_tab_provider.dart';
 
 import 'my_sports_provider_test.dart' show catalogue, football, gym;
 
@@ -84,7 +87,7 @@ void main() {
     expect((await c.read(mySportsProvider.future)).sports, [gym]);
   });
 
-  test('nav: null (no gated tabs) while my sports loads', () async {
+  test('nav: null (not loaded) while my sports loads', () async {
     final rows = Completer<List<String>>();
     final c = _container(
       ProfileState(profile: _profile(interests: const ['fb'])),
@@ -99,6 +102,22 @@ void main() {
     expect(nav, isNotNull);
     expect(nav!.showsMeetups, isFalse);
     expect(nav.showsGames, isTrue);
+  });
+
+  test('KAN-1097: the Play tab shows while my sports loads', () async {
+    SharedPreferences.setMockInitialValues({});
+    final rows = Completer<List<String>>();
+    final c = _container(
+      ProfileState(profile: _profile(interests: const ['fb'])),
+      rows.future,
+    );
+    final sub = c.listen(playTabVisibleProvider, (_, __) {});
+    addTearDown(sub.close);
+    expect(sub.read(), isTrue);
+    rows.complete(const []);
+    await c.read(mySportsProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    expect(sub.read(), isTrue);
   });
 
   test('nav: null while the profile is still loading', () {

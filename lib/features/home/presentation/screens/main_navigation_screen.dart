@@ -17,6 +17,7 @@ import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
+import 'package:dabbler/features/sports/presentation/providers/play_tab_provider.dart';
 import 'package:dabbler/core/services/app_lifecycle_manager.dart';
 import 'package:dabbler/features/rewards/controllers/check_in_controller.dart';
 import 'package:dabbler/features/rewards/presentation/widgets/early_bird_check_in_modal.dart';
@@ -370,14 +371,14 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     // KAN-1052: Play follows the viewer's sports (KAN-1090: shown when they
     // show games or meetups); a hidden branch
     // that is current (e.g. its last sport was just removed) falls back Home.
-    // KAN-1056: null while loading; the gated tabs wait for the data.
+    // KAN-1097: the tab shows from the first frame; only loaded data (or the
+    // saved last answer) removes it, and only loaded data sends Play Home.
     final mySports = ref.watch(mySportsNavProvider);
     final branch = NavigationBranch.values[_currentIndex];
-    final showsPlay =
-        mySports != null &&
-        (mySports.showsGames ||
-            (FeatureFlags.enableMeetups && mySports.showsMeetups));
-    if (mySports != null && branch == NavigationBranch.play && !showsPlay) {
+    final showsPlay = ref.watch(playTabVisibleProvider);
+    if (mySports != null &&
+        branch == NavigationBranch.play &&
+        !playShownFor(mySports)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _goBranch(NavigationBranch.home);
       });

@@ -89,6 +89,11 @@ class PlayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    // KAN-1097: tapped before the viewer's sports load, Play shows the
+    // loading state (the tab no longer waits for the data).
+    if (ref.watch(mySportsNavProvider) == null) {
+      return const DabblerPage(body: Center(child: DabblerSpinner()));
+    }
     final mine = ref.watch(mySportsNowProvider);
     final wantsGames = mine.showsGames;
     // QA KAN-1090: Play lists the viewer's own sports. The meetup catalogue

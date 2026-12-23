@@ -61,6 +61,7 @@ Future<void> _pump(
   Locale locale, {
   bool? indoor,
   MySports? mine,
+  Provider<MySports?>? nav,
 }) async {
   tester.view.physicalSize = const Size(393, 1400);
   tester.view.devicePixelRatio = 1;
@@ -85,6 +86,8 @@ Future<void> _pump(
         isFollowingProvider.overrideWith((ref, p) async => false),
         myProfileIdProvider.overrideWith((ref) async => 'me'),
         if (mine != null) mySportsProvider.overrideWith((ref) async => mine),
+        if (nav != null)
+          mySportsNavProvider.overrideWith((ref) => ref.watch(nav)),
         if (indoor != null) playIndoorProvider.overrideWith((ref) => indoor),
       ],
       child: MaterialApp(
@@ -129,6 +132,23 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  // KAN-1097: Play is tappable before the viewer's sports load.
+  testWidgets('loading sports: the loading state, then the content', (t) async {
+    final gate = StateProvider<MySports?>((ref) => null);
+    final nav = Provider<MySports?>((ref) => ref.watch(gate));
+    await _pump(t, const Locale('en'), nav: nav);
+    expect(find.byType(DabblerSpinner), findsOneWidget);
+    expect(find.text('Game at 1'), findsNothing);
+    ProviderScope.containerOf(
+      t.element(find.byType(PlayScreen)),
+    ).read(gate.notifier).state = MySports.none;
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(DabblerSpinner), findsNothing);
+    expect(find.text('Game at 1'), findsOneWidget);
+  });
 
   testWidgets('indoor narrows meetups only', (t) async {
     await _pump(t, const Locale('en'), indoor: true);

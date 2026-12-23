@@ -17,16 +17,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dabbler/features/sports/presentation/providers/play_tab_provider.dart';
 
 import '../../support/render_mode.dart';
 import '../home/home_test_harness.dart' show FakeFeed;
 import 'my_sports_provider_test.dart' show catalogue;
 
+/// The nav value the shell sees; null means "still loading" (KAN-1097).
+final _nav = StateProvider<MySports?>((ref) => null);
+
 Future<GoRouter> _pump(
   WidgetTester tester,
-  MySports mine, {
+  MySports? mine, {
   String initial = '/home',
+  Map<String, Object> saved = const {},
+  bool settle = true,
 }) async {
+  SharedPreferences.setMockInitialValues(saved);
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -58,8 +66,11 @@ Future<GoRouter> _pump(
         feedNotifierProvider.overrideWith(
           (ref) => FakeFeed(const FeedLoading()),
         ),
-        mySportsNowProvider.overrideWithValue(mine),
-        mySportsNavProvider.overrideWithValue(mine),
+        _nav.overrideWith((ref) => mine),
+        mySportsNowProvider.overrideWith(
+          (ref) => ref.watch(_nav) ?? MySports.none,
+        ),
+        mySportsNavProvider.overrideWith((ref) => ref.watch(_nav)),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -70,6 +81,7 @@ Future<GoRouter> _pump(
       ),
     ),
   );
+  if (!settle) return router;
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
   return router;
@@ -111,5 +123,54 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('home-branch'), findsOneWidget);
+  });
+
+  group('KAN-1097: Play does not wait for the data', () {
+    testWidgets('first launch, nothing saved: Play on the first frame', (
+      tester,
+    ) async {
+      await _pump(tester, null, settle: false);
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    });
+
+    testWidgets('on Play while loading: no bounce to Home', (tester) async {
+      await _pump(tester, null, initial: RoutePaths.play);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('play-branch'), findsOneWidget);
+      expect(find.text('home-branch'), findsNothing);
+    });
+
+    testWidgets('a saved value is used on the next start', (tester) async {
+      await _pump(tester, null, saved: {PlayTabVisible.preferenceKey: false});
+      expect(find.bySemanticsLabel('Play'), findsNothing);
+    });
+
+    testWidgets('loaded data turns the tab off and is saved', (tester) async {
+      await _pump(tester, null);
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MainNavigationScreen)),
+      );
+      c.read(_nav.notifier).state = _neither;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.bySemanticsLabel('Play'), findsNothing);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(PlayTabVisible.preferenceKey), isFalse);
+    });
+
+    testWidgets('loaded data that shows Play overrides a saved "off"', (
+      tester,
+    ) async {
+      await _pump(tester, null, saved: {PlayTabVisible.preferenceKey: false});
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MainNavigationScreen)),
+      );
+      c.read(_nav.notifier).state = MySports.fromIds(catalogue, const ['fb']);
+      await tester.pump();
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    });
   });
 }
