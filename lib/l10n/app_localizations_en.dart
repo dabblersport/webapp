@@ -13498,4 +13498,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get play_tip_swim_mistake_text =>
       'Holding your breath. Breathe out under water and in above it.';
+
+  @override
+  String get play_create_game_or_meetup => 'Create game or meetup';
+
+  @override
+  String play_create_sport_game(String sport) {
+    return 'Create a $sport game';
+  }
+
+  @override
+  String play_create_sport_meetup(String sport) {
+    return 'Create a $sport meetup';
+  }
+
+  @override
+  String play_remove_filter(String filter) {
+    return 'Remove $filter';
+  }
+
+  @override
+  String get city_dubai => 'Dubai';
+
+  @override
+  String get city_abu_dhabi => 'Abu Dhabi';
+
+  @override
+  String get city_sharjah => 'Sharjah';
+
+  @override
+  String get city_ajman => 'Ajman';
+
+  @override
+  String get city_ras_al_khaimah => 'Ras Al Khaimah';
+
+  @override
+  String get city_fujairah => 'Fujairah';
+
+  @override
+  String get city_umm_al_quwain => 'Umm Al Quwain';
 }

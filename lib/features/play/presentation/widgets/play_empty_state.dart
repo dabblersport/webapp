@@ -30,10 +30,14 @@ PlayEmptyKind playEmptyKind({
 /// The sport a sport tab's empty answer talks about.
 class PlayEmptySport {
   const PlayEmptySport({
+    this.id,
     required this.label,
     required this.sportKey,
     required this.games,
   });
+
+  /// The sport's id, for its create button.
+  final String? id;
 
   /// The sport's name in the viewer's language.
   final String label;
@@ -42,7 +46,7 @@ class PlayEmptySport {
   final String? sportKey;
 
   /// True when the sport is played as games ("Team game"), false when it is a
-  /// meetup-only sport ("Meetup").
+  /// can-solo sport ("Meetup"), the same rule Step 0 routes by.
   final bool games;
 }
 
@@ -144,6 +148,7 @@ class PlayEmpty extends StatelessWidget {
     this.sport,
     required this.onClearFilters,
     this.onRefresh,
+    this.onCreate,
   });
 
   final PlayEmptyKind kind;
@@ -152,6 +157,10 @@ class PlayEmpty extends StatelessWidget {
   final PlayEmptySport? sport;
   final VoidCallback onClearFilters;
   final Future<void> Function()? onRefresh;
+
+  /// Opens the create flow: Step 0 on the All tab, the sport's game or meetup
+  /// composer on a sport tab. Null (a partner) shows no create button.
+  final VoidCallback? onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +219,16 @@ class PlayEmpty extends StatelessWidget {
         ),
       DabblerText(l.play_tips_title, style: DabblerType.displaySection),
       _PlayTips(tips: playTipsFor(l, s?.sportKey)),
+      if (onCreate case final create?)
+        DabblerButton(
+          label: s == null || name == null
+              ? l.play_create_game_or_meetup
+              : s.games
+              ? l.play_create_sport_game(name)
+              : l.play_create_sport_meetup(name),
+          fullWidth: true,
+          onPressed: create,
+        ),
     ];
     final list = ListView(
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
@@ -265,7 +284,7 @@ class _SportHero extends StatelessWidget {
                     ? l.play_badge_team_game
                     : l.play_badge_meetup,
                 tone: DabblerBadgeTone.withIcon,
-                icon: const DabblerIcon('people'),
+                icon: DabblerIcon(sport.games ? 'people' : 'routing-2'),
               ),
               DabblerText(title, style: DabblerType.displaySection),
             ],

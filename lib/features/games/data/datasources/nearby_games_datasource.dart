@@ -6,6 +6,8 @@ import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/location/domain/models/nearby_sort_order.dart';
 import 'package:dabbler/core/data/supabase_remote_data_source.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
+import 'package:dabbler/features/venues/domain/venue_listing_filters.dart'
+    show haversineMeters;
 
 abstract class NearbyGamesDatasource {
   Future<Result<List<NearbyGameModel>, Failure>> getNearbyGames({
@@ -17,9 +19,12 @@ abstract class NearbyGamesDatasource {
   });
 
   /// Public upcoming games; with [areaIds] only those in those Areas (a city).
+  /// With [originLat]/[originLng] each game carries its distance from there.
   Future<Result<List<NearbyGameModel>, Failure>> getAllGames({
     String? sportId,
     List<String>? areaIds,
+    double? originLat,
+    double? originLng,
   });
 
   /// The viewer's own upcoming games — created by them or where they're on
@@ -68,12 +73,15 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
       'id, title, sport_name_en, start_at, end_at, is_cancelled, '
       'venue_name, area_name, capacity, roster_count, sport_id, '
       'is_creator, is_joined, min_skill, max_skill, variant_name_en, '
-      'variant_name_ar, host_verified, favorite_count, favourited_by_me';
+      'variant_name_ar, host_verified, favorite_count, favourited_by_me, '
+      'price_aed, latitude, longitude';
 
   @override
   Future<Result<List<NearbyGameModel>, Failure>> getAllGames({
     String? sportId,
     List<String>? areaIds,
+    double? originLat,
+    double? originLng,
   }) => guardWithTimeout(() async {
     // KAN-588: a city with no Area rows holds no game; ask nothing.
     if (areaIds != null && areaIds.isEmpty) return <NearbyGameModel>[];
@@ -90,7 +98,7 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
     }
 
     final rows = await query.order('start_at').limit(100) as List<dynamic>;
-    return _mapCardRows(rows);
+    return mapGameCardRows(rows, originLat: originLat, originLng: originLng);
   }, mapError: (e) => Failure.from(e));
 
   @override
@@ -109,58 +117,71 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
     }
 
     final rows = await query.order('start_at').limit(50) as List<dynamic>;
-    return _mapCardRows(rows);
+    return mapGameCardRows(rows);
   }, mapError: (e) => Failure.from(e));
+}
 
-  /// Maps v_game_card rows to [NearbyGameModel] (status computed here — the
-  /// view has no status column; distance is 0, these paths are location-free).
-  List<NearbyGameModel> _mapCardRows(List<dynamic> rows) {
-    final now = DateTime.now();
-    return rows.map((r) {
-      final row = Map<String, dynamic>.from(r as Map);
-      final startAt = parseInstantLocal(row['start_at']);
-      final endAt = parseInstantLocal(row['end_at']);
-      final isCancelled = row['is_cancelled'] as bool? ?? false;
+/// Maps v_game_card rows to [NearbyGameModel] (status computed here — the
+/// view has no status column; distance is 0 unless an origin is given and the row has coordinates;
+/// price_aed is passed through).
+List<NearbyGameModel> mapGameCardRows(
+  List<dynamic> rows, {
+  double? originLat,
+  double? originLng,
+}) {
+  final now = DateTime.now();
+  return rows.map((r) {
+    final row = Map<String, dynamic>.from(r as Map);
+    final startAt = parseInstantLocal(row['start_at']);
+    final endAt = parseInstantLocal(row['end_at']);
+    final isCancelled = row['is_cancelled'] as bool? ?? false;
 
-      final String status;
-      if (isCancelled) {
-        status = 'cancelled';
-      } else if (startAt != null && now.isBefore(startAt)) {
-        status = 'upcoming';
-      } else if (startAt != null &&
-          endAt != null &&
-          now.isAfter(startAt) &&
-          now.isBefore(endAt)) {
-        status = 'live';
-      } else {
-        status = 'ended';
-      }
+    final String status;
+    if (isCancelled) {
+      status = 'cancelled';
+    } else if (startAt != null && now.isBefore(startAt)) {
+      status = 'upcoming';
+    } else if (startAt != null &&
+        endAt != null &&
+        now.isAfter(startAt) &&
+        now.isBefore(endAt)) {
+      status = 'live';
+    } else {
+      status = 'ended';
+    }
 
-      final capacity = row['capacity'] as int? ?? 0;
-      final rosterCount = row['roster_count'] as int? ?? 0;
+    final capacity = row['capacity'] as int? ?? 0;
+    final rosterCount = row['roster_count'] as int? ?? 0;
 
-      return NearbyGameModel(
-        id: row['id'] as String,
-        title: row['title'] as String? ?? 'Untitled Game',
-        sportName: row['sport_name_en'] as String?,
-        scheduledAt: startAt,
-        status: status,
-        venueName: (row['venue_name'] ?? row['area_name']) as String?,
-        distanceMeters: 0,
-        playerCount: rosterCount,
-        spotsRemaining: capacity > 0 ? capacity - rosterCount : null,
-        isPublic: true,
-        isCreated: row['is_creator'] as bool? ?? false,
-        isJoined: row['is_joined'] as bool? ?? false,
-        minSkill: row['min_skill'] as int?,
-        maxSkill: row['max_skill'] as int?,
-        endAt: endAt,
-        variantNameEn: row['variant_name_en'] as String?,
-        variantNameAr: row['variant_name_ar'] as String?,
-        hostVerified: row['host_verified'] as bool? ?? false,
-        favoriteCount: (row['favorite_count'] as num?)?.toInt() ?? 0,
-        favouritedByMe: row['favourited_by_me'] as bool? ?? false,
-      );
-    }).toList();
-  }
+    return NearbyGameModel(
+      id: row['id'] as String,
+      title: row['title'] as String? ?? 'Untitled Game',
+      sportName: row['sport_name_en'] as String?,
+      scheduledAt: startAt,
+      status: status,
+      venueName: (row['venue_name'] ?? row['area_name']) as String?,
+      distanceMeters: _distanceFrom(originLat, originLng, row),
+      playerCount: rosterCount,
+      spotsRemaining: capacity > 0 ? capacity - rosterCount : null,
+      isPublic: true,
+      isCreated: row['is_creator'] as bool? ?? false,
+      isJoined: row['is_joined'] as bool? ?? false,
+      minSkill: row['min_skill'] as int?,
+      maxSkill: row['max_skill'] as int?,
+      endAt: endAt,
+      variantNameEn: row['variant_name_en'] as String?,
+      variantNameAr: row['variant_name_ar'] as String?,
+      hostVerified: row['host_verified'] as bool? ?? false,
+      favoriteCount: (row['favorite_count'] as num?)?.toInt() ?? 0,
+      favouritedByMe: row['favourited_by_me'] as bool? ?? false,
+      priceAed: (row['price_aed'] as num?)?.toDouble(),
+    );
+  }).toList();
+}
+
+double _distanceFrom(double? lat, double? lng, Map<String, dynamic> row) {
+  final la = (row['latitude'] as num?)?.toDouble();
+  final lo = (row['longitude'] as num?)?.toDouble();
+  if (lat == null || lng == null || la == null || lo == null) return 0;
+  return haversineMeters(lat, lng, la, lo);
 }

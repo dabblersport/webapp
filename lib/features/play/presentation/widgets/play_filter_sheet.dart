@@ -10,6 +10,7 @@ import 'package:dabbler/features/location/presentation/active_location_label.dar
 import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
 import 'package:dabbler/features/location/presentation/widgets/home_location_picker_sheet.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -45,28 +46,39 @@ List<DabblerFilterRailItem> playActiveFilters(
     if (ref.watch(playNearbyProvider))
       DabblerFilterRailItem(
         label: nearbyRadiusLabel(l, ref.watch(playRadiusProvider)),
+        removeSemanticLabel: l.play_remove_filter(
+          nearbyRadiusLabel(l, ref.watch(playRadiusProvider)),
+        ),
         onRemove: () => ref.read(playNearbyProvider.notifier).state = false,
       ),
     if (date != GamesDateFilter.any)
       DabblerFilterRailItem(
         label: playDateLabel(l, date),
+        removeSemanticLabel: l.play_remove_filter(playDateLabel(l, date)),
         onRemove: () =>
             ref.read(playDateProvider.notifier).state = GamesDateFilter.any,
       ),
     if (skill != GamesSkillFilter.any)
       DabblerFilterRailItem(
         label: gamesSkillTierLabel(l, skill),
+        removeSemanticLabel: l.play_remove_filter(
+          gamesSkillTierLabel(l, skill),
+        ),
         onRemove: () =>
             ref.read(playSkillProvider.notifier).state = GamesSkillFilter.any,
       ),
     if (indoor != null)
       DabblerFilterRailItem(
         label: indoor ? l.listing_indoor : l.listing_outdoor,
+        removeSemanticLabel: l.play_remove_filter(
+          indoor ? l.listing_indoor : l.listing_outdoor,
+        ),
         onRemove: () => ref.read(playIndoorProvider.notifier).state = null,
       ),
     if (sort != null)
       DabblerFilterRailItem(
         label: playSortLabel(l, sort),
+        removeSemanticLabel: l.play_remove_filter(playSortLabel(l, sort)),
         onRemove: () => ref.read(playSortProvider.notifier).state = null,
       ),
   ];
@@ -149,7 +161,11 @@ class PlayFilterBody extends ConsumerWidget {
           label: l.play_group_city,
           children: <Widget>[
             if (city != null)
-              DabblerChip(label: city.name, selected: true, onTap: changeCity),
+              DabblerChip(
+                label: localizedCityName(l, city.name),
+                selected: true,
+                onTap: changeCity,
+              ),
             DabblerChip(label: l.play_city_change, onTap: changeCity),
           ],
         ),

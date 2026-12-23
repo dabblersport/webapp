@@ -13606,4 +13606,43 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get play_tip_swim_mistake_text =>
       'حبس النفس. أخرج الزفير تحت الماء وخذ الشهيق فوقه.';
+
+  @override
+  String get play_create_game_or_meetup => 'إنشاء مباراة أو لقاء';
+
+  @override
+  String play_create_sport_game(String sport) {
+    return 'إنشاء مباراة $sport';
+  }
+
+  @override
+  String play_create_sport_meetup(String sport) {
+    return 'إنشاء لقاء $sport';
+  }
+
+  @override
+  String play_remove_filter(String filter) {
+    return 'إزالة $filter';
+  }
+
+  @override
+  String get city_dubai => 'دبي';
+
+  @override
+  String get city_abu_dhabi => 'أبوظبي';
+
+  @override
+  String get city_sharjah => 'الشارقة';
+
+  @override
+  String get city_ajman => 'عجمان';
+
+  @override
+  String get city_ras_al_khaimah => 'رأس الخيمة';
+
+  @override
+  String get city_fujairah => 'الفجيرة';
+
+  @override
+  String get city_umm_al_quwain => 'أم القيوين';
 }

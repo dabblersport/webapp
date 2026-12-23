@@ -8,6 +8,8 @@ import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_filters.dart';
 import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chips.dart'
     show kNearbyRadiusPresets;
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
+import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// How Play orders its list. Null (the default) is [soonest].
@@ -34,6 +36,45 @@ final playSkillProvider = StateProvider<GamesSkillFilter>(
 
 /// Meetups only: true indoor, false outdoor, null both.
 final playIndoorProvider = StateProvider<bool?>((ref) => null);
+
+/// How far Play looks for meetup distances when "Nearest" sorts at any
+/// distance: wide enough to cover a whole emirate.
+const int kPlayNearestMeetupReach = 100000;
+
+/// Play's meetup distances by id, and whether they are complete: the nearby
+/// query answered for Play's own radius (the distance chip on), so a meetup
+/// missing from it is outside that radius. Empty without a ready location.
+final playMeetupDistancesProvider =
+    Provider<({Map<String, double> distances, bool complete})>((ref) {
+      const none = (distances: <String, double>{}, complete: false);
+      final nearby = ref.watch(playNearbyProvider);
+      final nearest = ref.watch(playSortProvider) == PlaySort.nearest;
+      if (!nearby && !nearest) return none;
+      final loc = ref.watch(activeLocationProvider).valueOrNull;
+      if (loc is! ActiveLocationReady) return none;
+      final radius = nearby
+          ? ref.watch(playRadiusProvider)
+          : kPlayNearestMeetupReach;
+      final rows = ref
+          .watch(
+            nearbyMeetupsProvider(
+              NearbyMeetupsQuery(
+                loc.location.lat,
+                loc.location.lng,
+                radius.toDouble(),
+              ),
+            ),
+          )
+          .valueOrNull;
+      if (rows == null) return none;
+      return (
+        distances: <String, double>{
+          for (final n in rows)
+            if (n.distanceM != null) n.id: n.distanceM!,
+        },
+        complete: nearby,
+      );
+    });
 
 /// Clears every Play filter.
 void resetPlayFilters(WidgetRef ref) {

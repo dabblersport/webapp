@@ -5669,5 +5669,20 @@
   "play_tip_swim_rules_text": "Shower before you swim, wear a cap, and keep to the pace of your lane.",
   "play_tip_swim_bring_text": "Goggles, a cap, a towel and flip-flops.",
   "play_tip_swim_warmup_text": "A few minutes of arm circles, then some easy lengths before you push.",
-  "play_tip_swim_mistake_text": "Holding your breath. Breathe out under water and in above it."
+  "play_tip_swim_mistake_text": "Holding your breath. Breathe out under water and in above it.",
+  "play_create_game_or_meetup": "Create game or meetup",
+  "@play_create_game_or_meetup": {"description": "KAN-1092 Play empty state: opens Step 0."},
+  "play_create_sport_game": "Create a {sport} game",
+  "@play_create_sport_game": {"description": "KAN-1092 Play empty sport tab.", "placeholders": {"sport": {"type": "String"}}},
+  "play_create_sport_meetup": "Create a {sport} meetup",
+  "@play_create_sport_meetup": {"description": "KAN-1092 Play empty sport tab.", "placeholders": {"sport": {"type": "String"}}},
+  "play_remove_filter": "Remove {filter}",
+  "@play_remove_filter": {"description": "KAN-1092 Screen-reader label of a filter chip's remove button.", "placeholders": {"filter": {"type": "String"}}},
+  "city_dubai": "Dubai",
+  "city_abu_dhabi": "Abu Dhabi",
+  "city_sharjah": "Sharjah",
+  "city_ajman": "Ajman",
+  "city_ras_al_khaimah": "Ras Al Khaimah",
+  "city_fujairah": "Fujairah",
+  "city_umm_al_quwain": "Umm Al Quwain"
 }

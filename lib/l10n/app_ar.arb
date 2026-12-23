@@ -4345,5 +4345,16 @@
   "play_tip_swim_rules_text": "استحم قبل السباحة، وارتدِ القبعة، والتزم بسرعة حارتك.",
   "play_tip_swim_bring_text": "نظارة سباحة وقبعة ومنشفة وشبشب.",
   "play_tip_swim_warmup_text": "بضع دقائق من تدوير الذراعين، ثم بعض الأطوال الهادئة قبل أن تزيد السرعة.",
-  "play_tip_swim_mistake_text": "حبس النفس. أخرج الزفير تحت الماء وخذ الشهيق فوقه."
+  "play_tip_swim_mistake_text": "حبس النفس. أخرج الزفير تحت الماء وخذ الشهيق فوقه.",
+  "play_create_game_or_meetup": "إنشاء مباراة أو لقاء",
+  "play_create_sport_game": "إنشاء مباراة {sport}",
+  "play_create_sport_meetup": "إنشاء لقاء {sport}",
+  "play_remove_filter": "إزالة {filter}",
+  "city_dubai": "دبي",
+  "city_abu_dhabi": "أبوظبي",
+  "city_sharjah": "الشارقة",
+  "city_ajman": "عجمان",
+  "city_ras_al_khaimah": "رأس الخيمة",
+  "city_fujairah": "الفجيرة",
+  "city_umm_al_quwain": "أم القيوين"
 }

@@ -3,6 +3,8 @@
 // by start time. Each row keeps its own card.
 
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart'
+    show openCreateForSportId;
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
@@ -20,6 +22,9 @@ import 'package:dabbler/features/meetups/presentation/widgets/meetup_listing_car
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_load_more.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show activePersonaProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -30,12 +35,19 @@ import 'package:go_router/go_router.dart';
 /// The games query for [sportId] under Play's shared filters.
 NearbyGamesParams playGamesParams(WidgetRef ref, String? sportId) {
   final nearby = ref.watch(playNearbyProvider);
-  final loc = nearby ? ref.watch(activeLocationProvider).valueOrNull : null;
+  final nearest = ref.watch(playSortProvider) == PlaySort.nearest;
+  // "Nearest" needs the viewer's location even at any distance, so every game
+  // carries a distance to sort by; the radius applies only with the chip on.
+  final loc = nearby || nearest
+      ? ref.watch(activeLocationProvider).valueOrNull
+      : null;
   final location = loc is ActiveLocationReady ? loc.location : null;
   return (
     lat: location?.lat,
     lng: location?.lng,
-    radiusMeters: location == null ? null : ref.watch(playRadiusProvider),
+    radiusMeters: location == null || !nearby
+        ? null
+        : ref.watch(playRadiusProvider),
     sportId: sportId,
     sortOrder: ref.watch(playSortProvider) == PlaySort.nearest
         ? NearbySortOrder.nearest
@@ -136,9 +148,10 @@ class PlayListBody extends ConsumerWidget {
     final skill = ref.watch(playSkillProvider);
     final sort = ref.watch(playSortProvider) ?? PlaySort.soonest;
     final nearby = ref.watch(playNearbyProvider);
-    final distances = includeMeetups
-        ? ref.watch(meetupDistancesProvider)
-        : const <String, double>{};
+    final meetupDistances = includeMeetups
+        ? ref.watch(playMeetupDistancesProvider)
+        : (distances: const <String, double>{}, complete: false);
+    final distances = meetupDistances.distances;
 
     final listedGames = watchGamesWithFollowing(ref, <NearbyGameModel>[
       for (final g in games ?? const <NearbyGameModel>[])
@@ -156,6 +169,7 @@ class PlayListBody extends ConsumerWidget {
       ],
       distances: distances,
       radiusMeters: nearby ? ref.watch(playRadiusProvider) : null,
+      distancesComplete: meetupDistances.complete,
       areaIds: cityAreas == null ? null : <String>{...?cityAreas.valueOrNull},
       date: meetupDateFor(date),
       indoor: ref.watch(playIndoorProvider),
@@ -195,9 +209,20 @@ class PlayListBody extends ConsumerWidget {
           ref.watch(playSortProvider) != null ||
           skill != GamesSkillFilter.any ||
           ref.watch(playIndoorProvider) != null;
+      final kind = playEmptyKind(
+        filtersActive: filtersActive,
+        sportId: sportId,
+      );
+      final canCreate = canCreateGameOrMeetup(ref.watch(activePersonaProvider));
+      final createSportId = emptySport?.id ?? sportId;
       return PlayEmpty(
-        kind: playEmptyKind(filtersActive: filtersActive, sportId: sportId),
+        kind: kind,
         sport: emptySport,
+        onCreate: !canCreate
+            ? null
+            : createSportId == null
+            ? () => context.push(RoutePaths.createPlay)
+            : () => openCreateForSportId(context, ref, createSportId),
         onClearFilters: () => resetPlayFilters(ref),
         onRefresh: refresh,
       );

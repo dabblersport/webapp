@@ -34,6 +34,7 @@ class PlaySportTab {
     required this.games,
     required this.meetups,
     this.sportKey,
+    this.canSolo = false,
   });
   final String id;
   final String label;
@@ -44,6 +45,10 @@ class PlaySportTab {
   /// Whether this sport has a games list and a meetups list.
   final bool games;
   final bool meetups;
+
+  /// `sports.can_solo`: the sport is played as meetups, so its empty answer
+  /// and its create button are the meetup ones (Step 0's rule).
+  final bool canSolo;
 }
 
 /// The union of [gameSports] and [meetupSports] by id, games first.
@@ -51,6 +56,7 @@ List<PlaySportTab> unionPlaySports({
   required List<({String id, String label})> gameSports,
   required List<({String id, String label})> meetupSports,
   Map<String, String?> sportKeys = const <String, String?>{},
+  Set<String> soloIds = const <String>{},
 }) {
   final meetupIds = {for (final s in meetupSports) s.id};
   final gameIds = {for (final s in gameSports) s.id};
@@ -62,6 +68,7 @@ List<PlaySportTab> unionPlaySports({
         games: true,
         meetups: meetupIds.contains(s.id),
         sportKey: sportKeys[s.id],
+        canSolo: soloIds.contains(s.id),
       ),
     for (final s in meetupSports)
       if (!gameIds.contains(s.id))
@@ -71,6 +78,7 @@ List<PlaySportTab> unionPlaySports({
           games: false,
           meetups: true,
           sportKey: sportKeys[s.id],
+          canSolo: soloIds.contains(s.id),
         ),
   ];
 }
@@ -146,6 +154,15 @@ class PlayScreen extends ConsumerWidget {
         for (final s in mSports) s.id: s.sportKey ?? s.nameEn,
         for (final s in gSports) s.id: s.sportKey ?? s.nameEn,
       },
+      // Meetup sports are the can-solo ones (`soloSports`); a game sport says
+      // so itself. Without meetups every sport opens the game flow.
+      soloIds: wantsMeetups
+          ? <String>{
+              for (final s in mCatalogue) s.id,
+              for (final s in gCatalogue)
+                if (s.canSolo) s.id,
+            }
+          : const <String>{},
     );
     return _PlayTabs(
       key: ValueKey(tabs.map((t) => t.id).join()),
@@ -296,9 +313,10 @@ class _PlayTabs extends ConsumerWidget {
                 includeMeetups: includeMeetups && t.meetups,
                 sportLabel: sportLabel,
                 emptySport: PlayEmptySport(
+                  id: t.id,
                   label: t.label,
                   sportKey: t.sportKey,
-                  games: t.games,
+                  games: !t.canSolo,
                 ),
                 onChangeFilters: openFilters,
               ),

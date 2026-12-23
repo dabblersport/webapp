@@ -23304,6 +23304,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Holding your breath. Breathe out under water and in above it.'**
   String get play_tip_swim_mistake_text;
+
+  /// KAN-1092 Play empty state: opens Step 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Create game or meetup'**
+  String get play_create_game_or_meetup;
+
+  /// KAN-1092 Play empty sport tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a {sport} game'**
+  String play_create_sport_game(String sport);
+
+  /// KAN-1092 Play empty sport tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a {sport} meetup'**
+  String play_create_sport_meetup(String sport);
+
+  /// KAN-1092 Screen-reader label of a filter chip's remove button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {filter}'**
+  String play_remove_filter(String filter);
+
+  /// No description provided for @city_dubai.
+  ///
+  /// In en, this message translates to:
+  /// **'Dubai'**
+  String get city_dubai;
+
+  /// No description provided for @city_abu_dhabi.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dhabi'**
+  String get city_abu_dhabi;
+
+  /// No description provided for @city_sharjah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharjah'**
+  String get city_sharjah;
+
+  /// No description provided for @city_ajman.
+  ///
+  /// In en, this message translates to:
+  /// **'Ajman'**
+  String get city_ajman;
+
+  /// No description provided for @city_ras_al_khaimah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ras Al Khaimah'**
+  String get city_ras_al_khaimah;
+
+  /// No description provided for @city_fujairah.
+  ///
+  /// In en, this message translates to:
+  /// **'Fujairah'**
+  String get city_fujairah;
+
+  /// No description provided for @city_umm_al_quwain.
+  ///
+  /// In en, this message translates to:
+  /// **'Umm Al Quwain'**
+  String get city_umm_al_quwain;
 }
 
 class _AppLocalizationsDelegate
