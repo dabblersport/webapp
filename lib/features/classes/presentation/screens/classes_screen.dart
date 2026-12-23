@@ -23,6 +23,13 @@ class ClassesScreen extends ConsumerWidget {
 
   static const listKey = ValueKey<String>('classes-list');
   static const calendarKey = ValueKey<String>('classes-calendar');
+  static const legendKey = ValueKey<String>('classes-calendar-legend');
+  static const dayHeaderKey = ValueKey<String>('classes-calendar-day-header');
+
+  /// 1B: a day I am booked on draws a filled dot; a day with classes but no
+  /// booking of mine draws a ring.
+  static const bookedStatus = DabblerCalendarDayStatus.available;
+  static const sportsStatus = DabblerCalendarDayStatus.limited;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,37 +118,95 @@ class _CalendarPart extends ConsumerWidget {
     final month = ref.watch(classesMonthProvider);
     final day = ref.watch(classesCalendarDayProvider);
     final rows = ref.watch(classListProvider).valueOrNull ?? const [];
+    final l = AppLocalizations.of(context);
     final counts = <DateTime, int>{};
+    final booked = <DateTime>{};
     for (final r in rows) {
       final d = DateTime(r.startAt.year, r.startAt.month, r.startAt.day);
       counts[d] = (counts[d] ?? 0) + 1;
+      if (r.myStatus == ClassMyStatus.booked) booked.add(d);
     }
+    final labels = <DabblerCalendarDayStatus, String>{
+      ClassesScreen.bookedStatus: l.classes_legend_booked,
+      ClassesScreen.sportsStatus: l.classes_legend_sports,
+    };
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space4),
-      child: DabblerCalendar(
-        key: ClassesScreen.calendarKey,
-        monthLabels: calendarLabelsOf(context).months,
-        weekdayLabels: calendarLabelsOf(context).weekdays,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          DabblerCalendar(
+            key: ClassesScreen.calendarKey,
+            monthLabels: calendarLabelsOf(context).months,
+            weekdayLabels: calendarLabelsOf(context).weekdays,
 
-        previousMonthLabel: calendarActionLabelsOf(context).previous,
+            previousMonthLabel: calendarActionLabelsOf(context).previous,
 
-        nextMonthLabel: calendarActionLabelsOf(context).next,
-        month: month,
-        showActions: false,
-        selected: <DateTime>{?day},
-        onSelect: (d) => ref.read(classesCalendarDayProvider.notifier).state =
-            DateTime(d.year, d.month, d.day),
-        onMonthChanged: (m) {
-          ref.read(classesMonthProvider.notifier).state = DateTime(
-            m.year,
-            m.month,
-          );
-          ref.read(classesCalendarDayProvider.notifier).state = null;
-        },
-        dayStatus: (d) => (counts[DateTime(d.year, d.month, d.day)] ?? 0) > 0
-            ? DabblerCalendarDayStatus.available
-            : DabblerCalendarDayStatus.none,
+            nextMonthLabel: calendarActionLabelsOf(context).next,
+            month: month,
+            showActions: false,
+            selected: <DateTime>{?day},
+            onSelect: (d) =>
+                ref.read(classesCalendarDayProvider.notifier).state = DateTime(
+                  d.year,
+                  d.month,
+                  d.day,
+                ),
+            onMonthChanged: (m) {
+              ref.read(classesMonthProvider.notifier).state = DateTime(
+                m.year,
+                m.month,
+              );
+              ref.read(classesCalendarDayProvider.notifier).state = null;
+            },
+            dayStatusLabels: labels,
+            dayStatus: (d) {
+              final k = DateTime(d.year, d.month, d.day);
+              if (booked.contains(k)) return ClassesScreen.bookedStatus;
+              return (counts[k] ?? 0) > 0
+                  ? ClassesScreen.sportsStatus
+                  : DabblerCalendarDayStatus.none;
+            },
+          ),
+          const DabblerGap.v(DabblerSpacing.space3),
+          _Legend(labels: labels),
+        ],
       ),
+    );
+  }
+}
+
+/// 1B's legend: the mark each day status draws, with its label.
+class _Legend extends StatelessWidget {
+  const _Legend({required this.labels});
+
+  final Map<DabblerCalendarDayStatus, String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DabblerColors.of(context);
+    return Wrap(
+      key: ClassesScreen.legendKey,
+      spacing: DabblerSpacing.space4,
+      runSpacing: DabblerSpacing.space2,
+      children: <Widget>[
+        for (final e in labels.entries)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: DabblerSpacing.space2,
+            children: <Widget>[
+              DabblerCalendarDayStatusMark(
+                status: e.key,
+                color: DabblerCalendarDayStatusStyle.colorFor(colors, e.key)!,
+              ),
+              DabblerText(
+                e.value,
+                style: DabblerType.footnote,
+                tone: DabblerTextTone.secondary,
+              ),
+            ],
+          ),
+      ],
     );
   }
 }
@@ -193,6 +258,9 @@ class _Results extends ConsumerWidget {
                 : null,
           );
         }
+        final bookedOn = rows
+            .where((r) => r.myStatus == ClassMyStatus.booked)
+            .length;
         final groups = <DateTime, List<ClassListing>>{};
         for (final r in rows) {
           final d = DateTime(r.startAt.year, r.startAt.month, r.startAt.day);
@@ -208,7 +276,11 @@ class _Results extends ConsumerWidget {
                   bottom: DabblerSpacing.space2,
                 ),
                 child: DabblerText(
-                  l.classes_on_day(rows.length, classDay(context, day)),
+                  key: ClassesScreen.dayHeaderKey,
+                  [
+                    l.classes_day_count(rows.length),
+                    if (bookedOn > 0) l.classes_day_booked(bookedOn),
+                  ].join(' · '),
                   style: DabblerType.subheadline,
                   tone: DabblerTextTone.secondary,
                 ),

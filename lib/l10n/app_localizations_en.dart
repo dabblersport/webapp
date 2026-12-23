@@ -12746,6 +12746,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String classes_day_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_day_booked(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count booked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_legend_booked => 'Booked';
+
+  @override
+  String get classes_legend_sports => 'Sports that day';
+
+  @override
   String get classes_empty_title => 'No classes yet';
 
   @override
@@ -12864,10 +12891,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get classes_full_course => 'full course';
+  String get classes_full_course => 'Full course';
 
   @override
-  String get classes_drop_in => 'drop-in';
+  String get classes_drop_in => 'Drop-in';
 
   @override
   String classes_save_vs_dropin(String amount) {

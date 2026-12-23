@@ -46,10 +46,15 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final r = await ref
         .read(classActionsProvider)
         .bookClass(c.classId, courseId: c.courseId);
-    return r.fold((f) => classErrorText(l, f), (o) {
-      if (mounted) _showOutcome(c, o, sessionLabel);
-      return null;
-    });
+    if (r.isFailure) return classErrorText(l, r.requireError);
+    // The conversation can exist or become visible only once booked: read
+    // the class again so 7A offers Open chat from the booked state.
+    ClassDetail fresh = c;
+    try {
+      fresh = await ref.read(classDetailProvider(c.classId).future);
+    } catch (_) {}
+    if (mounted) _showOutcome(fresh, r.requireValue, sessionLabel);
+    return null;
   });
 
   /// 7A or 7B after a booking.
@@ -77,8 +82,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
       hasChat: c.conversationId != null,
     );
     if (choice == ClassOutcomeChoice.openChat && mounted) {
-      final fresh = ref.read(classDetailProvider(c.classId)).valueOrNull;
-      final id = fresh?.conversationId ?? c.conversationId;
+      final id = c.conversationId;
       if (id != null) openClassChat(context, id);
     }
   }
@@ -89,6 +93,8 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     _cancelShown = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      final first = await ref.read(classCancelSeenProvider).claim(c.classId);
+      if (!first || !mounted) return;
       final choice = await showClassCancelledSheet(
         context: context,
         classTitle: c.title,
@@ -190,6 +196,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           lng: c.pinLng,
           price: price == null ? null : classPrice(l, price),
           priceCaption: l.classes_per_session,
+          payAtVenue: price != null && price > 0,
         ),
         const DabblerGap.v(DabblerSpacing.space5),
         DabblerSection(

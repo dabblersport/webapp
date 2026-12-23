@@ -182,7 +182,7 @@ void main() {
       );
       expect(find.text(ar ? 'دورة · مدفوع' : 'Course · Paid'), findsOneWidget);
       expect(
-        find.text(ar ? 'حضور فردي · مدفوع' : 'drop-in · Paid'),
+        find.text(ar ? 'حضور فردي · مدفوع' : 'Drop-in · Paid'),
         findsOneWidget,
       );
     });

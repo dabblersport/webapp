@@ -86,6 +86,7 @@ class ClassInfoRows extends StatelessWidget {
     this.lng,
     this.price,
     this.priceCaption,
+    this.payAtVenue = false,
   });
 
   final String? partnerName;
@@ -96,10 +97,13 @@ class ClassInfoRows extends StatelessWidget {
   final String? price;
   final String? priceCaption;
 
+  /// Shows the "Pay at venue" note under the rows; false for a free class.
+  final bool payAtVenue;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return DabblerListGroup(
+    final group = DabblerListGroup(
       children: <Widget>[
         if (partnerName != null)
           DabblerListRow(
@@ -134,11 +138,35 @@ class ClassInfoRows extends StatelessWidget {
             leading: const DabblerIcon('wallet'),
             title: price!,
             overline: priceCaption,
-            subtitle:
-                '${l.classes_pay_at_venue} · '
-                '${l.classes_pay_at_venue_note}',
           ),
       ],
+    );
+    if (!payAtVenue) return group;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        group,
+        const DabblerGap.v(DabblerSpacing.space2),
+        const PayAtVenueNote(),
+      ],
+    );
+  }
+}
+
+/// "Pay at venue · You pay the coach…", wrapped to as many lines as it needs.
+class PayAtVenueNote extends StatelessWidget {
+  const PayAtVenueNote({super.key});
+
+  static const noteKey = ValueKey<String>('classes-pay-at-venue');
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return DabblerText(
+      '${l.classes_pay_at_venue} · ${l.classes_pay_at_venue_note}',
+      key: noteKey,
+      style: DabblerType.footnote,
+      tone: DabblerTextTone.secondary,
     );
   }
 }

@@ -21991,6 +21991,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 class on {date}} other{{count} classes on {date}}}'**
   String classes_on_day(int count, String date);
 
+  /// No description provided for @classes_day_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class} other{{count} classes}}'**
+  String classes_day_count(num count);
+
+  /// No description provided for @classes_day_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} booked}}'**
+  String classes_day_booked(num count);
+
+  /// No description provided for @classes_legend_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_legend_booked;
+
+  /// No description provided for @classes_legend_sports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports that day'**
+  String get classes_legend_sports;
+
   /// No description provided for @classes_empty_title.
   ///
   /// In en, this message translates to:
@@ -22204,13 +22228,13 @@ abstract class AppLocalizations {
   /// No description provided for @classes_full_course.
   ///
   /// In en, this message translates to:
-  /// **'full course'**
+  /// **'Full course'**
   String get classes_full_course;
 
   /// No description provided for @classes_drop_in.
   ///
   /// In en, this message translates to:
-  /// **'drop-in'**
+  /// **'Drop-in'**
   String get classes_drop_in;
 
   /// No description provided for @classes_save_vs_dropin.

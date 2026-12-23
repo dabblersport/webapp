@@ -6,6 +6,9 @@ import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../data/class_cancel_seen.dart';
 import '../../data/classes_datasource.dart';
 import '../../data/classes_repository.dart';
 import '../../domain/class_models.dart';
@@ -49,6 +52,11 @@ final classesPersonaPendingProvider = Provider<bool>((ref) {
   if (ref.watch(activePersonaProvider) != null) return false;
   return ref.watch(initializeProfileDataProvider).isLoading;
 });
+
+/// Which cancelled classes already showed their 7E sheet; tests override it.
+final classCancelSeenProvider = Provider<ClassCancelSeen>(
+  (ref) => ClassCancelSeen(SharedPreferences.getInstance),
+);
 
 // list -------------------------------------------------------------------------
 

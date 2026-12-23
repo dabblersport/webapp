@@ -1,4 +1,5 @@
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/features/classes/data/class_cancel_seen.dart';
 import 'package:dabbler/features/classes/data/classes_datasource.dart';
 import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
@@ -232,6 +233,7 @@ Future<void> pumpClasses(
   bool partner = false,
   bool personaPending = false,
   Size size = const Size(393, 1400),
+  ClassCancelSeen? cancelSeen,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -244,6 +246,10 @@ Future<void> pumpClasses(
         classesProfileIdProvider.overrideWithValue('me'),
         isPartnerProvider.overrideWithValue(partner),
         classesPersonaPendingProvider.overrideWithValue(personaPending),
+        // No platform store in tests: once per pumped scope.
+        classCancelSeenProvider.overrideWithValue(
+          cancelSeen ?? ClassCancelSeen(() => throw StateError('no store')),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

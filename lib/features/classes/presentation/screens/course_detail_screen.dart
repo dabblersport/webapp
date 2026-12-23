@@ -168,12 +168,12 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                   ),
               ],
             ),
-            const DabblerGap.v(DabblerSpacing.space2),
-            DabblerText(
-              '${l.classes_pay_at_venue} · ${l.classes_pay_at_venue_note}',
-              style: DabblerType.footnote,
-              tone: DabblerTextTone.secondary,
-            ),
+            if ((c.bookingMode.allowsCourse && (c.coursePriceAed ?? 0) > 0) ||
+                (c.bookingMode.allowsDropIn &&
+                    (c.dropInPriceAed ?? 0) > 0)) ...<Widget>[
+              const DabblerGap.v(DabblerSpacing.space2),
+              const PayAtVenueNote(),
+            ],
           ],
         ),
         const DabblerGap.v(DabblerSpacing.space4),

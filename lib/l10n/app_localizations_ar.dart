@@ -12856,6 +12856,40 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String classes_day_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      many: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتان',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_day_booked(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محجوزة',
+      many: '$count محجوزة',
+      few: '$count محجوزة',
+      two: 'اثنتان محجوزتان',
+      one: 'واحدة محجوزة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_legend_booked => 'محجوز';
+
+  @override
+  String get classes_legend_sports => 'رياضات ذلك اليوم';
+
+  @override
   String get classes_empty_title => 'لا حصص بعد';
 
   @override
