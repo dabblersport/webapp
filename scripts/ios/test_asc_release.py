@@ -166,6 +166,94 @@ class Commands(unittest.TestCase):
         self.assertEqual([w[0] for w in c.writes], ["PATCH", "POST", "POST", "PATCH"])
 
 
+class AvailClient:
+    """Fakes App Availability v2: two pages of territories; PATCHes change the state."""
+
+    def __init__(self, state, new_flag=True, refuse=()):
+        self.state, self.new_flag, self.refuse, self.writes = dict(state), new_flag, set(refuse), []
+
+    def get(self, path, params=None):
+        if path == "/v1/apps":
+            return {"data": [{"id": "APP1"}]}
+        if path == "/v1/apps/APP1/appAvailabilityV2":
+            return {"data": {"id": "AV1", "attributes": {"availableInNewTerritories": self.new_flag}}}
+        if path == "/v2/appAvailabilities/AV1/territoryAvailabilities":
+            codes = sorted(self.state)
+            half = len(codes) // 2
+            first = (params or {}).get("cursor") is None
+            chunk = codes[:half] if first else codes[half:]
+            page = {"data": [{"id": "TA-" + c, "attributes": {"available": self.state[c]},
+                              "relationships": {"territory": {"data": {"type": "territories", "id": c}}}} for c in chunk]}
+            if first:
+                page["links"] = {"next": "https://api.appstoreconnect.apple.com/v2/appAvailabilities/AV1/territoryAvailabilities?cursor=X&limit=200"}
+            return page
+        raise AssertionError("unexpected GET " + path)
+
+    def request(self, method, path, params=None, body=None):
+        self.writes.append((method, path))
+        if method == "PATCH":
+            code = path.rsplit("TA-", 1)[1]
+            if code in self.refuse:
+                raise SystemExit(json.dumps({"ok": False, "reason": "HTTP 409"}))
+            self.state[code] = body["data"]["attributes"]["available"]
+        elif method == "POST" and path == "/v2/appAvailabilities":
+            self.new_flag = body["data"]["attributes"]["availableInNewTerritories"]
+        return {}
+
+
+def run_avail(client, *extra):
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = r.main(["availability", "--bundle-id", "b", "--key-file", "x", "--key-id", "k", "--issuer-id", "i",
+                     "--exclude", "CHN AUT FRA"] + list(extra), client=client)
+    return rc, json.loads(buf.getvalue())
+
+
+class Availability(unittest.TestCase):
+    STATE = {"ARE": True, "SAU": True, "USA": False, "GBR": False, "CHN": False, "AUT": True, "FRA": False}
+
+    def rows(self):
+        return [("TA-" + c, c, a) for c, a in self.STATE.items()]
+
+    def test_plan_turns_on_non_excluded_and_off_excluded(self):
+        plan = r.plan_availability(self.rows(), ["chn", "AUT", "FRA", "XXX"])
+        self.assertEqual([c for c, _ in plan["turnOn"]], ["GBR", "USA"])
+        self.assertEqual([c for c, _ in plan["turnOff"]], ["AUT"])
+        self.assertEqual(plan["unknownExcluded"], ["XXX"])
+
+    def test_plan_is_empty_when_already_done(self):
+        rows = [("TA-" + c, c, c not in ("CHN", "AUT")) for c in ("CHN", "AUT", "USA")]
+        plan = r.plan_availability(rows, ["CHN", "AUT"])
+        self.assertEqual((plan["turnOn"], plan["turnOff"]), ([], []))
+
+    def test_dry_run_writes_nothing_and_reads_every_page(self):
+        c = AvailClient(self.STATE)
+        rc, out = run_avail(c)
+        self.assertEqual(rc, 0)
+        self.assertEqual(c.writes, [])
+        self.assertTrue(out["dryRun"])
+        self.assertEqual(out["before"]["territories"], 7)
+        self.assertEqual(out["plan"]["turnOn"], ["GBR", "USA"])
+        self.assertEqual(out["plan"]["turnOff"], ["AUT"])
+        self.assertTrue(out["plan"]["setAvailableInNewTerritoriesFalse"])
+
+    def test_confirm_applies_and_reports_after(self):
+        c = AvailClient(self.STATE)
+        rc, out = run_avail(c, "--confirm")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out["after"]["availableCount"], 4)
+        self.assertEqual(out["after"]["excludedAvailable"], [])
+        self.assertFalse(out["after"]["availableInNewTerritories"])
+        self.assertIn(("POST", "/v2/appAvailabilities"), c.writes)
+
+    def test_refused_territory_is_reported_and_fails_the_run(self):
+        c = AvailClient(self.STATE, new_flag=False, refuse={"USA"})
+        rc, out = run_avail(c, "--confirm")
+        self.assertEqual(rc, 1)
+        self.assertEqual([f["territory"] for f in out["failed"]], ["USA"])
+        self.assertNotIn(("POST", "/v2/appAvailabilities"), c.writes)
+
+
 class Token(unittest.TestCase):
     def test_claims_are_short_lived_and_scoped(self):
         c = r.jwt_claims("ISSUER", 1000)

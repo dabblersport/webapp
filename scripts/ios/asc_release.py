@@ -21,6 +21,10 @@ Commands
       --confirm it is a dry run that only reports what it would do. Public release is the
       CEO's explicit, immutable-ref decision: the workflow never passes --confirm unless the
       production approval string matched.
+  availability  --bundle-id B --exclude "CHN AUT ..." [--confirm]
+      Territory availability (App Availability v2). Every territory is set available except
+      the excluded ones (set unavailable), and availableInNewTerritories is set false. WITHOUT
+      --confirm it is a dry run that only prints the plan. Prints the state before and after.
 
 Stages, kept distinct on purpose:
   uploaded    the build exists in App Store Connect
@@ -156,6 +160,34 @@ def stage_report(build, beta, versions, public_version):
     return rep
 
 
+def parse_territory_availabilities(pages):
+    """[(territoryAvailabilityId, territoryCode, available)] from paged API responses."""
+    rows = []
+    for page in pages:
+        for item in page.get("data", []):
+            code = (((item.get("relationships") or {}).get("territory") or {}).get("data") or {}).get("id")
+            rows.append((item["id"], code, bool((item.get("attributes") or {}).get("available"))))
+    return rows
+
+
+def plan_availability(rows, exclude):
+    """Which territory availabilities to turn on and off. rows: [(id, code, available)]."""
+    excl = {c.strip().upper() for c in exclude if c.strip()}
+    turn_on = sorted((code, tid) for tid, code, avail in rows if code not in excl and not avail)
+    turn_off = sorted((code, tid) for tid, code, avail in rows if code in excl and avail)
+    known = {code for _, code, _ in rows}
+    return {"turnOn": turn_on, "turnOff": turn_off, "unknownExcluded": sorted(excl - known)}
+
+
+def availability_summary(rows, available_in_new, exclude):
+    excl = {c.strip().upper() for c in exclude if c.strip()}
+    avail = sorted(code for _, code, a in rows if a)
+    return {"territories": len(rows), "availableCount": len(avail),
+            "availableInNewTerritories": available_in_new,
+            "excludedAvailable": sorted(c for c in avail if c in excl),
+            "excludedUnavailable": sorted(c for _, c, a in rows if c in excl and not a)}
+
+
 def jwt_claims(issuer_id, now):
     return {"iss": issuer_id, "iat": int(now), "exp": int(now) + TOKEN_SECONDS, "aud": "appstoreconnect-v1"}
 
@@ -237,6 +269,21 @@ def public_lookup_version(bundle_id):
         return (res.get("results") or [{}])[0].get("version")
     except Exception:  # noqa: BLE001 - any failure means "no signal"
         return None
+
+
+def get_all(client, path, params):
+    pages = [client.get(path, params)]
+    while ((pages[-1].get("links") or {}).get("next")):
+        nxt = urllib.parse.urlsplit(pages[-1]["links"]["next"])
+        pages.append(client.get(nxt.path, dict(urllib.parse.parse_qsl(nxt.query))))
+    return pages
+
+
+def read_availability(client, app_id):
+    av = client.get("/v1/apps/%s/appAvailabilityV2" % app_id).get("data") or {}
+    pages = get_all(client, "/v2/appAvailabilities/%s/territoryAvailabilities" % av.get("id"),
+                    {"include": "territory", "limit": "200"})
+    return av, parse_territory_availabilities(pages)
 
 
 # ---- commands ---------------------------------------------------------------------------
@@ -335,10 +382,55 @@ def cmd_submit(args, client):
     return 0
 
 
+def cmd_availability(args, client):
+    exclude = args.exclude.replace(",", " ").split()
+    app_id = find_app(client, args.bundle_id)
+    av, rows = read_availability(client, app_id)
+    new_flag = bool((av.get("attributes") or {}).get("availableInNewTerritories"))
+    plan = plan_availability(rows, exclude)
+    out = {"command": "availability", "dryRun": not args.confirm, "excluded": sorted({c.upper() for c in exclude}),
+           "before": availability_summary(rows, new_flag, exclude),
+           "plan": {"turnOn": [c for c, _ in plan["turnOn"]], "turnOff": [c for c, _ in plan["turnOff"]],
+                    "setAvailableInNewTerritoriesFalse": new_flag,
+                    "unknownExcluded": plan["unknownExcluded"]},
+           "failed": [], "ok": True}
+    if not args.confirm:
+        out["note"] = "dry run: nothing was changed"
+        print(json.dumps(out, indent=2))
+        return 0
+    for want, items in ((True, plan["turnOn"]), (False, plan["turnOff"])):
+        for code, tid in items:
+            try:
+                client.request("PATCH", "/v1/territoryAvailabilities/%s" % tid, body={"data": {
+                    "type": "territoryAvailabilities", "id": tid, "attributes": {"available": want}}})
+            except SystemExit as err:
+                out["failed"].append({"territory": code, "available": want, "reason": str(err)})
+    if new_flag:
+        # App Availability v2 has no PATCH; availableInNewTerritories is set by POSTing the full set.
+        _, cur = read_availability(client, app_id)
+        incl = [{"type": "territoryAvailabilities", "id": "${t%d}" % i, "attributes": {"available": a},
+                 "relationships": {"territory": {"data": {"type": "territories", "id": code}}}}
+                for i, (_, code, a) in enumerate(cur)]
+        try:
+            client.request("POST", "/v2/appAvailabilities", body={"data": {
+                "type": "appAvailabilities", "attributes": {"availableInNewTerritories": False},
+                "relationships": {"app": {"data": {"type": "apps", "id": app_id}},
+                                  "territoryAvailabilities": {"data": [{"type": t["type"], "id": t["id"]} for t in incl]}}},
+                "included": incl})
+        except SystemExit as err:
+            out["failed"].append({"territory": "availableInNewTerritories", "reason": str(err)})
+    av2, rows2 = read_availability(client, app_id)
+    out["after"] = availability_summary(rows2, bool((av2.get("attributes") or {}).get("availableInNewTerritories")), exclude)
+    out["ok"] = not out["failed"] and not out["after"]["excludedAvailable"] and not out["after"]["availableInNewTerritories"] \
+        and out["after"]["availableCount"] == out["after"]["territories"] - len(out["after"]["excludedUnavailable"])
+    print(json.dumps(out, indent=2))
+    return 0 if out["ok"] else 1
+
+
 def main(argv=None, client=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
-    for name in ("check", "next", "wait", "status", "submit"):
+    for name in ("check", "next", "wait", "status", "submit", "availability"):
         p = sub.add_parser(name)
         p.add_argument("--bundle-id", required=True)
         p.add_argument("--key-file", required=True, help="path to the AuthKey .p8 file")
@@ -350,12 +442,14 @@ def main(argv=None, client=None):
             p.add_argument("--version-name", required=(name != "status"))
         if name == "wait":
             p.add_argument("--timeout-minutes", default="45")
-        if name == "submit":
+        if name in ("submit", "availability"):
             p.add_argument("--confirm", action="store_true")
+        if name == "availability":
+            p.add_argument("--exclude", required=True, help="space- or comma-separated territory codes to keep unavailable")
     args = ap.parse_args(argv)
     client = client or Client(args.key_file, args.key_id, args.issuer_id)
     return {"check": cmd_check, "next": cmd_next, "wait": cmd_wait, "status": cmd_status,
-            "submit": cmd_submit}[args.command](args, client)
+            "submit": cmd_submit, "availability": cmd_availability}[args.command](args, client)
 
 
 if __name__ == "__main__":
