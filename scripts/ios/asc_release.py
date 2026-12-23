@@ -25,6 +25,12 @@ Commands
       Territory availability (App Availability v2). Every territory is set available except
       the excluded ones (set unavailable), and availableInNewTerritories is set false. WITHOUT
       --confirm it is a dry run that only prints the plan. Prints the state before and after.
+  assets  --bundle-id B --version-name V [--placements "en-GB:header:ID ..."] [--confirm]
+      Place asset-library images (custom product page Header / Search Results) on the
+      App Store version V's localizations. Creates version V (IOS, releaseType MANUAL) if it
+      does not exist, and copies any missing en-GB / ar-SA localization from the live version.
+      Never attaches a build, never submits. Idempotent: placements already there are skipped.
+      WITHOUT --confirm it is a dry run that writes nothing.
 
 Stages, kept distinct on purpose:
   uploaded    the build exists in App Store Connect
@@ -188,6 +194,58 @@ def availability_summary(rows, available_in_new, exclude):
             "excludedUnavailable": sorted(c for _, c, a in rows if c in excl and not a)}
 
 
+# Asset-library placements. Names follow Apple's appAssetLibraryPlacements resource; kept in
+# one place so a shape Apple names differently is a one-line fix.
+PLACEMENT_TYPES = {"header": "PRODUCT_PAGE_HEADER_ASSET", "search": "APP_STORE_SEARCH_RESULTS_ASSET",
+                   "PRODUCT_PAGE_HEADER_ASSET": "PRODUCT_PAGE_HEADER_ASSET",
+                   "APP_STORE_SEARCH_RESULTS_ASSET": "APP_STORE_SEARCH_RESULTS_ASSET"}
+PLACEMENT_RES = "appAssetLibraryPlacements"
+PLACEMENT_IMAGE_REL, PLACEMENT_IMAGE_TYPE = "appAssetLibraryImage", "appAssetLibraryImages"
+PLACEMENT_LOC_REL = "appStoreVersionLocalization"
+DEFAULT_PLACEMENTS = ("en-GB:header:28c00019-4168-824a-8030-edd9e3d452b4 "
+                      "en-GB:search:d4800019-4168-824a-802c-656731a07fb2 "
+                      "ar-SA:header:5b400019-4168-824a-8020-33b29a8d546b "
+                      "ar-SA:search:df800019-4168-824a-8002-c33a548951cb")
+EDITABLE_STATES = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY")
+LIVE_STATES = ("READY_FOR_DISTRIBUTION", "READY_FOR_SALE")
+LOC_COPY_FIELDS = ("description", "keywords", "marketingUrl", "promotionalText", "supportUrl")
+
+
+def parse_placements(raw):
+    """'locale:type:imageId ...' -> [(locale, PLACEMENT_TYPE, imageId)]. Refuses anything malformed."""
+    out = []
+    for tok in raw.replace(",", " ").split():
+        parts = tok.split(":")
+        if len(parts) != 3 or not all(parts) or parts[1] not in PLACEMENT_TYPES:
+            raise ValueError("placement must be locale:header|search:imageId, got %r" % tok)
+        out.append((parts[0], PLACEMENT_TYPES[parts[1]], parts[2]))
+    return out
+
+
+def parse_existing_placements(payload):
+    """[(placementId, placementType, imageId)] from a placements list response."""
+    rows = []
+    for item in payload.get("data", []) or []:
+        img = (((item.get("relationships") or {}).get(PLACEMENT_IMAGE_REL) or {}).get("data") or {}).get("id")
+        rows.append((item.get("id"), (item.get("attributes") or {}).get("placementType"), img))
+    return rows
+
+
+def plan_placements(wanted, existing):
+    """wanted [(locale,type,image)]; existing {locale: [(pid,type,image)]}.
+    Returns (create, skip, conflict): a type already placed with another image is a conflict, not replaced."""
+    create, skip, conflict = [], [], []
+    for loc, ptype, img in wanted:
+        same_type = [e for e in existing.get(loc, []) if e[1] == ptype]
+        if any(e[2] == img for e in same_type):
+            skip.append((loc, ptype, img))
+        elif same_type:
+            conflict.append((loc, ptype, img, same_type[0][2]))
+        else:
+            create.append((loc, ptype, img))
+    return create, skip, conflict
+
+
 def jwt_claims(issuer_id, now):
     return {"iss": issuer_id, "iat": int(now), "exp": int(now) + TOKEN_SECONDS, "aud": "appstoreconnect-v1"}
 
@@ -220,7 +278,9 @@ class Client:
         except urllib.error.HTTPError as err:
             detail = ""
             try:
-                detail = ",".join(e.get("code", "?") for e in json.loads(err.read().decode()).get("errors", []))
+                # Apple's own words, verbatim: code, title and detail of every error.
+                detail = " | ".join("%s: %s: %s" % (e.get("code", "?"), e.get("title", ""), e.get("detail", ""))
+                                    for e in json.loads(err.read().decode()).get("errors", []))
             except Exception:  # noqa: BLE001
                 pass
             raise SystemExit(json.dumps({"ok": False, "reason": "App Store Connect API HTTP %d %s" % (err.code, detail)}))
@@ -427,10 +487,132 @@ def cmd_availability(args, client):
     return 0 if out["ok"] else 1
 
 
+def version_localizations(client, version_id):
+    res = client.get("/v1/appStoreVersions/%s/appStoreVersionLocalizations" % version_id, {"limit": "50"})
+    return {(l.get("attributes") or {}).get("locale"): l for l in res.get("data", [])}
+
+
+def read_placements(client, locs, locales, failed):
+    """{locale: [(pid,type,image)]} for the locales that have a localization."""
+    existing = {}
+    for loc in locales:
+        if loc not in locs:
+            continue
+        try:
+            res = client.get("/v1/appStoreVersionLocalizations/%s/%s" % (locs[loc]["id"], PLACEMENT_RES),
+                             {"include": PLACEMENT_IMAGE_REL})
+            existing[loc] = parse_existing_placements(res)
+        except SystemExit as err:
+            failed.append({"step": "list placements", "locale": loc, "reason": str(err)})
+    return existing
+
+
+def placements_report(existing):
+    return {loc: [{"id": p, "placementType": t, "imageId": i} for p, t, i in rows] for loc, rows in existing.items()}
+
+
+def cmd_assets(args, client):
+    wanted = parse_placements(args.placements)
+    locales = sorted({w[0] for w in wanted})
+    out = {"command": "assets", "dryRun": not args.confirm, "versionName": args.version_name,
+           "wanted": [{"locale": l, "placementType": t, "imageId": i} for l, t, i in wanted], "failed": [], "ok": False}
+    app_id = find_app(client, args.bundle_id)
+    versions = app_store_versions(client, app_id)
+    live = [v for v in versions if version_state(v) in LIVE_STATES]
+    target = [v for v in versions if (v.get("attributes") or {}).get("versionString") == args.version_name]
+    out["liveVersion"] = (live[0].get("attributes") or {}).get("versionString") if live else None
+    if target and version_state(target[0]) not in EDITABLE_STATES:
+        out["reason"] = "App Store version %s is in state %s, which does not take placements" % (
+            args.version_name, version_state(target[0]))
+        print(json.dumps(out, indent=2))
+        return 1
+    live_locs = version_localizations(client, live[0]["id"]) if live else {}
+    if not target:
+        out["before"] = {"version": None, "placements": {}}
+        out["plan"] = {"createVersion": {"platform": "IOS", "versionString": args.version_name, "releaseType": "MANUAL"},
+                       "copyLocalizationsIfMissing": [l for l in locales if l in live_locs],
+                       "createPlacements": out["wanted"]}
+        if not args.confirm:
+            out.update({"ok": True, "note": "dry run: nothing was changed (version %s does not exist yet)" % args.version_name})
+            print(json.dumps(out, indent=2))
+            return 0
+        try:
+            res = client.request("POST", "/v1/appStoreVersions", body={"data": {
+                "type": "appStoreVersions",
+                "attributes": {"platform": "IOS", "versionString": args.version_name, "releaseType": "MANUAL"},
+                "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+        except SystemExit as err:
+            out["failed"].append({"step": "create version", "reason": str(err)})
+            print(json.dumps(out, indent=2))
+            return 1
+        version = res["data"]
+        out["createdVersion"] = version.get("id")
+    else:
+        version = target[0]
+    vid = version["id"]
+    locs = version_localizations(client, vid)
+    missing = [l for l in locales if l not in locs]
+    if target:
+        out["before"] = {"version": {"id": vid, "state": version_state(version)},
+                         "localizations": sorted(locs),
+                         "placements": placements_report(read_placements(client, locs, locales, out["failed"]))}
+    if missing and args.confirm:
+        out["copiedLocalizations"] = []
+        for loc in missing:
+            src = live_locs.get(loc)
+            if not src:
+                out["failed"].append({"step": "copy localization", "locale": loc,
+                                      "reason": "no %s localization on the live version to copy" % loc})
+                continue
+            attrs = {k: v for k, v in (src.get("attributes") or {}).items() if k in LOC_COPY_FIELDS and v}
+            attrs["locale"] = loc
+            try:
+                client.request("POST", "/v1/appStoreVersionLocalizations", body={"data": {
+                    "type": "appStoreVersionLocalizations", "attributes": attrs,
+                    "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+                out["copiedLocalizations"].append(loc)
+            except SystemExit as err:
+                out["failed"].append({"step": "copy localization", "locale": loc, "reason": str(err)})
+        locs = version_localizations(client, vid)
+    existing = read_placements(client, locs, locales, out["failed"] if args.confirm else [])
+    create, skip, conflict = plan_placements(wanted, existing)
+    out["plan"] = {"copyLocalizations": missing,
+                   "createPlacements": [{"locale": l, "placementType": t, "imageId": i} for l, t, i in create],
+                   "alreadyPlaced": [{"locale": l, "placementType": t, "imageId": i} for l, t, i in skip],
+                   "conflicts": [{"locale": l, "placementType": t, "wantedImageId": i, "placedImageId": o}
+                                 for l, t, i, o in conflict]}
+    if not args.confirm:
+        out.update({"ok": not conflict, "note": "dry run: nothing was changed"})
+        print(json.dumps(out, indent=2))
+        return 0 if out["ok"] else 1
+    for loc, ptype, img in create:
+        if loc not in locs:
+            out["failed"].append({"step": "create placement", "locale": loc, "placementType": ptype,
+                                  "reason": "version %s has no %s localization" % (args.version_name, loc)})
+            continue
+        try:
+            client.request("POST", "/v1/" + PLACEMENT_RES, body={"data": {
+                "type": PLACEMENT_RES, "attributes": {"placementType": ptype},
+                "relationships": {
+                    PLACEMENT_IMAGE_REL: {"data": {"type": PLACEMENT_IMAGE_TYPE, "id": img}},
+                    PLACEMENT_LOC_REL: {"data": {"type": "appStoreVersionLocalizations", "id": locs[loc]["id"]}}}}})
+        except SystemExit as err:
+            out["failed"].append({"step": "create placement", "locale": loc, "placementType": ptype,
+                                  "imageId": img, "reason": str(err)})
+    after_failed = []
+    after = read_placements(client, locs, locales, after_failed)
+    out["after"] = {"version": {"id": vid}, "localizations": sorted(locs), "placements": placements_report(after)}
+    out["failed"] += after_failed
+    placed = {(l, t, i) for l, rows in after.items() for _, t, i in rows}
+    out["ok"] = not out["failed"] and not conflict and all(w in placed for w in wanted)
+    print(json.dumps(out, indent=2))
+    return 0 if out["ok"] else 1
+
+
 def main(argv=None, client=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
-    for name in ("check", "next", "wait", "status", "submit", "availability"):
+    for name in ("check", "next", "wait", "status", "submit", "availability", "assets"):
         p = sub.add_parser(name)
         p.add_argument("--bundle-id", required=True)
         p.add_argument("--key-file", required=True, help="path to the AuthKey .p8 file")
@@ -438,18 +620,20 @@ def main(argv=None, client=None):
         p.add_argument("--issuer-id", required=True)
         if name in ("check", "wait", "status", "submit"):
             p.add_argument("--build-number", required=(name != "status"))
-        if name in ("wait", "status", "submit"):
+        if name in ("wait", "status", "submit", "assets"):
             p.add_argument("--version-name", required=(name != "status"))
         if name == "wait":
             p.add_argument("--timeout-minutes", default="45")
-        if name in ("submit", "availability"):
+        if name in ("submit", "availability", "assets"):
             p.add_argument("--confirm", action="store_true")
         if name == "availability":
             p.add_argument("--exclude", required=True, help="space- or comma-separated territory codes to keep unavailable")
+        if name == "assets":
+            p.add_argument("--placements", default=DEFAULT_PLACEMENTS, help="locale:header|search:imageId, space-separated")
     args = ap.parse_args(argv)
     client = client or Client(args.key_file, args.key_id, args.issuer_id)
     return {"check": cmd_check, "next": cmd_next, "wait": cmd_wait, "status": cmd_status,
-            "submit": cmd_submit, "availability": cmd_availability}[args.command](args, client)
+            "submit": cmd_submit, "availability": cmd_availability, "assets": cmd_assets}[args.command](args, client)
 
 
 if __name__ == "__main__":

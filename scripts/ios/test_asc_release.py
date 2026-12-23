@@ -254,6 +254,139 @@ class Availability(unittest.TestCase):
         self.assertNotIn(("POST", "/v2/appAvailabilities"), c.writes)
 
 
+class AssetClient:
+    """Fakes App Store versions, localizations and asset-library placements."""
+
+    def __init__(self, with_target=False, apple_copies_locs=False, refuse_image=None):
+        self.versions = [{"id": "V17", "attributes": {"versionString": "1.7.20", "appStoreState": "READY_FOR_DISTRIBUTION"}}]
+        self.locs = {"V17": [{"id": "L17-en", "attributes": {"locale": "en-GB", "description": "D", "keywords": "k",
+                                                             "whatsNew": "old"}},
+                             {"id": "L17-ar", "attributes": {"locale": "ar-SA", "description": "AR"}}]}
+        self.placements, self.writes, self.bodies = {}, [], []
+        self.apple_copies_locs, self.refuse_image = apple_copies_locs, refuse_image
+        if with_target:
+            self._add_version("V18")
+
+    def _add_version(self, vid):
+        self.versions.append({"id": vid, "attributes": {"versionString": "1.8.0", "appStoreState": "PREPARE_FOR_SUBMISSION"}})
+        self.locs[vid] = [{"id": vid + "-en", "attributes": {"locale": "en-GB"}}]
+        if self.apple_copies_locs:
+            self.locs[vid].append({"id": vid + "-ar", "attributes": {"locale": "ar-SA"}})
+
+    def get(self, path, params=None):
+        if path == "/v1/apps":
+            return {"data": [{"id": "APP1"}]}
+        if path == "/v1/apps/APP1/appStoreVersions":
+            return {"data": self.versions}
+        if path.endswith("/appStoreVersionLocalizations"):
+            return {"data": self.locs[path.split("/")[3]]}
+        if path.endswith("/appAssetLibraryPlacements"):
+            lid = path.split("/")[3]
+            return {"data": [{"id": "P%d" % n, "attributes": {"placementType": t},
+                              "relationships": {"appAssetLibraryImage": {"data": {"type": "appAssetLibraryImages", "id": i}}}}
+                             for n, (t, i) in enumerate(self.placements.get(lid, []))]}
+        raise AssertionError("unexpected GET " + path)
+
+    def request(self, method, path, params=None, body=None):
+        self.writes.append((method, path))
+        self.bodies.append(body)
+        d = body["data"]
+        if path == "/v1/appStoreVersions":
+            self._add_version("V18")
+            return {"data": {"id": "V18"}}
+        if path == "/v1/appStoreVersionLocalizations":
+            vid = d["relationships"]["appStoreVersion"]["data"]["id"]
+            self.locs[vid].append({"id": "%s-%s" % (vid, d["attributes"]["locale"][:2]), "attributes": d["attributes"]})
+            return {"data": {}}
+        if path == "/v1/appAssetLibraryPlacements":
+            img = d["relationships"]["appAssetLibraryImage"]["data"]["id"]
+            if img == self.refuse_image:
+                raise SystemExit(json.dumps({"ok": False, "reason": "App Store Connect API HTTP 409 ENTITY_ERROR: x: y"}))
+            lid = d["relationships"]["appStoreVersionLocalization"]["data"]["id"]
+            self.placements.setdefault(lid, []).append((d["attributes"]["placementType"], img))
+            return {"data": {}}
+        raise AssertionError("unexpected write " + path)
+
+
+def run_assets(client, *extra):
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = r.main(["assets", "--bundle-id", "b", "--key-file", "x", "--key-id", "k", "--issuer-id", "i",
+                     "--version-name", "1.8.0"] + list(extra), client=client)
+    return rc, json.loads(buf.getvalue())
+
+
+class Assets(unittest.TestCase):
+    def test_parse_placements(self):
+        rows = r.parse_placements(r.DEFAULT_PLACEMENTS)
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(rows[0], ("en-GB", "PRODUCT_PAGE_HEADER_ASSET", "28c00019-4168-824a-8030-edd9e3d452b4"))
+        self.assertEqual(rows[3][1], "APP_STORE_SEARCH_RESULTS_ASSET")
+        with self.assertRaises(ValueError):
+            r.parse_placements("en-GB:banner:X")
+
+    def test_dry_run_without_version_writes_nothing(self):
+        c = AssetClient()
+        rc, out = run_assets(c)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(c.writes, [])
+        self.assertTrue(out["dryRun"])
+        self.assertEqual(out["plan"]["createVersion"]["releaseType"], "MANUAL")
+        self.assertEqual(len(out["plan"]["createPlacements"]), 4)
+
+    def test_dry_run_with_version_writes_nothing(self):
+        c = AssetClient(with_target=True)
+        rc, out = run_assets(c)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(c.writes, [])
+        self.assertEqual(out["plan"]["copyLocalizations"], ["ar-SA"])
+
+    def test_creates_version_copies_locale_and_places(self):
+        c = AssetClient()
+        rc, out = run_assets(c, "--confirm")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(c.writes[0], ("POST", "/v1/appStoreVersions"))
+        v = c.bodies[0]["data"]["attributes"]
+        self.assertEqual((v["platform"], v["versionString"], v["releaseType"]), ("IOS", "1.8.0", "MANUAL"))
+        self.assertEqual(out["copiedLocalizations"], ["ar-SA"])
+        copied = c.bodies[1]["data"]["attributes"]
+        self.assertEqual(copied, {"locale": "ar-SA", "description": "AR"})
+        self.assertEqual(c.writes.count(("POST", "/v1/appAssetLibraryPlacements")), 4)
+        self.assertNotIn("PATCH", [w[0] for w in c.writes])  # no build attached, nothing submitted
+        self.assertEqual(sum(len(v) for v in out["after"]["placements"].values()), 4)
+        self.assertEqual(out["failed"], [])
+
+    def test_apple_copied_locales_are_not_copied_again(self):
+        c = AssetClient(apple_copies_locs=True)
+        rc, out = run_assets(c, "--confirm")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn(("POST", "/v1/appStoreVersionLocalizations"), c.writes)
+
+    def test_rerun_is_idempotent(self):
+        c = AssetClient()
+        run_assets(c, "--confirm")
+        n = len(c.writes)
+        rc, out = run_assets(c, "--confirm")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len(c.writes), n)
+        self.assertEqual(len(out["plan"]["alreadyPlaced"]), 4)
+        self.assertEqual(out["plan"]["createPlacements"], [])
+
+    def test_refused_placement_is_reported_verbatim(self):
+        c = AssetClient(with_target=True, refuse_image="d4800019-4168-824a-802c-656731a07fb2")
+        rc, out = run_assets(c, "--confirm")
+        self.assertEqual(rc, 1)
+        self.assertEqual(len(out["failed"]), 1)
+        self.assertIn("ENTITY_ERROR: x: y", out["failed"][0]["reason"])
+
+    def test_version_in_review_is_refused(self):
+        c = AssetClient(with_target=True)
+        c.versions[1]["attributes"]["appStoreState"] = "WAITING_FOR_REVIEW"
+        rc, out = run_assets(c, "--confirm")
+        self.assertEqual(rc, 1)
+        self.assertEqual(c.writes, [])
+
+
 class Token(unittest.TestCase):
     def test_claims_are_short_lived_and_scoped(self):
         c = r.jwt_claims("ISSUER", 1000)
