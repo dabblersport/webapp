@@ -164,7 +164,7 @@ Future<T?> showAppSheet<T>({
   WidgetBuilder? footerBuilder,
   bool dismissible = true,
   String? closeLabel,
-  String scrimLabel = DabblerSheet.defaultScrimLabel,
+  String? scrimLabel,
   DabblerSheetDetent detent = DabblerSheetDetent.fractions,
   double contentMaxFraction = DabblerSheet.defaultContentMaxFraction,
   bool pageBackground = false,
@@ -192,7 +192,14 @@ Future<T?> showAppSheet<T>({
             AppLocalizations,
           )?.sheet_close ??
           DabblerSheet.defaultCloseLabel,
-      scrimLabel: scrimLabel,
+      // KAN-1095: the scrim's "Dismiss" speaks the viewer's language too.
+      scrimLabel:
+          scrimLabel ??
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.sheet_dismiss ??
+          DabblerSheet.defaultScrimLabel,
       detent: detent,
       contentMaxFraction: contentMaxFraction,
       pageBackground: pageBackground,

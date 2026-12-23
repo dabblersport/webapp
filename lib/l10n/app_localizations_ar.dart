@@ -12503,6 +12503,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheet_close => 'إغلاق';
 
   @override
+  String get sheet_dismiss => 'إخفاء';
+
+  @override
+  String get time_picker_hour => 'الساعة';
+
+  @override
+  String get time_picker_minute => 'الدقيقة';
+
+  @override
+  String get time_picker_period => 'صباحًا أو مساءً';
+
+  @override
   String get explore_opt_futsal => 'فوتسال';
 
   @override

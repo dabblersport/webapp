@@ -62,6 +62,14 @@ String localeTimeChip(BuildContext context, TimeOfDay time) {
   return toWestern(DateFormat.jm(locale).format(at));
 }
 
+/// KAN-1095: the meridiem markers [localeTimeChip] prints ("ص"/"م" in
+/// Arabic, "AM"/"PM" in English), from the same `intl` symbols.
+({String am, String pm}) localeMeridiem(BuildContext context) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final ampms = DateFormat.jm(locale).dateSymbols.AMPMS;
+  return (am: ampms[0], pm: ampms[1]);
+}
+
 /// KAN-1094: a composer date chip ("Dec 24" / "24 ديسمبر") in the viewer's
 /// locale with Western digits, matching the calendar grid and the cards.
 String localeDateChip(BuildContext context, DateTime date) {

@@ -262,7 +262,7 @@ packages:
     description:
       path: "."
       ref: staging
-      resolved-ref: c60cd5d51524ac71add1adeb2ad1b8cc77921be3
+      resolved-ref: "8670375002e468990cded2986b24133dbd8b574b"
       url: "https://github.com/dabblersport/dabbler-design-system.git"
     source: git
     version: "0.1.1+1"

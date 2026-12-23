@@ -12399,6 +12399,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheet_close => 'Close';
 
   @override
+  String get sheet_dismiss => 'Dismiss';
+
+  @override
+  String get time_picker_hour => 'Hour';
+
+  @override
+  String get time_picker_minute => 'Minute';
+
+  @override
+  String get time_picker_period => 'AM or PM';
+
+  @override
   String get explore_opt_futsal => 'Futsal';
 
   @override

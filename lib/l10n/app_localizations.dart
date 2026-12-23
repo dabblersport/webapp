@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -21366,6 +21363,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get sheet_close;
+
+  /// No description provided for @sheet_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get sheet_dismiss;
+
+  /// No description provided for @time_picker_hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get time_picker_hour;
+
+  /// No description provided for @time_picker_minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Minute'**
+  String get time_picker_minute;
+
+  /// No description provided for @time_picker_period.
+  ///
+  /// In en, this message translates to:
+  /// **'AM or PM'**
+  String get time_picker_period;
 
   /// KAN-1081 QA: Explore / sheets.
   ///

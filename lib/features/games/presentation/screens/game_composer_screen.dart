@@ -1927,8 +1927,18 @@ class ComposerTimeSheet extends StatefulWidget {
 class _ComposerTimeSheetState extends State<ComposerTimeSheet> {
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final meridiem = localeMeridiem(context);
     return DabblerTimePicker(
       value: widget.pending.value,
+      // KAN-1095: the readout and AM/PM toggle match the time chip.
+      amLabel: meridiem.am,
+      pmLabel: meridiem.pm,
+      formatter: (t) => localeTimeChip(context, t),
+      // KAN-1095: the columns' screen-reader names in the viewer's language.
+      hourColumnLabel: l.time_picker_hour,
+      minuteColumnLabel: l.time_picker_minute,
+      periodLabel: l.time_picker_period,
       showActions: false,
       onChanged: (t) => setState(() => widget.pending.value = t),
     );
