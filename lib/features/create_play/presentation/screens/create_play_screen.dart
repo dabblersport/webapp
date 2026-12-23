@@ -4,6 +4,7 @@
 // with its neighbours peeking, a page indicator, and Continue, which opens
 // the existing Create game or Create meet-up flow with the sport chosen.
 
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/app/app_router.dart' show rootNavigatorKey;
 import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/data/models/social/sport.dart';
@@ -301,6 +302,7 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
             count: list.length,
             index: index,
             compactHitArea: true,
+            semanticLabelBuilder: (i, n) => pageDotLabelOf(context, i, n),
             onSelected: (i) => _pages.animateToPage(
               i,
               duration: DabblerMotion.pageTransition,

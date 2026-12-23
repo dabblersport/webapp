@@ -77,6 +77,8 @@ const Set<String> _sheetOptions = <String>{
   'headerDivider',
   'dragHandle',
   'settings',
+  // KAN-1094: a routed sheet that may be the only route closes home.
+  'onClose',
 };
 
 const Set<String> _composerOptions = <String>{

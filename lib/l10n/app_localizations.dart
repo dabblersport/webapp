@@ -23394,6 +23394,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Umm Al Quwain'**
   String get city_umm_al_quwain;
+
+  /// No description provided for @calendar_previous_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calendar_previous_month;
+
+  /// No description provided for @calendar_next_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calendar_next_month;
+
+  /// No description provided for @page_dots_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String page_dots_label(String page, String count);
 }
 
 class _AppLocalizationsDelegate

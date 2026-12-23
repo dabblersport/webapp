@@ -891,6 +891,14 @@ class _ExpiryPickerSheetState extends State<_ExpiryPickerSheet> {
       selected: <DateTime>{_selected},
       monthLabels: calendarLabelsOf(context).months,
       weekdayLabels: calendarLabelsOf(context).weekdays,
+
+      previousMonthLabel: calendarActionLabelsOf(context).previous,
+
+      nextMonthLabel: calendarActionLabelsOf(context).next,
+
+      cancelLabel: calendarActionLabelsOf(context).cancel,
+
+      confirmLabel: calendarActionLabelsOf(context).confirm,
       minimum: widget.first,
       maximum: widget.last,
       onSelect: (d) => setState(() => _selected = d),

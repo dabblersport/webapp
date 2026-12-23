@@ -39,8 +39,13 @@ class AppSheetRoute<T> extends PopupRoute<T> {
     this.hairlineOutside = false,
     this.showCloseButton = true,
     this.headerDivider = false,
+    this.onClose,
     super.settings,
   });
+
+  /// Replaces the default close (`maybePop`) for the scrim, Close and drag
+  /// dismiss — a routed sheet that may be the only route (KAN-1094) needs it.
+  final void Function(BuildContext context)? onClose;
 
   final WidgetBuilder builder;
   final List<double> detents;
@@ -106,7 +111,9 @@ class AppSheetRoute<T> extends PopupRoute<T> {
             removeBottom: true,
             child: DabblerSheet(
               open: openFor(animation),
-              onClose: () => Navigator.of(context).maybePop(),
+              onClose: () => onClose != null
+                  ? onClose!(context)
+                  : Navigator.of(context).maybePop(),
               detents: detents,
               dragHandle: dragHandle,
               title: title,

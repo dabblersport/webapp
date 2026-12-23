@@ -13659,4 +13659,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get city_umm_al_quwain => 'أم القيوين';
+
+  @override
+  String get calendar_previous_month => 'الشهر السابق';
+
+  @override
+  String get calendar_next_month => 'الشهر التالي';
+
+  @override
+  String page_dots_label(String page, String count) {
+    return 'الصفحة $page من $count';
+  }
 }

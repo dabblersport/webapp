@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/auth_entry_parts.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -159,6 +160,8 @@ class _LandingPageState extends State<LandingPage> {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: DabblerPageDots(
+                    semanticLabelBuilder: (i, n) =>
+                        pageDotLabelOf(context, i, n),
                     count: vignettes.length,
                     compactHitArea: true,
                     index: _index,

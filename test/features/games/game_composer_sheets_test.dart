@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_parts.dart';
@@ -552,7 +553,8 @@ void main() {
       await _tap(tester, find.text(l.composer_confirm));
       expect(find.byType(DabblerSheet), findsOneWidget);
       // The main form now shows the date ("Tomorrow") and 6:00 PM, chosen.
-      final String time = DabblerTimeFormat.format(
+      final String time = localeTimeChip(
+        tester.element(find.byType(GameComposerScreen)),
         const TimeOfDay(hour: 18, minute: 0),
       );
       expect(_pillOf(tester, time).state, GamePillState.chosen);
@@ -588,7 +590,10 @@ void main() {
       expect(
         _pillOf(
           tester,
-          DabblerTimeFormat.format(const TimeOfDay(hour: 18, minute: 0)),
+          localeTimeChip(
+            tester.element(find.byType(GameComposerScreen)),
+            const TimeOfDay(hour: 18, minute: 0),
+          ),
         ).state,
         GamePillState.chosen,
       );

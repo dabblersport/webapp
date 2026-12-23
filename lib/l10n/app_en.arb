@@ -5690,5 +5690,14 @@
   "city_ajman": "Ajman",
   "city_ras_al_khaimah": "Ras Al Khaimah",
   "city_fujairah": "Fujairah",
-  "city_umm_al_quwain": "Umm Al Quwain"
+  "city_umm_al_quwain": "Umm Al Quwain",
+  "calendar_previous_month": "Previous month",
+  "calendar_next_month": "Next month",
+  "page_dots_label": "Page {page} of {count}",
+  "@page_dots_label": {
+    "placeholders": {
+      "page": {"type": "String"},
+      "count": {"type": "String"}
+    }
+  }
 }

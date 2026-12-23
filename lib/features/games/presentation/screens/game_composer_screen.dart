@@ -1092,7 +1092,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     }
     if (!mounted) return;
     if (ok) {
-      Navigator.of(context).pop(true);
+      closeComposerRoute<bool>(context, true);
     } else {
       final err = ref.read(_gameComposerProvider).error;
       DabblerToastProvider.of(context).show(
@@ -1503,15 +1503,12 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
         date.day == tomorrow.day) {
       return AppLocalizations.of(context).game_tomorrow;
     }
-    return DateFormat(
-      'MMM d',
-      Localizations.localeOf(context).toString(),
-    ).format(date);
+    return localeDateChip(context, date);
   }
 
   String _formatTimeChip(BuildContext context, TimeOfDay? time) {
     if (time == null) return AppLocalizations.of(context).game_time;
-    return DabblerTimeFormat.format(time);
+    return localeTimeChip(context, time);
   }
 
   String _formatDurationChip(int minutes) {
@@ -1908,6 +1905,10 @@ class _ComposerDateSheetState extends State<ComposerDateSheet> {
       showActions: false,
       monthLabels: calendarLabelsOf(context).months,
       weekdayLabels: calendarLabelsOf(context).weekdays,
+
+      previousMonthLabel: calendarActionLabelsOf(context).previous,
+
+      nextMonthLabel: calendarActionLabelsOf(context).next,
       onSelect: (d) => setState(() => widget.pending.value = d),
       onMonthChanged: (m) => setState(() => _month = m),
     );

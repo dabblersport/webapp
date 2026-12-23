@@ -13551,4 +13551,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get city_umm_al_quwain => 'Umm Al Quwain';
+
+  @override
+  String get calendar_previous_month => 'Previous month';
+
+  @override
+  String get calendar_next_month => 'Next month';
+
+  @override
+  String page_dots_label(String page, String count) {
+    return 'Page $page of $count';
+  }
 }

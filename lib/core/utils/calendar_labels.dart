@@ -2,9 +2,14 @@
 // it is given the locale's own. These read them from intl's bundled date
 // symbols, so they need no async initialisation.
 
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerType;
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart' show dateTimeSymbolMap;
 import 'package:intl/date_symbols.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 /// The month and weekday labels `DabblerCalendar` takes for [context]'s
 /// locale. English keeps the calendar's own labels (both null).
@@ -29,3 +34,40 @@ import 'package:intl/date_symbols.dart';
     },
   );
 }
+
+/// KAN-1094: the calendar's screen-reader month arrows and its Cancel /
+/// Confirm, in the viewer's language (the design system defaults to English).
+({String previous, String next, String cancel, String confirm})
+calendarActionLabelsOf(BuildContext context) {
+  final l = AppLocalizations.of(context);
+  return (
+    previous: l.calendar_previous_month,
+    next: l.calendar_next_month,
+    cancel: l.composer_cancel,
+    confirm: l.composer_confirm,
+  );
+}
+
+/// KAN-1094: `DabblerPageDots`' "Page n of m", localised, Western digits.
+String pageDotLabelOf(BuildContext context, int index, int count) =>
+    AppLocalizations.of(
+      context,
+    ).page_dots_label(toWestern('${index + 1}'), toWestern('$count'));
+
+/// KAN-1094: a composer time chip in the viewer's locale ("6:00 ص" in Arabic),
+/// Western digits, as the game cards and check-in show times.
+String localeTimeChip(BuildContext context, TimeOfDay time) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final at = DateTime(2000, 1, 1, time.hour, time.minute);
+  return toWestern(DateFormat.jm(locale).format(at));
+}
+
+/// KAN-1094: a composer date chip ("Dec 24" / "24 ديسمبر") in the viewer's
+/// locale with Western digits, matching the calendar grid and the cards.
+String localeDateChip(BuildContext context, DateTime date) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  return toWestern(DateFormat.MMMd(locale).format(date));
+}
+
+/// Western digits, the app's rule for numbers on cards and calendars.
+String toWestern(String s) => DabblerType.toWesternDigits(s);

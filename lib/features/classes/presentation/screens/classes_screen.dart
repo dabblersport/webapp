@@ -122,6 +122,10 @@ class _CalendarPart extends ConsumerWidget {
         key: ClassesScreen.calendarKey,
         monthLabels: calendarLabelsOf(context).months,
         weekdayLabels: calendarLabelsOf(context).weekdays,
+
+        previousMonthLabel: calendarActionLabelsOf(context).previous,
+
+        nextMonthLabel: calendarActionLabelsOf(context).next,
         month: month,
         showActions: false,
         selected: <DateTime>{?day},

@@ -149,6 +149,10 @@ class _BenchEndCalendarState extends State<_BenchEndCalendar> {
       selected: <DateTime>{if (initial != null) initial},
       monthLabels: calendarLabelsOf(context).months,
       weekdayLabels: calendarLabelsOf(context).weekdays,
+
+      previousMonthLabel: calendarActionLabelsOf(context).previous,
+
+      nextMonthLabel: calendarActionLabelsOf(context).next,
       minimum: widget.first,
       showActions: false,
       onSelect: (day) => Navigator.pop(context, day),
