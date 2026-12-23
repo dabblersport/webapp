@@ -3,6 +3,8 @@
 // opens Create game, as Play already splits them (`sports.can_solo`, read in
 // `MySports`).
 
+import 'dart:async';
+
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
@@ -39,22 +41,49 @@ List<Sport> createPlaySports(
   return own.isEmpty ? pool : own;
 }
 
-/// Step 0's sports. Reuses the active catalogue (`sportsProvider`) and the
-/// viewer's sports (`mySportsProvider`); no new query. A failure reading the
-/// viewer's sports falls back to every active sport.
-final createPlaySportsProvider = FutureProvider.autoDispose<List<Sport>>((
-  ref,
-) async {
-  final catalogue = await ref.watch(sportsProvider.future);
-  MySports mine;
-  try {
-    mine = await ref.watch(mySportsProvider.future);
-  } catch (_) {
-    mine = MySports.none;
+/// [list] with [initialSportId] added first when it is missing from it but
+/// is an active, creatable sport in [catalogue] (a composer's "Change" on a
+/// sport the viewer does not hold, e.g. from that sport's overview page).
+List<Sport> withInitialSport(
+  List<Sport> list,
+  List<Sport> catalogue,
+  String? initialSportId, {
+  required bool meetupsEnabled,
+}) {
+  if (initialSportId == null || list.any((s) => s.id == initialSportId)) {
+    return list;
   }
-  return createPlaySports(
-    catalogue,
-    mine,
-    meetupsEnabled: ref.watch(meetupsEnabledProvider),
-  );
-});
+  for (final s in catalogue) {
+    if (s.id == initialSportId &&
+        (s.isChallengeSport || (meetupsEnabled && s.canSolo))) {
+      return <Sport>[s, ...list];
+    }
+  }
+  return list;
+}
+
+/// The viewer's sports for Step 0: null while the profile or its sports are
+/// still loading (a cold deep link to `/create-play`), so the list waits
+/// instead of falling back to every sport. Reuses `mySportsNavProvider`.
+final createPlayMySportsProvider = Provider.autoDispose<MySports?>(
+  (ref) => ref.watch(mySportsNavProvider),
+);
+
+/// Step 0's sports, opened on [initialSportId] (null for none). Reuses the
+/// active catalogue (`sportsProvider`) and the viewer's sports; no new query.
+/// Stays loading until the viewer's sports have resolved; a failure reading
+/// them falls back to every active sport.
+final createPlaySportsProvider = FutureProvider.autoDispose
+    .family<List<Sport>, String?>((ref, initialSportId) async {
+      final mine = ref.watch(createPlayMySportsProvider);
+      final meetupsEnabled = ref.watch(meetupsEnabledProvider);
+      final catalogue = await ref.watch(sportsProvider.future);
+      // Rebuilt once the viewer's sports land; until then stay loading.
+      if (mine == null) return Completer<List<Sport>>().future;
+      return withInitialSport(
+        createPlaySports(catalogue, mine, meetupsEnabled: meetupsEnabled),
+        catalogue,
+        initialSportId,
+        meetupsEnabled: meetupsEnabled,
+      );
+    });

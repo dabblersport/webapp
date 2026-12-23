@@ -70,7 +70,12 @@ typedef CreatePlayContinue =
 
 /// Step 0: choose the sport, then the matching create flow opens.
 class CreatePlayScreen extends ConsumerStatefulWidget {
-  const CreatePlayScreen({super.key, this.onContinue, this.initialSportId});
+  const CreatePlayScreen({
+    super.key,
+    this.onContinue,
+    this.initialSportId,
+    this.openFlow = openCreateFlow,
+  });
 
   /// The sport to open on (a composer's "Change"); the first when null or
   /// not offered.
@@ -78,6 +83,9 @@ class CreatePlayScreen extends ConsumerStatefulWidget {
 
   /// Replaces the default (close Step 0, open the flow's sheet). Tests.
   final CreatePlayContinue? onContinue;
+
+  /// Opens the chosen flow's sheet once Step 0 has closed. Tests.
+  final CreatePlayContinue openFlow;
 
   static const Key continueKey = ValueKey<String>('create_play_continue');
 
@@ -126,7 +134,16 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
     super.dispose();
   }
 
-  void _close() => Navigator.of(context).maybePop();
+  /// Step 0 reached directly (a deep link, a bookmark, a reload) is the only
+  /// route: there is nothing to pop back to, so Close goes home.
+  void _close() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      GoRouter.of(context).go(RoutePaths.home);
+    }
+  }
 
   void _continue(Sport sport) {
     final flow = createPlayFlowFor(
@@ -136,9 +153,23 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
     final custom = widget.onContinue;
     if (custom != null) return custom(context, sport, flow);
     // The flow's sheet opens over the page under Step 0, which closes first.
-    final host = rootNavigatorKey.currentContext ?? context;
-    Navigator.of(context).pop();
-    openCreateFlow(host, sport, flow);
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      final host = rootNavigatorKey.currentContext ?? context;
+      navigator.pop();
+      widget.openFlow(host, sport, flow);
+      return;
+    }
+    // Step 0 is the only route (reached directly): go home first, then open
+    // the sheet over it once home is built, so the stack is never empty.
+    final router = GoRouter.of(context);
+    final open = widget.openFlow;
+    final fallback = navigator.context;
+    router.go(RoutePaths.home);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final host = rootNavigatorKey.currentContext ?? fallback;
+      if (host.mounted) open(host, sport, flow);
+    });
   }
 
   String _name(BuildContext context, Sport s) => localizedSportName(
@@ -152,7 +183,7 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final sports = ref.watch(createPlaySportsProvider);
+    final sports = ref.watch(createPlaySportsProvider(widget.initialSportId));
     return DabblerPage(
       // A wide window shows the phone layout instead of stretching the card.
       maxContentWidth: DabblerPage.readableWidth,

@@ -13,6 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
 import 'package:dabbler/core/utils/instant.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
@@ -1905,6 +1906,8 @@ class _ComposerDateSheetState extends State<ComposerDateSheet> {
       minimum: widget.first,
       maximum: widget.last,
       showActions: false,
+      monthLabels: calendarLabelsOf(context).months,
+      weekdayLabels: calendarLabelsOf(context).weekdays,
       onSelect: (d) => setState(() => widget.pending.value = d),
       onMonthChanged: (m) => setState(() => _month = m),
     );

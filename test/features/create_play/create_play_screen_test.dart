@@ -9,10 +9,13 @@ import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerSpinner;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/render_mode.dart';
 
@@ -54,7 +57,7 @@ Future<List<(Sport, CreatePlayFlow)>> _pump(
     ProviderScope(
       overrides: [
         sportsProvider.overrideWith((ref) async => _catalogue),
-        mySportsProvider.overrideWith((ref) async => mine),
+        createPlayMySportsProvider.overrideWith((ref) => mine),
         meetupsEnabledProvider.overrideWithValue(true),
       ],
       child: MaterialApp(
@@ -224,5 +227,130 @@ void main() {
       tester.getSize(find.byKey(CreatePlayScreen.continueKey)).width,
       lessThanOrEqualTo(480),
     );
+  });
+
+  // KAN-1091 QA 2 (D-B): Change on a sport the viewer does not hold opens on
+  // that sport, listed first, instead of landing on another one.
+  test('withInitialSport adds a creatable sport the viewer lacks', () {
+    expect(withInitialSport([_padel], _catalogue, 'r', meetupsEnabled: true), [
+      _running,
+      _padel,
+    ]);
+    expect(withInitialSport([_padel], _catalogue, 'p', meetupsEnabled: true), [
+      _padel,
+    ]);
+    expect(withInitialSport([_padel], _catalogue, 'r', meetupsEnabled: false), [
+      _padel,
+    ]);
+  });
+
+  testWidgets('opens on a sport the viewer does not hold (D-B)', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      mine: MySports(const [_football, _padel]),
+      initialSportId: 'r',
+    );
+    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('Continue · Running'), findsOneWidget);
+  });
+
+  // KAN-1091 QA 2 (D-A): a cold deep link waits for the viewer's sports
+  // instead of listing every sport.
+  testWidgets("waits while the viewer's sports load (D-A)", (tester) async {
+    final mine = StateProvider<MySports?>((ref) => null);
+    final container = ProviderContainer(
+      overrides: [
+        sportsProvider.overrideWith((ref) async => _catalogue),
+        createPlayMySportsProvider.overrideWith((ref) => ref.watch(mine)),
+        meetupsEnabledProvider.overrideWithValue(true),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+          home: CreatePlayScreen(onContinue: (_, __, ___) {}),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(DabblerSpinner), findsOneWidget);
+    expect(find.text('1/3'), findsNothing);
+    container.read(mine.notifier).state = MySports(const [_padel, _running]);
+    await tester.pumpAndSettle();
+    expect(find.text('1/2'), findsOneWidget);
+  });
+
+  group('Step 0 as the only route (D-A)', () {
+    Future<List<(Sport, CreatePlayFlow)>> pumpRoot(WidgetTester tester) async {
+      final opened = <(Sport, CreatePlayFlow)>[];
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: '/create-play',
+        routes: [
+          GoRoute(
+            path: '/home',
+            builder: (_, __) => const Scaffold(body: Text('home page')),
+          ),
+          GoRoute(
+            path: '/create-play',
+            builder: (_, __) => CreatePlayScreen(
+              openFlow: (context, sport, flow) {
+                // The host is still mounted, over home.
+                expect(context.mounted, isTrue);
+                opened.add((sport, flow));
+              },
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sportsProvider.overrideWith((ref) async => _catalogue),
+            createPlayMySportsProvider.overrideWith(
+              (ref) => MySports(const [_running]),
+            ),
+            meetupsEnabledProvider.overrideWithValue(true),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return opened;
+    }
+
+    testWidgets('Close goes home', (tester) async {
+      await pumpRoot(tester);
+      await tester.tap(find.bySemanticsLabel('Close').first);
+      await tester.pumpAndSettle();
+      expect(find.text('home page'), findsOneWidget);
+      expect(find.byType(CreatePlayScreen), findsNothing);
+    });
+
+    testWidgets('Continue goes home and opens the composer', (tester) async {
+      final opened = await pumpRoot(tester);
+      await tester.tap(find.byKey(CreatePlayScreen.continueKey));
+      await tester.pumpAndSettle();
+      expect(find.text('home page'), findsOneWidget);
+      expect(find.byType(CreatePlayScreen), findsNothing);
+      expect(opened.single.$1.id, 'r');
+      expect(opened.single.$2, CreatePlayFlow.meetup);
+    });
   });
 }
