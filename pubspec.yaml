@@ -216,6 +216,8 @@ flutter:
     # assets/images/ ("Retro ... .png") stay unchanged and are not bundled.
     - assets/images/sport_background/
     - assets/images/card/
+    # KAN-1093: the class and course creation artwork.
+    - assets/classes/
     # KAN-591: the supplied sport artwork, unchanged (case-sensitive names).
     - assets/sport-icon/
     - assets/images/logoTypo.svg

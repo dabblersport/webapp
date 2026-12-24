@@ -1998,7 +1998,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get play_group_setting_meetups => 'داخلي / خارجي · للقاءات فقط';
 
   @override
-  String get nav_create_post => 'إنشاء منشور';
+  String get nav_create_post => 'اعمل بوست';
 
   @override
   String get nav_create_game => 'مباراة جديدة';
@@ -12772,7 +12772,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_classes => 'الحصص';
 
   @override
-  String get nav_create_class => 'إنشاء حصة';
+  String get nav_create_class => 'اعمل كلاس';
 
   @override
   String get classes_title => 'الحصص';
@@ -13911,4 +13911,417 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tab_bookmarks => 'المحفوظات';
+
+  @override
+  String get class_create_step0_label => 'أنشئ حصة أو دورة';
+
+  @override
+  String get class_create_choose_sport => 'اختار الرياضة';
+
+  @override
+  String get class_create_swipe_hint => 'اسحب عشان تغيّر الرياضة';
+
+  @override
+  String class_create_continue_sport(String sport) {
+    return 'كمّل · $sport';
+  }
+
+  @override
+  String get class_create_next_type => 'الخطوة الجاية: النوع';
+
+  @override
+  String get class_create_choose_type => 'اختر النوع';
+
+  @override
+  String get class_create_single_title => 'حصة واحدة';
+
+  @override
+  String get class_create_single_line => 'جلسة واحدة في تاريخ ووقت محددين.';
+
+  @override
+  String get class_create_course_title => 'دورة';
+
+  @override
+  String get class_create_course_line => 'سلسلة حصص في أيام ثابتة من الأسبوع.';
+
+  @override
+  String get class_create_next_place => 'التالي: المكان والمستوى';
+
+  @override
+  String class_create_label_class(String sport) {
+    return 'حصة $sport';
+  }
+
+  @override
+  String class_create_label_course(String sport) {
+    return 'دورة $sport';
+  }
+
+  @override
+  String get class_create_place_level => 'المكان والمستوى';
+
+  @override
+  String get class_create_place => 'المكان';
+
+  @override
+  String get class_create_venue => 'ملعب';
+
+  @override
+  String get class_create_venue_line => 'اختر من القائمة';
+
+  @override
+  String get class_create_pin => 'ضع دبوسًا';
+
+  @override
+  String get class_create_pin_line => 'أي مكان على الخريطة';
+
+  @override
+  String get class_create_venue_selected => 'الملعب المختار';
+
+  @override
+  String get class_create_change => 'تغيير';
+
+  @override
+  String get class_create_pin_adjust => 'حرّك الخريطة للضبط';
+
+  @override
+  String get class_create_level => 'المستوى';
+
+  @override
+  String get class_create_optional => 'اختياري';
+
+  @override
+  String get class_create_next_schedule => 'التالي: المواعيد';
+
+  @override
+  String get class_create_schedule => 'المواعيد';
+
+  @override
+  String get class_create_date => 'التاريخ';
+
+  @override
+  String get class_create_start_date => 'تاريخ البداية';
+
+  @override
+  String get class_create_start_time => 'وقت البداية';
+
+  @override
+  String get class_create_duration => 'المدة';
+
+  @override
+  String get class_create_repeats_on => 'تتكرر أيام';
+
+  @override
+  String get class_create_sessions => 'عدد الحصص';
+
+  @override
+  String class_create_pair(String first, String second) {
+    return '$first، $second';
+  }
+
+  @override
+  String get class_create_list_sep => ' و';
+
+  @override
+  String class_create_list_last(String rest, String last) {
+    return '$rest و$last';
+  }
+
+  @override
+  String class_create_range(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String class_create_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتان',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_one_session(int minutes) {
+    return 'حصة واحدة، $minutes دقيقة';
+  }
+
+  @override
+  String get class_create_wd_1 => 'إث';
+
+  @override
+  String get class_create_wd_2 => 'ثل';
+
+  @override
+  String get class_create_wd_3 => 'أر';
+
+  @override
+  String get class_create_wd_4 => 'خم';
+
+  @override
+  String get class_create_wd_5 => 'جم';
+
+  @override
+  String get class_create_wd_6 => 'سب';
+
+  @override
+  String get class_create_wd_7 => 'أح';
+
+  @override
+  String get class_create_days_1 => 'الإثنين';
+
+  @override
+  String get class_create_days_2 => 'الثلاثاء';
+
+  @override
+  String get class_create_days_3 => 'الأربعاء';
+
+  @override
+  String get class_create_days_4 => 'الخميس';
+
+  @override
+  String get class_create_days_5 => 'الجمعة';
+
+  @override
+  String get class_create_days_6 => 'السبت';
+
+  @override
+  String get class_create_days_7 => 'الأحد';
+
+  @override
+  String get class_create_fewer => 'أقل';
+
+  @override
+  String get class_create_more => 'أكثر';
+
+  @override
+  String get class_create_next_price => 'التالي: العدد والسعر';
+
+  @override
+  String get class_create_spots_price => 'العدد والسعر';
+
+  @override
+  String get class_create_players => 'عدد اللاعبين';
+
+  @override
+  String get class_create_waitlist => 'قائمة انتظار عند الاكتمال';
+
+  @override
+  String get class_create_how_book => 'طريقة الحجز';
+
+  @override
+  String get class_create_mode_both_line => 'الدورة كاملة أو حصة منها';
+
+  @override
+  String class_create_mode_course_line(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الـ $count حصة معًا',
+      few: 'الـ $count حصص معًا',
+      two: 'الحصتان معًا',
+      one: 'الحصة الواحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get class_create_mode_dropin_line => 'كل حصة على حدة';
+
+  @override
+  String get class_create_price_per_player => 'السعر لكل لاعب';
+
+  @override
+  String get class_create_enter_price => 'أدخل السعر';
+
+  @override
+  String get class_create_currency => 'درهم';
+
+  @override
+  String get class_create_paid_at_venue => 'الدفع في المكان';
+
+  @override
+  String get class_create_full_course => 'الدورة كاملة';
+
+  @override
+  String get class_create_one_session_label => 'الحصة الواحدة';
+
+  @override
+  String class_create_session_split(String price, String sessions) {
+    return '$price درهم ÷ $sessions';
+  }
+
+  @override
+  String get class_create_session_from_course => 'يُحسب من سعر الدورة';
+
+  @override
+  String class_create_session_was(String price) {
+    return 'كان $price درهم.';
+  }
+
+  @override
+  String get class_create_reset => 'رجوع';
+
+  @override
+  String get class_create_enter_price_continue => 'أدخل السعر للمتابعة';
+
+  @override
+  String get class_create_next_name => 'التالي: الاسم والوصف';
+
+  @override
+  String get class_create_name_desc => 'الاسم والوصف';
+
+  @override
+  String get class_create_suggested => 'مقترح من بياناتك';
+
+  @override
+  String get class_create_suggest_another => 'اقترح غيره';
+
+  @override
+  String get class_create_name => 'الاسم';
+
+  @override
+  String get class_create_description => 'الوصف';
+
+  @override
+  String get class_create_add_if => 'أضف إن أردت';
+
+  @override
+  String get class_create_ages => 'الأعمار';
+
+  @override
+  String get class_create_what_to_bring => 'ماذا يُحضر اللاعب';
+
+  @override
+  String get class_create_coach_bio => 'نبذة عن المدرب';
+
+  @override
+  String get class_create_next_review => 'التالي: المراجعة';
+
+  @override
+  String get class_create_review => 'المراجعة';
+
+  @override
+  String get class_create_publish_class => 'انشر الحصة';
+
+  @override
+  String get class_create_publish_course => 'انشر الدورة';
+
+  @override
+  String get class_create_booking => 'الحجز';
+
+  @override
+  String get class_create_price => 'السعر';
+
+  @override
+  String class_create_up_to_waitlist(int count) {
+    return 'حتى $count، مع قائمة انتظار';
+  }
+
+  @override
+  String class_create_up_to(int count) {
+    return 'حتى $count، بدون قائمة انتظار';
+  }
+
+  @override
+  String class_create_price_player_value(String price) {
+    return '$price درهم لكل لاعب';
+  }
+
+  @override
+  String class_create_price_course_value(String price) {
+    return '$price درهم للدورة';
+  }
+
+  @override
+  String class_create_price_session_value(String price) {
+    return '$price درهم للحصة';
+  }
+
+  @override
+  String get class_create_lvl_beginner => 'للمبتدئين';
+
+  @override
+  String get class_create_lvl_intermediate => 'للمستوى المتوسط';
+
+  @override
+  String get class_create_lvl_advanced => 'للمتقدمين';
+
+  @override
+  String class_create_name_level_class(String sport, String level) {
+    return 'حصة $sport $level';
+  }
+
+  @override
+  String class_create_name_level_course(String sport, String level) {
+    return 'دورة $sport $level';
+  }
+
+  @override
+  String class_create_name_at_class(String sport, String place) {
+    return 'حصة $sport في $place';
+  }
+
+  @override
+  String class_create_name_at_course(String sport, String place) {
+    return 'دورة $sport في $place';
+  }
+
+  @override
+  String class_create_name_with_class(String sport, String host) {
+    return 'حصة $sport مع $host';
+  }
+
+  @override
+  String class_create_name_with_course(String sport, String host) {
+    return 'دورة $sport مع $host';
+  }
+
+  @override
+  String class_create_desc_class(
+    int minutes,
+    String sport,
+    String level,
+    String place,
+    String day,
+    String time,
+    String players,
+  ) {
+    return 'حصة $sport$level مدتها $minutes دقيقة في $place. $day، $time، حتى $players.';
+  }
+
+  @override
+  String class_create_desc_sessions(int count, String sport) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة $sport',
+      few: '$count حصص $sport',
+      two: 'حصتان $sport',
+      one: 'حصة $sport واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_desc_course(
+    String sessions,
+    String level,
+    String place,
+    String days,
+    String time,
+    String range,
+    String players,
+  ) {
+    return '$sessions$level في $place. $days $time، $range، حتى $players.';
+  }
+
+  @override
+  String class_create_detail_hint(String field) {
+    return 'أضف $field';
+  }
 }

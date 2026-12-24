@@ -7,7 +7,6 @@ import 'package:dabbler/features/classes/domain/class_draft_edit.dart';
 import 'package:dabbler/features/classes/domain/class_models.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
-import 'package:dabbler/features/classes/presentation/widgets/class_composer_review.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_detail_parts.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_filter_sheet.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_info_cards.dart';
@@ -45,6 +44,7 @@ ClassDraft _filled({bool course = false}) {
     ..sportId = 's1'
     ..title = 'Padel Fundamentals'
     ..placeLabel = 'Padel Pro JLT'
+    ..placeKind = ClassPlaceKind.pin
     ..pinLat = 25.1
     ..pinLng = 55.2
     ..date = DateTime(2030, 1, 7)
@@ -53,8 +53,7 @@ ClassDraft _filled({bool course = false}) {
     ..capacity = 12
     ..priceAed = 120
     ..bookingMode = CourseBookingMode.both
-    ..coursePriceAed = 400
-    ..dropInPriceAed = 60;
+    ..coursePriceAed = 400;
   if (course) d.weekdays.addAll(<int>[1, 3]);
   return d;
 }
@@ -202,11 +201,8 @@ void main() {
   });
 
   group('waitlist when full', () {
-    test('sent only when off; the edit sends a change', () {
-      expect(
-        _filled().classParams('me', 'r1').containsKey('p_waitlist_when_full'),
-        isFalse,
-      );
+    test('always sent on create; the edit sends a change', () {
+      expect(_filled().classParams('me', 'r1')['p_waitlist_when_full'], isTrue);
       final off = _filled()..waitlistWhenFull = false;
       expect(off.classParams('me', 'r1')['p_waitlist_when_full'], isFalse);
       expect(
@@ -241,36 +237,38 @@ void main() {
       expect(edit.params()['p_waitlist_when_full'], isTrue);
     });
 
-    testWidgets('the 4D toggle turns it off and the publish sends it', (
-      tester,
-    ) async {
-      final ds = FakeClassesDataSource();
-      await pumpClasses(
-        tester,
-        ClassComposerScreen(draft: _filled(), onPublished: (_, __) {}),
-        ds,
-        partner: true,
-      );
-      for (var i = 0; i < 3; i++) {
-        await tester.tap(find.byKey(ClassComposerScreen.continueKey));
+    testWidgets(
+      'the Spots and price toggle turns it off and the publish sends it',
+      (tester) async {
+        final ds = FakeClassesDataSource();
+        await pumpClasses(
+          tester,
+          ClassComposerScreen(
+            draft: _filled(),
+            initialStep: ClassStep.price,
+            onPublished: (_, _) {},
+          ),
+          ds,
+          partner: true,
+        );
+        const waitlist = ValueKey<String>('class-create-waitlist');
+        expect(find.byKey(waitlist), findsOneWidget);
+        expect(rich('Waitlist when full'), findsOneWidget);
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(waitlist),
+            matching: find.byType(DabblerToggle),
+          ),
+        );
         await settle(tester);
-      }
-      expect(find.byKey(ClassCapacityStep.waitlistKey), findsOneWidget);
-      expect(find.text('Waitlist when full'), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(ClassCapacityStep.waitlistKey),
-          matching: find.byType(DabblerToggle),
-        ),
-      );
-      await settle(tester);
-      for (var i = 0; i < 2; i++) {
-        await tester.tap(find.byKey(ClassComposerScreen.continueKey));
-        await settle(tester);
-      }
-      expect(ds.fns, <String>[SupabaseConfig.rpcCreateClassFn]);
-      expect(ds.calls.single.$2['p_waitlist_when_full'], isFalse);
-    });
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(classContinue());
+          await settle(tester);
+        }
+        expect(ds.fns, <String>[SupabaseConfig.rpcCreateClassFn]);
+        expect(ds.calls.single.$2['p_waitlist_when_full'], isFalse);
+      },
+    );
   });
 
   group('My classes row', () {

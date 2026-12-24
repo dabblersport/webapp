@@ -75,6 +75,30 @@ class ClassSport {
   );
 }
 
+/// "Add if you like" (Creation design, class flow 6) and the venue space a
+/// class or course is held at, as `kan1082_class_json` / `rpc_get_course`
+/// send them.
+class ClassExtras {
+  const ClassExtras({
+    this.venueSpaceId,
+    this.ages,
+    this.whatToBring,
+    this.coachBio,
+  });
+
+  final String? venueSpaceId;
+  final String? ages;
+  final String? whatToBring;
+  final String? coachBio;
+
+  static ClassExtras fromJson(Map<String, dynamic> j) => ClassExtras(
+    venueSpaceId: _str(j['venue_space_id']),
+    ages: _str(j['ages']),
+    whatToBring: _str(j['what_to_bring']),
+    coachBio: _str(j['coach_bio']),
+  );
+}
+
 /// `rpc_get_class` (`kan1082_class_json`), also each session of a course.
 class ClassDetail {
   const ClassDetail({
@@ -108,7 +132,10 @@ class ClassDetail {
     this.partnerVerified = false,
     this.isFavourite = false,
     this.waitlistWhenFull = true,
+    this.extras = const ClassExtras(),
   }) : _bookedCount = bookedCount;
+
+  final ClassExtras extras;
 
   final String classId;
   final String? courseId;
@@ -191,6 +218,7 @@ class ClassDetail {
     partnerVerified: j['partner_verified'] == true,
     isFavourite: j['is_favourite'] == true,
     waitlistWhenFull: j['waitlist_when_full'] != false,
+    extras: ClassExtras.fromJson(j),
   );
 }
 
@@ -224,6 +252,7 @@ class CourseDetail {
     this.partnerAvatarUrl,
     this.partnerVerified = false,
     this.waitlistWhenFull = true,
+    this.extras = const ClassExtras(),
   });
 
   /// The host's avatar: a URL, a storage path or a `ds:` portrait reference.
@@ -232,6 +261,7 @@ class CourseDetail {
 
   /// `waitlist_when_full`; true when the row does not carry it.
   final bool waitlistWhenFull;
+  final ClassExtras extras;
 
   final String courseId;
   final String title;
@@ -310,6 +340,7 @@ class CourseDetail {
     partnerAvatarUrl: _str(j['partner_avatar_url']),
     partnerVerified: j['partner_verified'] == true,
     waitlistWhenFull: j['waitlist_when_full'] != false,
+    extras: ClassExtras.fromJson(j),
     sessions: <ClassDetail>[
       for (final s in (j['sessions'] as List<dynamic>? ?? const []))
         ClassDetail.fromJson(Map<String, dynamic>.from(s as Map)),

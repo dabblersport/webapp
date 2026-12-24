@@ -43,6 +43,7 @@ Future<void> pumpFrame(
   Locale locale, {
   bool partner = false,
   DateTime? now,
+  Size size = const Size(390, 844),
 }) async {
   tester.view.padding = const FakeViewPadding(top: 50, bottom: 34);
   await pumpClasses(
@@ -51,7 +52,7 @@ Future<void> pumpFrame(
     ds,
     locale: locale,
     partner: partner,
-    size: const Size(390, 844),
+    size: size,
     sectionTheme: true,
     now: now,
   );

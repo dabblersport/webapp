@@ -15,6 +15,22 @@ abstract final class ClassTiming {
   /// The composer's default session length.
   static const int defaultDurationMinutes = 60;
 
-  /// The durations the composer offers, in minutes.
-  static const List<int> durationChoices = <int>[30, 45, 60, 75, 90, 120];
+  /// The durations the creation flow offers, in minutes (Creation design,
+  /// class flow 4: 45, 60 and 90 min).
+  static const List<int> durationChoices = <int>[45, 60, 90];
+
+  /// The start times the creation flow offers, in minutes after midnight
+  /// (class flow 4: 5, 6, 7 and 8 PM).
+  static const List<int> startChoices = <int>[
+    17 * 60,
+    18 * 60,
+    19 * 60,
+    20 * 60,
+  ];
+
+  /// The default start time, 6 PM (the frames' chosen pill).
+  static const int defaultStartMinutes = 18 * 60;
+
+  /// The date strip's length, a week.
+  static const int stripDays = 7;
 }

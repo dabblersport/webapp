@@ -6,10 +6,8 @@ import 'package:dabbler/features/classes/data/classes_repository.dart';
 import 'package:dabbler/features/classes/domain/class_draft.dart';
 import 'package:dabbler/features/classes/domain/class_draft_edit.dart';
 import 'package:dabbler/features/classes/domain/class_models.dart';
-import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_edit_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
-import 'package:dabbler/features/classes/presentation/widgets/class_form_parts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postgrest/postgrest.dart';
@@ -17,7 +15,7 @@ import 'package:postgrest/postgrest.dart';
 import 'classes_harness.dart';
 
 Future<void> _next(WidgetTester t) async {
-  await t.tap(find.byKey(ClassComposerScreen.continueKey));
+  await t.tap(classContinue());
   await settle(t);
 }
 
@@ -123,28 +121,24 @@ void main() {
         locale: locale,
         partner: true,
       );
-      // Opens on the details, prefilled; sport and location are read-only.
-      expect(find.text(ar ? 'تعديل الحصة' : 'Edit class'), findsOneWidget);
-      expect(find.text('Padel Fundamentals'), findsWidgets);
-      expect(find.text('Padel Pro JLT'), findsOneWidget);
-      expect(
-        find.text(
-          ar ? 'لا يمكن تغييره بعد النشر' : "Can't be changed after publishing",
-        ),
-        findsNWidgets(2),
-      );
-      await tester.enterText(find.byType(EditableText).first, 'Padel Basics');
-      await settle(tester);
+      // Opens on Place and level, prefilled; the place is read-only.
+      expect(rich(ar ? 'المكان والمستوى' : 'Place and level'), findsOneWidget);
+      expect(rich('Padel Pro JLT'), findsOneWidget);
+      expect(rich(ar ? 'تغيير' : 'Change'), findsNothing);
       await _next(tester); // schedule
-      await _next(tester); // capacity
-      await _next(tester); // review
-      expect(find.text(ar ? 'حفظ التغييرات' : 'Save changes'), findsOneWidget);
+      await _next(tester); // spots and price
+      await _next(tester); // name
       expect(
-        find.text(ar ? 'مراجعة التغييرات' : 'Review changes'),
+        rich(ar ? 'الاسم والوصف' : 'Name and description'),
         findsOneWidget,
       );
-      expect(find.text(ar ? 'مراجعة ونشر' : 'Review & publish'), findsNothing);
-      expect(find.bySemanticsLabel(ar ? 'رجوع' : 'Back'), findsWidgets);
+      await tester.enterText(
+        find.byKey(const ValueKey('class-create-name')),
+        'Padel Basics',
+      );
+      await settle(tester);
+      await _next(tester); // review
+      expect(rich(ar ? 'حفظ التغييرات' : 'Save changes'), findsOneWidget);
       await _next(tester);
       final call = ds.calls.firstWhere(
         (c) => c.$1 == SupabaseConfig.rpcUpdateClassFn,
@@ -164,8 +158,14 @@ void main() {
     );
     await _next(tester);
     await _next(tester);
-    await tester.tap(find.byKey(ClassCounter.minusKey));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('class-create-players')),
+        matching: find.bySemanticsLabel('Fewer'),
+      ),
+    );
     await settle(tester);
+    await _next(tester);
     await _next(tester);
     ds.failWith = const PostgrestException(message: 'capacity_below_booked');
     await _next(tester);
@@ -184,10 +184,11 @@ void main() {
       ds,
       partner: true,
     );
-    expect(find.text('Edit course'), findsOneWidget);
+    expect(rich('Place and level'), findsOneWidget);
     await _next(tester);
     // Course schedule: locked, no start-date error although it began.
-    expect(find.text('The start must be in the future.'), findsNothing);
+    expect(rich('The start must be in the future.'), findsNothing);
+    await _next(tester);
     await _next(tester);
     await _next(tester);
     // Nothing changed: Save leaves without a call.

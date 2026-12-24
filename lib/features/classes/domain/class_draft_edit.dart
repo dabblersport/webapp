@@ -6,9 +6,10 @@ import 'class_zone.dart';
 /// prefilled from the detail, and the `rpc_update_class` /
 /// `rpc_update_course` parameters for what changed.
 ///
-/// The RPCs take title, description, level, capacity and price (and, for a
-/// class, its start and end). Sport, location, the booking mode and a
-/// course's schedule are not editable, so they stay read-only.
+/// The RPCs take title, description, level, capacity, the waitlist, price,
+/// ages, what to bring and the coach bio (and, for a class, its start and
+/// end). Sport, place, the booking mode and a course's schedule are not
+/// editable, so they stay read-only.
 class ClassEdit {
   ClassEdit._(this.id, this.draft, {this.courseSession = false})
     : _orig = _snapshot(draft);
@@ -22,9 +23,14 @@ class ClassEdit {
       ..title = c.title
       ..level = ClassLevel.parse(c.level)
       ..description = c.description ?? ''
+      ..placeKind = _kind(c.extras)
+      ..venueSpaceId = c.extras.venueSpaceId
       ..placeLabel = c.placeLabel
       ..pinLat = c.pinLat
       ..pinLng = c.pinLng
+      ..ages = c.extras.ages ?? ''
+      ..whatToBring = c.extras.whatToBring ?? ''
+      ..coachBio = c.extras.coachBio ?? ''
       ..date = DateTime(c.startAt.year, c.startAt.month, c.startAt.day)
       ..startMinutes = c.startAt.hour * 60 + c.startAt.minute
       ..durationMinutes = c.endAt.difference(c.startAt).inMinutes
@@ -45,9 +51,14 @@ class ClassEdit {
       ..title = c.title
       ..level = ClassLevel.parse(c.level)
       ..description = c.description ?? ''
+      ..placeKind = _kind(c.extras)
+      ..venueSpaceId = c.extras.venueSpaceId
       ..placeLabel = c.placeLabel
       ..pinLat = c.pinLat
       ..pinLng = c.pinLng
+      ..ages = c.extras.ages ?? ''
+      ..whatToBring = c.extras.whatToBring ?? ''
+      ..coachBio = c.extras.coachBio ?? ''
       ..date = first == null
           ? null
           : DateTime(first.year, first.month, first.day)
@@ -59,11 +70,17 @@ class ClassEdit {
       ..capacity = c.capacity
       ..waitlistWhenFull = c.waitlistWhenFull
       ..bookingMode = c.bookingMode
-      ..coursePriceAed = c.coursePriceAed
-      ..dropInPriceAed = c.dropInPriceAed;
+      ..coursePriceAed = c.coursePriceAed;
     d.weekdays.addAll(c.daysOfWeek);
+    final drop = c.dropInPriceAed;
+    if (drop != null && drop != d.suggestedSessionPrice) {
+      d.sessionPriceOverride = drop;
+    }
     return ClassEdit._(c.courseId, d);
   }
+
+  static ClassPlaceKind _kind(ClassExtras e) =>
+      e.venueSpaceId == null ? ClassPlaceKind.pin : ClassPlaceKind.venue;
 
   /// The class or course id.
   final String id;
@@ -92,6 +109,9 @@ class ClassEdit {
     'price': d.priceAed,
     'coursePrice': d.coursePriceAed,
     'dropInPrice': d.dropInPriceAed,
+    'ages': d.ages.trim(),
+    'whatToBring': d.whatToBring.trim(),
+    'coachBio': d.coachBio.trim(),
   };
 
   bool _changed(String k) => _snapshot(draft)[k] != _orig[k];
@@ -101,7 +121,9 @@ class ClassEdit {
 
   /// The draft's problems for [step], less those of read-only fields.
   List<ClassDraftError> errorsFor(int step, DateTime now) {
-    if (step == 3 && scheduleLocked) return const <ClassDraftError>[];
+    if (step == ClassStep.schedule && scheduleLocked) {
+      return const <ClassDraftError>[];
+    }
     return draft.errorsFor(step, now).where((e) {
       switch (e) {
         case ClassDraftError.sport || ClassDraftError.location:
@@ -134,6 +156,11 @@ class ClassEdit {
     if (_changed('waitlist')) {
       p['p_waitlist_when_full'] = draft.waitlistWhenFull;
     }
+    if (_changed('ages')) p['p_ages'] = draft.ages.trim();
+    if (_changed('whatToBring')) {
+      p['p_what_to_bring'] = draft.whatToBring.trim();
+    }
+    if (_changed('coachBio')) p['p_coach_bio'] = draft.coachBio.trim();
     if (isCourse) {
       final m = draft.bookingMode;
       if (m.allowsCourse && _changed('coursePrice')) {

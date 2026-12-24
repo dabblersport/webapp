@@ -21,6 +21,10 @@ abstract class ClassesDataSource {
   /// The host profile's own `avatar_url` (KAN-1093 D5): the list and course
   /// RPCs send only `partner_profile_id`.
   Future<String?> hostAvatar(String profileId);
+
+  /// The active venue spaces of a sport, with their venue (the creation
+  /// flow's "Venue · Pick from the list", KAN-1093).
+  Future<List<Map<String, dynamic>>> venueSpaces(String sportId);
 }
 
 class SupabaseClassesDataSource implements ClassesDataSource {
@@ -107,6 +111,18 @@ class SupabaseClassesDataSource implements ClassesDataSource {
     final v = row?['avatar_url'];
     return v is String && v.trim().isNotEmpty ? v : null;
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> venueSpaces(String sportId) async => _rows(
+    await _client
+        .from(SupabaseConfig.venueSpacesTable)
+        .select(
+          'id, name_en, name_ar, '
+          'venue:venues(*)',
+        )
+        .eq('sport_id', sportId)
+        .eq('is_active', true),
+  );
 
   @override
   Future<List<Map<String, dynamic>>> myClasses(

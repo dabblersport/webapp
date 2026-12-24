@@ -205,13 +205,13 @@ void main() {
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final rtl = locale.languageCode == 'ar';
     final dir = rtl ? 'rtl' : 'ltr';
-    final post = rtl ? 'إنشاء منشور' : 'Create post';
+    final post = rtl ? 'اعمل بوست' : 'Create post';
     // KAN-1091: one entry replaces Create game and Create meetup.
     final play = rtl ? 'أنشئ ماتش أو لقاء' : 'Create game or meetup';
     final game = rtl ? 'مباراة جديدة' : 'Create game';
     final meetup = rtl ? 'لقاء جديد' : 'Create meetup';
     // KAN-1086: partners (host, partner) also create classes.
-    final klass = rtl ? 'إنشاء حصة' : 'Create class';
+    final klass = rtl ? 'اعمل كلاس' : 'Create class';
     for (final c in <(String, PersonaType?, bool, List<String>)>[
       ('player', PersonaType.player, true, [post, play]),
       ('organiser', PersonaType.organiser, true, [post, play]),

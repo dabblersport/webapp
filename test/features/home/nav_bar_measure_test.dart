@@ -476,7 +476,7 @@ void main() {
     final bool rtl = locale.languageCode == 'ar';
     final String dir = rtl ? 'RTL' : 'LTR';
     final String active = rtl ? 'الرئيسية' : 'Feeds';
-    final String caption = rtl ? 'إنشاء منشور' : 'Create post';
+    final String caption = rtl ? 'اعمل بوست' : 'Create post';
     final Map<String, List<double>> dClosed = rtl ? _dRtlClosed : _dLtrClosed;
     final Map<String, List<double>> dOpen = rtl ? _dRtlOpen : _dLtrOpen;
 
@@ -846,9 +846,9 @@ Map<String, _Exception> _openExceptions(bool rtl) {
     'plate 2 (83x62)': _Exception(_kLineRounding, _r(166.5, 731, 128.5, 62)),
     'label 1 (12.5/15.63 w500)': rtl
         ? _Exception(
-            'KAN-1093 D10: the Classes frame labels the post tile '
-            '"إنشاء منشور"; the Home Feed frame measured "منشور جديد"',
-            _r(64.67, 800, 59.15, 16),
+            'KAN-1093: the Creation menu frame labels the post tile '
+            '"اعمل بوست"; the Home Feed frame measured "منشور جديد"',
+            _r(65.66, 800, 57.18, 16),
           )
         : _Exception(_kLineRounding, _r(66.28, 800, 55.94, 16)),
   };

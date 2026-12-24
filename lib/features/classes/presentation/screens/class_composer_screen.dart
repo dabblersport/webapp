@@ -1,12 +1,11 @@
 import 'package:dabbler/core/constants/timing/class_timing.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
-import 'package:dabbler/features/location/presentation/widgets/point_picker_sheet.dart';
+import 'package:dabbler/features/location/data/point_geocoder.dart';
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_pickers.dart';
-import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
-import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,19 +13,25 @@ import 'package:latlong2/latlong.dart';
 
 import '../../domain/class_draft.dart';
 import '../../domain/class_draft_edit.dart';
+import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
-import '../widgets/class_composer_review.dart';
-import '../widgets/class_composer_steps.dart';
-import '../widgets/class_form_parts.dart';
+import '../widgets/class_create_copy.dart';
+import '../widgets/class_create_host.dart';
+import '../widgets/class_create_name.dart';
+import '../widgets/class_create_price.dart';
+import '../widgets/class_create_schedule.dart';
+import '../widgets/class_create_steps.dart';
 import '../widgets/class_formatters.dart';
+import '../widgets/class_venue_sheet.dart';
 
-/// Create class (KAN-1086, design §4): a full-screen five-step flow, type →
-/// details → schedule → capacity, mode and prices → review and publish.
-/// Partners only; the server refuses anyone else (`not_partner`).
+/// Create a class or course (KAN-1093, Creation design): the dark seven-step
+/// flow — step 0's sport carousel, then type, place and level, schedule,
+/// spots and price, name and description, and review. Partners only; the
+/// server refuses anyone else (`not_partner`).
 ///
-/// With [edit] it edits a published class or course: it opens on the
-/// details, prefilled, keeps the fields the update RPCs don't take
-/// read-only, and saves through `rpc_update_class` / `rpc_update_course`.
+/// With [edit] it edits a published class or course: it opens on Place and
+/// level, prefilled, keeps what the update RPCs don't take read-only, and
+/// saves through `rpc_update_class` / `rpc_update_course`.
 class ClassComposerScreen extends ConsumerStatefulWidget {
   const ClassComposerScreen({
     super.key,
@@ -34,6 +39,7 @@ class ClassComposerScreen extends ConsumerStatefulWidget {
     this.draft,
     this.edit,
     this.onSaved,
+    this.initialStep,
   });
 
   /// The class or course being edited, or null to create one.
@@ -48,43 +54,179 @@ class ClassComposerScreen extends ConsumerStatefulWidget {
   /// A prefilled draft (tests).
   final ClassDraft? draft;
 
-  static const continueKey = ValueKey<String>('class-composer-continue');
+  /// The step to open on (tests); see [ClassStep].
+  final int? initialStep;
 
   @override
   ConsumerState<ClassComposerScreen> createState() =>
       _ClassComposerScreenState();
 }
 
-class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
-  late final ClassEdit? _edit = widget.edit;
-  late final ClassDraft _d = _edit?.draft ?? widget.draft ?? ClassDraft();
+class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
+    implements ClassCreateHost {
+  @override
+  late final ClassEdit? edit = widget.edit;
+  @override
+  late final ClassDraft draft = edit?.draft ?? widget.draft ?? ClassDraft();
   final CreateRequestId _requestId = CreateRequestId();
 
-  /// An edit skips step 1: the type of a published class is fixed.
-  late final int _first = _edit == null ? 1 : 2;
-  static const int _last = 5;
-  late int _step = _first;
-  bool _showErrors = false;
+  /// An edit starts on Place and level: sport and type are fixed.
+  late final int _first = edit == null ? ClassStep.sport : ClassStep.place;
+  late int _step = widget.initialStep ?? _first;
   bool _busy = false;
 
-  List<ClassDraftError> _errorsOf(int step) {
-    final now = ref.read(classesNowProvider)();
-    return _edit?.errorsFor(step, now) ?? _d.errorsFor(step, now);
+  /// Whether the next build of the name step refreshes the suggestion.
+  bool _suggestOnEntry = false;
+  int _suggestion = 0;
+
+  /// The last suggested name and description: while the fields still hold
+  /// them (or nothing), a later step's change refreshes them.
+  String? _suggestedTitle;
+  String? _suggestedDescription;
+
+  bool get _nameSuggested =>
+      draft.title.trim().isEmpty || draft.title == _suggestedTitle;
+  bool get _descriptionSuggested =>
+      draft.description.trim().isEmpty ||
+      draft.description == _suggestedDescription;
+
+  @override
+  late final TextEditingController priceField = TextEditingController(
+    text: _amount(draft.priceAed),
+  );
+  @override
+  late final TextEditingController coursePriceField = TextEditingController(
+    text: _amount(draft.coursePriceAed),
+  );
+  @override
+  late final TextEditingController nameField = TextEditingController(
+    text: draft.title,
+  );
+  @override
+  late final TextEditingController descriptionField = TextEditingController(
+    text: draft.description,
+  );
+  late final Map<ClassCreateDetail, TextEditingController> _details = {
+    ClassCreateDetail.ages: TextEditingController(text: draft.ages),
+    ClassCreateDetail.whatToBring: TextEditingController(
+      text: draft.whatToBring,
+    ),
+    ClassCreateDetail.coachBio: TextEditingController(text: draft.coachBio),
+  };
+  @override
+  late final Set<ClassCreateDetail> openDetails = <ClassCreateDetail>{
+    if (draft.ages.trim().isNotEmpty) ClassCreateDetail.ages,
+    if (draft.whatToBring.trim().isNotEmpty) ClassCreateDetail.whatToBring,
+    if (draft.coachBio.trim().isNotEmpty) ClassCreateDetail.coachBio,
+  };
+
+  static String _amount(double? v) => v == null ? '' : classAmount(v);
+
+  @override
+  void initState() {
+    super.initState();
+    _enter(_step);
   }
 
-  List<ClassDraftError> get _errors => _errorsOf(_step);
+  @override
+  void dispose() {
+    for (final c in <TextEditingController>[
+      priceField,
+      coursePriceField,
+      nameField,
+      descriptionField,
+      ..._details.values,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
 
-  void _changed() => setState(() {
+  @override
+  DateTime get now => ref.read(classesNowProvider)();
+
+  @override
+  String? get hostName => ref.read(classesHostNameProvider);
+
+  @override
+  List<ClassSport> get sports =>
+      ref.read(classSportsProvider).valueOrNull ?? const <ClassSport>[];
+
+  @override
+  TextEditingController detailField(ClassCreateDetail detail) =>
+      _details[detail]!;
+
+  @override
+  void update(VoidCallback change) => setState(() {
+    change();
     // An edit after a failure makes the next Publish a new attempt.
     _requestId.clear();
   });
 
+  List<ClassDraftError> _errorsOf(int step) =>
+      edit?.errorsFor(step, now) ?? draft.errorsFor(step, now);
+
+  /// Fills a step's defaults the first time the partner reaches it.
+  void _enter(int step) {
+    final d = draft;
+    if (step == ClassStep.schedule && edit == null) {
+      d.startMinutes ??= ClassTiming.defaultStartMinutes;
+      if (d.date == null) {
+        final n = now;
+        final today = DateTime(n.year, n.month, n.day);
+        final at = today.add(Duration(minutes: d.startMinutes!));
+        d.date = at.isAfter(n)
+            ? today
+            : DateTime(today.year, today.month, today.day + 1);
+      }
+      if (d.isCourse && d.weekdays.isEmpty) d.weekdays.add(d.date!.weekday);
+    }
+    // The name step's suggestion is filled by build: its copy reads the
+    // locale (see [_suggestOnEntry]).
+    if (step == ClassStep.name) _suggestOnEntry = edit == null;
+  }
+
+  void _refreshSuggestion({bool force = false}) {
+    if (draft.sport == null) return;
+    if (force || _nameSuggested) {
+      final names = classCreateNameSuggestions(
+        context,
+        draft,
+        hostName: hostName,
+      );
+      if (names.isNotEmpty) {
+        draft.title = _suggestedTitle = names[_suggestion % names.length];
+        nameField.text = draft.title;
+      }
+    }
+    if (_descriptionSuggested) {
+      draft.description = _suggestedDescription = classCreateDescription(
+        context,
+        draft,
+      );
+      descriptionField.text = draft.description;
+    }
+  }
+
+  @override
+  void suggestAnother() => setState(() {
+    _suggestion++;
+    _refreshSuggestion(force: true);
+  });
+
+  @override
+  void openDetail(ClassCreateDetail detail) =>
+      setState(() => openDetails.add(detail));
+
+  @override
+  void goTo(int step) => setState(() {
+    _step = step;
+    _enter(step);
+  });
+
   void _back() {
     if (_step > _first) {
-      setState(() {
-        _step--;
-        _showErrors = false;
-      });
+      goTo(_step - 1);
     } else {
       _leave();
     }
@@ -99,55 +241,129 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     }
   }
 
-  Future<void> _save(ClassEdit edit) async {
+  @override
+  void chooseSport(int index) {
+    final list = sports;
+    if (index < 0 || index >= list.length) return;
+    update(() {
+      if (draft.sportId != list[index].id) {
+        // Another sport's venues: the venue choice goes with the sport.
+        draft.venueSpaceId = null;
+        if (draft.placeKind == ClassPlaceKind.venue) draft.placeKind = null;
+      }
+      draft.sportId = list[index].id;
+      draft.sport = list[index];
+    });
+  }
+
+  @override
+  void chooseVenue() {
+    update(() => draft.placeKind = ClassPlaceKind.venue);
+    if (draft.venueSpaceId == null) changeVenue();
+  }
+
+  @override
+  Future<void> changeVenue() async {
+    final sportId = draft.sportId;
+    if (sportId == null) return;
+    final ar = classesArabic(context);
+    final s = await pickClassVenue(
+      context,
+      sportId: sportId,
+      selectedId: draft.venueSpaceId,
+    );
+    if (s == null || !mounted) return;
+    update(() {
+      draft
+        ..placeKind = ClassPlaceKind.venue
+        ..venueSpaceId = s.id
+        ..placeLabel = s.venueName(ar)
+        ..venueLat = s.lat
+        ..venueLng = s.lng;
+    });
+  }
+
+  @override
+  void choosePin() {
+    if (draft.pinLat != null && draft.pinLng != null) {
+      update(() {
+        draft.placeKind = ClassPlaceKind.pin;
+        draft.placeLabel = _pinLabel;
+      });
+      return;
+    }
+    final s = ref.read(activeLocationProvider).valueOrNull;
+    final LatLng at = s is ActiveLocationReady
+        ? LatLng(s.location.lat, s.location.lng)
+        : classPinCentre(draft);
+    update(() => draft.placeKind = ClassPlaceKind.pin);
+    movePin(at);
+  }
+
+  /// The pin's place name, kept while the partner looks at a venue.
+  String? _pinLabel;
+
+  @override
+  void movePin(LatLng point) {
+    update(() {
+      draft
+        ..pinLat = point.latitude
+        ..pinLng = point.longitude
+        ..placeLabel = null;
+      _pinLabel = null;
+    });
+    ref
+        .read(pointGeocoderProvider)(point.latitude, point.longitude)
+        .then((name) {
+          if (!mounted ||
+              name == null ||
+              draft.pinLat != point.latitude ||
+              draft.pinLng != point.longitude) {
+            return;
+          }
+          _pinLabel = name;
+          if (draft.placeKind == ClassPlaceKind.pin) {
+            update(() => draft.placeLabel = name);
+          }
+        })
+        .catchError((Object _) {});
+  }
+
+  @override
+  Future<void> pickDate() async {
+    final d = await pickMeetupDate(context, draft.date);
+    if (d == null || !mounted) return;
+    update(() => draft.date = d);
+  }
+
+  Future<void> _save(ClassEdit e) async {
     final l = AppLocalizations.of(context);
-    if (!edit.hasChanges) {
+    if (!e.hasChanges) {
       _leave();
       return;
     }
     setState(() => _busy = true);
-    final r = await ref.read(classesRepositoryProvider).update(edit);
+    final r = await ref.read(classesRepositoryProvider).update(e);
     if (!mounted) return;
     setState(() => _busy = false);
     r.fold((f) => classToast(context, classErrorText(l, f)), (_) {
-      if (edit.isCourse) {
-        ref.invalidate(courseDetailProvider(edit.id));
-      } else {
-        ref.invalidate(classDetailProvider(edit.id));
-        ref.invalidate(classRosterProvider(edit.id));
-      }
-      ref.invalidate(classListProvider);
-      ref.invalidate(myClassesProvider);
+      classesRefreshAfterSave(ref, id: e.id, isCourse: e.isCourse);
       classToast(context, l.classes_saved, error: false);
       final done = widget.onSaved;
       done != null ? done() : _leave();
     });
   }
 
-  void _continue() {
-    if (_errors.isNotEmpty) {
-      setState(() => _showErrors = true);
-      return;
-    }
-    setState(() {
-      _step++;
-      _showErrors = false;
-    });
-  }
-
   Future<void> _publish() async {
     final l = AppLocalizations.of(context);
-    for (var s = 2; s <= 4; s++) {
+    for (var s = _first; s < ClassStep.review; s++) {
       if (_errorsOf(s).isNotEmpty) {
-        setState(() {
-          _step = s;
-          _showErrors = true;
-        });
+        goTo(s);
         return;
       }
     }
-    final edit = _edit;
-    if (edit != null) return _save(edit);
+    final e = edit;
+    if (e != null) return _save(e);
     setState(() => _busy = true);
     final pid = await ref.read(classActionsProvider).resolveProfileId();
     if (!mounted) return;
@@ -158,20 +374,19 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     }
     final r = await ref
         .read(classesRepositoryProvider)
-        .create(_d, pid, _requestId.begin());
+        .create(draft, pid, _requestId.begin());
     if (!mounted) return;
     setState(() => _busy = false);
     r.fold((f) => classToast(context, classErrorText(l, f)), (id) {
       _requestId.clear();
-      ref.invalidate(classListProvider);
-      ref.invalidate(myClassesProvider);
+      classesRefreshAfterSave(ref);
       classToast(context, l.classes_created, error: false);
       final done = widget.onPublished;
       if (done != null) {
-        done(id, _d.isCourse);
+        done(id, draft.isCourse);
       } else {
         context.pushReplacement(
-          _d.isCourse
+          draft.isCourse
               ? RoutePaths.courseDetail(id)
               : RoutePaths.classDetail(id),
         );
@@ -179,234 +394,103 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     });
   }
 
-  Future<void> _pickPlace() async {
-    final p = await pickMeetupPlace(context, null);
-    if (p == null || !mounted) return;
-    setState(() {
-      _d.placeLabel = p.name;
-      _d.pinLat = p.lat;
-      _d.pinLng = p.lng;
-      _requestId.clear();
-    });
-  }
-
-  /// Drops the pin on a map (KAN-1086 QA): the point picker the Set location
-  /// drawer uses, in pick mode.
-  Future<void> _pickOnMap() async {
-    final l = AppLocalizations.of(context);
-    final lat = _d.pinLat;
-    final lng = _d.pinLng;
-    await showAppSheet<void>(
-      context: context,
-      title: l.classes_location_map,
-      detent: DabblerSheetDetent.content,
-      builder: (_) => PointPickerSheet(
-        initial: lat == null || lng == null ? null : LatLng(lat, lng),
-        onPicked: (lat, lng, label) {
-          if (!mounted) return;
-          setState(() {
-            _d.placeLabel = label ?? l.location_point_selected;
-            _d.pinLat = lat;
-            _d.pinLng = lng;
-            _requestId.clear();
-          });
-        },
-      ),
-    );
-  }
-
-  Future<void> _pickDate() async {
-    final d = await pickMeetupDate(context, _d.date);
-    if (d == null || !mounted) return;
-    setState(() => _d.date = d);
-    _changed();
-  }
-
-  Future<void> _pickTime() async {
-    final m = _d.startMinutes;
-    final t = await pickMeetupTime(
-      context,
-      m == null ? null : TimeOfDay(hour: m ~/ 60, minute: m % 60),
-    );
-    if (t == null || !mounted) return;
-    setState(() => _d.startMinutes = t.hour * 60 + t.minute);
-    _changed();
-  }
-
-  Future<void> _pickDuration() async {
-    final l = AppLocalizations.of(context);
-    final mins = await showDabblerSheet<int>(
-      context: context,
-      title: l.classes_duration,
-      detent: DabblerSheetDetent.content,
-      builder: (sheet) => DabblerSheetBody(
-        children: <Widget>[
-          Wrap(
-            spacing: DabblerSpacing.space2,
-            runSpacing: DabblerSpacing.space2,
-            children: <Widget>[
-              for (final m in ClassTiming.durationChoices)
-                DabblerChip(
-                  label: l.classes_duration_min(m),
-                  selected: _d.durationMinutes == m,
-                  onTap: () => Navigator.of(sheet).pop(m),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-    if (mins == null || !mounted) return;
-    setState(() => _d.durationMinutes = mins);
-    _changed();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final errors = _showErrors ? _errors : const <ClassDraftError>[];
-    final Widget body = switch (_step) {
-      1 => ClassTypeStep(draft: _d, onChanged: _changed),
-      2 => ClassDetailsStep(
-        draft: _d,
-        locked: _edit != null,
-        errors: errors,
-        onChanged: _changed,
-        onPickPlace: _pickPlace,
-        onPickOnMap: _pickOnMap,
-      ),
-      3 => ClassScheduleStep(
-        draft: _d,
-        locked: _edit?.scheduleLocked ?? false,
-        errors: errors,
-        onChanged: _changed,
-        onPickDate: _pickDate,
-        onPickTime: _pickTime,
-        onPickDuration: _pickDuration,
-      ),
-      4 => ClassCapacityStep(
-        draft: _d,
-        errors: errors,
-        onChanged: _changed,
-        modeLocked: _edit != null,
-        priceLocked: _edit?.priceLocked ?? false,
-      ),
-      _ => _review(context),
-    };
-    final last = _step == _last;
-    final edit = _edit;
-    final String title = switch (_step) {
-      1 => l.classes_what_running,
-      2 =>
-        edit == null
-            ? l.classes_tag_class
-            : (edit.isCourse ? l.classes_edit_course : l.classes_edit_class),
-      3 => l.classes_schedule,
-      4 => l.classes_capacity,
-      _ => edit != null ? l.classes_review_changes : l.classes_review,
-    };
-    return DabblerPage(
-      bottomBar: ClassStickyBar(
-        child: DabblerButton(
-          key: ClassComposerScreen.continueKey,
-          label: last
-              ? (edit != null
-                    ? l.classes_save_changes
-                    : _d.isCourse
-                    ? l.classes_publish_course
-                    : l.classes_publish_class)
-              : l.classes_continue,
-          size: DabblerButtonSize.medium,
-          fullWidth: true,
-          loading: _busy,
-          disabled: _busy,
-          onPressed: last ? _publish : _continue,
-        ),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          ClassFlowHeader(
-            step: _step - _first + 1,
-            count: _last - _first + 1,
-            stepLabel: l.classes_step_of(
-              _step - _first + 1,
-              _last - _first + 1,
-            ),
-            title: title,
-            closeLabel: _step > _first ? l.auth_back : l.classes_close,
-            onClose: _step > _first ? _back : _leave,
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsetsDirectional.only(
-                start: DabblerSpacing.space6,
-                end: DabblerSpacing.space6,
-                top: DabblerSpacing.space1,
-                bottom: DabblerSpacing.space8,
-              ),
-              children: <Widget>[body],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    final sportsAsync = ref.watch(classSportsProvider);
+    final list = sportsAsync.valueOrNull ?? const <ClassSport>[];
+    final d = draft;
+    if (d.sport == null && list.isNotEmpty) {
+      final known = list.where((s) => s.id == d.sportId);
+      final s = known.isEmpty ? list.first : known.first;
+      d
+        ..sportId = s.id
+        ..sport = s;
+    }
+    final step = _step;
+    if (_suggestOnEntry && step == ClassStep.name && d.sport != null) {
+      // The fields are built after this, with the suggestion already in.
+      _suggestOnEntry = false;
+      _refreshSuggestion();
+    }
+    final errors = _errorsOf(step);
+    final last = step == ClassStep.review;
+    final e = edit;
+    final sport = classCreateSport(context, d.sport);
 
-  Widget _review(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final sports = ref.watch(classSportsProvider).valueOrNull ?? const [];
-    final ar = classesArabic(context);
-    var sport = _d.sport;
-    for (final s in sports) {
-      if (s.id == _d.sportId) sport = s;
-    }
-    final level = classLevelLabel(l, _d.level?.name);
-    final start = _d.startAt;
-    final String when;
-    if (_d.isCourse) {
-      when = classScheduleSummary(context, _d) ?? '';
-    } else {
-      when = start == null
-          ? ''
-          : '${classDay(context, start)} · ${classTime(context, start)} · '
-                '${l.classes_duration_min(_d.durationMinutes)}';
-    }
-    final prices = <String>[
-      if (!_d.isCourse && _d.priceAed != null) classPrice(l, _d.priceAed!),
-      if (_d.isCourse &&
-          _d.bookingMode.allowsCourse &&
-          _d.coursePriceAed != null)
-        classPrice(l, _d.coursePriceAed!),
-      if (_d.isCourse &&
-          _d.bookingMode.allowsDropIn &&
-          _d.dropInPriceAed != null)
-        classPrice(l, _d.dropInPriceAed!),
-    ].join(' · ');
-    final locked = _edit?.scheduleLocked ?? false;
-    Widget row(String label, String value, int step) => ClassReviewRow(
+    final String label = switch (step) {
+      ClassStep.sport => l.class_create_step0_label,
+      ClassStep.type => sport,
+      _ => classCreateLabel(context, d),
+    };
+    final String title = classCreateStepTitle(l, step);
+    final String? hint = classCreateStepHint(l, step);
+    final String continueLabel = switch (step) {
+      ClassStep.sport => l.class_create_continue_sport(sport),
+      ClassStep.review =>
+        e != null
+            ? l.classes_save_changes
+            : d.isCourse
+            ? l.class_create_publish_course
+            : l.class_create_publish_class,
+      _ => l.classes_continue,
+    };
+    final double gap = switch (step) {
+      ClassStep.schedule when d.isCourse =>
+        DabblerCreationFlowPage.courseScheduleBodyGap,
+      ClassStep.price when d.isCourse =>
+        DabblerCreationFlowPage.coursePriceBodyGap,
+      _ => DabblerCreationFlowPage.defaultBodyGap,
+    };
+    final List<Widget> children = switch (step) {
+      ClassStep.sport => const <Widget>[],
+      ClassStep.type => classTypeStep(context, this),
+      ClassStep.place => classPlaceStep(context, this),
+      ClassStep.schedule => classScheduleStep(context, this),
+      ClassStep.price => classPriceStep(context, this),
+      ClassStep.name => classNameStep(context, this),
+      _ => classReviewStep(context, this),
+    };
+    final Widget? body = step != ClassStep.sport
+        ? null
+        : sportsAsync.isLoading && list.isEmpty
+        ? const Center(child: DabblerSpinner())
+        : classSportCarousel(context, this);
+
+    final bool enabled = errors.isEmpty && !_busy;
+    return DabblerCreationFlowPage(
+      key: ValueKey<int>(step),
+      stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
+      stepIndex: step - _first,
       label: label,
-      value: value,
-      editLabel: l.classes_edit,
-      onEdit: step == 3 && locked ? null : () => setState(() => _step = step),
+      title: title,
+      navLabel: step == _first ? l.classes_close : l.auth_back,
+      navKind: step == ClassStep.sport
+          ? DabblerCreationNavKind.close
+          : DabblerCreationNavKind.back,
+      onNav: _back,
+      body: body,
+      bodyPadding: step == ClassStep.sport
+          ? const EdgeInsetsDirectional.only(
+              top: DabblerCreationFlowPage.sportCarouselTop,
+            )
+          : DabblerCreationFlowPage.defaultBodyPadding,
+      bodyGap: gap,
+      hintStyle: step == ClassStep.sport
+          ? DabblerType.caption1
+          : DabblerType.captionNotif,
+      nextHint: hint,
+      disabledReason: errors.isEmpty
+          ? null
+          : classCreateErrorText(l, errors.first),
+      continueLabel: continueLabel,
+      onContinue: !enabled
+          ? null
+          : last
+          ? _publish
+          : () => goTo(step + 1),
+      theme: DabblerTheme.active,
+      children: children,
     );
-    return composerColumn(<Widget>[
-      ClassReviewCard(
-        draft: _d,
-        sport: sport,
-        hostName: ref.watch(classesHostNameProvider),
-      ),
-      ClassListCard(
-        rows: <Widget>[
-          row(l.classes_sport, [sport?.name(ar) ?? '', ?level].join(' · '), 2),
-          row(l.classes_location, classPlaceLabel(l, _d.placeLabel) ?? '', 2),
-          row(l.classes_schedule, when, 3),
-          row(l.classes_capacity, l.classes_players_count(_d.capacity), 4),
-          if (_d.isCourse)
-            row(l.classes_booking_mode, classModeLabel(l, _d.bookingMode), 4),
-          row(l.classes_prices, prices, 4),
-        ],
-      ),
-    ]);
   }
 }

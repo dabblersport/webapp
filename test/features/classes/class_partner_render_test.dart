@@ -1,12 +1,9 @@
 // KAN-1093: renders the partner and profile frames of Classes & Courses
-// (4A-4E, 5A-5C, 6A, 6B) at 390x844, DPR 2, EN and AR, with the frames' own
+// (5A-5C, 6A, 6B) at 390x844, DPR 2, EN and AR, with the frames' own
 // data, for a side-by-side check against the design PNGs. Writes PNGs only
 // with `--dart-define=CLASSES_SHOTS_DIR=<dir>`; otherwise it only pumps.
 
 import 'package:dabbler/core/config/supabase_config.dart';
-import 'package:dabbler/features/classes/domain/class_draft.dart';
-import 'package:dabbler/features/classes/domain/class_models.dart';
-import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/my_classes_screen.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_cancel_sheet.dart';
@@ -39,27 +36,6 @@ class _Ds extends FakeClassesDataSource {
     return when == 'past' ? past : upcoming;
   }
 }
-
-ClassDraft _draft(bool ar) => ClassDraft()
-  ..type = ClassDraftType.course
-  ..sportId = 's2'
-  ..title = ar ? 'كرة قدم للأطفال، 10–14 سنة' : 'Kids football, ages 10–14'
-  ..level = ClassLevel.beginner
-  ..placeLabel = ar ? 'ملعب القوز 3' : 'Al Quoz Pitch 3'
-  ..pinLat = 25.1
-  ..pinLng = 55.2
-  ..description = ar
-      ? 'أعمار 10–14. التحكم بالكرة والتمرير ومباريات مصغرة. أحضر واقي الساق.'
-      : 'Ages 10–14. Ball control, passing, small-sided games. Bring shin pads.'
-  ..weekdays.addAll(<int>[1, 3])
-  ..startMinutes = 18 * 60
-  ..durationMinutes = 60
-  ..date = DateTime(2032, 1, 5)
-  ..sessionCount = 8
-  ..capacity = 12
-  ..bookingMode = CourseBookingMode.both
-  ..coursePriceAed = 400
-  ..dropInPriceAed = 60;
 
 Map<String, dynamic> _person(
   String id,
@@ -160,31 +136,12 @@ Future<void> _pump(
   Locale locale,
 ) => pumpFrame(tester, home, ds, locale, partner: true);
 
-Future<void> _next(WidgetTester tester) async {
-  await tester.tap(find.byKey(ClassComposerScreen.continueKey));
-  await settle(tester);
-}
-
 void main() {
   setUpAll(loadRenderFonts);
 
   for (final locale in locales) {
     final ar = locale.languageCode == 'ar';
     final tag = ar ? 'AR' : 'EN';
-
-    testWidgets('4A-4E create ($tag)', (tester) async {
-      await _pump(
-        tester,
-        ClassComposerScreen(draft: _draft(ar), onPublished: (_, __) {}),
-        _Ds(),
-        locale,
-      );
-      await shootClasses(tester, '4A_$tag');
-      for (final f in <String>['4B', '4C', '4D', '4E']) {
-        await _next(tester);
-        await shootClasses(tester, '${f}_$tag');
-      }
-    });
 
     testWidgets('5A 5B manage class ($tag)', (tester) async {
       final ds = _Ds()

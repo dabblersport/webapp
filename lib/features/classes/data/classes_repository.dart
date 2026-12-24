@@ -5,6 +5,7 @@ import 'package:dabbler/core/fp/result.dart';
 import '../domain/class_draft.dart';
 import '../domain/class_draft_edit.dart';
 import '../domain/class_models.dart';
+import '../domain/class_venue_space.dart';
 import 'class_failures.dart';
 import 'classes_datasource.dart';
 
@@ -22,6 +23,15 @@ class ClassesRepository {
   Future<Result<List<ClassSport>, Failure>> sports() => _g(
     () async => [for (final r in await _ds.sports()) ClassSport.fromRow(r)],
   );
+
+  /// The venue spaces of a sport, for the creation flow's venue list.
+  Future<Result<List<ClassVenueSpace>, Failure>> venueSpaces(String sportId) =>
+      _g(
+        () async => [
+          for (final r in await _ds.venueSpaces(sportId))
+            ClassVenueSpace.fromRow(r),
+        ],
+      );
 
   Future<Result<List<ClassListing>, Failure>> list({
     List<String>? sportIds,

@@ -13792,4 +13792,413 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tab_bookmarks => 'Bookmarks';
+
+  @override
+  String get class_create_step0_label => 'Create class or course';
+
+  @override
+  String get class_create_choose_sport => 'Choose sport';
+
+  @override
+  String get class_create_swipe_hint => 'Swipe to change sport';
+
+  @override
+  String class_create_continue_sport(String sport) {
+    return 'Continue · $sport';
+  }
+
+  @override
+  String get class_create_next_type => 'Next: type';
+
+  @override
+  String get class_create_choose_type => 'Choose type';
+
+  @override
+  String get class_create_single_title => 'Single class';
+
+  @override
+  String get class_create_single_line => 'One session at a set date and time.';
+
+  @override
+  String get class_create_course_title => 'Course';
+
+  @override
+  String get class_create_course_line =>
+      'A series of sessions on fixed weekdays.';
+
+  @override
+  String get class_create_next_place => 'Next: place and level';
+
+  @override
+  String class_create_label_class(String sport) {
+    return '$sport class';
+  }
+
+  @override
+  String class_create_label_course(String sport) {
+    return '$sport course';
+  }
+
+  @override
+  String get class_create_place_level => 'Place and level';
+
+  @override
+  String get class_create_place => 'Place';
+
+  @override
+  String get class_create_venue => 'Venue';
+
+  @override
+  String get class_create_venue_line => 'Pick from the list';
+
+  @override
+  String get class_create_pin => 'Drop a pin';
+
+  @override
+  String get class_create_pin_line => 'Anywhere on the map';
+
+  @override
+  String get class_create_venue_selected => 'Selected venue';
+
+  @override
+  String get class_create_change => 'Change';
+
+  @override
+  String get class_create_pin_adjust => 'Move the map to adjust';
+
+  @override
+  String get class_create_level => 'Level';
+
+  @override
+  String get class_create_optional => 'Optional';
+
+  @override
+  String get class_create_next_schedule => 'Next: schedule';
+
+  @override
+  String get class_create_schedule => 'Schedule';
+
+  @override
+  String get class_create_date => 'Date';
+
+  @override
+  String get class_create_start_date => 'Start date';
+
+  @override
+  String get class_create_start_time => 'Start time';
+
+  @override
+  String get class_create_duration => 'Duration';
+
+  @override
+  String get class_create_repeats_on => 'Repeats on';
+
+  @override
+  String get class_create_sessions => 'Sessions';
+
+  @override
+  String class_create_pair(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String get class_create_list_sep => ', ';
+
+  @override
+  String class_create_list_last(String rest, String last) {
+    return '$rest and $last';
+  }
+
+  @override
+  String class_create_range(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String class_create_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_one_session(int minutes) {
+    return 'One session, $minutes min';
+  }
+
+  @override
+  String get class_create_wd_1 => 'Mon';
+
+  @override
+  String get class_create_wd_2 => 'Tue';
+
+  @override
+  String get class_create_wd_3 => 'Wed';
+
+  @override
+  String get class_create_wd_4 => 'Thu';
+
+  @override
+  String get class_create_wd_5 => 'Fri';
+
+  @override
+  String get class_create_wd_6 => 'Sat';
+
+  @override
+  String get class_create_wd_7 => 'Sun';
+
+  @override
+  String get class_create_days_1 => 'Mondays';
+
+  @override
+  String get class_create_days_2 => 'Tuesdays';
+
+  @override
+  String get class_create_days_3 => 'Wednesdays';
+
+  @override
+  String get class_create_days_4 => 'Thursdays';
+
+  @override
+  String get class_create_days_5 => 'Fridays';
+
+  @override
+  String get class_create_days_6 => 'Saturdays';
+
+  @override
+  String get class_create_days_7 => 'Sundays';
+
+  @override
+  String get class_create_fewer => 'Fewer';
+
+  @override
+  String get class_create_more => 'More';
+
+  @override
+  String get class_create_next_price => 'Next: spots and price';
+
+  @override
+  String get class_create_spots_price => 'Spots and price';
+
+  @override
+  String get class_create_players => 'Players';
+
+  @override
+  String get class_create_waitlist => 'Waitlist when full';
+
+  @override
+  String get class_create_how_book => 'How players book';
+
+  @override
+  String get class_create_mode_both_line =>
+      'The full course or a single session';
+
+  @override
+  String class_create_mode_course_line(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count sessions together',
+      one: 'The 1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get class_create_mode_dropin_line => 'One session at a time';
+
+  @override
+  String get class_create_price_per_player => 'Price per player';
+
+  @override
+  String get class_create_enter_price => 'Enter your price';
+
+  @override
+  String get class_create_currency => 'AED';
+
+  @override
+  String get class_create_paid_at_venue => 'Paid at the venue';
+
+  @override
+  String get class_create_full_course => 'Full course';
+
+  @override
+  String get class_create_one_session_label => 'One session';
+
+  @override
+  String class_create_session_split(String price, String sessions) {
+    return 'AED $price ÷ $sessions';
+  }
+
+  @override
+  String get class_create_session_from_course => 'From the course price';
+
+  @override
+  String class_create_session_was(String price) {
+    return 'Was AED $price.';
+  }
+
+  @override
+  String get class_create_reset => 'Reset';
+
+  @override
+  String get class_create_enter_price_continue => 'Enter a price to continue';
+
+  @override
+  String get class_create_next_name => 'Next: name and description';
+
+  @override
+  String get class_create_name_desc => 'Name and description';
+
+  @override
+  String get class_create_suggested => 'Suggested from your details';
+
+  @override
+  String get class_create_suggest_another => 'Suggest another';
+
+  @override
+  String get class_create_name => 'Name';
+
+  @override
+  String get class_create_description => 'Description';
+
+  @override
+  String get class_create_add_if => 'Add if you like';
+
+  @override
+  String get class_create_ages => 'Ages';
+
+  @override
+  String get class_create_what_to_bring => 'What to bring';
+
+  @override
+  String get class_create_coach_bio => 'Coach bio';
+
+  @override
+  String get class_create_next_review => 'Next: review';
+
+  @override
+  String get class_create_review => 'Review';
+
+  @override
+  String get class_create_publish_class => 'Publish class';
+
+  @override
+  String get class_create_publish_course => 'Publish course';
+
+  @override
+  String get class_create_booking => 'Booking';
+
+  @override
+  String get class_create_price => 'Price';
+
+  @override
+  String class_create_up_to_waitlist(int count) {
+    return 'Up to $count, waitlist on';
+  }
+
+  @override
+  String class_create_up_to(int count) {
+    return 'Up to $count, no waitlist';
+  }
+
+  @override
+  String class_create_price_player_value(String price) {
+    return 'AED $price per player';
+  }
+
+  @override
+  String class_create_price_course_value(String price) {
+    return 'AED $price course';
+  }
+
+  @override
+  String class_create_price_session_value(String price) {
+    return 'AED $price session';
+  }
+
+  @override
+  String get class_create_lvl_beginner => 'for beginners';
+
+  @override
+  String get class_create_lvl_intermediate => 'for intermediate players';
+
+  @override
+  String get class_create_lvl_advanced => 'for advanced players';
+
+  @override
+  String class_create_name_level_class(String sport, String level) {
+    return '$sport class $level';
+  }
+
+  @override
+  String class_create_name_level_course(String sport, String level) {
+    return '$sport course $level';
+  }
+
+  @override
+  String class_create_name_at_class(String sport, String place) {
+    return '$sport class at $place';
+  }
+
+  @override
+  String class_create_name_at_course(String sport, String place) {
+    return '$sport course at $place';
+  }
+
+  @override
+  String class_create_name_with_class(String sport, String host) {
+    return '$sport class with $host';
+  }
+
+  @override
+  String class_create_name_with_course(String sport, String host) {
+    return '$sport course with $host';
+  }
+
+  @override
+  String class_create_desc_class(
+    int minutes,
+    String sport,
+    String level,
+    String place,
+    String day,
+    String time,
+    String players,
+  ) {
+    return 'One $minutes-minute $sport class$level at $place. $day at $time, up to $players.';
+  }
+
+  @override
+  String class_create_desc_sessions(int count, String sport) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $sport sessions',
+      one: '1 $sport session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_desc_course(
+    String sessions,
+    String level,
+    String place,
+    String days,
+    String time,
+    String range,
+    String players,
+  ) {
+    return '$sessions$level at $place. $days at $time, from $range, up to $players.';
+  }
+
+  @override
+  String class_create_detail_hint(String field) {
+    return 'Add $field';
+  }
 }

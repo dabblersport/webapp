@@ -243,7 +243,7 @@ void main() {
       expect(
         items.map((i) => i.label),
         rtl
-            ? <String>['إنشاء منشور', 'أنشئ ماتش أو لقاء']
+            ? <String>['اعمل بوست', 'أنشئ ماتش أو لقاء']
             : <String>['Create post', 'Create game or meetup'],
       );
       // The tiles sit left to right in both directions (the frame draws the

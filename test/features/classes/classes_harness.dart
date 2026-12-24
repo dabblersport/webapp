@@ -229,6 +229,24 @@ class FakeClassesDataSource implements ClassesDataSource {
   @override
   Future<String?> hostAvatar(String profileId) async => hostAvatars[profileId];
 
+  /// Venue spaces by sport id (the creation flow's venue list).
+  List<Map<String, dynamic>> spaces = <Map<String, dynamic>>[
+    {
+      'id': 'vs1',
+      'name_en': 'Court 1',
+      'name_ar': 'ملعب 1',
+      'venue': {
+        'name_en': 'Padel Pro JLT',
+        'name_ar': 'بادل برو أبراج بحيرات جميرا',
+        'area': 'JLT',
+      },
+    },
+  ];
+
+  @override
+  Future<List<Map<String, dynamic>>> venueSpaces(String sportId) async =>
+      spaces;
+
   List<String> get fns => [for (final c in calls) c.$1];
 }
 
@@ -296,3 +314,16 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 const locales = <Locale>[Locale('en'), Locale('ar')];
+
+/// The creation flow's Continue / Publish button (KAN-1093): the page's one
+/// button, which the DS page does not key.
+Finder classContinue() => find.byKey(DabblerCreationFlowPage.continueKey);
+
+/// The DS draws its copy as rich text; intl spaces the time with a narrow
+/// no-break space.
+Finder rich(String text) => find.byWidgetPredicate(
+  (w) =>
+      w is RichText &&
+      w.text.toPlainText().replaceAll(RegExp('[\u00a0\u202f]'), ' ').trim() ==
+          text,
+);

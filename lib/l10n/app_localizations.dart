@@ -23744,6 +23744,664 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bookmarks'**
   String get tab_bookmarks;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Create class or course'**
+  String get class_create_step0_label;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sport'**
+  String get class_create_choose_sport;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to change sport'**
+  String get class_create_swipe_hint;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {sport}'**
+  String class_create_continue_sport(String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: type'**
+  String get class_create_next_type;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose type'**
+  String get class_create_choose_type;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Single class'**
+  String get class_create_single_title;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session at a set date and time.'**
+  String get class_create_single_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get class_create_course_title;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'A series of sessions on fixed weekdays.'**
+  String get class_create_course_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: place and level'**
+  String get class_create_next_place;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class'**
+  String class_create_label_class(String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course'**
+  String class_create_label_course(String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Place and level'**
+  String get class_create_place_level;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get class_create_place;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get class_create_venue;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from the list'**
+  String get class_create_venue_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a pin'**
+  String get class_create_pin;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Anywhere on the map'**
+  String get class_create_pin_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Selected venue'**
+  String get class_create_venue_selected;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get class_create_change;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to adjust'**
+  String get class_create_pin_adjust;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get class_create_level;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get class_create_optional;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: schedule'**
+  String get class_create_next_schedule;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get class_create_schedule;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get class_create_date;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get class_create_start_date;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get class_create_start_time;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get class_create_duration;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats on'**
+  String get class_create_repeats_on;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get class_create_sessions;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}'**
+  String class_create_pair(String first, String second);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get class_create_list_sep;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{rest} and {last}'**
+  String class_create_list_last(String rest, String last);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String class_create_range(String from, String to);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String class_create_sessions_count(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session, {minutes} min'**
+  String class_create_one_session(int minutes);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get class_create_wd_1;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get class_create_wd_2;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get class_create_wd_3;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get class_create_wd_4;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get class_create_wd_5;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get class_create_wd_6;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get class_create_wd_7;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Mondays'**
+  String get class_create_days_1;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesdays'**
+  String get class_create_days_2;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesdays'**
+  String get class_create_days_3;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Thursdays'**
+  String get class_create_days_4;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Fridays'**
+  String get class_create_days_5;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Saturdays'**
+  String get class_create_days_6;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sundays'**
+  String get class_create_days_7;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get class_create_fewer;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get class_create_more;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: spots and price'**
+  String get class_create_next_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Spots and price'**
+  String get class_create_spots_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get class_create_players;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist when full'**
+  String get class_create_waitlist;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'How players book'**
+  String get class_create_how_book;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'The full course or a single session'**
+  String get class_create_mode_both_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The 1 session} other{All {count} sessions together}}'**
+  String class_create_mode_course_line(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session at a time'**
+  String get class_create_mode_dropin_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Price per player'**
+  String get class_create_price_per_player;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your price'**
+  String get class_create_enter_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED'**
+  String get class_create_currency;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at the venue'**
+  String get class_create_paid_at_venue;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Full course'**
+  String get class_create_full_course;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session'**
+  String get class_create_one_session_label;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} ÷ {sessions}'**
+  String class_create_session_split(String price, String sessions);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'From the course price'**
+  String get class_create_session_from_course;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Was AED {price}.'**
+  String class_create_session_was(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get class_create_reset;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price to continue'**
+  String get class_create_enter_price_continue;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: name and description'**
+  String get class_create_next_name;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Name and description'**
+  String get class_create_name_desc;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from your details'**
+  String get class_create_suggested;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest another'**
+  String get class_create_suggest_another;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get class_create_name;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get class_create_description;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Add if you like'**
+  String get class_create_add_if;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Ages'**
+  String get class_create_ages;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'What to bring'**
+  String get class_create_what_to_bring;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Coach bio'**
+  String get class_create_coach_bio;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: review'**
+  String get class_create_next_review;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get class_create_review;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Publish class'**
+  String get class_create_publish_class;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Publish course'**
+  String get class_create_publish_course;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get class_create_booking;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get class_create_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count}, waitlist on'**
+  String class_create_up_to_waitlist(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count}, no waitlist'**
+  String class_create_up_to(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} per player'**
+  String class_create_price_player_value(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} course'**
+  String class_create_price_course_value(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} session'**
+  String class_create_price_session_value(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'for beginners'**
+  String get class_create_lvl_beginner;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'for intermediate players'**
+  String get class_create_lvl_intermediate;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'for advanced players'**
+  String get class_create_lvl_advanced;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class {level}'**
+  String class_create_name_level_class(String sport, String level);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course {level}'**
+  String class_create_name_level_course(String sport, String level);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class at {place}'**
+  String class_create_name_at_class(String sport, String place);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course at {place}'**
+  String class_create_name_at_course(String sport, String place);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class with {host}'**
+  String class_create_name_with_class(String sport, String host);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course with {host}'**
+  String class_create_name_with_course(String sport, String host);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One {minutes}-minute {sport} class{level} at {place}. {day} at {time}, up to {players}.'**
+  String class_create_desc_class(
+    int minutes,
+    String sport,
+    String level,
+    String place,
+    String day,
+    String time,
+    String players,
+  );
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 {sport} session} other{{count} {sport} sessions}}'**
+  String class_create_desc_sessions(int count, String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sessions}{level} at {place}. {days} at {time}, from {range}, up to {players}.'**
+  String class_create_desc_course(
+    String sessions,
+    String level,
+    String place,
+    String days,
+    String time,
+    String range,
+    String players,
+  );
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Add {field}'**
+  String class_create_detail_hint(String field);
 }
 
 class _AppLocalizationsDelegate

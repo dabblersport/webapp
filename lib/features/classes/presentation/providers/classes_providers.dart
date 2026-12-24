@@ -12,6 +12,7 @@ import '../../data/class_cancel_seen.dart';
 import '../../data/classes_datasource.dart';
 import '../../data/classes_repository.dart';
 import '../../domain/class_models.dart';
+import '../../domain/class_venue_space.dart';
 import '../../domain/class_zone.dart';
 
 // infra -> repo ---------------------------------------------------------------
@@ -100,6 +101,13 @@ final classesCalendarDayProvider = StateProvider<DateTime?>((ref) => null);
 final classSportsProvider = FutureProvider.autoDispose<List<ClassSport>>(
   (ref) => _unwrap(ref.watch(classesRepositoryProvider).sports()),
 );
+
+/// The venue spaces of a sport for the creation flow's venue list.
+final classVenueSpacesProvider = FutureProvider.autoDispose
+    .family<List<ClassVenueSpace>, String>(
+      (ref, sportId) =>
+          _unwrap(ref.watch(classesRepositoryProvider).venueSpaces(sportId)),
+    );
 
 /// Upcoming classes for the list (from now) or the calendar month.
 final classListProvider = FutureProvider.autoDispose<List<ClassListing>>((
@@ -313,3 +321,21 @@ class ClassActions {
 }
 
 final classActionsProvider = Provider<ClassActions>((ref) => ClassActions(ref));
+
+/// Refreshes the lists after a class or course is created, and its detail
+/// too after an edit ([id]).
+void classesRefreshAfterSave(
+  WidgetRef ref, {
+  String? id,
+  bool isCourse = false,
+}) {
+  if (id != null && isCourse) ref.invalidate(courseDetailProvider(id));
+  if (id != null && !isCourse) {
+    ref
+      ..invalidate(classDetailProvider(id))
+      ..invalidate(classRosterProvider(id));
+  }
+  ref
+    ..invalidate(classListProvider)
+    ..invalidate(myClassesProvider);
+}
