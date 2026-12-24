@@ -26,6 +26,7 @@ class MySquadsScreen extends ConsumerWidget {
       maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_title,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
         actions: [
           DabblerNavigationAction(

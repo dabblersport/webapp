@@ -47,6 +47,7 @@ class _SportsLibraryScreenState extends State<SportsLibraryScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).sports_prefs_my_sports,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: Column(

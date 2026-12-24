@@ -31,8 +31,8 @@ class AppSheetRoute<T> extends PopupRoute<T> {
     this.headerActionBuilder,
     this.footerBuilder,
     this.dismissible = true,
-    this.closeLabel = DabblerSheet.defaultCloseLabel,
-    this.scrimLabel = DabblerSheet.defaultScrimLabel,
+    this.closeLabel,
+    this.scrimLabel,
     this.detent = DabblerSheetDetent.fractions,
     this.contentMaxFraction = DabblerSheet.defaultContentMaxFraction,
     this.pageBackground = false,
@@ -57,8 +57,14 @@ class AppSheetRoute<T> extends PopupRoute<T> {
   final WidgetBuilder? headerActionBuilder;
   final WidgetBuilder? footerBuilder;
   final bool dismissible;
-  final String closeLabel;
-  final String scrimLabel;
+
+  /// Null resolves from the route's context: `sheet_close`, then the DS
+  /// default. Every direct construction (routed composers) gets it (KAN-1095).
+  final String? closeLabel;
+
+  /// Null resolves from the route's context: `sheet_dismiss`, then the DS
+  /// default (KAN-1095).
+  final String? scrimLabel;
   final DabblerSheetDetent detent;
   final double contentMaxFraction;
   final bool pageBackground;
@@ -99,6 +105,14 @@ class AppSheetRoute<T> extends PopupRoute<T> {
   ) {
     final Widget? headerAction = headerActionBuilder?.call(context);
     final Widget? footer = footerBuilder?.call(context);
+    final AppLocalizations? l10n = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
+    final String resolvedClose =
+        closeLabel ?? l10n?.sheet_close ?? DabblerSheet.defaultCloseLabel;
+    final String resolvedScrim =
+        scrimLabel ?? l10n?.sheet_dismiss ?? DabblerSheet.defaultScrimLabel;
     return AnimatedBuilder(
       animation: animation,
       child: builder(context),
@@ -123,8 +137,8 @@ class AppSheetRoute<T> extends PopupRoute<T> {
               headerAction: headerAction,
               footer: footer,
               dismissible: dismissible,
-              closeLabel: closeLabel,
-              scrimLabel: scrimLabel,
+              closeLabel: resolvedClose,
+              scrimLabel: resolvedScrim,
               detent: detent,
               contentMaxFraction: contentMaxFraction,
               pageBackground: pageBackground,

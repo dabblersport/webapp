@@ -87,6 +87,7 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).nav_community,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
       ),
       body: CustomScrollView(

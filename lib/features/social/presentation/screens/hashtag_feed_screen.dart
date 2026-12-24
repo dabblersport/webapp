@@ -160,6 +160,7 @@ class _HashtagFeedScreenState extends ConsumerState<HashtagFeedScreen> {
         title: _tag,
         plain: true,
         border: true,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: _isInitialLoading

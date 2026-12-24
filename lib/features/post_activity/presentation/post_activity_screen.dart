@@ -69,6 +69,7 @@ class PostActivityScreen extends ConsumerWidget {
       title: title != null && title!.isNotEmpty
           ? context.isolate(title)
           : l.g02_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: onBack ?? () => backOrTab(context),
     );
     final flow = state.flow;

@@ -63,6 +63,7 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
         title: args.sportName,
         centerTitle: true,
         scrollController: _scroll,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: ListView(

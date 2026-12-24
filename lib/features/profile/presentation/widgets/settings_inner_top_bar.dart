@@ -17,6 +17,7 @@ DabblerNavigationTopBar settingsInnerTopBar(
   return DabblerNavigationTopBar.titled(
     border: true,
     title: title,
+    backLabel: AppLocalizations.of(context).auth_back,
     onBack: () => context.pop(),
     actions: [
       ...extraActions,

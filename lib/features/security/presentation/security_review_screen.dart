@@ -53,6 +53,7 @@ class SecurityReviewScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final topBar = DabblerNavigationTopBar.titled(
       title: l.sec6_review_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: onBack ?? () => backOrTab(context),
     );
     final Widget body = kind == SecurityNoticeKind.newSignIn

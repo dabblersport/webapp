@@ -142,7 +142,10 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
         ],
       ),
       error: (_, __) => DabblerPage(
-        topBar: DabblerNavigationTopBar.titled(onBack: back),
+        topBar: DabblerNavigationTopBar.titled(
+          backLabel: AppLocalizations.of(context).auth_back,
+          onBack: back,
+        ),
         body: DabblerEmptyState.error(
           title: l.meetups_load_detail_failed,
           retryLabel: l.feed_retry,

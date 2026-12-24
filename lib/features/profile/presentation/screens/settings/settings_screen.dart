@@ -100,6 +100,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_header_title,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.pop(),
         scrollController: _scroll,
         titleRevealOffset: _collapse.revealOffset,

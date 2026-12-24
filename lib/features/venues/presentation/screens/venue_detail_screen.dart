@@ -34,7 +34,8 @@ import 'package:dabbler/utils/helpers/share_links.dart';
 /// and are not built. Same providers, favourite toggle and directions / call /
 /// website actions as before.
 
-String _labelFor(AppLocalizations l10n, String sport) => sportLabel(l10n, sport);
+String _labelFor(AppLocalizations l10n, String sport) =>
+    sportLabel(l10n, sport);
 
 /// KAN-1075 D6: the lowest listed space price for [sport] at [venue].
 double? _spacePrice(games_venue.Venue venue, String sport) =>
@@ -438,6 +439,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     final l10n = AppLocalizations.of(context);
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: DabblerEmptyState.error(

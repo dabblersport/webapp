@@ -27,6 +27,7 @@ class SignInsScreen extends ConsumerWidget {
     final ctrl = ref.read(signInsProvider.notifier);
     final topBar = DabblerNavigationTopBar.titled(
       title: l.sec6_list_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: onBack ?? () => context.pop(),
     );
     final rows = state.rows;

@@ -46,6 +46,7 @@ class _SquadInvitesScreenState extends ConsumerState<SquadInvitesScreen> {
       maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_invites_title,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () =>
             context.canPop() ? context.pop() : context.go(RoutePaths.squads),
       ),

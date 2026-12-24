@@ -311,7 +311,10 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
 
   Widget _error(String message) {
     return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(onBack: () => backOrTab(context)),
+      topBar: DabblerNavigationTopBar.titled(
+        backLabel: AppLocalizations.of(context).auth_back,
+        onBack: () => backOrTab(context),
+      ),
       body: DabblerEmptyState.error(
         icon: 'warning-2',
         title: message,

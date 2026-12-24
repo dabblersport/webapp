@@ -76,6 +76,7 @@ class _BenchScreenState extends ConsumerState<BenchScreen> {
       topBar: DabblerNavigationTopBar.titled(
         border: true,
         title: editing ? l10n.bench_edit_title : l10n.bench_screen_title,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: _back,
       ),
       body: status != null

@@ -45,6 +45,7 @@ class CheckInScreen extends ConsumerWidget {
     final back = onBack ?? () => backOrTab(context);
     final topBar = DabblerNavigationTopBar.titled(
       title: l.g04_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: back,
     );
     final a = state.attendance;

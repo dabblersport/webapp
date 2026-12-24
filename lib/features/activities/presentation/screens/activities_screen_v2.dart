@@ -98,6 +98,7 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: 'All Activities',
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.go('/home'),
       ),
       body: user == null

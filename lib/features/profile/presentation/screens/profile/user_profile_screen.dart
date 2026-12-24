@@ -207,6 +207,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         title: (username != null && username.isNotEmpty) ? '‎@$username' : null,
         scrollController: _scroll,
         heroTint: true,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         actions: [
           DabblerNavigationAction(

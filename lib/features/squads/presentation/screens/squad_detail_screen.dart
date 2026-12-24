@@ -137,6 +137,7 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
       maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: title,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () =>
             context.canPop() ? context.pop() : context.go(RoutePaths.squads),
       ),
