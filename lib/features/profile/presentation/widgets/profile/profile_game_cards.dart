@@ -84,6 +84,7 @@ class ProfileOrganisedGameRow extends StatelessWidget {
     this.rosterCount,
     this.capacity,
     this.seriesFrequency,
+    this.isPast = false,
   });
 
   final String title;
@@ -92,6 +93,10 @@ class ProfileOrganisedGameRow extends StatelessWidget {
   final String? venueName;
   final int? rosterCount;
   final int? capacity;
+
+  /// A game that has started: no frame defines Open / Full for it, so it
+  /// takes the plain card and no pill.
+  final bool isPast;
 
   /// `weekly`, `biweekly`, or null for a one-off.
   final String? seriesFrequency;
@@ -122,14 +127,14 @@ class ProfileOrganisedGameRow extends StatelessWidget {
     final bool known = cap != null && inGame != null;
     final bool full = known && inGame >= cap;
     return DabblerProfileRow(
-      tone: known && !full
+      tone: known && !full && !isPast
           ? DabblerProfileRowTone.success
           : DabblerProfileRowTone.neutral,
       lead: known ? '$inGame/$cap' : null,
       leadCaption: known ? l10n.profile_lead_filled : null,
       title: _iso(context, title),
       subtitle: DabblerType.toWesternDigits(sub),
-      tag: !known
+      tag: !known || isPast
           ? null
           : full
           ? l10n.profile_tag_full

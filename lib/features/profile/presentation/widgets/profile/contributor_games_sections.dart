@@ -51,12 +51,10 @@ class ContributorGamesSections extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DateTime at = now ?? DateTime.now();
     final List<GameCountRow> upcoming = counts.upcomingGames;
-    // The design's organiser rows are live games (how full, Open / Full); a
-    // game that has started is history, not a game to organise.
+    // Every organised game (CEO 2026-12-24): upcoming soonest first, then
+    // past games most recent first. Past rows carry no Open / Full pill.
     final List<GameCountRow> organised = showOrganised
-        ? counts.organisedGames
-              .where((GameCountRow r) => r.startAt.isAfter(at))
-              .toList()
+        ? _organisedOrder(counts.organisedGames, at)
         : const <GameCountRow>[];
     final bool ownerEmpty =
         showOrganised && upcoming.isEmpty && organised.isEmpty;
@@ -149,6 +147,7 @@ class ContributorGamesSections extends StatelessWidget {
                       rosterCount: r.rosterCount,
                       capacity: r.capacity,
                       seriesFrequency: r.seriesFrequency,
+                      isPast: !r.startAt.isAfter(at),
                       onTap: () => _open(context, r.id),
                     ),
                   ),
@@ -157,6 +156,19 @@ class ContributorGamesSections extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  static List<GameCountRow> _organisedOrder(
+    List<GameCountRow> rows,
+    DateTime at,
+  ) {
+    final List<GameCountRow> up =
+        rows.where((GameCountRow r) => r.startAt.isAfter(at)).toList()
+          ..sort((a, b) => a.startAt.compareTo(b.startAt));
+    final List<GameCountRow> past =
+        rows.where((GameCountRow r) => !r.startAt.isAfter(at)).toList()
+          ..sort((a, b) => b.startAt.compareTo(a.startAt));
+    return <GameCountRow>[...up, ...past];
   }
 
   void _open(BuildContext context, String id) => onOpenGame != null
