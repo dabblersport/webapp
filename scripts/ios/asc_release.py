@@ -204,13 +204,16 @@ def availability_summary(rows, available_in_new, exclude):
             "excludedUnavailable": sorted(c for _, c, a in rows if c in excl and not a)}
 
 
-# Asset-library placements. Names follow Apple's appAssetLibraryPlacements resource; kept in
-# one place so a shape Apple names differently is a one-line fix.
+# Asset-library placements, per Apple's App Store Connect OpenAPI spec 4.6.1
+# (developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip):
+# GET /v1/appStoreVersionLocalizations/{id}/placements lists them, POST /v1/appAssetLibraryPlacements
+# creates one with relationships image + appStoreVersionLocalization.
 PLACEMENT_TYPES = {"header": "PRODUCT_PAGE_HEADER_ASSET", "search": "APP_STORE_SEARCH_RESULTS_ASSET",
                    "PRODUCT_PAGE_HEADER_ASSET": "PRODUCT_PAGE_HEADER_ASSET",
                    "APP_STORE_SEARCH_RESULTS_ASSET": "APP_STORE_SEARCH_RESULTS_ASSET"}
 PLACEMENT_RES = "appAssetLibraryPlacements"
-PLACEMENT_IMAGE_REL, PLACEMENT_IMAGE_TYPE = "appAssetLibraryImage", "appAssetLibraryImages"
+PLACEMENT_LIST_REL = "placements"
+PLACEMENT_IMAGE_REL, PLACEMENT_IMAGE_TYPE = "image", "appAssetLibraryImages"
 PLACEMENT_LOC_REL = "appStoreVersionLocalization"
 DEFAULT_PLACEMENTS = ("en-GB:header:28c00019-4168-824a-8030-edd9e3d452b4 "
                       "en-GB:search:d4800019-4168-824a-802c-656731a07fb2 "
@@ -519,7 +522,7 @@ def read_placements(client, locs, locales, failed):
         if loc not in locs:
             continue
         try:
-            res = client.get("/v1/appStoreVersionLocalizations/%s/%s" % (locs[loc]["id"], PLACEMENT_RES),
+            res = client.get("/v1/appStoreVersionLocalizations/%s/%s" % (locs[loc]["id"], PLACEMENT_LIST_REL),
                              {"include": PLACEMENT_IMAGE_REL})
             existing[loc] = parse_existing_placements(res)
         except SystemExit as err:

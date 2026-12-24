@@ -280,10 +280,10 @@ class AssetClient:
             return {"data": self.versions}
         if path.endswith("/appStoreVersionLocalizations"):
             return {"data": self.locs[path.split("/")[3]]}
-        if path.endswith("/appAssetLibraryPlacements"):
+        if path.endswith("/placements"):
             lid = path.split("/")[3]
             return {"data": [{"id": "P%d" % n, "attributes": {"placementType": t},
-                              "relationships": {"appAssetLibraryImage": {"data": {"type": "appAssetLibraryImages", "id": i}}}}
+                              "relationships": {"image": {"data": {"type": "appAssetLibraryImages", "id": i}}}}
                              for n, (t, i) in enumerate(self.placements.get(lid, []))]}
         raise AssertionError("unexpected GET " + path)
 
@@ -299,7 +299,7 @@ class AssetClient:
             self.locs[vid].append({"id": "%s-%s" % (vid, d["attributes"]["locale"][:2]), "attributes": d["attributes"]})
             return {"data": {}}
         if path == "/v1/appAssetLibraryPlacements":
-            img = d["relationships"]["appAssetLibraryImage"]["data"]["id"]
+            img = d["relationships"]["image"]["data"]["id"]
             if img == self.refuse_image:
                 raise SystemExit(json.dumps({"ok": False, "reason": "App Store Connect API HTTP 409 ENTITY_ERROR: x: y"}))
             lid = d["relationships"]["appStoreVersionLocalization"]["data"]["id"]
