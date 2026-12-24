@@ -34,6 +34,10 @@ class SupabaseConfig {
   /// Messaging (KAN-547/KAN-550): the signed-in user's game chats.
   static const String msgMyConversationsRpc = 'msg_my_conversations';
 
+  /// KAN-1093: opt-in for class and course rows of [msgMyConversationsRpc].
+  static const String msgMyConversationsIncludeClassesParam =
+      'p_include_classes';
+
   /// KAN-551: admin-only list of message reports (ids, reason, status, time).
   static const String msgListMessageReportsRpc = 'msg_list_message_reports';
 

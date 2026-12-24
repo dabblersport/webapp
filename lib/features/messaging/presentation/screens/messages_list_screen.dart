@@ -48,6 +48,9 @@ class MessagesListScreen extends ConsumerStatefulWidget {
   static ValueKey<String> meetupRowKey(String conversationId) =>
       ValueKey<String>('messages-list-meetup-row-$conversationId');
 
+  static ValueKey<String> classRowKey(String conversationId) =>
+      ValueKey<String>('messages-list-class-row-$conversationId');
+
   @override
   ConsumerState<MessagesListScreen> createState() => _MessagesListScreenState();
 }
@@ -174,6 +177,9 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
         if (c.isDm) {
           return _dmRow(context, l10n, c, now, locale, i < chats.length - 1);
         }
+        if (c.isClassOrCourse) {
+          return _classRow(context, l10n, c, now, locale, i < chats.length - 1);
+        }
         if (c.isMeetup) {
           final time = messagesListGameTime(c.startAt, locale);
           return MessagesListMeetupRow(
@@ -213,6 +219,42 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// KAN-1093: a class or course chat, shown like a meetup row (title, sport,
+  /// start time); it opens the shared chat by conversation id.
+  Widget _classRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    MyConversation c,
+    DateTime now,
+    String locale,
+    bool divider,
+  ) {
+    final time = messagesListGameTime(c.startAt, locale) ?? '';
+    final isCourse = c.kind == MyConversationKind.courseChat;
+    final mark = isCourse ? l10n.classes_tag_course : l10n.classes_tag_class;
+    return DabblerConversationRow(
+      key: MessagesListScreen.classRowKey(c.conversationId),
+      kind: DabblerConversationKind.game,
+      sport: messagesListSport(c.sport),
+      seed: c.conversationId,
+      title: messagesListTitle(l10n, c),
+      timestamp: messagesListRelative(c.lastActivityAt, now, locale),
+      kindLabel: time.isEmpty
+          ? mark
+          : isCourse
+          ? l10n.messaging_course_kind_time(time)
+          : l10n.messaging_class_kind_time(time),
+      state: DabblerConversationState(
+        label: messagesListStateLabel(l10n, c.state),
+      ),
+      divider: divider,
+      onTap: () => context.pushNamed(
+        messagesListDmRouteName,
+        pathParameters: {messagesListDmRouteParam: c.conversationId},
+      ),
     );
   }
 

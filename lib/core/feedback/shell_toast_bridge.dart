@@ -92,6 +92,11 @@ class ShellAwareToastController extends DabblerToastController {
       action: spec.action,
       duration: spec.duration,
       icon: spec.icon,
+      // KAN-1093: keep the caller's placement (a screen's page margin and
+      // the gap above its pinned action bar); dropping it put the toast on
+      // the default 12px gutter, over the bar.
+      gutter: spec.gutter,
+      bottom: spec.bottom,
     );
     final binding = SchedulerBinding.instance;
     // After the frame's post-frame callbacks (where the host publishes).

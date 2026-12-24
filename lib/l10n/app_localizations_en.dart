@@ -7319,6 +7319,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String messaging_class_kind_time(String time) {
+    return 'Class · $time';
+  }
+
+  @override
+  String messaging_course_kind_time(String time) {
+    return 'Course · $time';
+  }
+
+  @override
+  String get messaging_class_chat_closed =>
+      'This class is over or was cancelled. You can read the chat but not send messages.';
+
+  @override
+  String get messaging_class_chat_details => 'Class details';
+
+  @override
+  String get messaging_course_chat_details => 'Course details';
+
+  @override
   String get messaging_meetup_chat_open => 'Meetup chat';
 
   @override

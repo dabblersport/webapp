@@ -73,6 +73,17 @@ void main() {
         find.text(ar ? 'تدخل الكلاس على طول' : "You're moved in automatically"),
         findsOneWidget,
       );
+      // Re-QA 4 D3: a rule under every step, step 3 included.
+      for (var i = 0; i < 3; i++) {
+        expect(find.byKey(ClassWaitlistStepKeys.rule(i)), findsOneWidget);
+      }
+      final step3 = tester.getRect(
+        find.text(ar ? 'تدخل الكلاس على طول' : "You're moved in automatically"),
+      );
+      expect(
+        tester.getRect(find.byKey(ClassWaitlistStepKeys.rule(2))).top,
+        greaterThan(step3.bottom),
+      );
       await tester.tap(find.byKey(ClassWaitlistScreen.leaveKey));
       await settle(tester);
       expect(ds.fns, contains(SupabaseConfig.rpcLeaveClassFn));

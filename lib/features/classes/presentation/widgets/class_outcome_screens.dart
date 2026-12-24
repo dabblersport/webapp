@@ -389,8 +389,9 @@ class ClassWaitlistScreen extends StatelessWidget {
           ),
           child: Column(
             children: <Widget>[
+              // 7B: every step, the last included, has its rule under it
+              // (`border-bottom:1px solid var(--faint)` on all three rows).
               for (var i = 0; i < steps.length; i++) ...<Widget>[
-                if (i > 0) const DabblerDivider(),
                 Padding(
                   padding: const EdgeInsetsDirectional.symmetric(
                     vertical: DabblerSpacing.space3,
@@ -426,6 +427,7 @@ class ClassWaitlistScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                DabblerDivider(key: ClassWaitlistStepKeys.rule(i)),
               ],
             ],
           ),
@@ -433,4 +435,10 @@ class ClassWaitlistScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Keys of the 7B waitlist explainer's step rules (KAN-1093 re-QA 4).
+abstract final class ClassWaitlistStepKeys {
+  static ValueKey<String> rule(int index) =>
+      ValueKey<String>('class-waitlist-step-rule-$index');
 }

@@ -40,7 +40,17 @@ enum MyConversationKind {
   /// A meetup chat (KAN-558/KAN-559): title, sport and times come from the
   /// meetup; the RPC's `game_id` column carries the meetup id (read into
   /// [MyConversation.meetupId]); there is no game id and no counterpart.
-  meetup('meetup');
+  meetup('meetup'),
+
+  /// A class chat (KAN-1082/KAN-1093): title, sport and times come from the
+  /// class; the RPC's `game_id` column carries the class id (read into
+  /// [MyConversation.classId]).
+  classChat('class'),
+
+  /// A course chat (KAN-1082/KAN-1093): title and sport come from the course,
+  /// times from its first and last session; the RPC's `game_id` column
+  /// carries the course id (read into [MyConversation.courseId]).
+  courseChat('course');
 
   const MyConversationKind(this.wireName);
 
@@ -67,6 +77,8 @@ class MyConversation extends Equatable {
     required this.state,
     this.gameId,
     this.meetupId,
+    this.classId,
+    this.courseId,
     this.kind = MyConversationKind.game,
     this.title,
     this.sport,
@@ -89,6 +101,13 @@ class MyConversation extends Equatable {
   /// that carried none, and always null on game and DM rows.
   final String? meetupId;
 
+  /// Class rows only: the class id (the RPC's `game_id` for `kind = class`).
+  final String? classId;
+
+  /// Course rows only: the course id (the RPC's `game_id` for
+  /// `kind = course`).
+  final String? courseId;
+
   /// Game chat or DM. A v1 row without `kind` is a game row.
   final MyConversationKind kind;
 
@@ -109,6 +128,20 @@ class MyConversation extends Equatable {
   /// A meetup chat row (KAN-559).
   bool get isMeetup => kind == MyConversationKind.meetup;
 
+  /// A class or course chat row (KAN-1093).
+  bool get isClassOrCourse =>
+      kind == MyConversationKind.classChat ||
+      kind == MyConversationKind.courseChat;
+
+  /// The id the RPC's `game_id` column carries for this row's kind.
+  String? get _wireEntityId => switch (kind) {
+    MyConversationKind.game => gameId,
+    MyConversationKind.dm => gameId,
+    MyConversationKind.meetup => meetupId,
+    MyConversationKind.classChat => classId,
+    MyConversationKind.courseChat => courseId,
+  };
+
   /// A DM that cannot be written to: either user blocked the other, or the
   /// counterpart is deleted or banned (the RPC's `read_only` for a DM).
   bool get isDmReadOnly => isDm && state == MyConversationState.readOnly;
@@ -125,8 +158,8 @@ class MyConversation extends Equatable {
 
   /// Parses one RPC row. A malformed payload is a [Failure], never a throw:
   /// `conversation_id` must be a non-empty string and `state` a known value;
-  /// `kind` is `game` (or absent, a v1 row) or `dm`, any other value is
-  /// malformed; a game row needs a non-empty `game_id`, a DM row a non-empty
+  /// `kind` is `game` (or absent, a v1 row), `dm`, `meetup`, `class` or
+  /// `course`; any other value is [unknownKind] (the list skips it); a game row needs a non-empty `game_id`, a DM row a non-empty
   /// `counterpart_user_id`. Every other field is optional and a wrong type or
   /// bad date reads as null (`muted` as false).
   static Result<MyConversation, Failure> parse(Object? json) {
@@ -138,7 +171,7 @@ class MyConversation extends Equatable {
     final kind = rawKind == null
         ? MyConversationKind.game
         : MyConversationKind.fromWire(rawKind);
-    if (kind == null) return _malformed();
+    if (kind == null) return Err(unknownKind);
     final gameId = json['game_id'];
     final counterpart = json['counterpart_user_id'];
     switch (kind) {
@@ -150,16 +183,25 @@ class MyConversation extends Equatable {
         // KAN-559: `game_id` carries the meetup id. Optional, so a row from
         // before that migration (no id) still parses.
         break;
+      case MyConversationKind.classChat:
+      case MyConversationKind.courseChat:
+        // KAN-1093: `game_id` carries the class or course id; required, as
+        // the thread header links to its detail screen.
+        if (gameId is! String || gameId.isEmpty) return _malformed();
     }
     String? str(Object? v) => v is String ? v : null;
+    final isGameOrDm =
+        kind == MyConversationKind.game || kind == MyConversationKind.dm;
     return Ok(
       MyConversation(
         conversationId: id,
         kind: kind,
-        gameId: kind == MyConversationKind.meetup ? null : str(gameId),
+        gameId: isGameOrDm ? str(gameId) : null,
         meetupId: kind == MyConversationKind.meetup && str(gameId) != ''
             ? str(gameId)
             : null,
+        classId: kind == MyConversationKind.classChat ? str(gameId) : null,
+        courseId: kind == MyConversationKind.courseChat ? str(gameId) : null,
         state: state,
         title: str(json['game_title']),
         sport: str(json['sport']),
@@ -174,14 +216,24 @@ class MyConversation extends Equatable {
     );
   }
 
-  /// Parses the RPC's row list, keeping its order. Any malformed row makes
-  /// the whole result a [Failure].
+  /// The failure [parse] returns for a row whose `kind` this app does not
+  /// know (a kind added on the server later). [parseList] skips such rows.
+  static final MessagingFailure unknownKind = MessagingFailure(
+    reason: MessagingReason.unknown,
+    message: 'Unknown my-conversations kind',
+  );
+
+  /// Parses the RPC's row list, keeping its order. A row of an unknown kind
+  /// is skipped (KAN-1093: a new kind must never take Messages down); any
+  /// other malformed row, or a payload that is not a list, makes the whole
+  /// result a [Failure].
   static Result<List<MyConversation>, Failure> parseList(Object? json) {
     if (json is! List) return _malformed();
     final out = <MyConversation>[];
     for (final row in json) {
       final parsed = parse(row);
       if (parsed is Err<MyConversation, Failure>) {
+        if (identical(parsed.error, unknownKind)) continue;
         return Err(parsed.error);
       }
       out.add(parsed.requireValue);
@@ -201,7 +253,7 @@ class MyConversation extends Equatable {
 
   Map<String, dynamic> toJson() => {
     'conversation_id': conversationId,
-    'game_id': isMeetup ? meetupId : gameId,
+    'game_id': _wireEntityId,
     'game_title': title,
     'sport': sport,
     'start_at': startAt?.toIso8601String(),
@@ -220,6 +272,8 @@ class MyConversation extends Equatable {
     conversationId,
     gameId,
     meetupId,
+    classId,
+    courseId,
     title,
     sport,
     startAt,

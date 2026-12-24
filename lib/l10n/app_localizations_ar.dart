@@ -7364,6 +7364,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String messaging_class_kind_time(String time) {
+    return 'حصة · $time';
+  }
+
+  @override
+  String messaging_course_kind_time(String time) {
+    return 'دورة · $time';
+  }
+
+  @override
+  String get messaging_class_chat_closed =>
+      'الحصة خلصت أو اتلغت. تقدر تقرا الشات بس مش هتقدر تبعت رسايل.';
+
+  @override
+  String get messaging_class_chat_details => 'تفاصيل الحصة';
+
+  @override
+  String get messaging_course_chat_details => 'تفاصيل الدورة';
+
+  @override
   String get messaging_meetup_chat_open => 'محادثة اللقاء';
 
   @override

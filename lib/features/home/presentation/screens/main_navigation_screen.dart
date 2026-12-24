@@ -429,7 +429,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           // what is left of the 24 (nothing on a phone with a home indicator,
           // the full 24 where there is no inset). It added 24 on top of the
           // inset: 24 + 34 = 58 pt on an iPhone.
-          overlayFade: false,
+          // KAN-1093: the Classes tab keeps the fade (frames 1A).
+          overlayFade: branch == NavigationBranch.classes,
           overlayPadding: EdgeInsetsDirectional.only(
             start: DabblerSpacing.space6,
             end: DabblerSpacing.space6,

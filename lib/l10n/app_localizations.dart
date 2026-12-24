@@ -13106,6 +13106,36 @@ abstract class AppLocalizations {
   /// **'Meetup · {time}'**
   String messaging_meetup_kind_time(String time);
 
+  /// KAN-1093 Messages list: a class chat row's kind label with its start date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Class · {time}'**
+  String messaging_class_kind_time(String time);
+
+  /// KAN-1093 Messages list: a course chat row's kind label with its first session's date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Course · {time}'**
+  String messaging_course_kind_time(String time);
+
+  /// KAN-1093 class or course chat: the composer notice once the class or course has ended or was cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This class is over or was cancelled. You can read the chat but not send messages.'**
+  String get messaging_class_chat_closed;
+
+  /// KAN-1093 class chat header: the action that opens the class detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Class details'**
+  String get messaging_class_chat_details;
+
+  /// KAN-1093 course chat header: the action that opens the course detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Course details'**
+  String get messaging_course_chat_details;
+
   /// KAN-559 meetup detail: the meetup chat entry (open). Arabic is PROVISIONAL pending content review.
   ///
   /// In en, this message translates to:

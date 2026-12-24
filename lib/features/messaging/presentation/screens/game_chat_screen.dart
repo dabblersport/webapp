@@ -34,6 +34,7 @@ import 'package:dabbler/features/messaging/presentation/widgets/game_chat_access
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_reason_text.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_safety_sheets.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_thread_items.dart';
+import 'package:dabbler/features/messaging/presentation/widgets/group_thread_header.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/message_info_sheet.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/typing_thread_item.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -160,6 +161,10 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
   }
 
   bool get _isDm => widget.conversationId != null;
+
+  /// A one-to-one DM: opened by conversation id and not a class, course or
+  /// meetup chat (KAN-1093).
+  bool _isDirect(GameChatViewState? view) => _isDm && view?.group == null;
 
   /// The game chat's controller, or the DM's (a [GameChatController] too).
   AsyncNotifierFamilyProvider<GameChatController, GameChatViewState, String>
@@ -526,14 +531,19 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
         bottomBar: composer == null ? null : ChatComposerInset(child: composer),
       );
     }
+    final group = view?.group;
+    final details = groupThreadDetailsAction(l10n, group, context.push);
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: (widget.title?.trim().isNotEmpty ?? false)
             ? widget.title!.trim()
-            : l10n.messaging_chat_title,
+            : groupThreadTitle(l10n, group),
         backLabel: l10n.auth_back,
         onBack: () => context.canPop() ? context.pop() : null,
-        actions: [if (view?.conversation != null) _muteAction(l10n, view!)],
+        actions: [
+          ?details,
+          if (view?.conversation != null) _muteAction(l10n, view!),
+        ],
       ),
       body: body,
       bottomBar: composer == null ? null : ChatComposerInset(child: composer),
@@ -569,8 +579,8 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
       now: ref.watch(messagingClockProvider)(),
       gameEndAt: widget.gameEndAt,
       onRetry: _retry,
-      includeSystem: !_isDm,
-      isDm: _isDm,
+      includeSystem: !_isDirect(view),
+      isDm: _isDirect(view),
       receipts: receipts,
       freshIds: ids.difference(_baselineIds!),
     );
@@ -581,12 +591,12 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
       ref,
       l10n,
       conversationId: _conversationId,
-      isDm: _isDm,
+      isDm: _isDirect(view),
     );
     if (typingItem != null) items.add(typingItem);
     return DabblerMessageThread(
       key: GameChatScreen.threadKey,
-      context: _isDm
+      context: _isDirect(view)
           ? DabblerMessageContext.direct
           : DabblerMessageContext.group,
       items: items,
@@ -645,7 +655,7 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
       context,
       senderUserId: sender,
       onReport: (reason) => _controller.report(message.id, reason),
-      onBlocked: _isDm ? _onBlocked : null,
+      onBlocked: _isDirect(view) ? _onBlocked : null,
     );
   }
 
@@ -706,7 +716,9 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
         value: '',
         notice: DabblerComposerNotice(
           icon: 'lock',
-          text: view.reason == MessagingReason.gameCancelled
+          text: groupThreadIsClass(view.group)
+              ? l10n.messaging_class_chat_closed
+              : view.reason == MessagingReason.gameCancelled
               ? l10n.messaging_chat_closed_cancelled
               : l10n.messaging_chat_closed_ended,
         ),

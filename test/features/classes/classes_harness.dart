@@ -264,6 +264,7 @@ Future<void> pumpClasses(
   String? hostName = 'Coach Karim',
   bool sectionTheme = false,
   DateTime? now,
+  Widget Function(Widget child)? toastHost,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -293,9 +294,10 @@ Future<void> pumpClasses(
         debugShowCheckedModeBanner: false,
         // The app's class routes and sheets are drawn under the section
         // theme (ClassesThemed); the render tests opt in.
-        builder: (context, child) => DabblerToastProvider(
-          child: sectionTheme ? ClassesThemed(child: child!) : child!,
-        ),
+        builder: (context, child) {
+          final themed = sectionTheme ? ClassesThemed(child: child!) : child!;
+          return toastHost?.call(themed) ?? DabblerToastProvider(child: themed);
+        },
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
