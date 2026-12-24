@@ -75,23 +75,10 @@ void main() {
       expect(m.scope(catalogue, SportSection.venues, _id), [football, gym]);
     });
 
-    test('Browse all shows the rest of the catalogue', () {
-      expect(
-        m.scope(catalogue, SportSection.games, _id, browseAll: true),
-        catalogue,
-      );
-      expect(m.hasMore(catalogue, SportSection.games, _id), isTrue);
-    });
-
     test('nothing in the catalogue is the viewer\'s: the whole catalogue', () {
       final onlyGym = MySports.fromIds(catalogue, const ['gym']);
       final challenge = <Sport>[cricket, football, padel];
       expect(onlyGym.scope(challenge, SportSection.games, _id), challenge);
-    });
-
-    test('no other sports: no Browse all entry', () {
-      final all = MySports.fromIds(catalogue, const ['fb', 'cr', 'pd', 'gym']);
-      expect(all.hasMore(catalogue, SportSection.venues, _id), isFalse);
     });
   });
 

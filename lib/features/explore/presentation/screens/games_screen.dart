@@ -19,7 +19,6 @@ import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chi
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
-import 'package:dabbler/features/sports/presentation/widgets/browse_all_sports.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/providers.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -54,18 +53,10 @@ class GamesScreen extends ConsumerWidget {
         ),
       ),
       data: (catalogue) {
-        // KAN-1052: tabs for the viewer's challenge sports only, unless
-        // "Browse all sports" is on (or they have none).
+        // KAN-1052: tabs for the viewer's challenge sports only, or every
+        // sport when they have none.
         final mine = ref.watch(mySportsNowProvider);
-        final browseAll = ref.watch(
-          browseAllSportsProvider(SportSection.games),
-        );
-        final sports = mine.scope(
-          catalogue,
-          SportSection.games,
-          (s) => s.id,
-          browseAll: browseAll,
-        );
+        final sports = mine.scope(catalogue, SportSection.games, (s) => s.id);
         final scoped = sports.length < catalogue.length;
         return _GamesTabScreen(
           key: ValueKey(sports.map((s) => s.id).join()),
@@ -73,11 +64,6 @@ class GamesScreen extends ConsumerWidget {
           scopeNames: scoped
               ? {for (final s in sports) s.nameEn.toLowerCase()}
               : null,
-          hasMoreSports: mine.hasMore(
-            catalogue,
-            SportSection.games,
-            (s) => s.id,
-          ),
         );
       },
     );
@@ -121,21 +107,13 @@ bool _passes(WidgetRef ref, NearbyGameModel g, DateTime now) {
 // =============================================================================
 
 class _GamesTabScreen extends ConsumerStatefulWidget {
-  const _GamesTabScreen({
-    super.key,
-    required this.sports,
-    this.scopeNames,
-    this.hasMoreSports = false,
-  });
+  const _GamesTabScreen({super.key, required this.sports, this.scopeNames});
 
   final List<Sport> sports;
 
   /// KAN-1052: the "All" tab's sports (English names, lower case) while the
   /// viewer's sports narrow the list; null shows every sport.
   final Set<String>? scopeNames;
-
-  /// Whether sports outside the viewer's list exist ("Browse all sports").
-  final bool hasMoreSports;
 
   @override
   ConsumerState<_GamesTabScreen> createState() => _GamesTabScreenState();
@@ -205,18 +183,6 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
     final skillFilter = ref.watch(gamesSkillFilterProvider);
     final sortOrder = ref.watch(nearbyGameSortProvider);
     final locState = ref.watch(activeLocationProvider).valueOrNull;
-
-    final browseAllChip = browseAllSportsRailItem(
-      context,
-      ref,
-      SportSection.games,
-    );
-    final browseAllAction = browseAllSportsAction(
-      context,
-      ref,
-      SportSection.games,
-      hasMore: widget.hasMoreSports,
-    );
     final active = <DabblerFilterRailItem>[
       if (nearby)
         DabblerFilterRailItem(
@@ -265,7 +231,6 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
                 ? showSetLocationDrawer(context)
                 : HomeLocationPickerSheet.show(context),
             actions: <DabblerPageHeaderAction>[
-              ?browseAllAction,
               // The Favourites entry (`Listings.2026-10-08b.dc.html:96-98`).
               DabblerPageHeaderAction(
                 icon: 'heart',
@@ -299,7 +264,7 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
             for (final sport in widget.sports)
               DabblerTabItem(id: sport.id, label: sport.localizedName(context)),
           ],
-          filters: [?browseAllChip, ...active],
+          filters: active,
           clearAllLabel: l.listing_clear_all,
           onClearAll: _resetFilters,
           // The whole rail opens the sheet (`Listings.2026-10-08.dc.html:111`).

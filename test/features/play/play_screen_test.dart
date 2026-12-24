@@ -157,9 +157,9 @@ void main() {
   });
 
   // QA KAN-1090 (HIGH): Play lists the viewer's own sports. A viewer with
-  // only challenge sports sees no other sport's meetups by default, and
-  // "Browse all sports" brings every sport's meetups back.
-  testWidgets('challenge-only viewer: own sports, then browse all', (t) async {
+  // only challenge sports sees no other sport's meetups, and (CEO
+  // 2026-12-24) there is no way to browse other sports.
+  testWidgets('challenge-only viewer: own sports only, no globe', (t) async {
     await _pump(
       t,
       const Locale('en'),
@@ -175,13 +175,8 @@ void main() {
     );
     expect(find.text('Game at 1'), findsOneWidget);
     expect(find.text('Meetup at 2'), findsNothing);
-
-    ProviderScope.containerOf(
-      t.element(find.byType(PlayScreen)),
-    ).read(browseAllSportsProvider(SportSection.meetups).notifier).state = true;
-    for (var i = 0; i < 10; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('Meetup at 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Browse all sports'), findsNothing);
+    final header = t.widget<DabblerPageHeader>(find.byType(DabblerPageHeader));
+    expect(header.actions.map((a) => a.icon), isNot(contains('global')));
   });
 }

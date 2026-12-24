@@ -96,13 +96,8 @@ class PlayScreen extends ConsumerWidget {
     }
     final mine = ref.watch(mySportsNowProvider);
     final wantsGames = mine.showsGames;
-    // QA KAN-1090: Play lists the viewer's own sports. The meetup catalogue
-    // always loads, so "Browse all sports" can bring every sport's meetups
-    // back even for a viewer with no can-solo sport (it could not before).
+    // QA KAN-1090: Play lists the viewer's own sports only.
     const wantsMeetups = FeatureFlags.enableMeetups;
-    final browseAllMeetups = ref.watch(
-      browseAllSportsProvider(SportSection.meetups),
-    );
     final gameCat = wantsGames
         ? ref.watch(activeChallengeSportsByProfileCountryProvider)
         : const AsyncValue<List<Sport>>.data(<Sport>[]);
@@ -131,17 +126,10 @@ class PlayScreen extends ConsumerWidget {
 
     final gCatalogue = gameCat.valueOrNull ?? const <Sport>[];
     final mCatalogue = meetupCat.valueOrNull ?? const <MeetupSport>[];
-    final gSports = mine.scope(
-      gCatalogue,
-      SportSection.games,
-      (s) => s.id,
-      browseAll: ref.watch(browseAllSportsProvider(SportSection.games)),
-    );
+    final gSports = mine.scope(gCatalogue, SportSection.games, (s) => s.id);
     // Unlike `scope`, no fallback to the whole catalogue: by default Play
     // shows meetups of the viewer's own sports only, possibly none.
-    final myMeetupIds = browseAllMeetups
-        ? null
-        : mine.idsFor(SportSection.meetups);
+    final myMeetupIds = mine.idsFor(SportSection.meetups);
     final mSports = myMeetupIds == null
         ? mCatalogue
         : [
@@ -181,10 +169,6 @@ class PlayScreen extends ConsumerWidget {
       meetupScopeIds: mSports.length < mCatalogue.length
           ? {for (final s in mSports) s.id}
           : null,
-      hasMoreSports:
-          (wantsGames &&
-              mine.hasMore(gCatalogue, SportSection.games, (s) => s.id)) ||
-          (wantsMeetups && mSports.length < mCatalogue.length),
     );
   }
 }
@@ -198,7 +182,6 @@ class _PlayTabs extends ConsumerWidget {
     required this.includeMeetups,
     this.gameScopeNames,
     this.meetupScopeIds,
-    required this.hasMoreSports,
   });
 
   final List<PlaySportTab> tabs;
@@ -207,16 +190,6 @@ class _PlayTabs extends ConsumerWidget {
   final bool includeMeetups;
   final Set<String>? gameScopeNames;
   final Set<String>? meetupScopeIds;
-  final bool hasMoreSports;
-
-  bool _browseAll(WidgetRef ref) =>
-      ref.watch(browseAllSportsProvider(SportSection.games)) ||
-      ref.watch(browseAllSportsProvider(SportSection.meetups));
-
-  void _setBrowseAll(WidgetRef ref, bool on) {
-    ref.read(browseAllSportsProvider(SportSection.games).notifier).state = on;
-    ref.read(browseAllSportsProvider(SportSection.meetups).notifier).state = on;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -232,7 +205,6 @@ class _PlayTabs extends ConsumerWidget {
     final loc = ref.watch(activeLocationProvider).valueOrNull;
     final denied = activeLocationNeedsManualChange(loc);
     final active = playActiveFilters(context, ref);
-    final browseAll = _browseAll(ref);
     void openFilters() => showPlayFilterSheet(context, ref);
 
     String? sportLabel(String? name) {
@@ -258,12 +230,6 @@ class _PlayTabs extends ConsumerWidget {
                 ? showSetLocationDrawer(context)
                 : HomeLocationPickerSheet.show(context),
             actions: <DabblerPageHeaderAction>[
-              if (hasMoreSports && !browseAll)
-                DabblerPageHeaderAction(
-                  icon: 'global',
-                  semanticLabel: l.sports_browse_all,
-                  onPressed: () => _setBrowseAll(ref, true),
-                ),
               DabblerPageHeaderAction(
                 icon: 'heart',
                 semanticLabel: l.fav_title,
@@ -288,15 +254,7 @@ class _PlayTabs extends ConsumerWidget {
             DabblerTabItem(id: 'all', label: l.listing_all_sports),
             for (final t in tabs) DabblerTabItem(id: t.id, label: t.label),
           ],
-          filters: <DabblerFilterRailItem>[
-            if (browseAll)
-              DabblerFilterRailItem(
-                label: l.listing_all_sports,
-                removeSemanticLabel: l.sports_show_mine,
-                onRemove: () => _setBrowseAll(ref, false),
-              ),
-            ...active,
-          ],
+          filters: active,
           clearAllLabel: l.listing_clear_all,
           onClearAll: () => resetPlayFilters(ref),
           onFiltersTap: openFilters,

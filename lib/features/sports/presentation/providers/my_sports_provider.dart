@@ -80,27 +80,18 @@ class MySports {
   }
 
   /// [catalogue] narrowed to the viewer's sports for [section]. The whole
-  /// [catalogue] when unscoped, when [browseAll] is on, or when nothing in it
-  /// is the viewer's (never an empty tab bar).
+  /// [catalogue] when unscoped, or when nothing in it is the viewer's (never
+  /// an empty tab bar).
   List<T> scope<T>(
     List<T> catalogue,
     SportSection section,
-    String Function(T) idOf, {
-    bool browseAll = false,
-  }) {
+    String Function(T) idOf,
+  ) {
     final ids = idsFor(section);
-    if (browseAll || ids == null) return catalogue;
+    if (ids == null) return catalogue;
     final mine = catalogue.where((s) => ids.contains(idOf(s))).toList();
     return mine.isEmpty ? catalogue : mine;
   }
-
-  /// Whether [catalogue] holds sports outside the viewer's [section] scope,
-  /// i.e. whether a "Browse all sports" entry has anything to add.
-  bool hasMore<T>(
-    List<T> catalogue,
-    SportSection section,
-    String Function(T) idOf,
-  ) => scope(catalogue, section, idOf).length < catalogue.length;
 }
 
 /// The viewer's sports (KAN-1052). Resolves to [MySports.none] while signed
@@ -146,10 +137,4 @@ final mySportsNavProvider = Provider.autoDispose<MySports?>((ref) {
 /// nothing is hidden while loading.
 final mySportsNowProvider = Provider.autoDispose<MySports>(
   (ref) => ref.watch(mySportsProvider).valueOrNull ?? MySports.none,
-);
-
-/// "Browse all sports" is on in [SportSection] (discovery beyond the
-/// viewer's own sports). Off by default.
-final browseAllSportsProvider = StateProvider.family<bool, SportSection>(
-  (ref, section) => false,
 );

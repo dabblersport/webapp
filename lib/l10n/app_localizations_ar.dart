@@ -11641,12 +11641,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get manage_sports_unfollow_in_my_sports => 'أزلها من رياضاتك أولاً';
 
   @override
-  String get sports_browse_all => 'تصفح كل الرياضات';
-
-  @override
-  String get sports_show_mine => 'اعرض رياضاتي فقط';
-
-  @override
   String get notif_perm_title => 'ابقَ على اطلاع';
 
   @override

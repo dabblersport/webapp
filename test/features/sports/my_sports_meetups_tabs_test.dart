@@ -1,9 +1,10 @@
 // KAN-1052: Meetups' sport tabs and All list follow the viewer's can-solo
-// sports; "Browse all sports" brings back the rest.
+// sports only. CEO 2026-12-24: no way to browse other sports.
 
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/meetups/presentation/screens/meetups_screen.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,32 +46,12 @@ void main() {
     expect(find.textContaining('Sunrise run'), findsNothing);
   });
 
-  for (final locale in const [Locale('en'), Locale('ar')]) {
-    testWidgets('Browse all shows the rest (${locale.languageCode})', (
-      tester,
-    ) async {
-      await _pump(tester, locale: locale);
-      final browse = locale.languageCode == 'ar'
-          ? 'تصفح كل الرياضات'
-          : 'Browse all sports';
-      await tester.tap(find.bySemanticsLabel(browse));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel(browse), findsNothing);
-      expect(
-        find.text(locale.languageCode == 'ar' ? 'جري' : 'Running'),
-        findsWidgets,
-      );
-      expect(find.textContaining('Sunrise run'), findsWidgets);
-      // The rail chip's remove goes back to the viewer's sports.
-      await tester.tap(
-        find.bySemanticsLabel(
-          locale.languageCode == 'ar'
-              ? 'اعرض رياضاتي فقط'
-              : 'Show only my sports',
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Sunrise run'), findsNothing);
-    });
-  }
+  testWidgets('no globe action to browse other sports', (tester) async {
+    await _pump(tester);
+    final header = tester.widget<DabblerPageHeader>(
+      find.byType(DabblerPageHeader),
+    );
+    expect(header.actions.map((a) => a.icon), isNot(contains('global')));
+    expect(find.textContaining('Sunrise run'), findsNothing);
+  });
 }

@@ -11547,12 +11547,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove it from your sports first';
 
   @override
-  String get sports_browse_all => 'Browse all sports';
-
-  @override
-  String get sports_show_mine => 'Show only my sports';
-
-  @override
   String get notif_perm_title => 'Stay Updated';
 
   @override

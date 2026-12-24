@@ -28,7 +28,6 @@ import 'package:dabbler/features/venues/domain/venue_listing_filters.dart';
 import 'package:dabbler/features/venues/presentation/providers/nearby_venues_provider.dart';
 import 'package:dabbler/features/venues/presentation/providers/venues_with_sports_providers.dart';
 import 'package:dabbler/providers.dart' hide nearbyVenuesProvider;
-import 'package:dabbler/features/sports/presentation/widgets/browse_all_sports.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -59,23 +58,13 @@ class VenuesScreen extends ConsumerWidget {
         ),
       ),
       data: (catalogue) {
-        // KAN-1052: tabs for any of the viewer's sports, unless "Browse all
-        // sports" is on (or they have none).
+        // KAN-1052: tabs for the viewer's sports only (every sport when
+        // they have none).
         final mine = ref.watch(mySportsNowProvider);
-        final sports = mine.scope(
-          catalogue,
-          SportSection.venues,
-          (s) => s.id,
-          browseAll: ref.watch(browseAllSportsProvider(SportSection.venues)),
-        );
+        final sports = mine.scope(catalogue, SportSection.venues, (s) => s.id);
         return _VenuesTabScreen(
           key: ValueKey(sports.map((s) => s.id).join()),
           sports: sports,
-          hasMoreSports: mine.hasMore(
-            catalogue,
-            SportSection.venues,
-            (s) => s.id,
-          ),
         );
       },
     );
@@ -87,16 +76,9 @@ class VenuesScreen extends ConsumerWidget {
 // =============================================================================
 
 class _VenuesTabScreen extends ConsumerStatefulWidget {
-  const _VenuesTabScreen({
-    super.key,
-    required this.sports,
-    this.hasMoreSports = false,
-  });
+  const _VenuesTabScreen({super.key, required this.sports});
 
   final List<Sport> sports;
-
-  /// Whether sports outside the viewer's list exist ("Browse all sports").
-  final bool hasMoreSports;
 
   @override
   ConsumerState<_VenuesTabScreen> createState() => _VenuesTabScreenState();
@@ -178,17 +160,6 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
     ];
 
     final denied = activeLocationNeedsManualChange(locState);
-    final browseAllChip = browseAllSportsRailItem(
-      context,
-      ref,
-      SportSection.venues,
-    );
-    final browseAllAction = browseAllSportsAction(
-      context,
-      ref,
-      SportSection.venues,
-      hasMore: widget.hasMoreSports,
-    );
 
     return SetLocationWhenDenied(
       child: DabblerPage(
@@ -205,7 +176,6 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
                       ? showSetLocationDrawer(context)
                       : HomeLocationPickerSheet.show(context),
                   actions: <DabblerPageHeaderAction>[
-                    ?browseAllAction,
                     if (isOrganiser)
                       DabblerPageHeaderAction(
                         icon: 'add',
@@ -240,7 +210,7 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
                       label: sport.localizedName(context),
                     ),
                 ],
-                filters: [?browseAllChip, ...active],
+                filters: active,
                 clearAllLabel: l.listing_clear_all,
                 onClearAll: _resetFilters,
                 pages: [
@@ -866,7 +836,8 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
               icon: kVenueAmenityIcons[key]!,
               // KAN-1072: the catalog's label for the locale, else the ARB
               // label (also while the catalog loads), never the raw key.
-              label: (isArabic ? catalog[key]?.ar : catalog[key]?.en) ??
+              label:
+                  (isArabic ? catalog[key]?.ar : catalog[key]?.en) ??
                   amenityLabel(l, key),
             ),
       ],

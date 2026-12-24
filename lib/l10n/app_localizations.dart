@@ -19906,18 +19906,6 @@ abstract class AppLocalizations {
   /// **'Remove it from your sports first'**
   String get manage_sports_unfollow_in_my_sports;
 
-  /// KAN-1052: header action and rail chip that shows sports outside the viewer's own list
-  ///
-  /// In en, this message translates to:
-  /// **'Browse all sports'**
-  String get sports_browse_all;
-
-  /// KAN-1052: removes the Browse all sports chip, back to the viewer's sports
-  ///
-  /// In en, this message translates to:
-  /// **'Show only my sports'**
-  String get sports_show_mine;
-
   /// KAN-1062 notification-permission sheet (Home).
   ///
   /// In en, this message translates to:
