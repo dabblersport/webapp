@@ -6,6 +6,7 @@
 import 'package:dabbler/features/classes/domain/class_draft.dart';
 import 'package:dabbler/features/classes/domain/class_models.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +55,26 @@ ClassDraft _draft(
       ..placeLabel = ar ? 'بادل برو أبراج بحيرات جميرا' : 'Padel Pro JLT';
   }
   return d;
+}
+
+/// "Class flow 3 · Place": the tiles' column `gap:8px` plus the card's
+/// `margin-top:6px` (14px) above the card, and the page's `gap:16px` from the
+/// card to Level.
+void _expectPlaceGaps(WidgetTester tester) {
+  final Rect tile = tester.getRect(
+    find.byKey(const ValueKey<String>('class-create-venue')),
+  );
+  final Rect card = tester.getRect(
+    find.byKey(const ValueKey<String>('class-create-place-card')),
+  );
+  final Rect level = tester.getRect(
+    find.ancestor(
+      of: find.byKey(const ValueKey<String>('class-create-level')),
+      matching: find.byType(DabblerCreationSection),
+    ),
+  );
+  expect(card.top - tile.bottom, 14);
+  expect(level.top - card.bottom, 16);
 }
 
 void main() {
@@ -105,12 +126,14 @@ void main() {
         ClassStep.place,
         draft: _draft(ar, course: true),
       );
+      _expectPlaceGaps(tester);
       await frame(
         tester,
         'C3_pin',
         ClassStep.place,
         draft: _draft(ar, pin: true),
       );
+      _expectPlaceGaps(tester);
     });
 
     testWidgets('schedule ($tag)', (tester) async {

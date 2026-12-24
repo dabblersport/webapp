@@ -141,7 +141,12 @@ List<Widget> classPlaceStep(BuildContext context, ClassCreateHost h) {
             ],
           ),
           if (card != null) ...<Widget>[
-            const SizedBox(height: DabblerVenuePickCard.topMargin),
+            // The frame's Place column keeps its `gap:8px` between the tiles
+            // and the card, plus the card's own `margin-top:6px`: 14px.
+            const SizedBox(
+              height:
+                  DabblerCreationSection.gap + DabblerVenuePickCard.topMargin,
+            ),
             card,
           ],
         ],
