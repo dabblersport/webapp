@@ -1,3 +1,4 @@
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/maps/map_config.dart';
 import 'package:dabbler/features/classes/data/class_cancel_seen.dart';
@@ -171,7 +172,11 @@ class FakeClassesDataSource implements ClassesDataSource {
   Future<List<Map<String, dynamic>>> sports() async => <Map<String, dynamic>>[
     {'id': 's1', 'name_en': 'Padel', 'name_ar': 'بادل', 'emoji': '🎾'},
     {'id': 's2', 'name_en': 'Football', 'name_ar': 'كرة القدم', 'emoji': '⚽'},
+    ...extraSports,
   ];
+
+  /// More class sports, for the KAN-1093 my-sports scope tests.
+  List<Map<String, dynamic>> extraSports = <Map<String, dynamic>>[];
 
   @override
   Future<List<Map<String, dynamic>>> list({
@@ -266,6 +271,7 @@ Future<void> pumpClasses(
   bool sectionTheme = false,
   DateTime? now,
   Widget Function(Widget child)? toastHost,
+  MySports mySports = MySports.none,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -274,6 +280,8 @@ Future<void> pumpClasses(
     ProviderScope(
       overrides: [
         classesDataSourceProvider.overrideWithValue(ds),
+        // KAN-1093: the viewer's own sports (none: every sport).
+        mySportsNowProvider.overrideWithValue(mySports),
         // The place card's live map: no network tiles in tests.
         mapTileLayerOverrideProvider.overrideWithValue(
           () => const SizedBox.shrink(),

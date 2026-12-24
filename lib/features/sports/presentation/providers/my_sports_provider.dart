@@ -15,8 +15,9 @@ import 'package:dabbler/features/profile/presentation/providers/sport_profiles_p
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The three listing sections the viewer's sports scope.
-enum SportSection { games, meetups, venues }
+/// The listing sections the viewer's sports scope (KAN-1093 adds Classes,
+/// which takes every one of the viewer's sports, like Venues).
+enum SportSection { games, meetups, venues, classes }
 
 /// The viewer's sports, with their `is_challenge_sport` / `can_solo` flags.
 ///
@@ -60,11 +61,11 @@ class MySports {
   bool shows(SportSection section) => switch (section) {
     SportSection.games => showsGames,
     SportSection.meetups => showsMeetups,
-    SportSection.venues => true,
+    SportSection.venues || SportSection.classes => true,
   };
 
   /// The ids of the viewer's sports that belong in [section]: challenge
-  /// sports for Games, can-solo sports for Meetups, all of them for Venues.
+  /// sports for Games, can-solo sports for Meetups, all of them for Venues and Classes.
   /// Null when unscoped (no narrowing).
   Set<String>? idsFor(SportSection section) {
     if (!isScoped) return null;
@@ -73,7 +74,7 @@ class MySports {
         if (switch (section) {
           SportSection.games => s.isChallengeSport,
           SportSection.meetups => s.canSolo,
-          SportSection.venues => true,
+          SportSection.venues || SportSection.classes => true,
         })
           s.id,
     };

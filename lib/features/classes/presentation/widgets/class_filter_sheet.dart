@@ -91,7 +91,7 @@ class ClassFilterBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final ar = classesArabic(context);
-    final sports = ref.watch(classSportsProvider).valueOrNull ?? const [];
+    final sports = ref.watch(classTabSportsProvider).valueOrNull ?? const [];
     final picked = ref.watch(classesSportFilterProvider);
     final level = ref.watch(classesLevelFilterProvider);
     final days = ref.watch(classesDayFilterProvider);

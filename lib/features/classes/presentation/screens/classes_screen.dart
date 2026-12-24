@@ -34,7 +34,7 @@ class ClassesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final view = ref.watch(classesViewProvider);
-    final sports = ref.watch(classSportsProvider).valueOrNull ?? const [];
+    final sports = ref.watch(classTabSportsProvider).valueOrNull ?? const [];
     final ar = classesArabic(context);
     final open =
         onOpen ??

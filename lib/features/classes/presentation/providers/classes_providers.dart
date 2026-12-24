@@ -5,6 +5,7 @@ import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -102,6 +103,29 @@ final classSportsProvider = FutureProvider.autoDispose<List<ClassSport>>(
   (ref) => _unwrap(ref.watch(classesRepositoryProvider).sports()),
 );
 
+/// KAN-1093: the Classes tabs and filter, narrowed to the viewer's own sports
+/// (every class sport when signed out, without sports, or when none of the
+/// viewer's sports has classes). The creation flow keeps [classSportsProvider].
+final classTabSportsProvider =
+    Provider.autoDispose<AsyncValue<List<ClassSport>>>((ref) {
+      final mine = ref.watch(mySportsNowProvider);
+      return ref
+          .watch(classSportsProvider)
+          .whenData(
+            (all) => mine.scope(all, SportSection.classes, (s) => s.id),
+          );
+    });
+
+/// KAN-1093: the sport ids the listing is narrowed to while the sport filter
+/// is empty; null for no narrowing (the same fallback as the tabs).
+final classScopeIdsProvider = Provider.autoDispose<Set<String>?>((ref) {
+  final ids = ref.watch(mySportsNowProvider).idsFor(SportSection.classes);
+  if (ids == null) return null;
+  final all = ref.watch(classSportsProvider).valueOrNull;
+  if (all != null && !all.any((s) => ids.contains(s.id))) return null;
+  return ids;
+});
+
 /// The venue spaces of a sport for the creation flow's venue list.
 final classVenueSpacesProvider = FutureProvider.autoDispose
     .family<List<ClassVenueSpace>, String>(
@@ -114,7 +138,11 @@ final classListProvider = FutureProvider.autoDispose<List<ClassListing>>((
   ref,
 ) async {
   final view = ref.watch(classesViewProvider);
-  final sports = ref.watch(classesSportFilterProvider);
+  final picked = ref.watch(classesSportFilterProvider);
+  // KAN-1093: an empty filter means all of the viewer's sports.
+  final sports = picked.isNotEmpty
+      ? picked
+      : (ref.watch(classScopeIdsProvider) ?? const <String>{});
   final now = ref.watch(classesNowProvider)();
   final repo = ref.watch(classesRepositoryProvider);
   if (view == ClassesView.calendar) {
