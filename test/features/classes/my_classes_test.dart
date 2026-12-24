@@ -71,19 +71,22 @@ void main() {
     );
   }
 
-  testWidgets('player: booked only, the past row shows its day', (
-    tester,
-  ) async {
-    final ds = _Ds(
-      past: <Map<String, dynamic>>[_mine(status: 'cancelled', my: 'booked')],
-    );
-    await pumpClasses(tester, const MyClassesScreen(), ds);
-    expect(find.text('Hosting'), findsNothing);
-    expect(find.text('Cancelled'), findsOneWidget);
-    expect(find.text('Sat 5 Jan'), findsOneWidget);
-    expect(ds.calls.last.$1, SupabaseConfig.rpcMyClassesFn);
-    expect(ds.calls.last.$2['p_role'], 'booked');
-  });
+  testWidgets(
+    'player: both tabs, Booked selected, the past row shows its day',
+    (tester) async {
+      final ds = _Ds(
+        past: <Map<String, dynamic>>[_mine(status: 'cancelled', my: 'booked')],
+      );
+      await pumpClasses(tester, const MyClassesScreen(), ds);
+      // Frame 6B: Hosting and Booked for everyone; a player opens on Booked.
+      expect(find.text('Hosting'), findsOneWidget);
+      expect(find.text('Booked'), findsOneWidget);
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Sat 5 Jan'), findsOneWidget);
+      expect(ds.calls.last.$1, SupabaseConfig.rpcMyClassesFn);
+      expect(ds.calls.last.$2['p_role'], 'booked');
+    },
+  );
 
   testWidgets('cold load waits for the persona before listing', (tester) async {
     final ds = FakeClassesDataSource()..mine = <Map<String, dynamic>>[_mine()];

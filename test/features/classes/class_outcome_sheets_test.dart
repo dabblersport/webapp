@@ -46,7 +46,7 @@ void main() {
       await settle(tester);
       expect(find.byType(ClassBookedScreen), findsOneWidget);
       expect(
-        find.text(ar ? 'تم الحجز! نراك الاثنين' : 'Booked! See you Monday'),
+        find.text(ar ? 'تم الحجز! نراك الإثنين' : 'Booked! See you Monday'),
         findsOneWidget,
       );
       expect(
@@ -70,9 +70,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text(
-          ar ? 'تُنقل إلى الحصة تلقائيًا' : "You're moved in automatically",
-        ),
+        find.text(ar ? 'تدخل الكلاس على طول' : "You're moved in automatically"),
         findsOneWidget,
       );
       await tester.tap(find.byKey(ClassWaitlistScreen.leaveKey));

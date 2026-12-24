@@ -64,6 +64,7 @@ class ClassDetailBand extends StatelessWidget {
     required this.tags,
     this.hostName,
     this.hostAvatarUrl,
+    this.hostProfileId,
     this.hostedByLabel,
     this.verified = false,
     required this.onBack,
@@ -79,6 +80,9 @@ class ClassDetailBand extends StatelessWidget {
 
   /// The host's avatar (`partner_avatar_url`).
   final String? hostAvatarUrl;
+
+  /// The host profile, read for its avatar when [hostAvatarUrl] is null.
+  final String? hostProfileId;
 
   /// "Hosted by" over the host's name; null draws the name alone (§3A).
   final String? hostedByLabel;
@@ -151,7 +155,7 @@ class ClassDetailBand extends StatelessWidget {
               runSpacing: DabblerSpacing.space2,
               children: tags,
             ),
-          DabblerText(title, style: DabblerType.displaySection),
+          ClassDisplayTitle(title),
           if (hostName != null)
             Row(
               spacing: DabblerSpacing.space3,
@@ -159,6 +163,7 @@ class ClassDetailBand extends StatelessWidget {
                 ClassHostAvatar(
                   name: hostName,
                   avatarUrl: hostAvatarUrl,
+                  profileId: hostProfileId,
                   size: DabblerAvatarSize.sm,
                 ),
                 Expanded(
@@ -375,3 +380,33 @@ class ClassPlaceCard extends StatelessWidget {
 
 /// The web route of a class, for sharing.
 String classSharePath(String classId) => RoutePaths.classDetail(classId);
+
+/// A class or course title in the display face of its own script: a Latin
+/// title on an Arabic page keeps the Latin display face it has in English
+/// (KAN-1093 D13), still set against the page's start edge.
+class ClassDisplayTitle extends StatelessWidget {
+  const ClassDisplayTitle(this.title, {super.key});
+
+  final String title;
+
+  static final RegExp _arabic = RegExp('[\u0600-\u06FF\u0750-\u077F]');
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    if (!rtl || _arabic.hasMatch(title)) {
+      return DabblerText(title, style: DabblerType.displaySection);
+    }
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        width: double.infinity,
+        child: DabblerText(
+          title,
+          style: DabblerType.displaySection,
+          textAlign: TextAlign.right,
+        ),
+      ),
+    );
+  }
+}

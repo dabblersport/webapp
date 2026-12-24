@@ -4,6 +4,7 @@ import 'package:dabbler/features/classes/data/classes_datasource.dart';
 import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -222,6 +223,12 @@ class FakeClassesDataSource implements ClassesDataSource {
     return mine;
   }
 
+  /// Host avatars by profile id, as `profiles.avatar_url` holds them.
+  Map<String, String?> hostAvatars = <String, String?>{};
+
+  @override
+  Future<String?> hostAvatar(String profileId) async => hostAvatars[profileId];
+
   List<String> get fns => [for (final c in calls) c.$1];
 }
 
@@ -233,6 +240,7 @@ Future<void> pumpClasses(
   Locale locale = const Locale('en'),
   bool partner = false,
   bool personaPending = false,
+  bool coldProfile = false,
   Size size = const Size(393, 1400),
   ClassCancelSeen? cancelSeen,
   String? hostName = 'Coach Karim',
@@ -247,7 +255,14 @@ Future<void> pumpClasses(
       overrides: [
         classesDataSourceProvider.overrideWithValue(ds),
         classesNowProvider.overrideWithValue(() => now ?? kNow),
-        classesProfileIdProvider.overrideWithValue('me'),
+        // A cold deep link: the profile has not loaded, so the id comes
+        // from the shared active-profile lookup, a moment later.
+        classesProfileIdProvider.overrideWithValue(coldProfile ? null : 'me'),
+        if (coldProfile)
+          myProfileIdProvider.overrideWith((ref) async {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+            return 'me';
+          }),
         classesHostNameProvider.overrideWithValue(hostName),
         isPartnerProvider.overrideWithValue(partner),
         classesPersonaPendingProvider.overrideWithValue(personaPending),

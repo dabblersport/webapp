@@ -12,6 +12,7 @@ class ClassListing {
     required this.sport,
     this.level,
     this.partnerName,
+    this.partnerProfileId,
     this.placeLabel,
     required this.startAt,
     required this.endAt,
@@ -24,6 +25,7 @@ class ClassListing {
     this.myStatus = ClassMyStatus.none,
     this.myWaitlistPosition,
     this.partnerAvatarUrl,
+    this.isCancelled = false,
   });
 
   final String classId;
@@ -35,6 +37,7 @@ class ClassListing {
   final ClassSport sport;
   final String? level;
   final String? partnerName;
+  final String? partnerProfileId;
   final String? placeLabel;
   final DateTime startAt;
   final DateTime endAt;
@@ -49,6 +52,10 @@ class ClassListing {
 
   /// The host's avatar: a URL, a storage path or a `ds:` portrait reference.
   final String? partnerAvatarUrl;
+
+  /// A class the viewer booked that its host cancelled: the list keeps it,
+  /// faded and struck through, tagged "Cancelled" (frame 1A).
+  final bool isCancelled;
 
   bool get isCourse => courseId != null;
   bool get isFull => spotsLeft <= 0;
@@ -67,6 +74,7 @@ class ClassListing {
     sport: ClassSport.fromRow(j),
     level: _str(j['level']),
     partnerName: _str(j['partner_name']),
+    partnerProfileId: _str(j['partner_profile_id']),
     placeLabel: _str(j['place_label']),
     startAt: _date(j['start_at']) ?? ClassZone.current.now(),
     endAt: _date(j['end_at']) ?? ClassZone.current.now(),
@@ -79,6 +87,55 @@ class ClassListing {
     myStatus: ClassMyStatus.parse(j['my_status']),
     myWaitlistPosition: (j['my_waitlist_position'] as num?)?.toInt(),
     partnerAvatarUrl: _str(j['partner_avatar_url']),
+    isCancelled: j['is_cancelled'] == true,
+  );
+
+  /// A cancelled class the viewer booked, from its own detail.
+  static ClassListing fromDetail(ClassDetail d, {int? sessionCount}) =>
+      ClassListing(
+        classId: d.classId,
+        courseId: d.courseId,
+        title: d.title,
+        sessionIndex: d.sessionIndex,
+        sessionCount: sessionCount,
+        sport: d.sport,
+        level: d.level,
+        partnerName: d.partnerName,
+        partnerProfileId: d.partnerProfileId,
+        placeLabel: d.placeLabel,
+        startAt: d.startAt,
+        endAt: d.endAt,
+        capacity: d.capacity,
+        spotsLeft: d.spotsLeft,
+        priceAed: d.priceAed,
+        myStatus: d.myStatus,
+        myWaitlistPosition: d.myWaitlistPosition,
+        partnerAvatarUrl: d.partnerAvatarUrl,
+        isCancelled: true,
+      );
+
+  /// A cancelled class the viewer booked, from its `rpc_my_classes` row.
+  static ClassListing fromMyRow(MyClassRow r) => ClassListing(
+    classId: r.classId,
+    courseId: r.courseId,
+    title: r.title,
+    courseTitle: r.courseTitle,
+    sessionIndex: r.sessionIndex,
+    sessionCount: r.sessionCount,
+    sport: r.sport,
+    level: r.level,
+    partnerName: r.partnerName,
+    partnerProfileId: r.partnerProfileId,
+    placeLabel: r.placeLabel,
+    startAt: r.startAt,
+    endAt: r.endAt,
+    capacity: r.capacity,
+    spotsLeft: r.capacity - r.bookedCount,
+    priceAed: r.priceAed,
+    myStatus: r.myStatus,
+    myWaitlistPosition: r.myWaitlistPosition,
+    partnerAvatarUrl: r.partnerAvatarUrl,
+    isCancelled: true,
   );
 }
 

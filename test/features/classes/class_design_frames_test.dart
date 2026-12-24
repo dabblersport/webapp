@@ -76,7 +76,7 @@ void main() {
       expect(find.byType(ClassOutcomeFrame), findsOneWidget);
       expect(find.byType(ClassSummaryCard), findsOneWidget);
       expect(find.byKey(ClassWaitlistScreen.positionKey), findsOneWidget);
-      expect(find.text(ar ? 'حسنًا' : 'Got it'), findsOneWidget);
+      expect(find.text(ar ? 'تمام' : 'Got it'), findsOneWidget);
       // Close returns to the class.
       await tester.tap(find.byKey(ClassOutcomeFrame.closeKey));
       await settle(tester);

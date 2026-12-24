@@ -261,7 +261,8 @@ void _check(List<_Row> rows, Map<String, _Exception> exceptions) {
             (a.width - ex.pinnedApp.width).abs() <= _tol &&
             (a.height - ex.pinnedApp.height).abs() <= _tol,
         isTrue,
-        reason: '${row.element}: pinned ${ex.pinnedApp}, app $a (${ex.name})',
+        reason:
+            '${row.element}: pinned ${_fmt(ex.pinnedApp)}, app ${_fmt(a)} (${ex.name})',
       );
     }
   }
@@ -475,7 +476,7 @@ void main() {
     final bool rtl = locale.languageCode == 'ar';
     final String dir = rtl ? 'RTL' : 'LTR';
     final String active = rtl ? 'الرئيسية' : 'Feeds';
-    final String caption = rtl ? 'منشور جديد' : 'Create post';
+    final String caption = rtl ? 'إنشاء منشور' : 'Create post';
     final Map<String, List<double>> dClosed = rtl ? _dRtlClosed : _dLtrClosed;
     final Map<String, List<double>> dOpen = rtl ? _dRtlOpen : _dLtrOpen;
 
@@ -769,16 +770,22 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
   expect(
     fills,
     containsAll(<Color>[
-      DabblerColors.tileInfo.surface,
-      colors.success.surface,
+      dabblerNavigationIconPlateFor(
+        DabblerNavigationIconTone.themeMain,
+        colors,
+      ),
+      dabblerNavigationIconPlateFor(
+        DabblerNavigationIconTone.themeSport,
+        colors,
+      ),
     ]),
   );
   _fact(
     'open $dir',
     'tile plate fills',
-    'tile-info #DCEAFB / success-surface #DCFCE7 / tile-accent #FBE0EC',
-    'tileInfo.surface / success.surface (accent absent)',
-    'token: 0 (DabblerNavigationIconTone info / success); accent tile = no feature',
+    'main / sport 600 at 14% over white (Classes & Courses 1D)',
+    'DabblerNavigationIconTone themeMain / themeSport',
+    'KAN-1093 D10: the Classes design overrides the Home Feed plates',
   );
 }
 
@@ -838,7 +845,11 @@ Map<String, _Exception> _openExceptions(bool rtl) {
     'plate 1 (83x62)': _Exception(_kLineRounding, _r(30, 731, 128.5, 62)),
     'plate 2 (83x62)': _Exception(_kLineRounding, _r(166.5, 731, 128.5, 62)),
     'label 1 (12.5/15.63 w500)': rtl
-        ? _Exception(_kLineRounding, _r(65.25, 800, 58.01, 16))
+        ? _Exception(
+            'KAN-1093 D10: the Classes frame labels the post tile '
+            '"إنشاء منشور"; the Home Feed frame measured "منشور جديد"',
+            _r(64.67, 800, 59.15, 16),
+          )
         : _Exception(_kLineRounding, _r(66.28, 800, 55.94, 16)),
   };
 }

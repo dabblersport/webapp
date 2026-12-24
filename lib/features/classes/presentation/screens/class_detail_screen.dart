@@ -85,7 +85,14 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     ClassBookOutcome o,
     String? sessionLabel,
   ) async {
-    final summary = ClassSummary.of(c, sessionLabel: sessionLabel);
+    final course = c.courseId == null
+        ? null
+        : ref.read(courseDetailProvider(c.courseId!)).valueOrNull;
+    final summary = ClassSummary.of(
+      c,
+      sessionLabel: sessionLabel,
+      price: c.priceAed ?? course?.dropInPriceAed,
+    );
     final link = classSharePath(c.classId);
     if (o.isWaitlisted) {
       final choice = await showClassWaitlistScreen(
@@ -220,6 +227,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
         ],
         hostName: c.partnerName,
         hostAvatarUrl: c.partnerAvatarUrl,
+        hostProfileId: c.partnerProfileId,
         hostedByLabel: l.classes_hosted_by,
         verified: c.partnerVerified,
         onBack: () => backOrTab(context),
@@ -302,9 +310,11 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     DateTime now,
     ClassActionKind kind,
   ) => switch (kind) {
+    // `font-size:12px;line-height:17px;font-weight:600` (frame 2B).
     ClassActionKind.joinWaitlist => DabblerText(
       l.classes_full_waitlist,
       style: DabblerType.caption1,
+      weight: DabblerTextWeight.semibold,
       tone: DabblerTextTone.error,
     ),
     ClassActionKind.onWaitlist => ClassStatusLine(

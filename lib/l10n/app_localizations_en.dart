@@ -13286,6 +13286,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String classes_booked_body_free(String when) {
+    return 'You can leave until $when.';
+  }
+
+  @override
   String get classes_add_to_calendar => 'Add to calendar';
 
   @override

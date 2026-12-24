@@ -148,12 +148,14 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     }
     final edit = _edit;
     if (edit != null) return _save(edit);
-    final pid = ref.read(classesProfileIdProvider);
+    setState(() => _busy = true);
+    final pid = await ref.read(classActionsProvider).resolveProfileId();
+    if (!mounted) return;
     if (pid == null) {
+      setState(() => _busy = false);
       classToast(context, l.classes_err_not_authenticated);
       return;
     }
-    setState(() => _busy = true);
     final r = await ref
         .read(classesRepositoryProvider)
         .create(_d, pid, _requestId.begin());

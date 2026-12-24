@@ -202,6 +202,7 @@ class CourseDetail {
     this.description,
     this.level,
     required this.sport,
+    this.partnerProfileId,
     this.partnerName,
     this.placeLabel,
     this.pinLat,
@@ -237,6 +238,7 @@ class CourseDetail {
   final String? description;
   final String? level;
   final ClassSport sport;
+  final String? partnerProfileId;
   final String? partnerName;
   final String? placeLabel;
   final double? pinLat;
@@ -283,6 +285,7 @@ class CourseDetail {
     description: _str(j['description']),
     level: _str(j['level']),
     sport: ClassSport.fromRow(j),
+    partnerProfileId: _str(j['partner_profile_id']),
     partnerName: _str(j['partner_name']),
     placeLabel: _str(j['place_label']),
     pinLat: _num(j['pin_lat']),

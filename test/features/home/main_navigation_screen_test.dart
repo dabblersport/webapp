@@ -34,26 +34,42 @@ Future<GoRouter> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  Widget branch(String label) =>
-      Center(child: DabblerEmptyState(title: label));
+  Widget branch(String label) => Center(child: DabblerEmptyState(title: label));
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => MainNavigationScreen(navigationShell: shell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/home', builder: (_, __) => branch('home-branch')),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/community', builder: (_, __) => branch('community-branch')),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/venues', builder: (_, __) => branch('venues-branch')),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: RoutePaths.play, builder: (_, __) => branch('play-branch')),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/home', builder: (_, __) => branch('home-branch')),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/community',
+                builder: (_, __) => branch('community-branch'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/venues',
+                builder: (_, __) => branch('venues-branch'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RoutePaths.play,
+                builder: (_, __) => branch('play-branch'),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -82,7 +98,9 @@ Future<GoRouter> _pump(
         // The active persona decides the Create game / meet-up tiles.
         activePersonaProvider.overrideWithValue(persona),
         meetupsEnabledProvider.overrideWithValue(meetupsOn),
-        feedNotifierProvider.overrideWith((ref) => FakeFeed(const FeedLoading())),
+        feedNotifierProvider.overrideWith(
+          (ref) => FakeFeed(const FeedLoading()),
+        ),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -112,7 +130,9 @@ Future<void> _shoot(WidgetTester tester, Key key, String name) async {
     final RenderRepaintBoundary boundary =
         tester.renderObject(find.byKey(key)) as RenderRepaintBoundary;
     final ui.Image image = await boundary.toImage(pixelRatio: 2);
-    final ByteData? png = await image.toByteData(format: ui.ImageByteFormat.png);
+    final ByteData? png = await image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
     Directory(_shotsDir).createSync(recursive: true);
     File('$_shotsDir/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   });
@@ -160,30 +180,32 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('create menu offers post and one game-or-meetup entry (KAN-1091)',
-      (tester) async {
-    final semantics = tester.ensureSemantics();
-    await _pump(tester);
-    await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
-    await tester.pumpAndSettle();
-    expect(find.text('Create post'), findsOneWidget);
-    expect(find.text('Create game or meetup'), findsOneWidget);
-    expect(find.text('Create game'), findsNothing);
-    expect(find.text('Create meetup'), findsNothing);
-    await tester.tap(find.text('Create game or meetup'));
-    await tester.pumpAndSettle();
-    // The one entry opens Step 0 ("Choose your sport").
-    expect(find.text('create-play-route'), findsOneWidget);
-    expect(find.byType(GameComposerScreen), findsNothing);
-    semantics.dispose();
-  });
+  testWidgets(
+    'create menu offers post and one game-or-meetup entry (KAN-1091)',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+      await tester.pumpAndSettle();
+      expect(find.text('Create post'), findsOneWidget);
+      expect(find.text('Create game or meetup'), findsOneWidget);
+      expect(find.text('Create game'), findsNothing);
+      expect(find.text('Create meetup'), findsNothing);
+      await tester.tap(find.text('Create game or meetup'));
+      await tester.pumpAndSettle();
+      // The one entry opens Step 0 ("Choose your sport").
+      expect(find.text('create-play-route'), findsOneWidget);
+      expect(find.byType(GameComposerScreen), findsNothing);
+      semantics.dispose();
+    },
+  );
 
   // CEO ruling 2026-10-06: Create game and Create meetup are for the player
   // and the organiser; Create post is for everyone. Unknown persona: hidden.
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final rtl = locale.languageCode == 'ar';
     final dir = rtl ? 'rtl' : 'ltr';
-    final post = rtl ? 'منشور جديد' : 'Create post';
+    final post = rtl ? 'إنشاء منشور' : 'Create post';
     // KAN-1091: one entry replaces Create game and Create meetup.
     final play = rtl ? 'أنشئ ماتش أو لقاء' : 'Create game or meetup';
     final game = rtl ? 'مباراة جديدة' : 'Create game';
@@ -200,17 +222,17 @@ void main() {
       ('partner', PersonaType.partner, true, [post, klass]),
       ('persona not known yet', null, true, [post]),
       ('player, meetups flag off', PersonaType.player, false, [post, play]),
-      ('organiser, meetups flag off', PersonaType.organiser, false, [post, play]),
+      (
+        'organiser, meetups flag off',
+        PersonaType.organiser,
+        false,
+        [post, play],
+      ),
       ('socialiser, meetups flag off', PersonaType.socialiser, false, [post]),
     ]) {
       testWidgets('create menu for ${c.$1} - $dir', (tester) async {
         final semantics = tester.ensureSemantics();
-        await _pump(
-          tester,
-          locale: locale,
-          persona: c.$2,
-          meetupsOn: c.$3,
-        );
+        await _pump(tester, locale: locale, persona: c.$2, meetupsOn: c.$3);
         await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
         await tester.pumpAndSettle();
         final items = tester
@@ -240,8 +262,9 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
-    testWidgets('action: add closed, close-circle open, add again — $dir',
-        (tester) async {
+    testWidgets('action: add closed, close-circle open, add again — $dir', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await _pump(tester, locale: locale);
       Iterable<String> glyph() => tester
@@ -259,7 +282,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(glyph(), <String>['close-circle']);
       expect(turns(), 0);
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Close menu|إغلاق القائمة)$')));
+      await tester.tap(
+        find.bySemanticsLabel(RegExp(r'^(Close menu|إغلاق القائمة)$')),
+      );
       await tester.pumpAndSettle();
       expect(glyph(), <String>['add']);
       expect(turns(), 0);
@@ -300,7 +325,9 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
-    testWidgets('renders the shell and the create sheet — $dir', (tester) async {
+    testWidgets('renders the shell and the create sheet — $dir', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       const key = Key('shot');
       await _pump(tester, locale: locale, boundaryKey: key);

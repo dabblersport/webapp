@@ -95,7 +95,7 @@ void main() {
       expect(
         find.text(
           ar
-              ? 'الدفع في المكان · تدفع للمدرب عند الوصول. لا تحتاج إلى بطاقة في التطبيق.'
+              ? 'الدفع في المكان · تدفع للمدرب عند الوصول. لا حاجة لبطاقة في التطبيق.'
               : 'Pay at venue · You pay the coach on arrival. No card needed in the app.',
         ),
         findsOneWidget,

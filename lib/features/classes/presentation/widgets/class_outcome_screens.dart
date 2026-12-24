@@ -295,7 +295,9 @@ class ClassBookedScreen extends StatelessWidget {
           ),
         ),
         DabblerText(
-          l.classes_booked_body(until),
+          summary.free
+              ? l.classes_booked_body_free(until)
+              : l.classes_booked_body(until),
           style: DabblerType.small,
           tone: DabblerTextTone.secondary,
         ),

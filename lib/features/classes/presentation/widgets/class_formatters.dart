@@ -17,8 +17,13 @@ bool classesArabic(BuildContext context) =>
 String classesLocale(BuildContext context) =>
     Localizations.localeOf(context).languageCode;
 
-/// Arabic-Indic and Eastern Arabic-Indic digits as Western digits.
-String classWesternDigits(String s) {
+/// Arabic-Indic and Eastern Arabic-Indic digits as Western digits, and
+/// Monday spelled as the design writes it: intl's `الاثنين` is the frames'
+/// `الإثنين` (1A, 2A, 3A, 7A).
+String classWesternDigits(String s) =>
+    _digits(s).replaceAll('الاثنين', 'الإثنين');
+
+String _digits(String s) {
   final b = StringBuffer();
   for (final c in s.runes) {
     if (c >= 0x0660 && c <= 0x0669) {
@@ -86,7 +91,7 @@ String classModeLabel(AppLocalizations l, CourseBookingMode m) => switch (m) {
 String classWeekday(BuildContext context, int isoDay) {
   // 2024-01-01 is a Monday.
   final d = DateTime(2024, 1, isoDay);
-  return DateFormat.E(classesLocale(context)).format(d);
+  return classWesternDigits(DateFormat.E(classesLocale(context)).format(d));
 }
 
 /// `Mon & Wed`, joined with the locale's list separator.

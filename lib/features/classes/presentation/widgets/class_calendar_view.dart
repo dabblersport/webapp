@@ -300,6 +300,7 @@ class ClassTimelineRow extends StatelessWidget {
                           ClassHostPlaceLine(
                             partnerName: item.partnerName,
                             partnerAvatarUrl: item.partnerAvatarUrl,
+                            partnerProfileId: item.partnerProfileId,
                             placeLabel: classPlaceLabel(l, item.placeLabel),
                           ),
                         ],

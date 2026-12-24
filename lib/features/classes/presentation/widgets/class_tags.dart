@@ -1,11 +1,13 @@
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/sports/presentation/widgets/sport_artwork.dart';
 
 import '../../domain/class_models.dart';
+import '../providers/classes_providers.dart';
 import 'class_card.dart';
 import 'class_formatters.dart';
 
@@ -62,24 +64,40 @@ class ClassSportTile extends StatelessWidget {
 }
 
 /// A host's avatar: the `ds:` portrait, the photo, else the name's portrait.
-class ClassHostAvatar extends StatelessWidget {
+/// When the row sends no `partner_avatar_url`, the host profile's own avatar
+/// is read by [profileId], so the list, the course and the class page draw
+/// the same portrait for one host (KAN-1093 D5).
+class ClassHostAvatar extends ConsumerWidget {
   const ClassHostAvatar({
     super.key,
     this.name,
     this.avatarUrl,
+    this.profileId,
     this.size = DabblerAvatarSize.xs,
   });
 
   final String? name;
   final String? avatarUrl;
+  final String? profileId;
   final DabblerAvatarSize size;
 
   @override
-  Widget build(BuildContext context) => DabblerAvatar(
-    seed: extractDsAvatarSeed(avatarUrl) ?? name,
-    imageUrl: avatarImageUrl(avatarUrl),
-    size: size,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    var url = avatarUrl;
+    final id = profileId;
+    if (url == null && id != null && id.isNotEmpty) {
+      final looked = ref.watch(classHostAvatarProvider(id));
+      // No name portrait while the read is in flight: it would flash a
+      // different face.
+      if (looked.isLoading) return DabblerAvatar(size: size);
+      url = looked.valueOrNull;
+    }
+    return DabblerAvatar(
+      seed: extractDsAvatarSeed(url) ?? name,
+      imageUrl: avatarImageUrl(url),
+      size: size,
+    );
+  }
 }
 
 /// The "Course" tag: the accent tile pill (`--tile-accent-surface` and
@@ -144,11 +162,13 @@ class ClassHostPlaceLine extends StatelessWidget {
     super.key,
     this.partnerName,
     this.partnerAvatarUrl,
+    this.partnerProfileId,
     this.placeLabel,
   });
 
   final String? partnerName;
   final String? partnerAvatarUrl;
+  final String? partnerProfileId;
   final String? placeLabel;
 
   @override
@@ -157,7 +177,11 @@ class ClassHostPlaceLine extends StatelessWidget {
       spacing: ClassCard.tagGap,
       children: <Widget>[
         if (partnerName != null) ...<Widget>[
-          ClassHostAvatar(name: partnerName, avatarUrl: partnerAvatarUrl),
+          ClassHostAvatar(
+            name: partnerName,
+            avatarUrl: partnerAvatarUrl,
+            profileId: partnerProfileId,
+          ),
           Flexible(
             child: DabblerText(
               partnerName!,

@@ -218,7 +218,7 @@ List<Map<String, dynamic>> _list(bool ar) => <Map<String, dynamic>>[
     ar,
     id: 'c4',
     en: 'Tennis Match Play',
-    arTitle: 'مباريات التنس',
+    arTitle: 'تنس: لعب المباريات',
     start: _d(6, 21),
     sport: _tennis,
     level: 'advanced',

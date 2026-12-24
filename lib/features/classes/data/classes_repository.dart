@@ -16,6 +16,9 @@ class ClassesRepository {
   Future<Result<T, Failure>> _g<T>(Future<T> Function() body) =>
       Result.guard(body, (e) => ClassFailures.from(e));
 
+  Future<Result<String?, Failure>> hostAvatar(String profileId) =>
+      _g(() => _ds.hostAvatar(profileId));
+
   Future<Result<List<ClassSport>, Failure>> sports() => _g(
     () async => [for (final r in await _ds.sports()) ClassSport.fromRow(r)],
   );

@@ -139,6 +139,7 @@ class MyClassCard extends StatelessWidget {
           ClassHostPlaceLine(
             partnerName: row.partnerName ?? hostName,
             partnerAvatarUrl: row.partnerAvatarUrl,
+            partnerProfileId: row.partnerProfileId,
             placeLabel: classPlaceLabel(l, row.placeLabel),
           ),
           Row(

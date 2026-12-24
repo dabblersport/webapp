@@ -237,13 +237,13 @@ void main() {
         <String>['close-circle'],
       );
       expect(items.map((i) => i.iconTone), <DabblerNavigationIconTone>[
-        DabblerNavigationIconTone.info,
-        DabblerNavigationIconTone.success,
+        DabblerNavigationIconTone.themeMain,
+        DabblerNavigationIconTone.themeSport,
       ]);
       expect(
         items.map((i) => i.label),
         rtl
-            ? <String>['منشور جديد', 'أنشئ ماتش أو لقاء']
+            ? <String>['إنشاء منشور', 'أنشئ ماتش أو لقاء']
             : <String>['Create post', 'Create game or meetup'],
       );
       // The tiles sit left to right in both directions (the frame draws the

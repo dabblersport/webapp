@@ -17,6 +17,10 @@ abstract class ClassesDataSource {
   Future<String> create(String fn, Map<String, dynamic> params);
   Future<Map<String, dynamic>> call(String fn, Map<String, dynamic> params);
   Future<List<Map<String, dynamic>>> myClasses(String role, String when);
+
+  /// The host profile's own `avatar_url` (KAN-1093 D5): the list and course
+  /// RPCs send only `partner_profile_id`.
+  Future<String?> hostAvatar(String profileId);
 }
 
 class SupabaseClassesDataSource implements ClassesDataSource {
@@ -35,6 +39,9 @@ class SupabaseClassesDataSource implements ClassesDataSource {
         .from(SupabaseConfig.sportsTable)
         .select('id,name_en,name_ar,emoji')
         .eq('is_active', true)
+        // KAN-1093 D2: the most played sports first (`sports.player_count`,
+        // KAN-1059), then by name. No sort column exists on `sports`.
+        .order('player_count', ascending: false)
         .order('name_en'),
   );
 
@@ -88,6 +95,17 @@ class SupabaseClassesDataSource implements ClassesDataSource {
   ) async {
     final data = await _client.rpc(fn, params: params);
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  @override
+  Future<String?> hostAvatar(String profileId) async {
+    final row = await _client
+        .from(SupabaseConfig.usersTable)
+        .select('avatar_url')
+        .eq('id', profileId)
+        .maybeSingle();
+    final v = row?['avatar_url'];
+    return v is String && v.trim().isNotEmpty ? v : null;
   }
 
   @override

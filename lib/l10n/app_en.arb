@@ -5595,6 +5595,8 @@
   "@classes_booked_see_you": {"placeholders": {"day": {"type": "String"}}},
   "classes_booked_body": "Bring cash or card for the coach. You can leave until {when}.",
   "@classes_booked_body": {"placeholders": {"when": {"type": "String"}}},
+  "classes_booked_body_free": "You can leave until {when}.",
+  "@classes_booked_body_free": {"placeholders": {"when": {"type": "String"}}},
   "classes_add_to_calendar": "Add to calendar",
   "classes_your_position": "Your position",
   "classes_waitlist_title": "You're on the waitlist",

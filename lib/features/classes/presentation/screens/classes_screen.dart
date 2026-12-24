@@ -43,6 +43,10 @@ class ClassesScreen extends ConsumerWidget {
     return DabblerPage(
       body: ListingScaffold(
         head: DabblerListingHead.accent,
+        // Frames 1A–1C: inactive tabs in `--muted`, and the band runs 10
+        // below the tab line (`padding: 6px 18px 10px`).
+        mutedTabs: true,
+        bandBottom: DabblerListingPage.headPaddingBottom,
         header: DabblerPageHeader(
           safeArea: false,
           contentPadding: DabblerPageHeader.listingPadding,
@@ -145,7 +149,7 @@ class _ClassesPage extends ConsumerWidget {
     if (rows.isEmpty) {
       return <Widget>[
         const DabblerGap.v(DabblerSpacing.space11),
-        _Empty(sportPicked: sportId != null),
+        const _Empty(),
       ];
     }
     final groups = <DateTime, List<ClassListing>>{};
@@ -170,7 +174,7 @@ class _ClassesPage extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.only(
               bottom: DabblerSpacing.space4,
             ),
-            child: ClassCard(item: c, onTap: () => open(c)),
+            child: _ListCard(item: c, onTap: () => open(c)),
           ),
       ],
     ];
@@ -237,7 +241,7 @@ class _ClassesPage extends ConsumerWidget {
           ),
         ),
       if (dayRows.isEmpty)
-        _Empty(sportPicked: sportId != null)
+        const _Empty()
       else
         for (final c in dayRows)
           Padding(
@@ -253,37 +257,52 @@ class _ClassesPage extends ConsumerWidget {
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
-/// 1C: "No classes yet" in the listing's empty card, with Clear filters.
+/// 1C: "No classes yet" in the listing's empty card: a plain well, the copy
+/// on one line in `--muted`, and Clear filters, which the frame always
+/// shows.
 class _Empty extends ConsumerWidget {
-  const _Empty({required this.sportPicked});
-
-  final bool sportPicked;
+  const _Empty();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final day = ref.watch(classesCalendarDayProvider);
-    final filtered =
-        sportPicked ||
-        day != null ||
-        ref.watch(classesSportFilterProvider).isNotEmpty ||
-        ref.watch(classesLevelFilterProvider) != null ||
-        ref.watch(classesDayFilterProvider).isNotEmpty;
     return DabblerEmptyState(
       size: DabblerEmptyStateSize.listing,
+      plainWell: true,
       icon: 'calendar-tick',
       title: l.classes_empty_title,
       text: l.classes_empty_body,
-      action: filtered
-          ? DabblerButton(
-              label: l.classes_clear_filters,
-              size: DabblerButtonSize.medium,
-              onPressed: () {
-                resetClassFilters(ref);
-                ref.read(classesCalendarDayProvider.notifier).state = null;
-              },
-            )
-          : null,
+      action: DabblerButton(
+        label: l.classes_clear_filters,
+        size: DabblerButtonSize.medium,
+        onPressed: () {
+          resetClassFilters(ref);
+          ref.read(classesCalendarDayProvider.notifier).state = null;
+        },
+      ),
     );
+  }
+}
+
+/// A list card; a waitlisted row the list RPC sent without its place reads
+/// the place from the class itself (KAN-1093 D7).
+class _ListCard extends ConsumerWidget {
+  const _ListCard({required this.item, required this.onTap});
+
+  final ClassListing item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final needs =
+        item.myStatus == ClassMyStatus.waitlisted &&
+        item.myWaitlistPosition == null;
+    final position = needs
+        ? ref
+              .watch(classDetailProvider(item.classId))
+              .valueOrNull
+              ?.myWaitlistPosition
+        : null;
+    return ClassCard(item: item, onTap: onTap, waitlistPosition: position);
   }
 }

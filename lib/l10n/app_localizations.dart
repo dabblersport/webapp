@@ -22906,6 +22906,12 @@ abstract class AppLocalizations {
   /// **'Bring cash or card for the coach. You can leave until {when}.'**
   String classes_booked_body(String when);
 
+  /// No description provided for @classes_booked_body_free.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave until {when}.'**
+  String classes_booked_body_free(String when);
+
   /// No description provided for @classes_add_to_calendar.
   ///
   /// In en, this message translates to:

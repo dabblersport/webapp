@@ -508,7 +508,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                   id: _createPost,
                   icon: 'edit-2',
                   label: l.nav_create_post,
-                  iconTone: DabblerNavigationIconTone.info,
+                  // "+" menu tiles take their theme's pastel and ink: post =
+                  // main, game/meetup = sport, class = activity (Classes &
+                  // Courses design, 1D).
+                  iconTone: DabblerNavigationIconTone.themeMain,
                 ),
                 // "+ menu · New · player / partner" (Creation design).
                 if (canCreatePlay)
@@ -516,14 +519,14 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                     id: _createPlay,
                     icon: 'add-square',
                     label: l.nav_create_play,
-                    iconTone: DabblerNavigationIconTone.success,
+                    iconTone: DabblerNavigationIconTone.themeSport,
                   ),
                 if (canCreateClass)
                   DabblerNavigationCreateItem(
                     id: _createClass,
                     icon: 'calendar-tick',
                     label: l.nav_create_class,
-                    iconTone: DabblerNavigationIconTone.accent,
+                    iconTone: DabblerNavigationIconTone.themeActive,
                   ),
               ],
               onCreate: _onCreate,

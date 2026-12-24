@@ -35,10 +35,20 @@ import 'class_tags.dart';
 /// Class/Course, level and status tags over the title; the time at the
 /// inline end; the coach and place; the status line and the price.
 class ClassCard extends StatelessWidget {
-  const ClassCard({super.key, required this.item, this.onTap});
+  const ClassCard({
+    super.key,
+    required this.item,
+    this.onTap,
+    this.waitlistPosition,
+  });
 
   final ClassListing item;
   final VoidCallback? onTap;
+
+  /// The viewer's waitlist place when the list row does not carry it
+  /// (`rpc_list_classes` sends no `my_waitlist_position`): read from the
+  /// class itself, so the tag reads "Waitlisted #n" (frame 1A).
+  final int? waitlistPosition;
 
   /// `padding:15px` (frame 1A).
   static const double padding = DabblerSpacing.space5;
@@ -56,16 +66,20 @@ class ClassCard extends StatelessWidget {
         item.isCourse && item.sessionIndex != null && item.sessionCount != null
         ? l.classes_session_of(item.sessionIndex!, item.sessionCount!)
         : null;
+    final cancelled = item.isCancelled;
     final status = classStatusLine(
       l,
       myStatus: item.myStatus,
       spotsLeft: item.spotsLeft,
       sessionLabel: session,
+      cancelled: cancelled,
     );
     final price = item.shownPrice;
     return DabblerCard(
       variant: DabblerCardVariant.white,
       radius: DabblerRadius.xl,
+      // A cancelled class the viewer booked: `opacity:0.62` (frame 1A).
+      dimmed: cancelled,
       onTap: onTap,
       semanticLabel: item.title,
       padding: const EdgeInsetsDirectional.all(ClassCard.padding),
@@ -89,20 +103,37 @@ class ClassCard extends StatelessWidget {
                       children: <Widget>[
                         classKindTag(l, isCourse: item.isCourse),
                         ?classLevelTag(l, item.level),
-                        if (item.myStatus == ClassMyStatus.waitlisted)
+                        if (!cancelled &&
+                            item.myStatus == ClassMyStatus.waitlisted)
                           ?classStatusTag(
                             l,
                             myStatus: item.myStatus,
-                            position: item.myWaitlistPosition,
+                            position:
+                                waitlistPosition ?? item.myWaitlistPosition,
+                          ),
+                        if (cancelled)
+                          ?classStatusTag(
+                            l,
+                            myStatus: item.myStatus,
+                            cancelled: true,
                           ),
                       ],
                     ),
-                    DabblerText(
-                      item.title,
-                      style: DabblerType.body,
-                      weight: DabblerTextWeight.semibold,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    // A plain ambient style: the page has no Material, and
+                    // the fallback's decoration would draw the strike as a
+                    // yellow double line.
+                    DefaultTextStyle(
+                      style: DabblerType.body.resolveForDirection(
+                        Directionality.of(context),
+                      ),
+                      child: DabblerText(
+                        item.title,
+                        style: DabblerType.body,
+                        weight: DabblerTextWeight.semibold,
+                        strikethrough: cancelled,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -116,6 +147,7 @@ class ClassCard extends StatelessWidget {
           ClassHostPlaceLine(
             partnerName: item.partnerName,
             partnerAvatarUrl: item.partnerAvatarUrl,
+            partnerProfileId: item.partnerProfileId,
             placeLabel: classPlaceLabel(l, item.placeLabel),
           ),
           Row(

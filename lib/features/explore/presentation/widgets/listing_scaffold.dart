@@ -26,6 +26,8 @@ class ListingScaffold extends ConsumerStatefulWidget {
     this.head = DabblerListingHead.tint,
     this.onFiltersTap,
     this.filtersTapSemanticLabel,
+    this.mutedTabs = false,
+    this.bandBottom = 0,
   });
 
   final Widget header;
@@ -42,6 +44,12 @@ class ListingScaffold extends ConsumerStatefulWidget {
   /// The rail's accessible name as a button, localised. Used with
   /// [onFiltersTap].
   final String? filtersTapSemanticLabel;
+
+  /// See [DabblerListingPage.mutedTabs].
+  final bool mutedTabs;
+
+  /// See [DabblerListingPage.bandBottom].
+  final double bandBottom;
 
   @override
   ConsumerState<ListingScaffold> createState() => _ListingScaffoldState();
@@ -103,6 +111,8 @@ class _ListingScaffoldState extends ConsumerState<ListingScaffold> {
         onClearAll: widget.onClearAll,
         onFiltersTap: widget.onFiltersTap,
         filtersTapSemanticLabel: widget.filtersTapSemanticLabel,
+        mutedTabs: widget.mutedTabs,
+        bandBottom: widget.bandBottom,
       ),
     );
   }

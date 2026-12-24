@@ -22,8 +22,10 @@ class MyClassRow {
     this.level,
     this.levelSent = false,
     this.priceAed,
+    this.priceSent = false,
     this.partnerName,
     this.partnerAvatarUrl,
+    this.partnerProfileId,
   });
 
   final String classId;
@@ -55,11 +57,47 @@ class MyClassRow {
   /// `price_aed`: the class's price, a course session's drop-in price.
   final double? priceAed;
 
+  /// Whether the row carries `price_aed` at all (a free class sends 0).
+  final bool priceSent;
+
   /// The host: `partner_name`, `partner_avatar_url`.
   final String? partnerName;
   final String? partnerAvatarUrl;
+  final String? partnerProfileId;
 
   bool get isCourse => courseId != null;
+
+  /// True while `rpc_my_classes` does not yet send the level, price or host
+  /// (KAN-1093 D3): the card then reads them from the class itself.
+  bool get needsDetail => !levelSent || !priceSent || partnerName == null;
+
+  /// This row with the level, price and host the row lacks taken from
+  /// [d], the class's own detail.
+  MyClassRow withDetail(ClassDetail d) => MyClassRow(
+    classId: classId,
+    courseId: courseId,
+    title: title,
+    courseTitle: courseTitle,
+    sport: sport,
+    startAt: startAt,
+    endAt: endAt,
+    placeLabel: placeLabel,
+    capacity: capacity,
+    bookedCount: bookedCount,
+    paidCount: paidCount,
+    myStatus: myStatus,
+    myWaitlistPosition: myWaitlistPosition ?? d.myWaitlistPosition,
+    status: status,
+    sessionIndex: sessionIndex,
+    sessionCount: sessionCount,
+    level: levelSent ? level : d.level,
+    levelSent: true,
+    priceAed: priceSent ? priceAed : d.priceAed,
+    priceSent: true,
+    partnerName: partnerName ?? d.partnerName,
+    partnerAvatarUrl: partnerAvatarUrl ?? d.partnerAvatarUrl,
+    partnerProfileId: partnerProfileId ?? d.partnerProfileId,
+  );
 
   static MyClassRow fromJson(Map<String, dynamic> j) => MyClassRow(
     classId: j['class_id'] as String,
@@ -81,7 +119,9 @@ class MyClassRow {
     level: _str(j['level']),
     levelSent: j.containsKey('level'),
     priceAed: _num(j['price_aed']),
+    priceSent: j.containsKey('price_aed'),
     partnerName: _str(j['partner_name']),
     partnerAvatarUrl: _str(j['partner_avatar_url']),
+    partnerProfileId: _str(j['partner_profile_id']),
   );
 }

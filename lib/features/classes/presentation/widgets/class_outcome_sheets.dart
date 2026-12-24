@@ -16,17 +16,24 @@ class ClassSummary {
     this.level,
     this.placeLabel,
     this.sessionLabel,
+    this.free = false,
   });
 
-  factory ClassSummary.of(ClassDetail c, {String? sessionLabel}) =>
-      ClassSummary(
-        title: c.title,
-        startAt: c.startAt,
-        endAt: c.endAt,
-        level: c.level,
-        placeLabel: c.placeLabel,
-        sessionLabel: sessionLabel,
-      );
+  /// [price] is the price the detail shows (the class's, else the course's
+  /// drop-in); 0 makes the summary [free].
+  factory ClassSummary.of(
+    ClassDetail c, {
+    String? sessionLabel,
+    double? price,
+  }) => ClassSummary(
+    title: c.title,
+    startAt: c.startAt,
+    endAt: c.endAt,
+    level: c.level,
+    placeLabel: c.placeLabel,
+    sessionLabel: sessionLabel,
+    free: (price ?? c.priceAed) == 0,
+  );
 
   final String title;
   final DateTime startAt;
@@ -36,6 +43,10 @@ class ClassSummary {
 
   /// "Session 3 of 8" for a course session, null for a single class.
   final String? sessionLabel;
+
+  /// A free class (price 0): 7A drops "Bring cash or card for the coach"
+  /// (KAN-1093 D8).
+  final bool free;
 }
 
 /// What the player chose on a confirmation.

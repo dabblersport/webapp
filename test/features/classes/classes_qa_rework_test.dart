@@ -146,7 +146,7 @@ void main() {
       await settle(tester);
       expect(
         tester.widget<DabblerText>(find.byKey(ClassesScreen.dayHeaderKey)).data,
-        ar ? '3 حصص · واحدة محجوزة' : '3 classes · 1 booked',
+        ar ? '3 كلاسات · 1 محجوز' : '3 classes · 1 booked',
       );
 
       ProviderScope.containerOf(
@@ -159,7 +159,7 @@ void main() {
       await settle(tester);
       expect(
         tester.widget<DabblerText>(find.byKey(ClassesScreen.dayHeaderKey)).data,
-        ar ? 'حصة واحدة' : '1 class',
+        ar ? 'كلاس واحد' : '1 class',
       );
     });
 

@@ -155,6 +155,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         ],
         hostName: c.partnerName,
         hostAvatarUrl: c.partnerAvatarUrl,
+        hostProfileId: c.partnerProfileId,
         onBack: () => backOrTab(context),
         onShare: () =>
             shareClassLink(ref, RoutePaths.courseDetail(c.courseId), c.title),

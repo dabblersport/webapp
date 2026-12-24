@@ -1998,7 +1998,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get play_group_setting_meetups => 'داخلي / خارجي · للقاءات فقط';
 
   @override
-  String get nav_create_post => 'منشور جديد';
+  String get nav_create_post => 'إنشاء منشور';
 
   @override
   String get nav_create_game => 'مباراة جديدة';
@@ -12872,11 +12872,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count حصة',
-      many: '$count حصة',
-      few: '$count حصص',
-      two: 'حصتان',
-      one: 'حصة واحدة',
+      other: '$count كلاس',
+      many: '$count كلاس',
+      few: '$count كلاسات',
+      two: 'كلاسين',
+      one: 'كلاس واحد',
     );
     return '$_temp0';
   }
@@ -12886,11 +12886,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count محجوزة',
-      many: '$count محجوزة',
-      few: '$count محجوزة',
-      two: 'اثنتان محجوزتان',
-      one: 'واحدة محجوزة',
+      other: '$count محجوز',
+      many: '$count محجوز',
+      few: '$count محجوز',
+      two: '$count محجوز',
+      one: '$count محجوز',
     );
     return '$_temp0';
   }
@@ -12942,7 +12942,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_pay_at_venue_note =>
-      'تدفع للمدرب عند الوصول. لا تحتاج إلى بطاقة في التطبيق.';
+      'تدفع للمدرب عند الوصول. لا حاجة لبطاقة في التطبيق.';
 
   @override
   String get classes_players => 'اللاعبون';
@@ -13410,6 +13410,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String classes_booked_body_free(String when) {
+    return 'يمكنك المغادرة حتى $when.';
+  }
+
+  @override
   String get classes_add_to_calendar => 'أضف إلى التقويم';
 
   @override
@@ -13420,19 +13425,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_waitlist_body =>
-      'سنُبلغك فور توفّر مكان. لا دفع حتى تنضم إلى الحصة.';
+      'هنبلغك أول ما يفضى مكان. مفيش دفع غير لما تدخل.';
 
   @override
-  String get classes_waitlist_step_leaves => 'يغادر لاعب محجوز';
+  String get classes_waitlist_step_leaves => 'لاعب محجوز يلغي';
 
   @override
-  String get classes_waitlist_step_notified => 'يصلك إشعار';
+  String get classes_waitlist_step_notified => 'يوصلك إشعار';
 
   @override
-  String get classes_waitlist_step_moved => 'تُنقل إلى الحصة تلقائيًا';
+  String get classes_waitlist_step_moved => 'تدخل الكلاس على طول';
 
   @override
-  String get classes_got_it => 'حسنًا';
+  String get classes_got_it => 'تمام';
 
   @override
   String classes_cancelled_by_partner(String name) {
@@ -13537,7 +13542,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_status_on_waitlist => 'في قائمة الانتظار';
 
   @override
-  String get classes_legend_today => 'اليوم';
+  String get classes_legend_today => 'النهارده';
 
   @override
   String get classes_share => 'مشاركة';
