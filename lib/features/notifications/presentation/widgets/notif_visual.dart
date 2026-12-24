@@ -20,16 +20,21 @@ class NotifVisual {
   /// Kebab-case DS icon name rendered through [DabblerIcon].
   final String icon;
   final DabblerIconTileTone tone;
-  const NotifVisual(this.icon, this.tone);
+
+  /// The kind's own card tone, when it has one (KAN-1093).
+  final DabblerNotificationTone? _cardTone;
+  const NotifVisual(this.icon, this.tone, [this._cardTone]);
 
   /// The card library's tone for the registry's tile tone.
-  DabblerNotificationTone get cardTone => switch (tone) {
-    DabblerIconTileTone.brand => DabblerNotificationTone.brand,
-    DabblerIconTileTone.amber => DabblerNotificationTone.amber,
-    DabblerIconTileTone.info => DabblerNotificationTone.info,
-    DabblerIconTileTone.accent => DabblerNotificationTone.err,
-    DabblerIconTileTone.sunken => DabblerNotificationTone.neutral,
-  };
+  DabblerNotificationTone get cardTone =>
+      _cardTone ??
+      switch (tone) {
+        DabblerIconTileTone.brand => DabblerNotificationTone.brand,
+        DabblerIconTileTone.amber => DabblerNotificationTone.amber,
+        DabblerIconTileTone.info => DabblerNotificationTone.info,
+        DabblerIconTileTone.accent => DabblerNotificationTone.err,
+        DabblerIconTileTone.sunken => DabblerNotificationTone.neutral,
+      };
 }
 
 /// The kinds whose row is a change of time, venue or waitlist position.
@@ -76,7 +81,7 @@ class NotifCardView {
   /// The registry's icon and tone.
   NotifVisual get visual {
     final (icon, tone) = NotificationKinds.visualOf(n.kindKey);
-    return NotifVisual(icon, tone);
+    return NotifVisual(icon, tone, spec?.client.cardTone);
   }
 
   // ── Who ───────────────────────────────────────────────────────────────

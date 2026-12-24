@@ -1,6 +1,7 @@
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_outcome_screens.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_outcome_sheets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,9 @@ void main() {
       const ClassDetailScreen(classId: 'c1'),
       ds,
       locale: locale,
+      // The test font draws every glyph a full em wide; the side-by-side
+      // 7A/7B buttons need a wider screen than 393 to fit it.
+      size: const Size(800, 1400),
     );
     return ds;
   }
@@ -40,16 +44,16 @@ void main() {
       await pumpDetail(tester, ds, locale: locale);
       await tester.tap(inAction(ar ? 'احجز' : 'Book'));
       await settle(tester);
-      expect(find.byType(ClassBookedSheet), findsOneWidget);
+      expect(find.byType(ClassBookedScreen), findsOneWidget);
       expect(
-        find.text(ar ? 'تم الحجز! نراك يوم الاثنين' : 'Booked! See you Monday'),
+        find.text(ar ? 'تم الحجز! نراك الاثنين' : 'Booked! See you Monday'),
         findsOneWidget,
       );
       expect(
         find.textContaining(ar ? 'يمكنك المغادرة حتى' : 'You can leave until'),
         findsOneWidget,
       );
-      expect(find.byKey(ClassBookedSheet.calendarKey), findsOneWidget);
+      expect(find.byKey(ClassBookedScreen.calendarKey), findsOneWidget);
     });
 
     testWidgets('7B waitlist position (${locale.languageCode})', (
@@ -59,7 +63,7 @@ void main() {
       await pumpDetail(tester, ds, locale: locale);
       await tester.tap(inAction(ar ? 'انضم لقائمة الانتظار' : 'Join waitlist'));
       await settle(tester);
-      expect(find.byType(ClassWaitlistSheet), findsOneWidget);
+      expect(find.byType(ClassWaitlistScreen), findsOneWidget);
       expect(find.text('02'), findsOneWidget);
       expect(
         find.text(ar ? 'أنت في قائمة الانتظار' : "You're on the waitlist"),
@@ -71,7 +75,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(ClassWaitlistSheet.leaveKey));
+      await tester.tap(find.byKey(ClassWaitlistScreen.leaveKey));
       await settle(tester);
       expect(ds.fns, contains(SupabaseConfig.rpcLeaveClassFn));
     });
@@ -172,19 +176,19 @@ void main() {
         partner: true,
       );
       expect(find.text(ar ? 'عرض الشريك' : 'Partner view'), findsOneWidget);
+      // The mode pill and the enrolment line (frame 5C).
       expect(
-        find.text(
-          ar
-              ? 'دورة أو حضور فردي · 12 مسجّل · 4 متبقية'
-              : 'Course or drop-in · 12 enrolled · 4 left',
-        ),
+        find.text(ar ? 'دورة أو حضور فردي' : 'Course or drop-in'),
         findsOneWidget,
       );
-      expect(find.text(ar ? 'دورة · مدفوع' : 'Course · Paid'), findsOneWidget);
       expect(
-        find.text(ar ? 'حضور فردي · مدفوع' : 'Drop-in · Paid'),
+        find.text(ar ? '12 مسجّل · 4 متبقية' : '12 enrolled · 4 left'),
         findsOneWidget,
       );
+      // Each player's booking kind under the name; Paid beside the toggle.
+      expect(find.text(ar ? 'دورة' : 'Course'), findsOneWidget);
+      expect(find.text(ar ? 'حضور فردي' : 'drop-in'), findsOneWidget);
+      expect(find.text(ar ? 'مدفوع' : 'Paid'), findsNWidgets(2));
     });
   }
 }

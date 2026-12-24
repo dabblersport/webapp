@@ -5,6 +5,9 @@ library;
 
 import 'class_zone.dart';
 
+part 'class_listing.dart';
+part 'my_class_row.dart';
+
 /// A timestamp as the class zone's wall clock (see [ClassZone]).
 DateTime? _date(Object? v) {
   final d = v is String ? DateTime.tryParse(v) : null;
@@ -72,80 +75,6 @@ class ClassSport {
   );
 }
 
-/// One row of `rpc_list_classes`.
-class ClassListing {
-  const ClassListing({
-    required this.classId,
-    this.courseId,
-    required this.title,
-    this.courseTitle,
-    this.sessionIndex,
-    this.sessionCount,
-    required this.sport,
-    this.level,
-    this.partnerName,
-    this.placeLabel,
-    required this.startAt,
-    required this.endAt,
-    required this.capacity,
-    required this.spotsLeft,
-    this.bookingMode,
-    this.priceAed,
-    this.coursePriceAed,
-    this.dropInPriceAed,
-    this.myStatus = ClassMyStatus.none,
-  });
-
-  final String classId;
-  final String? courseId;
-  final String title;
-  final String? courseTitle;
-  final int? sessionIndex;
-  final int? sessionCount;
-  final ClassSport sport;
-  final String? level;
-  final String? partnerName;
-  final String? placeLabel;
-  final DateTime startAt;
-  final DateTime endAt;
-  final int capacity;
-  final int spotsLeft;
-  final CourseBookingMode? bookingMode;
-  final double? priceAed;
-  final double? coursePriceAed;
-  final double? dropInPriceAed;
-  final ClassMyStatus myStatus;
-
-  bool get isCourse => courseId != null;
-  bool get isFull => spotsLeft <= 0;
-
-  /// The per-session price shown on the card: the class price, else the
-  /// course's drop-in price, else the course price.
-  double? get shownPrice => priceAed ?? dropInPriceAed ?? coursePriceAed;
-
-  static ClassListing fromJson(Map<String, dynamic> j) => ClassListing(
-    classId: j['class_id'] as String,
-    courseId: _str(j['course_id']),
-    title: j['title'] as String? ?? '',
-    courseTitle: _str(j['course_title']),
-    sessionIndex: (j['session_index'] as num?)?.toInt(),
-    sessionCount: (j['session_count'] as num?)?.toInt(),
-    sport: ClassSport.fromRow(j),
-    level: _str(j['level']),
-    partnerName: _str(j['partner_name']),
-    placeLabel: _str(j['place_label']),
-    startAt: _date(j['start_at']) ?? ClassZone.current.now(),
-    endAt: _date(j['end_at']) ?? ClassZone.current.now(),
-    capacity: _int(j['capacity']),
-    spotsLeft: _int(j['spots_left']),
-    bookingMode: CourseBookingMode.parse(j['booking_mode']),
-    priceAed: _num(j['price_aed']),
-    coursePriceAed: _num(j['course_price_aed']),
-    dropInPriceAed: _num(j['drop_in_price_aed']),
-    myStatus: ClassMyStatus.parse(j['my_status']),
-  );
-}
-
 /// `rpc_get_class` (`kan1082_class_json`), also each session of a course.
 class ClassDetail {
   const ClassDetail({
@@ -173,7 +102,13 @@ class ClassDetail {
     this.myWaitlistPosition,
     this.isOwner = false,
     this.conversationId,
-  });
+    int? bookedCount,
+    this.players = const <ClassPlayer>[],
+    this.partnerAvatarUrl,
+    this.partnerVerified = false,
+    this.isFavourite = false,
+    this.waitlistWhenFull = true,
+  }) : _bookedCount = bookedCount;
 
   final String classId;
   final String? courseId;
@@ -200,7 +135,28 @@ class ClassDetail {
   final bool isOwner;
   final String? conversationId;
 
-  int get bookedCount => capacity - spotsLeft;
+  final int? _bookedCount;
+
+  /// Up to six booked players (`players`); the rest are "+N".
+  final List<ClassPlayer> players;
+
+  /// The host's avatar: a URL, a storage path or a `ds:` portrait reference.
+  final String? partnerAvatarUrl;
+  final bool partnerVerified;
+  final bool isFavourite;
+
+  /// `waitlist_when_full`; true when the row does not carry it.
+  final bool waitlistWhenFull;
+
+  /// `booked_count`, else what the free spots imply.
+  int get bookedCount => _bookedCount ?? capacity - spotsLeft;
+
+  /// The booked players not drawn on the Players card.
+  int get morePlayers {
+    final more = bookedCount - players.length;
+    return more > 0 ? more : 0;
+  }
+
   bool get isFull => spotsLeft <= 0;
   Duration get duration => endAt.difference(startAt);
 
@@ -229,6 +185,12 @@ class ClassDetail {
     myWaitlistPosition: (j['my_waitlist_position'] as num?)?.toInt(),
     isOwner: j['is_owner'] == true,
     conversationId: _str(j['conversation_id']),
+    bookedCount: (j['booked_count'] as num?)?.toInt(),
+    players: _players(j['players']),
+    partnerAvatarUrl: _str(j['partner_avatar_url']),
+    partnerVerified: j['partner_verified'] == true,
+    isFavourite: j['is_favourite'] == true,
+    waitlistWhenFull: j['waitlist_when_full'] != false,
   );
 }
 
@@ -258,7 +220,17 @@ class CourseDetail {
     this.conversationId,
     this.myCourseBooked = false,
     this.sessions = const <ClassDetail>[],
+    this.partnerAvatarUrl,
+    this.partnerVerified = false,
+    this.waitlistWhenFull = true,
   });
+
+  /// The host's avatar: a URL, a storage path or a `ds:` portrait reference.
+  final String? partnerAvatarUrl;
+  final bool partnerVerified;
+
+  /// `waitlist_when_full`; true when the row does not carry it.
+  final bool waitlistWhenFull;
 
   final String courseId;
   final String title;
@@ -332,6 +304,9 @@ class CourseDetail {
     isOwner: j['is_owner'] == true,
     conversationId: _str(j['conversation_id']),
     myCourseBooked: j['my_course_booked'] == true,
+    partnerAvatarUrl: _str(j['partner_avatar_url']),
+    partnerVerified: j['partner_verified'] == true,
+    waitlistWhenFull: j['waitlist_when_full'] != false,
     sessions: <ClassDetail>[
       for (final s in (j['sessions'] as List<dynamic>? ?? const []))
         ClassDetail.fromJson(Map<String, dynamic>.from(s as Map)),
@@ -424,68 +399,6 @@ class ClassRoster {
       for (final w in (j['waitlist'] as List<dynamic>? ?? const []))
         RosterEntry.fromJson(Map<String, dynamic>.from(w as Map)),
     ],
-  );
-}
-
-/// One row of `rpc_my_classes`.
-class MyClassRow {
-  const MyClassRow({
-    required this.classId,
-    this.courseId,
-    required this.title,
-    this.courseTitle,
-    required this.sport,
-    required this.startAt,
-    required this.endAt,
-    this.placeLabel,
-    required this.capacity,
-    required this.bookedCount,
-    this.paidCount,
-    this.myStatus = ClassMyStatus.none,
-    this.myWaitlistPosition,
-    required this.status,
-    this.sessionIndex,
-    this.sessionCount,
-  });
-
-  final String classId;
-  final String? courseId;
-  final String title;
-  final String? courseTitle;
-  final ClassSport sport;
-  final DateTime startAt;
-  final DateTime endAt;
-  final String? placeLabel;
-  final int capacity;
-  final int bookedCount;
-  final int? paidCount;
-  final ClassMyStatus myStatus;
-  final int? myWaitlistPosition;
-
-  /// `cancelled` | `ended` | `ongoing` | `full` | `open`.
-  final String status;
-  final int? sessionIndex;
-  final int? sessionCount;
-
-  bool get isCourse => courseId != null;
-
-  static MyClassRow fromJson(Map<String, dynamic> j) => MyClassRow(
-    classId: j['class_id'] as String,
-    courseId: _str(j['course_id']),
-    title: j['title'] as String? ?? '',
-    courseTitle: _str(j['course_title']),
-    sport: ClassSport.fromRow(j),
-    startAt: _date(j['start_at']) ?? ClassZone.current.now(),
-    endAt: _date(j['end_at']) ?? ClassZone.current.now(),
-    placeLabel: _str(j['place_label']),
-    capacity: _int(j['capacity']),
-    bookedCount: _int(j['booked_count']),
-    paidCount: (j['paid_count'] as num?)?.toInt(),
-    myStatus: ClassMyStatus.parse(j['my_status']),
-    myWaitlistPosition: (j['my_waitlist_position'] as num?)?.toInt(),
-    status: j['status'] as String? ?? 'open',
-    sessionIndex: (j['session_index'] as num?)?.toInt(),
-    sessionCount: (j['session_count'] as num?)?.toInt(),
   );
 }
 

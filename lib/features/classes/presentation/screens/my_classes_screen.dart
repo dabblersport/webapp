@@ -8,11 +8,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
-import '../widgets/class_card.dart';
-import '../widgets/class_formatters.dart';
+import '../widgets/class_form_parts.dart';
+import '../widgets/my_class_card.dart';
 
-/// Profile › My classes (design §6): Hosting (partners) and Booked, each
-/// Upcoming or Past.
+/// Profile › My classes (design §6A, §6B): the back button and title, the
+/// Hosting and Booked tabs (Partners), then Upcoming and Past, each a list
+/// of class cards.
 class MyClassesScreen extends ConsumerStatefulWidget {
   const MyClassesScreen({super.key});
 
@@ -22,7 +23,6 @@ class MyClassesScreen extends ConsumerStatefulWidget {
 
 class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
   String? _role;
-  String _when = 'upcoming';
 
   @override
   Widget build(BuildContext context) {
@@ -32,140 +32,112 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
     final pending = ref.watch(classesPersonaPendingProvider);
     final partner = ref.watch(isPartnerProvider);
     final role = _role ?? (partner ? 'hosting' : 'booked');
-    final async = pending
-        ? const AsyncValue<List<MyClassRow>>.loading()
-        : ref.watch(myClassesProvider((role, _when)));
+    const loading = AsyncValue<List<MyClassRow>>.loading();
+    final upcoming = pending
+        ? loading
+        : ref.watch(myClassesProvider((role, 'upcoming')));
+    final past = pending
+        ? loading
+        : ref.watch(myClassesProvider((role, 'past')));
+    final hosting = role == 'hosting';
+    final host = hosting ? ref.watch(classesHostNameProvider) : null;
+
+    List<Widget> section(String title, AsyncValue<List<MyClassRow>> rows) =>
+        rows.when(
+          loading: () => const <Widget>[Center(child: DabblerSpinner())],
+          error: (_, __) => <Widget>[
+            DabblerEmptyState.error(
+              title: l.classes_load_failed,
+              retryLabel: l.classes_retry,
+              onRetry: () {
+                ref.invalidate(myClassesProvider((role, 'upcoming')));
+                ref.invalidate(myClassesProvider((role, 'past')));
+              },
+            ),
+          ],
+          data: (list) => list.isEmpty
+              ? const <Widget>[]
+              : <Widget>[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: DabblerSpacing.space1,
+                    ),
+                    child: DabblerText(title, style: DabblerType.displayQuote),
+                  ),
+                  for (final r in list)
+                    MyClassCard(
+                      row: r,
+                      hosting: hosting,
+                      hostName: host,
+                      onTap: () => context.push(
+                        hosting
+                            ? RoutePaths.classManage(r.classId)
+                            : RoutePaths.classDetail(r.classId),
+                      ),
+                    ),
+                ],
+        );
+
+    final children = <Widget>[
+      ...section(l.classes_upcoming, upcoming),
+      ...section(l.classes_past, past),
+    ];
+    final empty =
+        (upcoming.valueOrNull?.isEmpty ?? false) &&
+        (past.valueOrNull?.isEmpty ?? false);
     return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(
-        title: l.classes_my,
-        backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => backOrTab(context),
-      ),
-      body: ListView(
-        padding: const EdgeInsetsDirectional.all(DabblerSpacing.space6),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (partner) ...<Widget>[
-            DabblerTabs(
-              variant: DabblerTabsVariant.segmented,
-              fullWidth: true,
-              value: role,
-              onChanged: (v) => setState(() => _role = v),
-              items: <DabblerTabItem>[
-                DabblerTabItem(id: 'hosting', label: l.classes_hosting),
-                DabblerTabItem(id: 'booked', label: l.classes_booked_tab),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: DabblerSpacing.space6,
+              end: DabblerSpacing.space6,
+              top: DabblerSpacing.space2,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DabblerSpacing.space4,
+              children: <Widget>[
+                ClassTopRow(
+                  title: l.classes_my,
+                  backLabel: l.auth_back,
+                  onBack: () => backOrTab(context),
+                ),
+                if (partner)
+                  DabblerTabs(
+                    variant: DabblerTabsVariant.listing,
+                    value: role,
+                    fullWidth: true,
+                    onChanged: (v) => setState(() => _role = v),
+                    items: <DabblerTabItem>[
+                      DabblerTabItem(id: 'hosting', label: l.classes_hosting),
+                      DabblerTabItem(id: 'booked', label: l.classes_booked_tab),
+                    ],
+                  ),
               ],
             ),
-            const DabblerGap.v(DabblerSpacing.space3),
-          ],
-          DabblerTabs(
-            value: _when,
-            fullWidth: true,
-            onChanged: (v) => setState(() => _when = v),
-            items: <DabblerTabItem>[
-              DabblerTabItem(id: 'upcoming', label: l.classes_upcoming),
-              DabblerTabItem(id: 'past', label: l.classes_past),
-            ],
           ),
-          const DabblerGap.v(DabblerSpacing.space4),
-          ...async.when(
-            loading: () => const <Widget>[Center(child: DabblerSpinner())],
-            error: (_, __) => <Widget>[
-              DabblerEmptyState.error(
-                title: l.classes_load_failed,
-                retryLabel: l.classes_retry,
-                onRetry: () => ref.invalidate(myClassesProvider((role, _when))),
+          Expanded(
+            child: ListView(
+              // `padding:3px 18px 40px` (frames 6A, 6B).
+              padding: const EdgeInsetsDirectional.only(
+                start: DabblerSpacing.space6,
+                end: DabblerSpacing.space6,
+                top: DabblerSpacing.space1,
+                bottom: DabblerSpacing.space9 + DabblerSpacing.space3,
               ),
-            ],
-            data: (rows) => rows.isEmpty
-                ? <Widget>[
-                    DabblerEmptyState(
-                      icon: 'calendar-1',
-                      title: l.classes_my_empty,
-                    ),
-                  ]
-                : <Widget>[
-                    for (final r in rows)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          bottom: DabblerSpacing.space3,
-                        ),
-                        child: _MyClassRow(row: r, hosting: role == 'hosting'),
-                      ),
-                  ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MyClassRow extends StatelessWidget {
-  const _MyClassRow({required this.row, required this.hosting});
-
-  final MyClassRow row;
-  final bool hosting;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final cancelled = row.status == 'cancelled';
-    final ({String text, DabblerTextTone tone}) status;
-    if (cancelled) {
-      status = (
-        text: l.classes_cancelled_by_coach,
-        tone: DabblerTextTone.error,
-      );
-    } else if (hosting) {
-      status = (
-        text:
-            '${l.classes_booked_of(row.bookedCount, row.capacity)} · '
-            '${l.classes_paid_of(row.paidCount ?? 0, row.bookedCount)}',
-        tone: DabblerTextTone.secondary,
-      );
-    } else {
-      status = classStatusLine(
-        l,
-        myStatus: row.myStatus,
-        position: row.myWaitlistPosition,
-        spotsLeft: row.capacity - row.bookedCount,
-      );
-    }
-    return DabblerCard(
-      semanticLabel: row.title,
-      onTap: () => context.push(
-        hosting
-            ? RoutePaths.classManage(row.classId)
-            : RoutePaths.classDetail(row.classId),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: DabblerSpacing.space1,
-        children: <Widget>[
-          DabblerChip(
-            label: row.isCourse ? l.classes_tag_course : l.classes_tag_class,
-            emoji: row.sport.emoji,
-            tag: true,
-          ),
-          DabblerText(row.title, style: DabblerType.headline),
-          DabblerText(
-            '${classDay(context, row.startAt)} · '
-            '${classTime(context, row.startAt)}'
-            '${row.placeLabel == null ? '' : ' · ${classPlaceLabel(l, row.placeLabel)}'}',
-            style: DabblerType.footnote,
-            tone: DabblerTextTone.secondary,
-          ),
-          if (row.isCourse &&
-              row.sessionIndex != null &&
-              row.sessionCount != null)
-            DabblerText(
-              l.classes_session_of(row.sessionIndex!, row.sessionCount!),
-              style: DabblerType.footnote,
-              tone: DabblerTextTone.tertiary,
+              children: <Widget>[
+                if (empty)
+                  DabblerEmptyState(icon: 'calendar', title: l.classes_my_empty)
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: DabblerSpacing.space4,
+                    children: children,
+                  ),
+              ],
             ),
-          DabblerText(
-            status.text,
-            style: DabblerType.footnote,
-            tone: status.tone,
           ),
         ],
       ),

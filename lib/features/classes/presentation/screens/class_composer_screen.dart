@@ -1,3 +1,4 @@
+import 'package:dabbler/core/constants/timing/class_timing.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
 import 'package:dabbler/features/location/presentation/widgets/point_picker_sheet.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_pickers.dart';
@@ -14,7 +15,9 @@ import 'package:latlong2/latlong.dart';
 import '../../domain/class_draft.dart';
 import '../../domain/class_draft_edit.dart';
 import '../providers/classes_providers.dart';
+import '../widgets/class_composer_review.dart';
 import '../widgets/class_composer_steps.dart';
+import '../widgets/class_form_parts.dart';
 import '../widgets/class_formatters.dart';
 
 /// Create class (KAN-1086, design §4): a full-screen five-step flow, type →
@@ -228,6 +231,34 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     _changed();
   }
 
+  Future<void> _pickDuration() async {
+    final l = AppLocalizations.of(context);
+    final mins = await showDabblerSheet<int>(
+      context: context,
+      title: l.classes_duration,
+      detent: DabblerSheetDetent.content,
+      builder: (sheet) => DabblerSheetBody(
+        children: <Widget>[
+          Wrap(
+            spacing: DabblerSpacing.space2,
+            runSpacing: DabblerSpacing.space2,
+            children: <Widget>[
+              for (final m in ClassTiming.durationChoices)
+                DabblerChip(
+                  label: l.classes_duration_min(m),
+                  selected: _d.durationMinutes == m,
+                  onTap: () => Navigator.of(sheet).pop(m),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (mins == null || !mounted) return;
+    setState(() => _d.durationMinutes = mins);
+    _changed();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -249,6 +280,7 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
         onChanged: _changed,
         onPickDate: _pickDate,
         onPickTime: _pickTime,
+        onPickDuration: _pickDuration,
       ),
       4 => ClassCapacityStep(
         draft: _d,
@@ -261,48 +293,58 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     };
     final last = _step == _last;
     final edit = _edit;
-    final String title;
-    if (last) {
-      title = edit != null ? l.classes_review_changes : l.classes_review;
-    } else if (edit != null) {
-      title = edit.isCourse ? l.classes_edit_course : l.classes_edit_class;
-    } else {
-      title = l.nav_create_class;
-    }
+    final String title = switch (_step) {
+      1 => l.classes_what_running,
+      2 =>
+        edit == null
+            ? l.classes_tag_class
+            : (edit.isCourse ? l.classes_edit_course : l.classes_edit_class),
+      3 => l.classes_schedule,
+      4 => l.classes_capacity,
+      _ => edit != null ? l.classes_review_changes : l.classes_review,
+    };
     return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(
-        title: title,
-        backLabel: AppLocalizations.of(context).auth_back,
-        onBack: _back,
+      bottomBar: ClassStickyBar(
+        child: DabblerButton(
+          key: ClassComposerScreen.continueKey,
+          label: last
+              ? (edit != null
+                    ? l.classes_save_changes
+                    : _d.isCourse
+                    ? l.classes_publish_course
+                    : l.classes_publish_class)
+              : l.classes_continue,
+          size: DabblerButtonSize.medium,
+          fullWidth: true,
+          loading: _busy,
+          disabled: _busy,
+          onPressed: last ? _publish : _continue,
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsetsDirectional.all(DabblerSpacing.space6),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          DabblerText(
-            l.classes_step_of(_step - _first + 1, _last - _first + 1),
-            style: DabblerType.footnote,
-            tone: DabblerTextTone.secondary,
+          ClassFlowHeader(
+            step: _step - _first + 1,
+            count: _last - _first + 1,
+            stepLabel: l.classes_step_of(
+              _step - _first + 1,
+              _last - _first + 1,
+            ),
+            title: title,
+            closeLabel: _step > _first ? l.auth_back : l.classes_close,
+            onClose: _step > _first ? _back : _leave,
           ),
-          const DabblerGap.v(DabblerSpacing.space2),
-          DabblerProgressBar(
-            value: (_step - _first + 1) / (_last - _first + 1),
-          ),
-          const DabblerGap.v(DabblerSpacing.space5),
-          body,
-          const DabblerGap.v(DabblerSpacing.space6),
-          DabblerButton(
-            key: ClassComposerScreen.continueKey,
-            label: last
-                ? (edit != null
-                      ? l.classes_save_changes
-                      : _d.isCourse
-                      ? l.classes_publish_course
-                      : l.classes_publish_class)
-                : l.classes_continue,
-            fullWidth: true,
-            loading: _busy,
-            disabled: _busy,
-            onPressed: last ? _publish : _continue,
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsetsDirectional.only(
+                start: DabblerSpacing.space6,
+                end: DabblerSpacing.space6,
+                top: DabblerSpacing.space1,
+                bottom: DabblerSpacing.space8,
+              ),
+              children: <Widget>[body],
+            ),
           ),
         ],
       ),
@@ -313,25 +355,15 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
     final l = AppLocalizations.of(context);
     final sports = ref.watch(classSportsProvider).valueOrNull ?? const [];
     final ar = classesArabic(context);
-    String sportName = '';
+    var sport = _d.sport;
     for (final s in sports) {
-      if (s.id == _d.sportId) sportName = s.name(ar);
+      if (s.id == _d.sportId) sport = s;
     }
     final level = classLevelLabel(l, _d.level?.name);
     final start = _d.startAt;
     final String when;
     if (_d.isCourse) {
-      final days = classWeekdays(context, _d.weekdays.toList());
-      final first = _d.date == null ? '' : classShortDay(context, _d.date!);
-      when = start == null
-          ? ''
-          : l.classes_schedule_line(
-              days,
-              classTime(context, start),
-              _d.durationMinutes,
-              l.classes_sessions_count(_d.sessionCount),
-              first,
-            );
+      when = classScheduleSummary(context, _d) ?? '';
     } else {
       when = start == null
           ? ''
@@ -350,42 +382,29 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen> {
         classPrice(l, _d.dropInPriceAed!),
     ].join(' · ');
     final locked = _edit?.scheduleLocked ?? false;
-    Widget row(String overline, String title, int step) => DabblerListRow(
-      overline: overline,
-      title: title,
-      trailing: step == 3 && locked
-          ? null
-          : DabblerTextLink(
-              label: l.classes_edit,
-              onPressed: () => setState(() => _step = step),
-            ),
+    Widget row(String label, String value, int step) => ClassReviewRow(
+      label: label,
+      value: value,
+      editLabel: l.classes_edit,
+      onEdit: step == 3 && locked ? null : () => setState(() => _step = step),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: DabblerSpacing.space4,
-      children: <Widget>[
-        DabblerText(_d.title.trim(), style: DabblerType.title2),
-        DabblerListGroup(
-          children: <Widget>[
-            row(
-              _d.isCourse ? l.classes_tag_course : l.classes_tag_class,
-              [sportName, ?level].join(' · '),
-              2,
-            ),
-            row(l.classes_location, classPlaceLabel(l, _d.placeLabel) ?? '', 2),
-            row(l.classes_schedule, when, 3),
-            row(l.classes_capacity, l.classes_players_count(_d.capacity), 4),
-            if (_d.isCourse)
-              row(l.classes_booking_mode, classModeLabel(l, _d.bookingMode), 4),
-            row(l.classes_prices, prices, 4),
-          ],
-        ),
-        DabblerText(
-          l.classes_pay_note_partner,
-          style: DabblerType.footnote,
-          tone: DabblerTextTone.secondary,
-        ),
-      ],
-    );
+    return composerColumn(<Widget>[
+      ClassReviewCard(
+        draft: _d,
+        sport: sport,
+        hostName: ref.watch(classesHostNameProvider),
+      ),
+      ClassListCard(
+        rows: <Widget>[
+          row(l.classes_sport, [sport?.name(ar) ?? '', ?level].join(' · '), 2),
+          row(l.classes_location, classPlaceLabel(l, _d.placeLabel) ?? '', 2),
+          row(l.classes_schedule, when, 3),
+          row(l.classes_capacity, l.classes_players_count(_d.capacity), 4),
+          if (_d.isCourse)
+            row(l.classes_booking_mode, classModeLabel(l, _d.bookingMode), 4),
+          row(l.classes_prices, prices, 4),
+        ],
+      ),
+    ]);
   }
 }

@@ -607,8 +607,8 @@ void _closedFacts(WidgetTester t, String dir, bool rtl, String active) {
   expect(icons[2].name, 'game');
   expect(icons[2].weight, DabblerIconWeight.linear);
   expect(icons[2].color, colors.borderDefault);
-  // KAN-1087: Classes draws `teacher`, always shown, last before create.
-  expect(icons[3].name, 'teacher');
+  // KAN-1093: Classes draws `calendar` (design §1), last before create.
+  expect(icons[3].name, 'calendar');
   expect(icons[3].weight, DabblerIconWeight.linear);
   expect(icons[3].color, colors.borderDefault);
   expect(icons[4].weight, DabblerIconWeight.bold);
@@ -827,8 +827,14 @@ Map<String, _Exception> _openExceptions(bool rtl) {
   return <String, _Exception>{
     'fade wrapper (open)': _Exception(_kLineRounding, _r(0, 719, 393, 133)),
     'create menu card': _Exception(_kLineRounding, _r(18, 719, 289, 109)),
-    'menu item 1 Create post': _Exception(_kLineRounding, _r(30, 731, 128.5, 85)),
-    'menu item 2 Create game or meetup': _Exception(_kLineRounding, _r(166.5, 731, 128.5, 85)),
+    'menu item 1 Create post': _Exception(
+      _kLineRounding,
+      _r(30, 731, 128.5, 85),
+    ),
+    'menu item 2 Create game or meetup': _Exception(
+      _kLineRounding,
+      _r(166.5, 731, 128.5, 85),
+    ),
     'plate 1 (83x62)': _Exception(_kLineRounding, _r(30, 731, 128.5, 62)),
     'plate 2 (83x62)': _Exception(_kLineRounding, _r(166.5, 731, 128.5, 62)),
     'label 1 (12.5/15.63 w500)': rtl

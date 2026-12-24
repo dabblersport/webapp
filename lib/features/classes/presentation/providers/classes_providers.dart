@@ -40,6 +40,13 @@ final classesProfileIdProvider = Provider<String?>(
   (ref) => ref.watch(profileControllerProvider).profile?.id,
 );
 
+/// The signed-in partner's display name: the coach line of the create
+/// review card (frame 4E).
+final classesHostNameProvider = Provider<String?>((ref) {
+  final name = ref.watch(profileControllerProvider).profile?.displayName;
+  return name == null || name.trim().isEmpty ? null : name.trim();
+});
+
 /// True when the active persona is Partner: Create class is offered.
 final isPartnerProvider = Provider<bool>(
   (ref) => isPartnerPersona(ref.watch(activePersonaProvider)?.name),
@@ -216,6 +223,13 @@ class ClassActions {
   ) async {
     final r = await _repo.markPaid(bookingId, paid);
     _ref.invalidate(classRosterProvider(classId));
+    return r;
+  }
+
+  /// The heart of §2A: saves or unsaves the class.
+  Future<Result<bool, Failure>> toggleFavourite(String classId) async {
+    final r = await _repo.toggleFavourite(classId);
+    _ref.invalidate(classDetailProvider(classId));
     return r;
   }
 

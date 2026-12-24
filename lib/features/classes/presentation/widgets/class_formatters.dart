@@ -138,6 +138,33 @@ void classToast(BuildContext context, String message, {bool error = true}) =>
       ),
     );
 
+/// 7D: "You left {class}" with Undo, a neutral toast.
+void classLeftToast(
+  BuildContext context,
+  String message, {
+  VoidCallback? onUndo,
+}) => DabblerToastProvider.maybeOf(context)?.show(
+  DabblerToastSpec(
+    message: message,
+    tone: DabblerToastTone.neutral,
+    action: onUndo == null
+        ? null
+        : DabblerToastAction(
+            label: AppLocalizations.of(context).classes_undo,
+            onPressed: onUndo,
+          ),
+  ),
+);
+
+/// A 7D toast in [tone].
+void classToneToast(
+  BuildContext context,
+  String message,
+  DabblerToastTone tone,
+) => DabblerToastProvider.maybeOf(
+  context,
+)?.show(DabblerToastSpec(message: message, tone: tone));
+
 /// The stored label of a pin dropped on the map with no place name, in either
 /// language (the composer saved it in the creator's language).
 const Set<String> _pinnedLabels = <String>{

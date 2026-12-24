@@ -5,15 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
+import 'class_form_parts.dart';
 import 'class_formatters.dart';
 
-/// The manage view of one class (or one course session): booked, paid and
-/// waitlist counts, the roster with a Paid toggle, the waitlist with
-/// Promote (design §5). Every action is the server's to allow.
+/// The manage lists of one class (or one course session): the roster card
+/// with a Paid toggle per player and the waitlist card with Promote (design
+/// §5A, §5C). Every action is the server's to allow.
 class ClassRosterView extends ConsumerStatefulWidget {
-  const ClassRosterView({super.key, required this.classId});
+  const ClassRosterView({super.key, required this.classId, this.title});
 
   final String classId;
+
+  /// The roster card's title; "Roster" when null. A course session shows
+  /// "Session 3 · Mon 12 Jan" (5C).
+  final String? title;
 
   static ValueKey<String> paidKey(String bookingId) =>
       ValueKey<String>('class-paid-$bookingId');
@@ -57,131 +62,204 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
 
   Widget _body(BuildContext context, ClassRoster r) {
     final l = AppLocalizations.of(context);
+    final colors = DabblerColors.of(context);
     final actions = ref.read(classActionsProvider);
-    Widget stat(String label, String value) => Expanded(
-      child: DabblerCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            DabblerText(value, style: DabblerType.title2),
-            DabblerText(
-              label,
-              style: DabblerType.footnote,
-              tone: DabblerTextTone.secondary,
-            ),
-          ],
-        ),
-      ),
-    );
+    final canPromote = !_busy && r.hasRoom && !r.isCancelled;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: DabblerSpacing.space4,
       children: <Widget>[
-        Row(
-          spacing: DabblerSpacing.space3,
-          children: <Widget>[
-            stat(l.classes_stat_booked, '${r.bookedCount}/${r.capacity}'),
-            stat(l.classes_stat_paid, '${r.paidCount}/${r.bookedCount}'),
-            stat(l.classes_stat_waitlist, '${r.waitlistCount}'),
-          ],
-        ),
-        const DabblerGap.v(DabblerSpacing.space5),
-        DabblerSection(
-          title: l.classes_roster,
-          subtitle: l.classes_paid_of(r.paidCount, r.bookedCount),
-          children: <Widget>[
+        ClassListCard(
+          header: ClassListHeader(
+            title: widget.title ?? l.classes_roster,
+            trailing: DabblerText(
+              l.classes_paid_of(r.paidCount, r.bookedCount),
+              style: DabblerType.caption1,
+              weight: DabblerTextWeight.semibold,
+              tone: DabblerTextTone.success,
+            ),
+          ),
+          rows: <Widget>[
             if (r.booked.isEmpty)
-              DabblerEmptyState(icon: 'people', title: l.classes_roster_empty)
-            else
-              DabblerListGroup(
-                children: <Widget>[
-                  for (final b in r.booked)
-                    DabblerListRow(
-                      leading: DabblerAvatar(
-                        seed: b.displayName ?? b.profileId,
-                        size: DabblerAvatarSize.sm,
-                      ),
-                      title: b.displayName ?? '',
-                      subtitle: rosterRowSubtitle(
-                        l,
-                        b,
-                        isCourse: r.courseId != null,
-                      ),
-                      trailing: DabblerToggle(
-                        key: ClassRosterView.paidKey(b.bookingId ?? ''),
-                        checked: b.paid,
-                        semanticLabel: l.classes_paid,
-                        disabled: _busy || b.bookingId == null,
-                        onChanged: (v) => _run((l) async {
-                          final res = await actions.markPaid(
-                            r.classId,
-                            b.bookingId!,
-                            v,
-                          );
-                          return res.fold(
-                            (f) => classErrorText(l, f),
-                            (_) => null,
-                          );
-                        }),
-                      ),
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  vertical: DabblerSpacing.space3,
+                ),
+                child: DabblerText(
+                  l.classes_roster_empty,
+                  style: DabblerType.small,
+                  tone: DabblerTextTone.tertiary,
+                ),
+              ),
+            for (final b in r.booked)
+              _PersonRow(
+                name: b.displayName ?? '',
+                seed: b.displayName ?? b.profileId,
+                avatarUrl: b.avatarUrl,
+                sub: rosterRowSubtitle(l, b, isCourse: r.courseId != null),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: DabblerSpacing.space4,
+                  children: <Widget>[
+                    DabblerText(
+                      l.classes_paid,
+                      style: DabblerType.caption2,
+                      weight: DabblerTextWeight.semibold,
+                      tone: DabblerTextTone.tertiary,
                     ),
-                ],
+                    DabblerToggle(
+                      // The 44x26 switch; the 44 target is hit-test only.
+                      compactHitArea: true,
+                      key: ClassRosterView.paidKey(b.bookingId ?? ''),
+                      checked: b.paid,
+                      semanticLabel: l.classes_paid,
+                      disabled: _busy || b.bookingId == null,
+                      onChanged: (v) => _run((l) async {
+                        final res = await actions.markPaid(
+                          r.classId,
+                          b.bookingId!,
+                          v,
+                        );
+                        return res.fold(
+                          (f) => classErrorText(l, f),
+                          (_) => null,
+                        );
+                      }),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),
-        if (r.waitlist.isNotEmpty) ...<Widget>[
-          const DabblerGap.v(DabblerSpacing.space5),
-          DabblerSection(
-            title: l.classes_stat_waitlist,
-            subtitle: '${r.waitlist.length}',
-            children: <Widget>[
-              DabblerListGroup(
-                children: <Widget>[
-                  for (final w in r.waitlist)
-                    DabblerListRow(
-                      leading: DabblerAvatar(
-                        seed: w.displayName ?? w.profileId,
-                        size: DabblerAvatarSize.sm,
-                      ),
-                      overline: '#${w.rank ?? ''}',
-                      title: w.displayName ?? '',
-                      trailing: DabblerButton(
-                        key: ClassRosterView.promoteKey(w.profileId),
-                        label: l.classes_promote,
-                        size: DabblerButtonSize.small,
-                        disabled: _busy || !r.hasRoom || r.isCancelled,
-                        onPressed: () => _run((l) async {
-                          final res = await actions.promote(
-                            r.classId,
-                            w.profileId,
-                          );
-                          return res.fold(
-                            (f) => classErrorText(l, f),
-                            (_) => null,
-                          );
-                        }),
+        if (r.waitlist.isNotEmpty)
+          ClassListCard(
+            header: ClassListHeader(
+              title: l.classes_stat_waitlist,
+              trailing: ClassPill(
+                label: '${r.waitlist.length}',
+                fill: colors.warning.surface,
+                ink: colors.warning.strong,
+              ),
+            ),
+            rows: <Widget>[
+              for (final w in r.waitlist)
+                _PersonRow(
+                  rank: '#${w.rank ?? ''}',
+                  name: w.displayName ?? '',
+                  seed: w.displayName ?? w.profileId,
+                  avatarUrl: w.avatarUrl,
+                  trailing: Semantics(
+                    button: true,
+                    enabled: canPromote,
+                    child: GestureDetector(
+                      key: ClassRosterView.promoteKey(w.profileId),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: canPromote
+                          ? () => _run((l) async {
+                              final res = await actions.promote(
+                                r.classId,
+                                w.profileId,
+                              );
+                              return res.fold(
+                                (f) => classErrorText(l, f),
+                                (_) => null,
+                              );
+                            })
+                          : null,
+                      child: DabblerText(
+                        l.classes_promote,
+                        style: DabblerType.caption1,
+                        weight: DabblerTextWeight.semibold,
+                        tone: canPromote
+                            ? DabblerTextTone.brand
+                            : DabblerTextTone.tertiary,
                       ),
                     ),
-                ],
-              ),
+                  ),
+                ),
             ],
           ),
-        ],
       ],
     );
   }
 }
 
-/// The roster row's second line: Course or drop-in for a course session
-/// (design §5C), then Paid.
+/// One row of a roster card: the optional rank, the avatar, the name over
+/// an optional muted line, and the trailing control.
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({
+    this.rank,
+    required this.name,
+    required this.seed,
+    this.avatarUrl,
+    this.sub,
+    required this.trailing,
+  });
+
+  final String? rank;
+  final String name;
+  final String seed;
+  final String? avatarUrl;
+  final String? sub;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.symmetric(
+      vertical: DabblerSpacing.space3,
+    ),
+    child: Row(
+      spacing: DabblerSpacing.space3,
+      children: <Widget>[
+        if (rank != null)
+          DabblerText(
+            rank!,
+            style: DabblerType.caption1,
+            weight: DabblerTextWeight.bold,
+            tone: DabblerTextTone.tertiary,
+          ),
+        DabblerAvatar(
+          seed: seed,
+          imageUrl: avatarUrl,
+          size: DabblerAvatarSize.sm,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              DabblerText(
+                name,
+                style: DabblerType.small,
+                weight: DabblerTextWeight.semibold,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (sub != null)
+                DabblerText(
+                  sub!,
+                  style: DabblerType.caption2,
+                  tone: DabblerTextTone.tertiary,
+                ),
+            ],
+          ),
+        ),
+        trailing,
+      ],
+    ),
+  );
+}
+
+/// The roster row's second line on a course session (design §5C): Course
+/// or drop-in.
 String? rosterRowSubtitle(
   AppLocalizations l,
   RosterEntry b, {
   required bool isCourse,
 }) {
-  final parts = <String>[
-    if (isCourse && b.kind == 'course') l.classes_tag_course,
-    if (isCourse && b.kind == 'drop_in') l.classes_drop_in,
-    if (b.paid) l.classes_paid,
-  ];
-  return parts.isEmpty ? null : parts.join(' · ');
+  if (!isCourse) return null;
+  return switch (b.kind) {
+    'course' => l.classes_tag_course,
+    'drop_in' => l.classes_price_drop_in,
+    _ => null,
+  };
 }

@@ -256,6 +256,7 @@ class SupabaseConfig {
   static const String rpcClassRosterFn = 'rpc_class_roster';
   static const String rpcClassPromoteWaitlistFn = 'rpc_class_promote_waitlist';
   static const String rpcMyClassesFn = 'rpc_my_classes';
+  static const String rpcToggleClassFavouriteFn = 'rpc_toggle_class_favourite';
   static const String canCreateMeetupFn = 'can_create_meetup';
   static const String canCurrentUserRsvpMeetupFn =
       'can_current_user_rsvp_meetup';

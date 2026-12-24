@@ -16,8 +16,8 @@ import 'package:dabbler/features/notifications/data/models/notification_model.da
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 
-import 'notification_kind_bodies.dart';
 import 'notification_kind_table.dart';
+import 'notification_kind_table_class.dart';
 import 'notification_kind_titles.dart';
 import 'notification_kind_types.dart';
 
@@ -68,7 +68,7 @@ class NotificationKindSpec {
 abstract final class NotificationKinds {
   static final Map<String, NotificationKindSpec> _specs = {
     for (final c in notificationKindTable)
-      c.key: NotificationKindSpec._(c, notificationServerKinds[c.key]!),
+      c.key: NotificationKindSpec._(c, serverKindOf(c.key)),
   };
 
   /// Every kind, in settings order.
@@ -130,6 +130,7 @@ abstract final class NotificationKinds {
   /// a key of that family the client does not know yet).
   static bool isBookingKind(String kindKey) {
     final spec = _specs[kindKey];
+    if (kindKey.startsWith('class.')) return false; // live (KAN-1082)
     if (spec != null) return spec.category == NotificationCategory.booking;
     bool p(String s) => kindKey.startsWith(s);
     return p('booking.') ||
@@ -207,9 +208,9 @@ abstract final class NotificationKinds {
     }
     if (spec.active && !n.isV2) return n.title;
     final a = _resolver(l, rowArgs, actor);
-    final names = notificationTitleArgs[n.kindKey] ?? const <String>[];
+    final names = titleArgsOf(n.kindKey);
     if (names.any((name) => a(name).isEmpty)) return n.title;
-    return notificationTitleTemplate(l, n.kindKey, a) ?? n.title;
+    return titleTemplateOf(l, n.kindKey, a) ?? n.title;
   }
 
   /// The body template in the app's language, or null when an argument is
@@ -227,7 +228,7 @@ abstract final class NotificationKinds {
       return v;
     }
 
-    final text = notificationBodyTemplate(l, kindKey, a);
+    final text = bodyTemplateOf(l, kindKey, a);
     return missing ? null : text;
   }
 
@@ -419,6 +420,13 @@ abstract final class NotificationKinds {
         return id == null || !FeatureFlags.postActivity
             ? null
             : RoutePaths.resultApproval(id, title: s('title'));
+      case NotificationRouteKind.classPlayer:
+      case NotificationRouteKind.classPartner:
+        return classNotificationRoute(
+          s('entity_id') ?? s('class_id'),
+          course: _entityType(ctx) == 'course',
+          partner: kind == NotificationRouteKind.classPartner,
+        );
       case NotificationRouteKind.squadInvites:
         return FeatureFlags.enableSquads ? RoutePaths.squadInvites : null;
       case NotificationRouteKind.securityReview:

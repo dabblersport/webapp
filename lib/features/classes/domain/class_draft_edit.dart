@@ -18,6 +18,7 @@ class ClassEdit {
     final d = ClassDraft()
       ..type = ClassDraftType.single
       ..sportId = c.sport.id
+      ..sport = c.sport
       ..title = c.title
       ..level = ClassLevel.parse(c.level)
       ..description = c.description ?? ''
@@ -28,6 +29,7 @@ class ClassEdit {
       ..startMinutes = c.startAt.hour * 60 + c.startAt.minute
       ..durationMinutes = c.endAt.difference(c.startAt).inMinutes
       ..capacity = c.capacity
+      ..waitlistWhenFull = c.waitlistWhenFull
       ..priceAed = c.priceAed;
     return ClassEdit._(c.classId, d, courseSession: c.courseId != null);
   }
@@ -39,6 +41,7 @@ class ClassEdit {
     final d = ClassDraft()
       ..type = ClassDraftType.course
       ..sportId = c.sport.id
+      ..sport = c.sport
       ..title = c.title
       ..level = ClassLevel.parse(c.level)
       ..description = c.description ?? ''
@@ -54,6 +57,7 @@ class ClassEdit {
       ..durationMinutes = c.durationMinutes
       ..sessionCount = c.sessionCount
       ..capacity = c.capacity
+      ..waitlistWhenFull = c.waitlistWhenFull
       ..bookingMode = c.bookingMode
       ..coursePriceAed = c.coursePriceAed
       ..dropInPriceAed = c.dropInPriceAed;
@@ -82,6 +86,7 @@ class ClassEdit {
     'description': d.description.trim(),
     'level': d.level,
     'capacity': d.capacity,
+    'waitlist': d.waitlistWhenFull,
     'start': d.startAt,
     'duration': d.durationMinutes,
     'price': d.priceAed,
@@ -126,6 +131,9 @@ class ClassEdit {
       }
     }
     if (_changed('capacity')) p['p_capacity'] = draft.capacity;
+    if (_changed('waitlist')) {
+      p['p_waitlist_when_full'] = draft.waitlistWhenFull;
+    }
     if (isCourse) {
       final m = draft.bookingMode;
       if (m.allowsCourse && _changed('coursePrice')) {

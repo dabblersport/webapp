@@ -73,6 +73,9 @@ void main() {
       const ClassDetailScreen(classId: 'c1'),
       ds,
       locale: locale,
+      // The test font draws every glyph a full em wide; the bottom bar's
+      // labels beside the chat button need more than 393 to fit it.
+      size: const Size(600, 1400),
     );
     return ds;
   }
@@ -140,11 +143,12 @@ void main() {
         classRow(cancelled: true, reason: 'Pitch closed for maintenance'),
         locale: locale,
       );
+      // The banner, and the 7E sheet over it.
       expect(
-        inAction(ar ? 'تم إلغاء هذه الحصة' : 'This class was cancelled'),
-        findsOneWidget,
+        find.text(ar ? 'تم إلغاء هذه الحصة' : 'This class was cancelled'),
+        findsWidgets,
       );
-      expect(inAction('Pitch closed for maintenance'), findsOneWidget);
+      expect(find.text('Pitch closed for maintenance'), findsWidgets);
       expect(
         inAction(ar ? 'ابحث عن حصة أخرى' : 'Find another class'),
         findsOneWidget,
@@ -164,8 +168,9 @@ void main() {
         conversationId: 'conv1',
       ),
     );
-    expect(inAction('This class was cancelled'), findsOneWidget);
-    expect(inAction('Coach unwell'), findsOneWidget);
+    // The banner and the 7E sheet over it both say so.
+    expect(find.text('This class was cancelled'), findsWidgets);
+    expect(find.text('Coach unwell'), findsWidgets);
     expect(inAction('Find another class'), findsOneWidget);
     expect(find.text('Open chat'), findsNothing);
     // The player's 7E sheet: close it before the owner's view.
@@ -181,7 +186,7 @@ void main() {
         conversationId: 'conv1',
       ),
     );
-    expect(inAction('This class was cancelled'), findsOneWidget);
+    expect(find.text('This class was cancelled'), findsWidgets);
     expect(find.text('Manage class'), findsNothing);
     expect(find.text('Open chat'), findsNothing);
     expect(find.text('Find another class'), findsNothing);

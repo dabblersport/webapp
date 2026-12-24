@@ -1,6 +1,8 @@
+import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/features/classes/presentation/screens/classes_screen.dart';
-import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_calendar_view.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'classes_harness.dart';
@@ -73,30 +75,36 @@ void main() {
           _ds(),
           locale: locale,
         );
-        await tester.tap(find.text(ar ? 'التقويم' : 'Calendar'));
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(ClassesScreen)),
+        );
+        container.read(classesMonthProvider.notifier).state = DateTime(2030, 1);
+        container.read(classesViewProvider.notifier).state =
+            ClassesView.calendar;
         await settle(tester);
         expect(find.byKey(ClassesScreen.calendarKey), findsOneWidget);
         // KAN-1093 QA: Arabic month and weekday names in Arabic.
-        Finder inCalendar(Finder f) =>
-            find.descendant(of: find.byType(DabblerCalendar), matching: f);
-        expect(inCalendar(find.text('MO')), ar ? findsNothing : findsOneWidget);
+        Finder inCalendar(Finder f) => find.descendant(
+          of: find.byKey(ClassesScreen.calendarKey),
+          matching: f,
+        );
         expect(
-          inCalendar(find.textContaining('Jan')),
+          inCalendar(find.text('Mon')),
+          ar ? findsNothing : findsOneWidget,
+        );
+        expect(
+          inCalendar(find.textContaining('January')),
           ar ? findsNothing : findsWidgets,
         );
         if (ar) {
           expect(inCalendar(find.textContaining('يناير')), findsWidgets);
-          expect(inCalendar(find.text('س')), findsOneWidget);
         }
+        // The legend of design §1B.
+        expect(find.byKey(ClassesScreen.legendKey), findsOneWidget);
         expect(find.text('Padel Fundamentals'), findsOneWidget);
         // Picking the 6th leaves only that day's class.
         await tester.tap(
-          find
-              .descendant(
-                of: find.byType(DabblerCalendar),
-                matching: find.text('6'),
-              )
-              .first,
+          find.byKey(ClassMonthCard.dayKey(DateTime(2030, 1, 6))),
         );
         await settle(tester);
         expect(find.text('Padel Fundamentals'), findsNothing);
@@ -111,7 +119,7 @@ void main() {
     final ds = _ds();
     await pumpClasses(tester, ClassesScreen(onOpen: (_) {}), ds);
     ds.listRows = <Map<String, dynamic>>[];
-    await tester.tap(find.text('⚽ Football'));
+    await tester.tap(find.text('Football').first);
     await settle(tester);
     expect(find.text('No classes yet'), findsOneWidget);
     expect(find.text('Clear filters'), findsOneWidget);

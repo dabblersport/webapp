@@ -42,7 +42,8 @@ DabblerTextTone _textTone(DabblerProgressBarTone tone) => switch (tone) {
   DabblerProgressBarTone.onBrand => DabblerTextTone.onBrand,
   DabblerProgressBarTone.success => DabblerTextTone.success,
   DabblerProgressBarTone.warning => DabblerTextTone.warning,
-  DabblerProgressBarTone.error => DabblerTextTone.error,
+  DabblerProgressBarTone.error ||
+  DabblerProgressBarTone.errorStrong => DabblerTextTone.error,
   DabblerProgressBarTone.info => DabblerTextTone.info,
 };
 

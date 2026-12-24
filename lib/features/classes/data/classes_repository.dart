@@ -142,6 +142,15 @@ class ClassesRepository {
     }),
   );
 
+  /// Saves or unsaves a class; answers whether it is now saved.
+  Future<Result<bool, Failure>> toggleFavourite(String classId) => _g(
+    () async =>
+        (await _ds.call(SupabaseConfig.rpcToggleClassFavouriteFn, {
+          'p_class_id': classId,
+        }))['is_favourite'] ==
+        true,
+  );
+
   Future<Result<List<MyClassRow>, Failure>> myClasses(
     String role,
     String when,

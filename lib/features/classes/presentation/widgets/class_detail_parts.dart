@@ -1,10 +1,14 @@
+import 'package:dabbler/core/config/environment.dart';
+import 'package:dabbler/features/meetups/presentation/providers/meetup_share.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'class_formatters.dart';
+import 'class_tags.dart';
 
 /// The chat of a class or course: the shared chat screen by conversation id.
 void openClassChat(BuildContext context, String conversationId) =>
@@ -22,151 +26,352 @@ Future<void> openClassMaps(double lat, double lng) async {
   }
 }
 
-/// The header of a class or course: sport and Class/Course tags, the title
-/// and the level.
-class ClassHeader extends StatelessWidget {
-  const ClassHeader({
+/// Shares the web link of [path] (a class or course route) titled [title].
+Future<void> shareClassLink(WidgetRef ref, String path, String title) =>
+    ref.read(meetupShareProvider)('${Environment.webLinkBase}$path', title);
+
+/// A tappable brand label: "View course", "Open in Maps".
+class ClassLinkLabel extends StatelessWidget {
+  const ClassLinkLabel({super.key, required this.label, this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: DabblerText(
+        label,
+        style: DabblerType.caption1,
+        weight: DabblerTextWeight.semibold,
+        tone: DabblerTextTone.brand,
+      ),
+    ),
+  );
+}
+
+/// The accent band that opens a class or course (design §2A, §3A): back on
+/// the inline start and share (and favourite) on the inline end in round card
+/// buttons, the tags, the display title, and the host with "Hosted by" and
+/// the verified mark. It bleeds up under the status bar.
+class ClassDetailBand extends StatelessWidget {
+  const ClassDetailBand({
     super.key,
-    required this.sportName,
-    this.emoji,
-    required this.isCourse,
     required this.title,
-    this.level,
-    this.subtitle,
+    required this.tags,
+    this.hostName,
+    this.hostAvatarUrl,
+    this.hostedByLabel,
+    this.verified = false,
+    required this.onBack,
+    this.onShare,
+    this.showFavourite = false,
+    this.favourite = false,
+    this.onFavourite,
   });
 
-  final String sportName;
-  final String? emoji;
-  final bool isCourse;
   final String title;
-  final String? level;
-  final String? subtitle;
+  final List<Widget> tags;
+  final String? hostName;
+
+  /// The host's avatar (`partner_avatar_url`).
+  final String? hostAvatarUrl;
+
+  /// "Hosted by" over the host's name; null draws the name alone (§3A).
+  final String? hostedByLabel;
+  final bool verified;
+  final VoidCallback onBack;
+  final VoidCallback? onShare;
+
+  /// The heart button of §2A.
+  final bool showFavourite;
+
+  /// Whether the class is saved: the heart is drawn filled.
+  final bool favourite;
+  final VoidCallback? onFavourite;
+
+  static const shareKey = ValueKey<String>('class-share');
+  static const favouriteKey = ValueKey<String>('class-favourite');
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final levelText = classLevelLabel(l, level) ?? l.classes_level_all;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: DabblerSpacing.space2,
-      children: <Widget>[
-        Wrap(
-          spacing: DabblerSpacing.space2,
-          runSpacing: DabblerSpacing.space2,
-          children: <Widget>[
-            DabblerChip(label: sportName, emoji: emoji, tag: true),
-            DabblerChip(
-              label: isCourse ? l.classes_tag_course : l.classes_tag_class,
-              tag: true,
+    final colors = DabblerColors.of(context);
+    final top = MediaQuery.paddingOf(context).top;
+    return DabblerSurface(
+      fill: colors.tileAccentTone.surface,
+      borderWidth: 0,
+      // Square corners: the band runs edge to edge.
+      radius: Radius.zero.x,
+      padding: EdgeInsetsDirectional.only(
+        start: DabblerSpacing.space6,
+        end: DabblerSpacing.space6,
+        top: top + DabblerSpacing.space2,
+        bottom: DabblerSpacing.space6,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: DabblerSpacing.space4,
+        children: <Widget>[
+          Row(
+            spacing: DabblerSpacing.space2,
+            children: <Widget>[
+              DabblerRoundIconButton(
+                icon: 'arrow-circle-left',
+                semanticLabel: l.auth_back,
+                mirrorInRtl: true,
+                onPressed: onBack,
+              ),
+              const Spacer(),
+              DabblerRoundIconButton(
+                key: shareKey,
+                icon: 'share',
+                semanticLabel: l.classes_share,
+                onPressed: onShare,
+              ),
+              if (showFavourite)
+                DabblerRoundIconButton(
+                  key: favouriteKey,
+                  icon: 'heart',
+                  weight: favourite
+                      ? DabblerIconWeight.bold
+                      : DabblerIconWeight.linear,
+                  color: favourite ? colors.brandPrimary : null,
+                  semanticLabel: l.fav_title,
+                  onPressed: onFavourite,
+                ),
+            ],
+          ),
+          if (tags.isNotEmpty)
+            Wrap(
+              spacing: DabblerSpacing.space2,
+              runSpacing: DabblerSpacing.space2,
+              children: tags,
             ),
-            DabblerChip(label: levelText, tag: true),
+          DabblerText(title, style: DabblerType.displaySection),
+          if (hostName != null)
+            Row(
+              spacing: DabblerSpacing.space3,
+              children: <Widget>[
+                ClassHostAvatar(
+                  name: hostName,
+                  avatarUrl: hostAvatarUrl,
+                  size: DabblerAvatarSize.sm,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (hostedByLabel != null)
+                        DabblerText(
+                          hostedByLabel!,
+                          style: DabblerType.caption2,
+                          tone: DabblerTextTone.tertiary,
+                        ),
+                      DabblerText(
+                        hostName!,
+                        style: DabblerType.small,
+                        weight: DabblerTextWeight.semibold,
+                      ),
+                    ],
+                  ),
+                ),
+                if (verified)
+                  DabblerIcon(
+                    'verify',
+                    weight: DabblerIconWeight.bold,
+                    size: DabblerSizing.iconSm,
+                    color: colors.brandPrimary,
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A white card with the detail's 14 padding.
+class ClassInfoCard extends StatelessWidget {
+  const ClassInfoCard({super.key, required this.child, this.padding});
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) => DabblerCard(
+    variant: DabblerCardVariant.white,
+    radius: DabblerRadius.xl,
+    padding: padding ?? const EdgeInsetsDirectional.all(DabblerSpacing.space4),
+    child: child,
+  );
+}
+
+/// The course strip of a session (§2A): the repeat glyph, "Session 3 of 8"
+/// over the schedule, and View course.
+class ClassCourseStrip extends StatelessWidget {
+  const ClassCourseStrip({
+    super.key,
+    required this.title,
+    this.schedule,
+    required this.onViewCourse,
+  });
+
+  final String title;
+  final String? schedule;
+  final VoidCallback onViewCourse;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ClassInfoCard(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: DabblerSpacing.space4,
+        vertical: DabblerSpacing.space4,
+      ),
+      child: Row(
+        spacing: DabblerSpacing.space3,
+        children: <Widget>[
+          DabblerIcon(
+            'repeat',
+            size: DabblerPageHeader.actionIconSize,
+            color: DabblerColors.of(context).brandPrimary,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                DabblerText(
+                  title,
+                  style: DabblerType.small,
+                  weight: DabblerTextWeight.semibold,
+                ),
+                if (schedule != null)
+                  DabblerText(
+                    schedule!,
+                    style: DabblerType.caption2,
+                    tone: DabblerTextTone.tertiary,
+                  ),
+              ],
+            ),
+          ),
+          ClassLinkLabel(label: l.classes_view_course, onTap: onViewCourse),
+        ],
+      ),
+    );
+  }
+}
+
+/// The date row (§2A): a sunken calendar tile, the day and time over the
+/// length.
+class ClassWhenRow extends StatelessWidget {
+  const ClassWhenRow({super.key, required this.when, required this.length});
+
+  final String when;
+  final String length;
+
+  /// `width:38px;height:38px`.
+  static const double tileSide = DabblerSpacing.space10 + DabblerSpacing.space1;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: DabblerSpacing.space4,
+    children: <Widget>[
+      DabblerSurface(
+        fill: DabblerColors.of(context).surfaceSunken,
+        borderWidth: 0,
+        radius: DabblerRadius.md,
+        width: tileSide,
+        height: tileSide,
+        center: true,
+        child: DabblerIcon(
+          'calendar-1',
+          size: DabblerSizing.iconSm,
+          color: DabblerColors.of(context).textSecondary,
+        ),
+      ),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            DabblerText(
+              when,
+              style: DabblerType.small,
+              weight: DabblerTextWeight.semibold,
+            ),
+            DabblerText(
+              length,
+              style: DabblerType.caption1,
+              tone: DabblerTextTone.tertiary,
+            ),
           ],
         ),
-        DabblerText(title, style: DabblerType.title2),
-        if (subtitle != null)
-          DabblerText(
-            subtitle!,
-            style: DabblerType.subheadline,
-            tone: DabblerTextTone.secondary,
-          ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }
 
-/// Hosted by, the place with Open in Maps, and the price with the "Pay at
-/// venue" note.
-class ClassInfoRows extends StatelessWidget {
-  const ClassInfoRows({
-    super.key,
-    this.partnerName,
-    this.when,
-    this.placeLabel,
-    this.lat,
-    this.lng,
-    this.price,
-    this.priceCaption,
-    this.payAtVenue = false,
-  });
+/// The place card (§2A): the map well with the pin, the place over "Venue",
+/// and Open in Maps when the place has a pin.
+class ClassPlaceCard extends StatelessWidget {
+  const ClassPlaceCard({super.key, required this.place, this.lat, this.lng});
 
-  final String? partnerName;
-  final String? when;
-  final String? placeLabel;
+  final String place;
   final double? lat;
   final double? lng;
-  final String? price;
-  final String? priceCaption;
-
-  /// Shows the "Pay at venue" note under the rows; false for a free class.
-  final bool payAtVenue;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final group = DabblerListGroup(
-      children: <Widget>[
-        if (partnerName != null)
-          DabblerListRow(
-            leading: DabblerAvatar(
-              seed: partnerName,
-              size: DabblerAvatarSize.sm,
+    return DabblerCard(
+      variant: DabblerCardVariant.white,
+      radius: DabblerRadius.xl,
+      padding: EdgeInsetsDirectional.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const DabblerMapPlaceholder(),
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: DabblerSpacing.space4,
+              vertical: DabblerSpacing.space3,
             ),
-            overline: l.classes_hosted_by,
-            title: partnerName!,
-          ),
-        if (when != null)
-          DabblerListRow(
-            leading: const DabblerIcon('calendar-1'),
-            title: when!,
-          ),
-        if (placeLabel != null)
-          DabblerListRow(
-            leading: const DabblerIcon('location'),
-            overline: l.classes_venue,
-            title: placeLabel!,
-            trailing: (lat != null && lng != null)
-                ? DabblerButton(
+            child: Row(
+              spacing: DabblerSpacing.space2,
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      DabblerText(
+                        place,
+                        style: DabblerType.small,
+                        weight: DabblerTextWeight.semibold,
+                      ),
+                      DabblerText(
+                        l.classes_venue,
+                        style: DabblerType.caption2,
+                        tone: DabblerTextTone.tertiary,
+                      ),
+                    ],
+                  ),
+                ),
+                if (lat != null && lng != null)
+                  ClassLinkLabel(
                     label: l.classes_open_maps,
-                    size: DabblerButtonSize.small,
-                    tone: DabblerButtonTone.neutral,
-                    onPressed: () => openClassMaps(lat!, lng!),
-                  )
-                : null,
+                    onTap: () => openClassMaps(lat!, lng!),
+                  ),
+              ],
+            ),
           ),
-        if (price != null)
-          DabblerListRow(
-            leading: const DabblerIcon('wallet'),
-            title: price!,
-            overline: priceCaption,
-          ),
-      ],
-    );
-    if (!payAtVenue) return group;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        group,
-        const DabblerGap.v(DabblerSpacing.space2),
-        const PayAtVenueNote(),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// "Pay at venue · You pay the coach…", wrapped to as many lines as it needs.
-class PayAtVenueNote extends StatelessWidget {
-  const PayAtVenueNote({super.key});
-
-  static const noteKey = ValueKey<String>('classes-pay-at-venue');
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return DabblerText(
-      '${l.classes_pay_at_venue} · ${l.classes_pay_at_venue_note}',
-      key: noteKey,
-      style: DabblerType.footnote,
-      tone: DabblerTextTone.secondary,
-    );
-  }
-}
+/// The web route of a class, for sharing.
+String classSharePath(String classId) => RoutePaths.classDetail(classId);

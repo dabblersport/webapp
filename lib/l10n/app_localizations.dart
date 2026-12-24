@@ -21913,7 +21913,7 @@ abstract class AppLocalizations {
   /// No description provided for @classes_all_sports.
   ///
   /// In en, this message translates to:
-  /// **'All'**
+  /// **'All sports'**
   String get classes_all_sports;
 
   /// No description provided for @classes_tag_class.
@@ -22215,6 +22215,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open chat'**
   String get classes_open_chat;
+
+  /// No description provided for @classes_chat_after_booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Book this class to chat with the coach'**
+  String get classes_chat_after_booking;
+
+  /// No description provided for @classes_filter_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get classes_filter_sport;
+
+  /// No description provided for @classes_filter_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get classes_filter_day;
+
+  /// No description provided for @classes_show_classes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 class} other{Show {count} classes}}'**
+  String classes_show_classes(int count);
+
+  /// No description provided for @classes_show_classes_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Show classes'**
+  String get classes_show_classes_plain;
 
   /// No description provided for @classes_schedule.
   ///
@@ -23116,6 +23146,54 @@ abstract class AppLocalizations {
   /// **'On the waitlist'**
   String get classes_status_on_waitlist;
 
+  /// No description provided for @classes_legend_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get classes_legend_today;
+
+  /// No description provided for @classes_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get classes_share;
+
+  /// No description provided for @classes_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get classes_undo;
+
+  /// No description provided for @classes_toast_left_named.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {title}'**
+  String classes_toast_left_named(String title);
+
+  /// No description provided for @classes_toast_waitlist_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to waitlist · you\'re #{position}'**
+  String classes_toast_waitlist_added(int position);
+
+  /// No description provided for @classes_toast_class_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Class cancelled · players notified'**
+  String get classes_toast_class_cancelled;
+
+  /// No description provided for @classes_price_full_course.
+  ///
+  /// In en, this message translates to:
+  /// **'full course'**
+  String get classes_price_full_course;
+
+  /// No description provided for @classes_price_drop_in.
+  ///
+  /// In en, this message translates to:
+  /// **'drop-in'**
+  String get classes_price_drop_in;
+
   /// QA KAN-1090 rework.
   ///
   /// In en, this message translates to:
@@ -23457,6 +23535,179 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {count}'**
   String page_dots_label(String page, String count);
+
+  /// No description provided for @classes_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get classes_close;
+
+  /// No description provided for @classes_price_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get classes_price_short;
+
+  /// No description provided for @classes_course_price_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Course price'**
+  String get classes_course_price_short;
+
+  /// No description provided for @classes_dropin_price_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-in price'**
+  String get classes_dropin_price_short;
+
+  /// No description provided for @classes_decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get classes_decrease;
+
+  /// No description provided for @classes_increase.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get classes_increase;
+
+  /// No description provided for @classes_loc_venue.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get classes_loc_venue;
+
+  /// No description provided for @classes_loc_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a pin'**
+  String get classes_loc_pin;
+
+  /// No description provided for @classes_weekday_letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon,Tue,Wed,Thu,Fri,Sat,Sun'**
+  String get classes_weekday_letters;
+
+  /// No description provided for @classes_paid_ratio.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid}/{booked} paid'**
+  String classes_paid_ratio(int paid, int booked);
+
+  /// No description provided for @classes_waitlist_when_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist when full'**
+  String get classes_waitlist_when_full;
+
+  /// No description provided for @notif_t_class_joined.
+  ///
+  /// In en, this message translates to:
+  /// **'New booking'**
+  String get notif_t_class_joined;
+
+  /// No description provided for @notif_t_class_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Class is full'**
+  String get notif_t_class_full;
+
+  /// No description provided for @notif_t_class_waitlist_moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist'**
+  String get notif_t_class_waitlist_moved;
+
+  /// No description provided for @notif_t_class_payments_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark payments'**
+  String get notif_t_class_payments_pending;
+
+  /// No description provided for @notif_t_class_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} left {title}'**
+  String notif_t_class_left(String actor, String title);
+
+  /// No description provided for @notif_t_class_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re booked for {title}'**
+  String notif_t_class_booked(String title);
+
+  /// No description provided for @notif_t_class_waitlist_promoted.
+  ///
+  /// In en, this message translates to:
+  /// **'You got a place in {title}'**
+  String notif_t_class_waitlist_promoted(String title);
+
+  /// No description provided for @notif_t_class_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was cancelled'**
+  String notif_t_class_cancelled(String title);
+
+  /// No description provided for @notif_t_class_reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} starts {when}'**
+  String notif_t_class_reminder(String title, String when);
+
+  /// No description provided for @notif_b_class_joined.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} booked {title} · {booked}/{capacity}'**
+  String notif_b_class_joined(
+    String actor,
+    String title,
+    String booked,
+    String capacity,
+  );
+
+  /// No description provided for @notif_b_class_full.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is full. {n} on the waitlist.'**
+  String notif_b_class_full(String title, int n);
+
+  /// No description provided for @notif_b_class_waitlist_moved.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} left · {moved} moved in from waitlist'**
+  String notif_b_class_waitlist_moved(String actor, String moved);
+
+  /// No description provided for @notif_b_class_payments_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Session ended · 1 player not marked paid} other{Session ended · {n} players not marked paid}}'**
+  String notif_b_class_payments_pending(int n);
+
+  /// No description provided for @notif_b_class_left.
+  ///
+  /// In en, this message translates to:
+  /// **'A place is open in your class.'**
+  String get notif_b_class_left;
+
+  /// No description provided for @notif_b_class_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'See the time and place. Payment is arranged with the partner.'**
+  String get notif_b_class_booked;
+
+  /// No description provided for @notif_b_class_waitlist_promoted.
+  ///
+  /// In en, this message translates to:
+  /// **'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.'**
+  String get notif_b_class_waitlist_promoted;
+
+  /// No description provided for @notif_b_class_reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready and check the time and place.'**
+  String get notif_b_class_reminder;
 }
 
 class _AppLocalizationsDelegate

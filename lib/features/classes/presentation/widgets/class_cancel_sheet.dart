@@ -18,9 +18,11 @@ Future<ClassCancelChoice?> showClassCancelSheet({
   String? keepLabel,
 }) => showDabblerSheet<ClassCancelChoice>(
   context: context,
-  title: title,
   detent: DabblerSheetDetent.content,
+  pageBackground: true,
+  showCloseButton: false,
   builder: (_) => ClassCancelSheet(
+    title: title,
     description: description,
     confirmLabel: confirmLabel,
     keepLabel: keepLabel,
@@ -30,11 +32,13 @@ Future<ClassCancelChoice?> showClassCancelSheet({
 class ClassCancelSheet extends StatefulWidget {
   const ClassCancelSheet({
     super.key,
+    required this.title,
     required this.description,
     required this.confirmLabel,
     this.keepLabel,
   });
 
+  final String title;
   final String description;
   final String confirmLabel;
 
@@ -60,39 +64,56 @@ class _ClassCancelSheetState extends State<ClassCancelSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final colors = DabblerColors.of(context);
     return DabblerSheetBody(
-      actions: DabblerSheetActions(
-        children: <Widget>[
-          DabblerButton(
-            key: ClassCancelSheet.confirmKey,
-            label: widget.confirmLabel,
-            fullWidth: true,
-            size: DabblerButtonSize.full,
-            tone: DabblerButtonTone.destructive,
-            onPressed: () {
-              final r = _reason.text.trim();
-              Navigator.of(
-                context,
-              ).pop(ClassCancelChoice(r.isEmpty ? null : r));
-            },
-          ),
-          DabblerButton(
-            label: widget.keepLabel ?? l.classes_keep_class,
-            fullWidth: true,
-            size: DabblerButtonSize.full,
-            tone: DabblerButtonTone.neutral,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
+      spacing: DabblerSpacing.space5,
       children: <Widget>[
-        DabblerText(widget.description, style: DabblerType.subheadline),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: DabblerSurface(
+            fill: colors.error.surface,
+            borderWidth: 0,
+            radius: DabblerRadius.lg,
+            width: DabblerSizing.tileLg + DabblerSpacing.space1,
+            height: DabblerSizing.tileLg + DabblerSpacing.space1,
+            center: true,
+            child: DabblerIcon(
+              'warning-2',
+              weight: DabblerIconWeight.bold,
+              size: DabblerSizing.iconMd,
+              color: colors.error.strong,
+            ),
+          ),
+        ),
+        DabblerText(widget.title, style: DabblerType.title2),
+        DabblerText(
+          widget.description,
+          style: DabblerType.small,
+          tone: DabblerTextTone.secondary,
+        ),
         DabblerTextField(
           key: ClassCancelSheet.reasonKey,
-          variant: DabblerTextFieldVariant.multiline,
-          controller: _reason,
+          fieldStyle: DabblerTextFieldStyle.boxed,
           label: l.classes_cancel_reason,
-          rows: 2,
+          controller: _reason,
+        ),
+        DabblerButton(
+          key: ClassCancelSheet.confirmKey,
+          label: widget.confirmLabel,
+          fullWidth: true,
+          size: DabblerButtonSize.medium,
+          tone: DabblerButtonTone.filled,
+          onPressed: () {
+            final r = _reason.text.trim();
+            Navigator.of(context).pop(ClassCancelChoice(r.isEmpty ? null : r));
+          },
+        ),
+        DabblerButton(
+          label: widget.keepLabel ?? l.classes_keep_class,
+          fullWidth: true,
+          size: DabblerButtonSize.medium,
+          tone: DabblerButtonTone.neutral,
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
     );

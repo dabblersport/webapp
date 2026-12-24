@@ -10,13 +10,19 @@ import 'package:go_router/go_router.dart';
 import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
 import '../widgets/class_action.dart';
+import '../widgets/class_bottom_bar.dart';
 import '../widgets/class_detail_parts.dart';
 import '../widgets/class_formatters.dart';
+import '../widgets/class_info_cards.dart';
+import '../widgets/class_outcome_screens.dart';
 import '../widgets/class_outcome_sheets.dart';
+import '../widgets/class_tags.dart';
 
-/// One class, for the player (KAN-1087, design §2): "Session 3 of 8" with
-/// View course, the coach, time, place, price, players booked, About, and one
-/// primary action by state. The partner's own class shows Manage.
+/// One class, for the player (design §2): the accent band with the tags,
+/// title and host; the course strip, the date, the place, the price with Pay
+/// at venue, the players and About; and a bottom bar with the chat button,
+/// the state line and the one primary action. The partner's own class shows
+/// Manage.
 class ClassDetailScreen extends ConsumerStatefulWidget {
   const ClassDetailScreen({super.key, required this.classId});
 
@@ -31,6 +37,22 @@ class ClassDetailScreen extends ConsumerStatefulWidget {
 class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
   bool _busy = false;
   bool _cancelShown = false;
+
+  /// The heart while its toggle is in flight (optimistic); null follows the
+  /// class.
+  bool? _favourite;
+
+  Future<void> _toggleFavourite(ClassDetail c) async {
+    final l = AppLocalizations.of(context);
+    final was = _favourite ?? c.isFavourite;
+    setState(() => _favourite = !was);
+    final r = await ref.read(classActionsProvider).toggleFavourite(c.classId);
+    if (!mounted) return;
+    r.fold((f) {
+      setState(() => _favourite = was);
+      classToast(context, classErrorText(l, f));
+    }, (saved) => setState(() => _favourite = saved));
+  }
 
   Future<void> _run(Future<String?> Function(AppLocalizations l) body) async {
     if (_busy) return;
@@ -57,29 +79,34 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     return null;
   });
 
-  /// 7A or 7B after a booking.
+  /// 7A or 7B after a booking: full screens over the detail.
   Future<void> _showOutcome(
     ClassDetail c,
     ClassBookOutcome o,
     String? sessionLabel,
   ) async {
     final summary = ClassSummary.of(c, sessionLabel: sessionLabel);
+    final link = classSharePath(c.classId);
     if (o.isWaitlisted) {
-      final choice = await showClassWaitlistSheet(
+      final choice = await showClassWaitlistScreen(
         context: context,
         summary: summary,
+        sport: c.sport,
         position: o.position ?? 0,
+        onShare: () => shareClassLink(ref, link, c.title),
       );
       if (choice == ClassOutcomeChoice.leaveWaitlist && mounted) {
         await _leave(c, waitlist: true);
       }
       return;
     }
-    final choice = await showClassBookedSheet(
+    final choice = await showClassBookedScreen(
       context: context,
       summary: summary,
+      sport: c.sport,
       leaveUntil: c.startAt.subtract(ClassTiming.leaveWindow),
       hasChat: c.conversationId != null,
+      onShare: () => shareClassLink(ref, link, c.title),
     );
     if (choice == ClassOutcomeChoice.openChat && mounted) {
       final id = c.conversationId;
@@ -120,7 +147,13 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           .read(classActionsProvider)
           .leaveClass(c.classId, courseId: c.courseId);
       return r.fold((f) => classErrorText(l, f), (_) {
-        if (mounted) classToast(context, l.classes_toast_left, error: false);
+        if (mounted) {
+          classLeftToast(
+            context,
+            l.classes_toast_left_named(c.title),
+            onUndo: waitlist ? null : () => _book(c),
+          );
+        }
         return null;
       });
     });
@@ -130,27 +163,27 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final async = ref.watch(classDetailProvider(widget.classId));
-    return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(
-        title: l.classes_tag_class,
-        backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => backOrTab(context),
-      ),
-      body: async.when(
-        loading: () => const Center(child: DabblerSpinner()),
-        error: (e, _) => Center(
+    return async.when(
+      loading: () => const DabblerPage(body: Center(child: DabblerSpinner())),
+      error: (e, _) => DabblerPage(
+        topBar: DabblerNavigationTopBar.titled(
+          title: l.classes_tag_class,
+          backLabel: l.auth_back,
+          onBack: () => backOrTab(context),
+        ),
+        body: Center(
           child: DabblerEmptyState.error(
             title: l.classes_err_not_found,
             retryLabel: l.classes_retry,
             onRetry: () => ref.invalidate(classDetailProvider(widget.classId)),
           ),
         ),
-        data: (c) => _body(context, c),
       ),
+      data: (c) => _page(context, c),
     );
   }
 
-  Widget _body(BuildContext context, ClassDetail c) {
+  Widget _page(BuildContext context, ClassDetail c) {
     final l = AppLocalizations.of(context);
     final now = ref.watch(classesNowProvider)();
     final course = c.courseId == null
@@ -163,86 +196,146 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
         : null;
     final price = c.priceAed ?? course?.dropInPriceAed;
     final minutes = c.duration.inMinutes;
-    return ListView(
-      padding: const EdgeInsetsDirectional.all(DabblerSpacing.space6),
-      children: <Widget>[
-        ClassHeader(
-          sportName: c.sport.name(ar),
-          emoji: c.sport.emoji,
-          isCourse: c.courseId != null,
-          title: c.title,
-          level: c.level,
-          subtitle: sessionLabel,
-        ),
-        if (c.courseId != null) ...<Widget>[
-          const DabblerGap.v(DabblerSpacing.space2),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: DabblerTextLink(
-              label: l.classes_view_course,
-              onPressed: () =>
-                  context.push(RoutePaths.courseDetail(c.courseId!)),
+    final place = classPlaceLabel(l, c.placeLabel);
+    final kind = classActionFor(c, now, mode: course?.bookingMode);
+    final chatOpen =
+        c.conversationId != null &&
+        !c.isCancelled &&
+        (c.isOwner || c.myStatus == ClassMyStatus.booked);
+    return DabblerDetailPage(
+      header: ClassDetailBand(
+        title: c.title,
+        tags: <Widget>[
+          classKindTag(l, isCourse: c.courseId != null),
+          ?classLevelTag(l, c.level),
+          DabblerListingTag(
+            label: c.sport.name(ar),
+            tone: DabblerListingTagTone.brandTint,
+          ),
+          if (c.isCancelled)
+            DabblerListingTag(
+              label: l.classes_status_cancelled,
+              tone: DabblerListingTagTone.error,
             ),
-          ),
         ],
-        const DabblerGap.v(DabblerSpacing.space5),
-        ClassInfoRows(
-          partnerName: c.partnerName,
+        hostName: c.partnerName,
+        hostAvatarUrl: c.partnerAvatarUrl,
+        hostedByLabel: l.classes_hosted_by,
+        verified: c.partnerVerified,
+        onBack: () => backOrTab(context),
+        onShare: () => shareClassLink(ref, classSharePath(c.classId), c.title),
+        showFavourite: true,
+        favourite: _favourite ?? c.isFavourite,
+        onFavourite: () => _toggleFavourite(c),
+      ),
+      bottomBar: KeyedSubtree(
+        key: ClassDetailScreen.actionKey,
+        child: ClassBottomBar(
+          status: _status(l, c, now, kind),
+          // 2F: a cancelled class has no chat button.
+          showChat: kind != ClassActionKind.cancelled,
+          onChat: kind == ClassActionKind.cancelled
+              ? null
+              : chatOpen
+              ? () => openClassChat(context, c.conversationId!)
+              : () => classToast(context, l.classes_chat_after_booking),
+          action: _action(context, c, kind, sessionLabel),
+        ),
+      ),
+      children: <Widget>[
+        if (c.isCancelled)
+          ClassCancelledBanner(
+            title: l.classes_cancelled_title,
+            reason: c.cancelReason,
+          )
+        else if (c.courseId != null && sessionLabel != null)
+          ClassCourseStrip(
+            title: sessionLabel,
+            schedule: course == null
+                ? null
+                : l.classes_schedule_line(
+                    classWeekdays(context, course.daysOfWeek),
+                    classTime(context, c.startAt),
+                    course.durationMinutes,
+                    l.classes_sessions_count(course.sessionCount),
+                    classShortDay(
+                      context,
+                      course.sessions.isEmpty
+                          ? c.startAt
+                          : course.sessions.first.startAt,
+                    ),
+                  ),
+            onViewCourse: () =>
+                context.push(RoutePaths.courseDetail(c.courseId!)),
+          ),
+        ClassWhenRow(
           when:
-              '${classDay(context, c.startAt)} · ${classTime(context, c.startAt)}'
-              ' · ${l.classes_duration_min(minutes)}',
-          placeLabel: classPlaceLabel(l, c.placeLabel),
-          lat: c.pinLat,
-          lng: c.pinLng,
-          price: price == null ? null : classPrice(l, price),
-          priceCaption: l.classes_per_session,
-          payAtVenue: price != null && price > 0,
+              '${classDay(context, c.startAt)} · '
+              '${classTime(context, c.startAt)}',
+          length: l.classes_duration_min(minutes),
         ),
-        const DabblerGap.v(DabblerSpacing.space5),
-        DabblerSection(
-          title: l.classes_players,
-          subtitle: l.classes_booked_of(c.bookedCount, c.capacity),
-        ),
-        if (c.description != null) ...<Widget>[
-          const DabblerGap.v(DabblerSpacing.space4),
-          DabblerSection(
-            title: l.classes_about,
-            children: <Widget>[
-              DabblerText(c.description!, tone: DabblerTextTone.secondary),
-            ],
+        if (place != null)
+          ClassPlaceCard(place: place, lat: c.pinLat, lng: c.pinLng),
+        if (!c.isCancelled && price != null)
+          ClassPriceCard(
+            price: classPrice(l, price),
+            caption: l.classes_per_session,
+            payAtVenue: price > 0,
           ),
-        ],
-        const DabblerGap.v(DabblerSpacing.space6),
-        KeyedSubtree(
-          key: ClassDetailScreen.actionKey,
-          child: _action(context, c, now, course?.bookingMode, sessionLabel),
-        ),
-        if (c.conversationId != null &&
-            !c.isCancelled &&
-            (c.isOwner || c.myStatus == ClassMyStatus.booked)) ...<Widget>[
-          const DabblerGap.v(DabblerSpacing.space3),
-          DabblerButton(
-            label: l.classes_open_chat,
-            icon: 'sms',
-            tone: DabblerButtonTone.outlined,
-            fullWidth: true,
-            onPressed: () => openClassChat(context, c.conversationId!),
+        if (!c.isCancelled)
+          ClassPlayersCard(
+            booked: c.bookedCount,
+            capacity: c.capacity,
+            players: c.players,
+            more: c.morePlayers,
           ),
-        ],
+        if (!c.isCancelled && c.description != null)
+          ClassAboutBlock(text: c.description!),
       ],
     );
   }
 
+  /// The line over the action (§2B-2E).
+  Widget? _status(
+    AppLocalizations l,
+    ClassDetail c,
+    DateTime now,
+    ClassActionKind kind,
+  ) => switch (kind) {
+    ClassActionKind.joinWaitlist => DabblerText(
+      l.classes_full_waitlist,
+      style: DabblerType.caption1,
+      tone: DabblerTextTone.error,
+    ),
+    ClassActionKind.onWaitlist => ClassStatusLine(
+      icon: 'timer-1',
+      text: l.classes_on_waitlist(c.myWaitlistPosition ?? 0),
+      tone: DabblerTextTone.warning,
+      extra: null,
+      bold: false,
+    ),
+    ClassActionKind.booked => ClassStatusLine(
+      icon: 'tick-circle',
+      text: l.classes_booked_title,
+      tone: DabblerTextTone.success,
+      bold: true,
+      extra: l.classes_hours_left(classHoursToLeave(c.startAt, now)),
+    ),
+    ClassActionKind.leaveLocked => ClassStatusLine(
+      icon: 'lock',
+      text: l.classes_leave_locked_note,
+      tone: DabblerTextTone.tertiary,
+    ),
+    _ => null,
+  };
+
   Widget _action(
     BuildContext context,
     ClassDetail c,
-    DateTime now,
-    CourseBookingMode? mode,
+    ClassActionKind kind,
     String? sessionLabel,
   ) {
     final l = AppLocalizations.of(context);
-    Widget note(String title, String? line, DabblerBannerTone tone) =>
-        DabblerBanner(tone: tone, title: title, message: line);
     Widget button(
       String label, {
       DabblerButtonTone tone = DabblerButtonTone.primary,
@@ -251,96 +344,52 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     }) => DabblerButton(
       label: label,
       tone: tone,
+      size: DabblerButtonSize.medium,
       fullWidth: true,
       loading: _busy,
       disabled: disabled || _busy,
       onPressed: onPressed,
     );
-    switch (classActionFor(c, now, mode: mode)) {
-      case ClassActionKind.manage:
-        return button(
-          l.classes_manage_class,
-          onPressed: () => context.go(RoutePaths.classManage(c.classId)),
-        );
-      case ClassActionKind.book:
-        return button(
-          l.classes_book,
-          onPressed: () => _book(c, sessionLabel: sessionLabel),
-        );
-      case ClassActionKind.joinWaitlist:
-        return button(
-          l.classes_join_waitlist,
-          tone: DabblerButtonTone.secondary,
-          onPressed: () => _book(c, sessionLabel: sessionLabel),
-        );
-      case ClassActionKind.onWaitlist:
-        return Column(
-          spacing: DabblerSpacing.space3,
-          children: <Widget>[
-            note(
-              l.classes_on_waitlist(c.myWaitlistPosition ?? 0),
-              null,
-              DabblerBannerTone.warning,
-            ),
-            button(
-              l.classes_leave_waitlist,
-              tone: DabblerButtonTone.outlined,
-              onPressed: () => _leave(c, waitlist: true),
-            ),
-          ],
-        );
-      case ClassActionKind.booked:
-        return Column(
-          spacing: DabblerSpacing.space3,
-          children: <Widget>[
-            note(
-              l.classes_booked_title,
-              l.classes_hours_left(classHoursToLeave(c.startAt, now)),
-              DabblerBannerTone.success,
-            ),
-            button(
-              l.classes_leave_class,
-              tone: DabblerButtonTone.destructive,
-              onPressed: () => _leave(c, waitlist: false),
-            ),
-          ],
-        );
-      case ClassActionKind.leaveLocked:
-        return Column(
-          spacing: DabblerSpacing.space3,
-          children: <Widget>[
-            note(
-              l.classes_booked_title,
-              l.classes_leave_locked_note,
-              DabblerBannerTone.success,
-            ),
-            button(l.classes_leave_locked, disabled: true),
-          ],
-        );
-      case ClassActionKind.cancelled:
-        return Column(
-          spacing: DabblerSpacing.space3,
-          children: <Widget>[
-            note(
-              l.classes_cancelled_title,
-              c.cancelReason,
-              DabblerBannerTone.error,
-            ),
-            if (!c.isOwner)
-              button(
+    return switch (kind) {
+      ClassActionKind.manage => button(
+        l.classes_manage_class,
+        onPressed: () => context.go(RoutePaths.classManage(c.classId)),
+      ),
+      ClassActionKind.book => button(
+        l.classes_book,
+        onPressed: () => _book(c, sessionLabel: sessionLabel),
+      ),
+      ClassActionKind.joinWaitlist => button(
+        l.classes_join_waitlist,
+        onPressed: () => _book(c, sessionLabel: sessionLabel),
+      ),
+      ClassActionKind.onWaitlist => button(
+        l.classes_leave_waitlist,
+        tone: DabblerButtonTone.neutral,
+        onPressed: () => _leave(c, waitlist: true),
+      ),
+      ClassActionKind.booked => button(
+        l.classes_leave_class,
+        tone: DabblerButtonTone.neutral,
+        onPressed: () => _leave(c, waitlist: false),
+      ),
+      ClassActionKind.leaveLocked => button(
+        l.classes_leave_locked,
+        tone: DabblerButtonTone.neutral,
+        disabled: true,
+      ),
+      ClassActionKind.cancelled =>
+        c.isOwner
+            ? button(l.classes_cancelled_title, disabled: true)
+            : button(
                 l.classes_find_another,
-                tone: DabblerButtonTone.outlined,
                 onPressed: () => context.go(RoutePaths.classes),
               ),
-          ],
-        );
-      case ClassActionKind.started:
-        return button(l.classes_started, disabled: true);
-      case ClassActionKind.courseOnly:
-        return button(
-          l.classes_view_course,
-          onPressed: () => context.push(RoutePaths.courseDetail(c.courseId!)),
-        );
-    }
+      ClassActionKind.started => button(l.classes_started, disabled: true),
+      ClassActionKind.courseOnly => button(
+        l.classes_view_course,
+        onPressed: () => context.push(RoutePaths.courseDetail(c.courseId!)),
+      ),
+    };
   }
 }

@@ -23,6 +23,8 @@ Future<FakeClassesDataSource> _pump(
     ds,
     locale: locale,
     partner: true,
+    // Ahem draws every glyph a full em: room for the two buttons.
+    size: const Size(800, 1400),
   );
   return ds;
 }
@@ -102,11 +104,14 @@ void main() {
     await pumpClasses(
       tester,
       const ClassCancelSheet(
+        title: 't',
         description: 'd',
         confirmLabel: 'Cancel course',
         keepLabel: 'Keep course',
       ),
       FakeClassesDataSource(),
+      // Ahem draws every glyph a full em: room for the two buttons.
+      size: const Size(800, 1400),
     );
     expect(find.text('Keep course'), findsOneWidget);
     expect(find.text('Keep class'), findsNothing);

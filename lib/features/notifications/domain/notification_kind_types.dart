@@ -98,11 +98,18 @@ enum NotificationRouteKind {
 
   /// KAN-1000: the result notices open the G-03 result screen.
   resultApproval,
+
   /// KAN-1003: the security notices open their review screen.
   securityReview,
 
   /// KAN-1065: a squad invite opens the invites inbox.
   squadInvites,
+
+  /// KAN-1093: a player's class notice opens the class or the course.
+  classPlayer,
+
+  /// KAN-1093: a Partner's class notice opens Manage class or Manage course.
+  classPartner,
 }
 
 /// A row action. The first four are the live CTAs (they open the row); the
@@ -181,6 +188,8 @@ class NotificationKindClient {
     this.needsAction = false,
     this.ctas = const <NotificationCta>[],
     this.aliasOf,
+    this.iconLeading = false,
+    this.cardTone,
   });
 
   final String key;
@@ -194,4 +203,12 @@ class NotificationKindClient {
 
   /// The canonical kind a legacy key stands for (`friend.*`, `game.updated`).
   final String? aliasOf;
+
+  /// KAN-1093: the row leads with the kind's icon tile even when it names an
+  /// actor (the class notices of frame 5D).
+  final bool iconLeading;
+
+  /// KAN-1093: the card tone of the icon tile when the tile tones have none
+  /// for it (5D's success and warning tiles); null maps [visual]'s tone.
+  final DabblerNotificationTone? cardTone;
 }

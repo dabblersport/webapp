@@ -10,6 +10,7 @@ import 'package:dabbler/features/classes/presentation/screens/class_edit_screen.
 import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/course_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/my_classes_screen.dart';
+import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart';
 import 'package:flutter/widgets.dart';
@@ -17,7 +18,7 @@ import 'package:go_router/go_router.dart';
 
 Page<void> _page(GoRouterState state, Widget child) => SharedAxisTransitionPage(
   key: state.pageKey,
-  child: BackOrTabScope(child: child),
+  child: ClassesThemed(child: BackOrTabScope(child: child)),
   type: SharedAxisType.horizontal,
 );
 

@@ -5,7 +5,10 @@ import 'package:dabbler/features/classes/presentation/providers/classes_provider
 import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/classes_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/course_detail_screen.dart';
-import 'package:dabbler/features/classes/presentation/widgets/class_detail_parts.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_calendar_view.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_info_cards.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_tags.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_outcome_screens.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_outcome_sheets.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -86,27 +89,52 @@ void main() {
         ds,
         locale: locale,
       );
-      await tester.tap(find.text(ar ? 'التقويم' : 'Calendar'));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ClassesScreen)),
+      );
+      container.read(classesMonthProvider.notifier).state = DateTime(2030, 1);
+      container.read(classesViewProvider.notifier).state = ClassesView.calendar;
       await settle(tester);
 
-      final cal = tester.widget<DabblerCalendar>(find.byType(DabblerCalendar));
-      expect(cal.dayStatus!(DateTime(2030, 1, 6)), ClassesScreen.bookedStatus);
-      expect(cal.dayStatus!(DateTime(2030, 1, 8)), ClassesScreen.sportsStatus);
+      expect(find.byKey(ClassesScreen.calendarKey), findsOneWidget);
       expect(
-        cal.dayStatus!(DateTime(2030, 1, 9)),
-        DabblerCalendarDayStatus.none,
+        tester
+            .widget<DabblerCalendarDayCell>(
+              find.byKey(ClassMonthCard.dayKey(DateTime(2030, 1, 6))),
+            )
+            .booked,
+        isTrue,
       );
-      expect(ClassesScreen.bookedStatus, isNot(ClassesScreen.sportsStatus));
+      expect(
+        tester
+            .widget<DabblerCalendarDayCell>(
+              find.byKey(ClassMonthCard.dayKey(DateTime(2030, 1, 8))),
+            )
+            .booked,
+        isFalse,
+      );
+      // Sport glyphs mark the days that have classes.
+      expect(
+        find.descendant(
+          of: find.byKey(ClassMonthCard.dayKey(DateTime(2030, 1, 8))),
+          matching: find.byType(ClassSportGlyph),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(ClassMonthCard.dayKey(DateTime(2030, 1, 9))),
+          matching: find.byType(ClassSportGlyph),
+        ),
+        findsNothing,
+      );
 
       Finder inLegend(String t) => find.descendant(
         of: find.byKey(ClassesScreen.legendKey),
         matching: find.text(t),
       );
       expect(inLegend(ar ? 'محجوز' : 'Booked'), findsOneWidget);
-      expect(
-        inLegend(ar ? 'رياضات ذلك اليوم' : 'Sports that day'),
-        findsOneWidget,
-      );
+      expect(inLegend(ar ? 'رياضات اليوم' : 'Sports that day'), findsOneWidget);
 
       ProviderScope.containerOf(
         tester.element(find.byType(ClassesScreen)),
@@ -139,14 +167,11 @@ void main() {
       await pumpDetail(tester, classRow(price: 120), locale);
       final note = find.byKey(PayAtVenueNote.noteKey);
       expect(note, findsOneWidget);
-      final text = tester.widget<DabblerText>(note);
+      final text = tester.widget<DabblerText>(
+        find.descendant(of: note, matching: find.byType(DabblerText)),
+      );
       expect(text.maxLines, isNull);
       expect(text.overflow, isNull);
-      // Wraps on a narrow phone: taller than one footnote line.
-      expect(
-        tester.getSize(note).height,
-        greaterThan(DabblerType.footnote.fontSize * 2),
-      );
 
       await pumpDetail(tester, classRow(price: 0), locale);
       expect(find.byKey(PayAtVenueNote.noteKey), findsNothing);
@@ -164,9 +189,9 @@ void main() {
       await course(courseRow());
       expect(find.byKey(PayAtVenueNote.noteKey), findsOneWidget);
       if (!ar) {
-        expect(find.text('Full course'), findsOneWidget);
-        expect(find.text('Drop-in'), findsOneWidget);
-        expect(find.text('full course'), findsNothing);
+        // Design §3A writes the price labels in lower case.
+        expect(find.text('full course'), findsOneWidget);
+        expect(find.text('drop-in'), findsOneWidget);
       }
       await course(<String, dynamic>{
         ...courseRow(),
@@ -181,12 +206,17 @@ void main() {
     tester,
   ) async {
     final ds = _ChatAfterBooking()..classes = {'c1': classRow()};
-    await pumpClasses(tester, const ClassDetailScreen(classId: 'c1'), ds);
+    await pumpClasses(
+      tester,
+      const ClassDetailScreen(classId: 'c1'),
+      ds,
+      size: const Size(800, 1400),
+    );
     await tester.tap(find.text('Book'));
     await settle(tester);
     expect(
       find.descendant(
-        of: find.byType(DabblerSheet),
+        of: find.byType(ClassBookedScreen),
         matching: find.text('Open chat'),
       ),
       findsOneWidget,

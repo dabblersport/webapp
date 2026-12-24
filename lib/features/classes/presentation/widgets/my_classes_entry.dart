@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 /// Profile › My classes: the profile top bar's entry (design §6).
 DabblerNavigationAction myClassesAction(BuildContext context) =>
     DabblerNavigationAction(
-      icon: 'teacher',
+      icon: 'calendar',
       label: AppLocalizations.of(context).classes_my,
       onPressed: () => context.go(RoutePaths.myClasses),
     );

@@ -12784,7 +12784,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_view_calendar => 'التقويم';
 
   @override
-  String get classes_all_sports => 'الكل';
+  String get classes_all_sports => 'كل الرياضات';
 
   @override
   String get classes_tag_class => 'حصة';
@@ -12899,7 +12899,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_legend_booked => 'محجوز';
 
   @override
-  String get classes_legend_sports => 'رياضات ذلك اليوم';
+  String get classes_legend_sports => 'رياضات اليوم';
 
   @override
   String get classes_empty_title => 'لا حصص بعد';
@@ -13001,6 +13001,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_open_chat => 'افتح الدردشة';
+
+  @override
+  String get classes_chat_after_booking => 'احجز هذه الحصة لتتحدث مع المدرب';
+
+  @override
+  String get classes_filter_sport => 'الرياضة';
+
+  @override
+  String get classes_filter_day => 'اليوم';
+
+  @override
+  String classes_show_classes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count حصة',
+      many: 'عرض $count حصة',
+      few: 'عرض $count حصص',
+      two: 'عرض حصتين',
+      one: 'عرض حصة واحدة',
+      zero: 'عرض الحصص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_show_classes_plain => 'عرض الحصص';
 
   @override
   String get classes_schedule => 'الجدول';
@@ -13331,7 +13358,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_hosting => 'أستضيفها';
 
   @override
-  String get classes_booked_tab => 'المحجوزة';
+  String get classes_booked_tab => 'محجوز';
 
   @override
   String get classes_upcoming => 'قادمة';
@@ -13374,7 +13401,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String classes_booked_see_you(String day) {
-    return 'تم الحجز! نراك يوم $day';
+    return 'تم الحجز! نراك $day';
   }
 
   @override
@@ -13508,6 +13535,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_status_on_waitlist => 'في قائمة الانتظار';
+
+  @override
+  String get classes_legend_today => 'اليوم';
+
+  @override
+  String get classes_share => 'مشاركة';
+
+  @override
+  String get classes_undo => 'تراجع';
+
+  @override
+  String classes_toast_left_named(String title) {
+    return 'غادرت $title';
+  }
+
+  @override
+  String classes_toast_waitlist_added(int position) {
+    return 'أُضفت لقائمة الانتظار · أنت رقم $position';
+  }
+
+  @override
+  String get classes_toast_class_cancelled => 'تم إلغاء الحصة · أُبلغ اللاعبون';
+
+  @override
+  String get classes_price_full_course => 'الدورة كاملة';
+
+  @override
+  String get classes_price_drop_in => 'حضور فردي';
 
   @override
   String get inv_waitlist_empty => 'لا أحد على قائمة الانتظار بعد.';
@@ -13716,4 +13771,124 @@ class AppLocalizationsAr extends AppLocalizations {
   String page_dots_label(String page, String count) {
     return 'الصفحة $page من $count';
   }
+
+  @override
+  String get classes_close => 'إغلاق';
+
+  @override
+  String get classes_price_short => 'السعر';
+
+  @override
+  String get classes_course_price_short => 'سعر الدورة';
+
+  @override
+  String get classes_dropin_price_short => 'سعر الحضور الفردي';
+
+  @override
+  String get classes_decrease => 'إنقاص';
+
+  @override
+  String get classes_increase => 'زيادة';
+
+  @override
+  String get classes_loc_venue => 'ملعب';
+
+  @override
+  String get classes_loc_pin => 'ضع دبوسًا';
+
+  @override
+  String get classes_weekday_letters => 'إث,ثل,أر,خم,جم,سب,أح';
+
+  @override
+  String classes_paid_ratio(int paid, int booked) {
+    return '$paid/$booked دفعوا';
+  }
+
+  @override
+  String get classes_waitlist_when_full => 'قائمة انتظار عند الاكتمال';
+
+  @override
+  String get notif_t_class_joined => 'حجز جديد';
+
+  @override
+  String get notif_t_class_full => 'الحصة مكتملة';
+
+  @override
+  String get notif_t_class_waitlist_moved => 'قائمة الانتظار';
+
+  @override
+  String get notif_t_class_payments_pending => 'سجّل المدفوعات';
+
+  @override
+  String notif_t_class_left(String actor, String title) {
+    return 'انسحب $actor من $title';
+  }
+
+  @override
+  String notif_t_class_booked(String title) {
+    return 'تم حجزك في $title';
+  }
+
+  @override
+  String notif_t_class_waitlist_promoted(String title) {
+    return 'حصلت على مكان في $title';
+  }
+
+  @override
+  String notif_t_class_cancelled(String title) {
+    return 'تم إلغاء $title';
+  }
+
+  @override
+  String notif_t_class_reminder(String title, String when) {
+    return 'تبدأ $title $when';
+  }
+
+  @override
+  String notif_b_class_joined(
+    String actor,
+    String title,
+    String booked,
+    String capacity,
+  ) {
+    return '$actor حجز $title · $booked/$capacity';
+  }
+
+  @override
+  String notif_b_class_full(String title, int n) {
+    return '$title مكتملة. $n في قائمة الانتظار.';
+  }
+
+  @override
+  String notif_b_class_waitlist_moved(String actor, String moved) {
+    return 'غادر $actor · انتقل $moved من قائمة الانتظار';
+  }
+
+  @override
+  String notif_b_class_payments_pending(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'انتهت الحصة · $n لاعب لم يُسجَّل دفعهم',
+      many: 'انتهت الحصة · $n لاعبًا لم يُسجَّل دفعهم',
+      few: 'انتهت الحصة · $n لاعبين لم يُسجَّل دفعهم',
+      two: 'انتهت الحصة · لاعبان لم يُسجَّل دفعهما',
+      one: 'انتهت الحصة · لاعب واحد لم يُسجَّل دفعه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notif_b_class_left => 'أصبح هناك مكان شاغر في حصتك.';
+
+  @override
+  String get notif_b_class_booked =>
+      'اطّلع على الموعد والمكان. الدفع يتم مع الشريك مباشرةً.';
+
+  @override
+  String get notif_b_class_waitlist_promoted =>
+      'توفّر مكان وأصبح لك. لا تستطيع الحضور؟ يمكنك الانسحاب حتى 12 ساعة قبل البدء.';
+
+  @override
+  String get notif_b_class_reminder => 'استعد وتحقق من الوقت والمكان.';
 }

@@ -14,14 +14,32 @@ Map<String, dynamic> _mine({String status = 'open', String? my}) =>
       'status': status,
     };
 
+/// Answers Upcoming and Past with their own rows.
+class _Ds extends FakeClassesDataSource {
+  _Ds({this.upcoming = const [], this.past = const []});
+
+  final List<Map<String, dynamic>> upcoming;
+  final List<Map<String, dynamic>> past;
+
+  @override
+  Future<List<Map<String, dynamic>>> myClasses(String role, String when) async {
+    await super.myClasses(role, when);
+    return when == 'past' ? past : upcoming;
+  }
+}
+
 void main() {
   for (final locale in locales) {
     final ar = locale.languageCode == 'ar';
     testWidgets(
       'partner: Hosting and Booked, Upcoming and Past (${locale.languageCode})',
       (tester) async {
-        final ds = FakeClassesDataSource()
-          ..mine = <Map<String, dynamic>>[_mine()];
+        final ds = _Ds(
+          upcoming: <Map<String, dynamic>>[_mine()],
+          past: <Map<String, dynamic>>[
+            {..._mine(status: 'cancelled'), 'title': 'Old Class'},
+          ],
+        );
         await pumpClasses(
           tester,
           const MyClassesScreen(),
@@ -30,33 +48,39 @@ void main() {
           partner: true,
         );
         expect(find.text(ar ? 'أستضيفها' : 'Hosting'), findsOneWidget);
-        expect(find.text(ar ? 'المحجوزة' : 'Booked'), findsOneWidget);
+        expect(find.text(ar ? 'محجوز' : 'Booked'), findsOneWidget);
+        // Both sections on one page (frame 6A).
+        expect(find.text(ar ? 'قادمة' : 'Upcoming'), findsOneWidget);
+        expect(find.text(ar ? 'سابقة' : 'Past'), findsOneWidget);
         expect(find.text('Tennis Match Play'), findsOneWidget);
+        expect(find.text('Old Class'), findsOneWidget);
+        expect(find.text(ar ? '5/7 دفعوا' : '5/7 paid'), findsOneWidget);
+        expect(find.text('7/12'), findsOneWidget);
         expect(
-          find.text(
-            ar
-                ? '7 من 12 محجوز · 5 من 7 دفعوا'
-                : '7 of 12 booked · 5 of 7 paid',
-          ),
+          find.text(ar ? 'ألغاها المدرب' : 'Cancelled by coach'),
           findsOneWidget,
         );
-        expect(ds.calls.last.$2, {'p_role': 'hosting', 'p_when': 'upcoming'});
-        await tester.tap(find.text(ar ? 'سابقة' : 'Past'));
+        final asked = {
+          for (final c in ds.calls) '${c.$2['p_role']}:${c.$2['p_when']}',
+        };
+        expect(asked, {'hosting:upcoming', 'hosting:past'});
+        await tester.tap(find.text(ar ? 'محجوز' : 'Booked'));
         await settle(tester);
-        expect(ds.calls.last.$2, {'p_role': 'hosting', 'p_when': 'past'});
-        await tester.tap(find.text(ar ? 'المحجوزة' : 'Booked'));
-        await settle(tester);
-        expect(ds.calls.last.$2, {'p_role': 'booked', 'p_when': 'past'});
+        expect(ds.calls.last.$2['p_role'], 'booked');
       },
     );
   }
 
-  testWidgets('player: booked only, cancelled by coach', (tester) async {
-    final ds = FakeClassesDataSource()
-      ..mine = <Map<String, dynamic>>[_mine(status: 'cancelled', my: 'booked')];
+  testWidgets('player: booked only, the past row shows its day', (
+    tester,
+  ) async {
+    final ds = _Ds(
+      past: <Map<String, dynamic>>[_mine(status: 'cancelled', my: 'booked')],
+    );
     await pumpClasses(tester, const MyClassesScreen(), ds);
     expect(find.text('Hosting'), findsNothing);
-    expect(find.text('Cancelled by coach'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('Sat 5 Jan'), findsOneWidget);
     expect(ds.calls.last.$1, SupabaseConfig.rpcMyClassesFn);
     expect(ds.calls.last.$2['p_role'], 'booked');
   });

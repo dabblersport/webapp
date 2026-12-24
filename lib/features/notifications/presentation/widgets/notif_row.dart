@@ -290,6 +290,10 @@ class _NotificationRowState extends ConsumerState<NotificationRow> {
   }
 
   Widget _leading(NotifCardView view) {
+    if (view.spec?.client.iconLeading ?? false) {
+      final v = view.visual;
+      return DabblerNotificationIconTile(icon: v.icon, tone: v.cardTone);
+    }
     final people = view.people;
     final name = view.actorName;
     if (view.grouped && people.length > 1) {

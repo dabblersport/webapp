@@ -1,0 +1,206 @@
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/widgets.dart';
+
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/features/sports/presentation/widgets/sport_artwork.dart';
+
+import '../../domain/class_models.dart';
+import 'class_card.dart';
+import 'class_formatters.dart';
+
+/// The design's sport for [sport], from its English name ("Football" →
+/// `football`); null when the design system has no such sport.
+DabblerSport? classDesignSport(ClassSport sport) => DabblerSport.fromKey(
+  sport.nameEn.trim().toLowerCase().replaceAll(' ', '-'),
+);
+
+/// The data key of [sport] ("Table Tennis" → `table_tennis`).
+String classSportKey(ClassSport sport) =>
+    sport.nameEn.trim().toLowerCase().replaceAll(' ', '_');
+
+/// The sport glyph of a class: the app's sport artwork
+/// (`assets/sport-icon/<sport>.svg`, as the frames draw it), else the design
+/// system's sport icon.
+class ClassSportGlyph extends StatelessWidget {
+  const ClassSportGlyph({super.key, required this.sport, this.size});
+
+  final ClassSport sport;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) => SportArtwork(
+    sportKey: classSportKey(sport),
+    size: size ?? DabblerSizing.iconMd,
+    semanticLabel: sport.nameEn,
+  );
+}
+
+/// The 44 sport tile of a class card (frame 1A): the brand at 10% over white,
+/// `--radius-md`, the 24 sport artwork.
+class ClassSportTile extends StatelessWidget {
+  const ClassSportTile({super.key, required this.sport});
+
+  final ClassSport sport;
+
+  /// `width:44px;height:44px`.
+  static const double side =
+      DabblerSizing.touchTargetMin - DabblerSizing.borderDefault;
+
+  @override
+  Widget build(BuildContext context) {
+    return DabblerSurface(
+      width: side,
+      height: side,
+      radius: DabblerRadius.md,
+      borderWidth: 0,
+      variant: DabblerSurfaceVariant.brandTint,
+      center: true,
+      child: ClassSportGlyph(sport: sport),
+    );
+  }
+}
+
+/// A host's avatar: the `ds:` portrait, the photo, else the name's portrait.
+class ClassHostAvatar extends StatelessWidget {
+  const ClassHostAvatar({
+    super.key,
+    this.name,
+    this.avatarUrl,
+    this.size = DabblerAvatarSize.xs,
+  });
+
+  final String? name;
+  final String? avatarUrl;
+  final DabblerAvatarSize size;
+
+  @override
+  Widget build(BuildContext context) => DabblerAvatar(
+    seed: extractDsAvatarSeed(avatarUrl) ?? name,
+    imageUrl: avatarImageUrl(avatarUrl),
+    size: size,
+  );
+}
+
+/// The "Course" tag: the accent tile pill (`--tile-accent-surface` and
+/// `--tile-accent-ink`, design §1A, §2A, §3A).
+class ClassCourseTag extends StatelessWidget {
+  const ClassCourseTag({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) =>
+      DabblerListingTag(label: label, tone: DabblerListingTagTone.tileAccent);
+}
+
+/// Class or Course: the kind tag of a class.
+Widget classKindTag(AppLocalizations l, {required bool isCourse}) => isCourse
+    ? ClassCourseTag(label: l.classes_tag_course)
+    : DabblerListingTag(
+        label: l.classes_tag_class,
+        tone: DabblerListingTagTone.brandTint,
+      );
+
+/// The level tag, or null for no level.
+Widget? classLevelTag(AppLocalizations l, String? level) {
+  final text = classLevelLabel(l, level);
+  if (text == null) return null;
+  return DabblerListingTag(label: text, tone: DabblerListingTagTone.neutral);
+}
+
+/// The viewer's status tag on a card: Waitlisted #n, Booked or Cancelled.
+Widget? classStatusTag(
+  AppLocalizations l, {
+  required ClassMyStatus myStatus,
+  int? position,
+  bool cancelled = false,
+}) {
+  if (cancelled) {
+    return DabblerListingTag(
+      label: l.classes_status_cancelled,
+      tone: DabblerListingTagTone.error,
+    );
+  }
+  return switch (myStatus) {
+    ClassMyStatus.waitlisted => DabblerListingTag(
+      label: position == null
+          ? l.classes_status_on_waitlist
+          : l.classes_status_waitlisted(position),
+      tone: DabblerListingTagTone.warning,
+    ),
+    ClassMyStatus.booked => DabblerListingTag(
+      label: l.classes_status_booked,
+      tone: DabblerListingTagTone.success,
+    ),
+    ClassMyStatus.none => null,
+  };
+}
+
+/// The coach and place line of a card: the coach's avatar and name, a dot,
+/// the location glyph and the place (design §1A).
+class ClassHostPlaceLine extends StatelessWidget {
+  const ClassHostPlaceLine({
+    super.key,
+    this.partnerName,
+    this.partnerAvatarUrl,
+    this.placeLabel,
+  });
+
+  final String? partnerName;
+  final String? partnerAvatarUrl;
+  final String? placeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: ClassCard.tagGap,
+      children: <Widget>[
+        if (partnerName != null) ...<Widget>[
+          ClassHostAvatar(name: partnerName, avatarUrl: partnerAvatarUrl),
+          Flexible(
+            child: DabblerText(
+              partnerName!,
+              style: DabblerType.caption1,
+              weight: DabblerTextWeight.medium,
+              tone: DabblerTextTone.secondary,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+        if (partnerName != null && placeLabel != null) const ClassDot(),
+        if (placeLabel != null) ...<Widget>[
+          DabblerIcon(
+            'location',
+            size: DabblerSizing.iconInline,
+            color: DabblerPalette.subtle,
+          ),
+          Flexible(
+            child: DabblerText(
+              placeLabel!,
+              style: DabblerType.caption1,
+              tone: DabblerTextTone.tertiary,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The 3px separator dot of a meta line.
+class ClassDot extends StatelessWidget {
+  const ClassDot({super.key});
+
+  @override
+  Widget build(BuildContext context) => const DabblerSurface(
+    fill: DabblerPalette.subtle,
+    borderWidth: 0,
+    radius: DabblerRadius.pill,
+    width: DabblerSpacing.space1,
+    height: DabblerSpacing.space1,
+  );
+}

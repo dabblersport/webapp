@@ -3,6 +3,7 @@ import 'package:dabbler/core/constants/timing/play_timing.dart';
 import 'package:dabbler/core/feedback/feedback_center.dart';
 import 'package:dabbler/core/feedback/feedback_intent.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart';
@@ -56,10 +57,12 @@ class MainNavigationScreen extends ConsumerStatefulWidget {
 }
 
 /// The section theme the shell takes for [branch]: Play the sport palette
-/// (KAN-454's Games palette, kept by KAN-1090), every other branch (Venues
+/// (KAN-454's Games palette, kept by KAN-1090), Classes the pink `active`
+/// theme its frames are drawn in (KAN-1093), every other branch (Venues
 /// included) the app's own main theme.
 DabblerTheme? sectionThemeFor(NavigationBranch branch) => switch (branch) {
   NavigationBranch.play => DabblerTheme.sport,
+  NavigationBranch.classes => classesSectionTheme,
   _ => null,
 };
 
@@ -480,7 +483,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                   ),
                 DabblerNavigationItem(
                   id: _idClasses,
-                  icon: 'teacher',
+                  icon: 'calendar',
                   label: l.nav_classes,
                 ),
               ],
@@ -520,7 +523,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                     id: _createClass,
                     icon: 'calendar-tick',
                     label: l.nav_create_class,
-                    iconTone: DabblerNavigationIconTone.info,
+                    iconTone: DabblerNavigationIconTone.accent,
                   ),
               ],
               onCreate: _onCreate,

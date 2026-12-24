@@ -9,7 +9,7 @@ import 'package:dabbler/features/classes/domain/class_models.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_edit_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
-import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:dabbler/features/classes/presentation/widgets/class_form_parts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postgrest/postgrest.dart';
@@ -164,14 +164,7 @@ void main() {
     );
     await _next(tester);
     await _next(tester);
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(DabblerStepper),
-            matching: find.byType(GestureDetector),
-          )
-          .first,
-    );
+    await tester.tap(find.byKey(ClassCounter.minusKey));
     await settle(tester);
     await _next(tester);
     ds.failWith = const PostgrestException(message: 'capacity_below_booked');

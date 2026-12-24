@@ -39,6 +39,10 @@ enum ClassDraftError {
 class ClassDraft {
   ClassDraftType type = ClassDraftType.single;
   String? sportId;
+
+  /// The chosen sport itself, so that the review draws its artwork without
+  /// a second lookup (null until a sport is picked).
+  ClassSport? sport;
   String title = '';
   ClassLevel? level;
   String description = '';
@@ -57,6 +61,11 @@ class ClassDraft {
   final Set<int> weekdays = <int>{};
   int sessionCount = 8;
   int capacity = 12;
+
+  /// Whether a full class takes a waitlist (frame 4D). On by default; the
+  /// RPCs are sent `p_waitlist_when_full` only when it is off, so a create
+  /// works on a backend that does not take the parameter yet.
+  bool waitlistWhenFull = true;
   CourseBookingMode bookingMode = CourseBookingMode.both;
   double? priceAed;
   double? coursePriceAed;
@@ -179,6 +188,7 @@ class ClassDraft {
       'p_end_at': e.toIso8601String(),
       'p_capacity': capacity,
       'p_price_aed': priceAed,
+      if (!waitlistWhenFull) 'p_waitlist_when_full': false,
     };
   }
 
@@ -194,5 +204,6 @@ class ClassDraft {
     'p_booking_mode': bookingMode.wire,
     'p_course_price_aed': bookingMode.allowsCourse ? coursePriceAed : null,
     'p_drop_in_price_aed': bookingMode.allowsDropIn ? dropInPriceAed : null,
+    if (!waitlistWhenFull) 'p_waitlist_when_full': false,
   };
 }

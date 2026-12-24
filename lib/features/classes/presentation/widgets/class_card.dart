@@ -4,124 +4,137 @@ import 'package:flutter/widgets.dart';
 
 import '../../domain/class_models.dart';
 import 'class_formatters.dart';
+import 'class_tags.dart';
 
-/// The status line of a class for the viewer: my place first, else room.
+/// The status line of a class for the viewer (design §1A, the card's bottom
+/// line): cancelled, the course session, full, else the room left.
 ({String text, DabblerTextTone tone}) classStatusLine(
   AppLocalizations l, {
   required ClassMyStatus myStatus,
   int? position,
   required int spotsLeft,
   bool cancelled = false,
+  String? sessionLabel,
 }) {
   if (cancelled) {
     return (text: l.classes_status_cancelled, tone: DabblerTextTone.error);
   }
-  return switch (myStatus) {
-    ClassMyStatus.booked => (
-      text: l.classes_status_booked,
-      tone: DabblerTextTone.success,
-    ),
-    ClassMyStatus.waitlisted => (
-      text: position == null
-          ? l.classes_status_on_waitlist
-          : l.classes_status_waitlisted(position),
-      tone: DabblerTextTone.warning,
-    ),
-    ClassMyStatus.none when spotsLeft <= 0 => (
-      text: l.classes_full_waitlist,
-      tone: DabblerTextTone.warning,
-    ),
-    ClassMyStatus.none => (
-      text: l.classes_spots_left(spotsLeft),
-      tone: DabblerTextTone.secondary,
-    ),
-  };
+  if (myStatus == ClassMyStatus.booked && sessionLabel == null) {
+    return (text: l.classes_status_booked, tone: DabblerTextTone.success);
+  }
+  if (sessionLabel != null) {
+    return (text: sessionLabel, tone: DabblerTextTone.success);
+  }
+  if (spotsLeft <= 0) {
+    return (text: l.classes_full_waitlist, tone: DabblerTextTone.error);
+  }
+  return (text: l.classes_spots_left(spotsLeft), tone: DabblerTextTone.success);
 }
 
-/// One class in the Classes list: Class/Course tag and level, title, time,
-/// coach, place, "Session 3 of 8", my status or room, and the price.
+/// One class in the Classes list (design §1A): the sport tile; the
+/// Class/Course, level and status tags over the title; the time at the
+/// inline end; the coach and place; the status line and the price.
 class ClassCard extends StatelessWidget {
   const ClassCard({super.key, required this.item, this.onTap});
 
   final ClassListing item;
   final VoidCallback? onTap;
 
+  /// `padding:15px` (frame 1A).
+  static const double padding = DabblerSpacing.space5;
+
+  /// `gap:11px` between the card's rows and beside the tile.
+  static const double gap = DabblerSpacing.space4;
+
+  /// `gap:5px` between the tags and under them.
+  static const double tagGap = DabblerSpacing.space2;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final level = classLevelLabel(l, item.level);
+    final session =
+        item.isCourse && item.sessionIndex != null && item.sessionCount != null
+        ? l.classes_session_of(item.sessionIndex!, item.sessionCount!)
+        : null;
     final status = classStatusLine(
       l,
       myStatus: item.myStatus,
       spotsLeft: item.spotsLeft,
+      sessionLabel: session,
     );
     final price = item.shownPrice;
-    final meta = <String>[
-      ?item.partnerName,
-      ?classPlaceLabel(l, item.placeLabel),
-    ].join(' · ');
     return DabblerCard(
+      variant: DabblerCardVariant.white,
+      radius: DabblerRadius.xl,
       onTap: onTap,
       semanticLabel: item.title,
+      padding: const EdgeInsetsDirectional.all(ClassCard.padding),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: DabblerSpacing.space2,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ClassCard.gap,
         children: <Widget>[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: DabblerSpacing.space2,
+            spacing: ClassCard.gap,
             children: <Widget>[
+              ClassSportTile(sport: item.sport),
               Expanded(
-                child: Wrap(
-                  spacing: DabblerSpacing.space2,
-                  runSpacing: DabblerSpacing.space2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: ClassCard.tagGap,
                   children: <Widget>[
-                    DabblerChip(
-                      label: item.isCourse
-                          ? l.classes_tag_course
-                          : l.classes_tag_class,
-                      tag: true,
-                      emoji: item.sport.emoji,
+                    Wrap(
+                      spacing: ClassCard.tagGap,
+                      runSpacing: ClassCard.tagGap,
+                      children: <Widget>[
+                        classKindTag(l, isCourse: item.isCourse),
+                        ?classLevelTag(l, item.level),
+                        if (item.myStatus == ClassMyStatus.waitlisted)
+                          ?classStatusTag(
+                            l,
+                            myStatus: item.myStatus,
+                            position: item.myWaitlistPosition,
+                          ),
+                      ],
                     ),
-                    if (level != null) DabblerChip(label: level, tag: true),
+                    DabblerText(
+                      item.title,
+                      style: DabblerType.body,
+                      weight: DabblerTextWeight.semibold,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
               DabblerText(
                 classTime(context, item.startAt),
-                style: DabblerType.subheadline,
-                tone: DabblerTextTone.secondary,
+                style: DabblerType.figure,
               ),
             ],
           ),
-          DabblerText(item.title, style: DabblerType.headline, maxLines: 2),
-          if (meta.isNotEmpty)
-            DabblerText(
-              meta,
-              style: DabblerType.footnote,
-              tone: DabblerTextTone.secondary,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          if (item.isCourse &&
-              item.sessionIndex != null &&
-              item.sessionCount != null)
-            DabblerText(
-              l.classes_session_of(item.sessionIndex!, item.sessionCount!),
-              style: DabblerType.footnote,
-              tone: DabblerTextTone.tertiary,
-            ),
+          ClassHostPlaceLine(
+            partnerName: item.partnerName,
+            partnerAvatarUrl: item.partnerAvatarUrl,
+            placeLabel: classPlaceLabel(l, item.placeLabel),
+          ),
           Row(
+            spacing: DabblerSpacing.space2,
             children: <Widget>[
               Expanded(
                 child: DabblerText(
                   status.text,
-                  style: DabblerType.footnote,
+                  style: DabblerType.caption1,
+                  weight: DabblerTextWeight.semibold,
                   tone: status.tone,
                 ),
               ),
               if (price != null)
-                DabblerText(classPrice(l, price), style: DabblerType.headline),
+                DabblerText(
+                  classPrice(l, price),
+                  style: DabblerType.headline,
+                  weight: DabblerTextWeight.bold,
+                ),
             ],
           ),
         ],

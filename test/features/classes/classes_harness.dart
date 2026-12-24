@@ -3,6 +3,7 @@ import 'package:dabbler/features/classes/data/class_cancel_seen.dart';
 import 'package:dabbler/features/classes/data/classes_datasource.dart';
 import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
+import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -234,6 +235,9 @@ Future<void> pumpClasses(
   bool personaPending = false,
   Size size = const Size(393, 1400),
   ClassCancelSeen? cancelSeen,
+  String? hostName = 'Coach Karim',
+  bool sectionTheme = false,
+  DateTime? now,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -242,8 +246,9 @@ Future<void> pumpClasses(
     ProviderScope(
       overrides: [
         classesDataSourceProvider.overrideWithValue(ds),
-        classesNowProvider.overrideWithValue(() => kNow),
+        classesNowProvider.overrideWithValue(() => now ?? kNow),
         classesProfileIdProvider.overrideWithValue('me'),
+        classesHostNameProvider.overrideWithValue(hostName),
         isPartnerProvider.overrideWithValue(partner),
         classesPersonaPendingProvider.overrideWithValue(personaPending),
         // No platform store in tests: once per pumped scope.
@@ -253,7 +258,11 @@ Future<void> pumpClasses(
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, child) => DabblerToastProvider(child: child!),
+        // The app's class routes and sheets are drawn under the section
+        // theme (ClassesThemed); the render tests opt in.
+        builder: (context, child) => DabblerToastProvider(
+          child: sectionTheme ? ClassesThemed(child: child!) : child!,
+        ),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

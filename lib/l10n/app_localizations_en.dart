@@ -12681,7 +12681,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_view_calendar => 'Calendar';
 
   @override
-  String get classes_all_sports => 'All';
+  String get classes_all_sports => 'All sports';
 
   @override
   String get classes_tag_class => 'Class';
@@ -12884,6 +12884,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classes_open_chat => 'Open chat';
+
+  @override
+  String get classes_chat_after_booking =>
+      'Book this class to chat with the coach';
+
+  @override
+  String get classes_filter_sport => 'Sport';
+
+  @override
+  String get classes_filter_day => 'Day';
+
+  @override
+  String classes_show_classes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count classes',
+      one: 'Show 1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_show_classes_plain => 'Show classes';
 
   @override
   String get classes_schedule => 'Schedule';
@@ -13392,6 +13416,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_status_on_waitlist => 'On the waitlist';
 
   @override
+  String get classes_legend_today => 'Today';
+
+  @override
+  String get classes_share => 'Share';
+
+  @override
+  String get classes_undo => 'Undo';
+
+  @override
+  String classes_toast_left_named(String title) {
+    return 'You left $title';
+  }
+
+  @override
+  String classes_toast_waitlist_added(int position) {
+    return 'Added to waitlist · you\'re #$position';
+  }
+
+  @override
+  String get classes_toast_class_cancelled =>
+      'Class cancelled · players notified';
+
+  @override
+  String get classes_price_full_course => 'full course';
+
+  @override
+  String get classes_price_drop_in => 'drop-in';
+
+  @override
   String get inv_waitlist_empty => 'No one is on the waitlist yet.';
 
   @override
@@ -13601,4 +13654,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String page_dots_label(String page, String count) {
     return 'Page $page of $count';
   }
+
+  @override
+  String get classes_close => 'Close';
+
+  @override
+  String get classes_price_short => 'Price';
+
+  @override
+  String get classes_course_price_short => 'Course price';
+
+  @override
+  String get classes_dropin_price_short => 'Drop-in price';
+
+  @override
+  String get classes_decrease => 'Decrease';
+
+  @override
+  String get classes_increase => 'Increase';
+
+  @override
+  String get classes_loc_venue => 'Venue';
+
+  @override
+  String get classes_loc_pin => 'Drop a pin';
+
+  @override
+  String get classes_weekday_letters => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
+
+  @override
+  String classes_paid_ratio(int paid, int booked) {
+    return '$paid/$booked paid';
+  }
+
+  @override
+  String get classes_waitlist_when_full => 'Waitlist when full';
+
+  @override
+  String get notif_t_class_joined => 'New booking';
+
+  @override
+  String get notif_t_class_full => 'Class is full';
+
+  @override
+  String get notif_t_class_waitlist_moved => 'Waitlist';
+
+  @override
+  String get notif_t_class_payments_pending => 'Mark payments';
+
+  @override
+  String notif_t_class_left(String actor, String title) {
+    return '$actor left $title';
+  }
+
+  @override
+  String notif_t_class_booked(String title) {
+    return 'You\'re booked for $title';
+  }
+
+  @override
+  String notif_t_class_waitlist_promoted(String title) {
+    return 'You got a place in $title';
+  }
+
+  @override
+  String notif_t_class_cancelled(String title) {
+    return '$title was cancelled';
+  }
+
+  @override
+  String notif_t_class_reminder(String title, String when) {
+    return '$title starts $when';
+  }
+
+  @override
+  String notif_b_class_joined(
+    String actor,
+    String title,
+    String booked,
+    String capacity,
+  ) {
+    return '$actor booked $title · $booked/$capacity';
+  }
+
+  @override
+  String notif_b_class_full(String title, int n) {
+    return '$title is full. $n on the waitlist.';
+  }
+
+  @override
+  String notif_b_class_waitlist_moved(String actor, String moved) {
+    return '$actor left · $moved moved in from waitlist';
+  }
+
+  @override
+  String notif_b_class_payments_pending(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Session ended · $n players not marked paid',
+      one: 'Session ended · 1 player not marked paid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notif_b_class_left => 'A place is open in your class.';
+
+  @override
+  String get notif_b_class_booked =>
+      'See the time and place. Payment is arranged with the partner.';
+
+  @override
+  String get notif_b_class_waitlist_promoted =>
+      'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.';
+
+  @override
+  String get notif_b_class_reminder =>
+      'Get ready and check the time and place.';
 }
