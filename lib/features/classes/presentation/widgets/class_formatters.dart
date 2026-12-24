@@ -17,11 +17,16 @@ bool classesArabic(BuildContext context) =>
 String classesLocale(BuildContext context) =>
     Localizations.localeOf(context).languageCode;
 
-/// Arabic-Indic and Eastern Arabic-Indic digits as Western digits, and
-/// Monday spelled as the design writes it: intl's `الاثنين` is the frames'
-/// `الإثنين` (1A, 2A, 3A, 7A).
-String classWesternDigits(String s) =>
-    _digits(s).replaceAll('الاثنين', 'الإثنين');
+/// Arabic-Indic and Eastern Arabic-Indic digits as Western digits, Monday
+/// spelled as the design writes it (intl's `الاثنين` is the frames'
+/// `الإثنين`, 1A, 2A, 3A, 7A), and intl's narrow no-break space (U+202F,
+/// "6:00\u202FPM") as the plain space the frames write ("6:00 PM").
+String classWesternDigits(String s) => _digits(
+  s,
+).replaceAll('الاثنين', 'الإثنين').replaceAll(kNarrowNoBreakSpace, ' ');
+
+/// U+202F, which intl 0.19+ puts between a time and its AM/PM marker.
+const String kNarrowNoBreakSpace = '\u202F';
 
 String _digits(String s) {
   final b = StringBuffer();
@@ -134,24 +139,69 @@ String classErrorText(AppLocalizations l, Failure f) => switch (f.code ??
   _ => l.classes_err_generic,
 };
 
+/// Where a Classes toast sits: on the page margin (`left:18px;right:18px`,
+/// design 7D) and, on a screen with a pinned action bar, [above] that bar
+/// (the widget under [above]'s key) by [DabblerSpacing.space4] rather than
+/// over it.
+({double gutter, double? bottom}) classToastPlacement(
+  BuildContext context, {
+  GlobalKey? above,
+}) {
+  final bar = above?.currentContext?.findRenderObject();
+  double? bottom;
+  if (bar is RenderBox && bar.attached && bar.hasSize) {
+    final top = bar.localToGlobal(Offset.zero).dy;
+    final screen = MediaQuery.sizeOf(context).height;
+    if (top < screen) bottom = screen - top + DabblerSpacing.space4;
+  }
+  return (gutter: DabblerSpacing.space6, bottom: bottom);
+}
+
+DabblerToastSpec _classSpec(
+  BuildContext context,
+  String message,
+  DabblerToastTone tone, {
+  GlobalKey? above,
+  DabblerToastAction? action,
+}) {
+  final at = classToastPlacement(context, above: above);
+  return DabblerToastSpec(
+    message: message,
+    tone: tone,
+    action: action,
+    gutter: at.gutter,
+    bottom: at.bottom,
+  );
+}
+
 /// Shows [message] as a toast; an error toast unless [error] is false.
-void classToast(BuildContext context, String message, {bool error = true}) =>
-    DabblerToastProvider.maybeOf(context)?.show(
-      DabblerToastSpec(
-        message: message,
-        tone: error ? DabblerToastTone.error : DabblerToastTone.success,
-      ),
-    );
+/// [above] is the key of the screen's pinned action bar, if it has one.
+void classToast(
+  BuildContext context,
+  String message, {
+  bool error = true,
+  GlobalKey? above,
+}) => DabblerToastProvider.maybeOf(context)?.show(
+  _classSpec(
+    context,
+    message,
+    error ? DabblerToastTone.error : DabblerToastTone.success,
+    above: above,
+  ),
+);
 
 /// 7D: "You left {class}" with Undo, a neutral toast.
 void classLeftToast(
   BuildContext context,
   String message, {
   VoidCallback? onUndo,
+  GlobalKey? above,
 }) => DabblerToastProvider.maybeOf(context)?.show(
-  DabblerToastSpec(
-    message: message,
-    tone: DabblerToastTone.neutral,
+  _classSpec(
+    context,
+    message,
+    DabblerToastTone.neutral,
+    above: above,
     action: onUndo == null
         ? null
         : DabblerToastAction(
@@ -165,10 +215,11 @@ void classLeftToast(
 void classToneToast(
   BuildContext context,
   String message,
-  DabblerToastTone tone,
-) => DabblerToastProvider.maybeOf(
+  DabblerToastTone tone, {
+  GlobalKey? above,
+}) => DabblerToastProvider.maybeOf(
   context,
-)?.show(DabblerToastSpec(message: message, tone: tone));
+)?.show(_classSpec(context, message, tone, above: above));
 
 /// The stored label of a pin dropped on the map with no place name, in either
 /// language (the composer saved it in the creator's language).

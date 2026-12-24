@@ -490,14 +490,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               active: _activeId,
               onSelect: _onSelect,
               menuOpen: _createMenuOpen,
-              // The Home Feed frame swaps the action's "+" for `close-circle`
-              // while the menu is open (`fabIcon: createMenuOpen ? 'close-circle'
-              // : 'add'`; the CEO's `ceo-design-menu.png`: a light disc carrying a
-              // brand x), upright rather than turned, and draws the Arabic bar
-              // unmirrored: pill on the physical left, action on the right
-              // (`Home_feed_—_Arabic.png`).
-              rotateActionOnOpen: false,
-              actionOpenIcon: 'close-circle',
+              // KAN-1093 (CEO, Classes/Creation frames): the action's "+" turns
+              // 45 degrees into an x while the menu is open (the package
+              // default). The Arabic bar is drawn unmirrored: pill on the
+              // physical left, action on the right (`Home_feed_—_Arabic.png`).
               mirrorInRtl: false,
               onAction: (open) => setState(() => _createMenuOpen = open),
               // KAN-1074 D14: the action's accessible names, localised.

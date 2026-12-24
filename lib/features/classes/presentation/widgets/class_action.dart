@@ -68,3 +68,31 @@ int classHoursToLeave(DateTime startAt, DateTime now) {
   final h = left.inHours;
   return h < 1 ? 1 : h;
 }
+
+/// What the detail's round chat button does (design §2, §7A).
+enum ClassChatTap {
+  /// No chat button: a cancelled class (2F).
+  hidden,
+
+  /// The class chat exists and the viewer is in it: open it.
+  open,
+
+  /// The viewer is in the class (booked or the host) but the class has no
+  /// chat yet: the button shows, disabled. Never "book to chat".
+  unavailable,
+
+  /// The viewer has not booked: tapping says to book first.
+  bookFirst,
+}
+
+/// The chat button's behaviour for [c] in action state [kind].
+ClassChatTap classChatTapFor(ClassDetail c, ClassActionKind kind) {
+  if (kind == ClassActionKind.cancelled || c.isCancelled) {
+    return ClassChatTap.hidden;
+  }
+  final member = c.isOwner || c.myStatus == ClassMyStatus.booked;
+  if (!member) return ClassChatTap.bookFirst;
+  return c.conversationId != null
+      ? ClassChatTap.open
+      : ClassChatTap.unavailable;
+}

@@ -90,6 +90,9 @@ Future<bool> showClassLeaveSheet({
       detent: DabblerSheetDetent.content,
       pageBackground: true,
       showCloseButton: false,
+      // 7C: the bar 9 under the hairline, the content 15 under the bar.
+      hairlineOutside: true,
+      compactHandle: true,
       builder: (_) => ClassesThemed(
         child: ClassLeaveSheet(classTitle: classTitle, title: title),
       ),
@@ -111,6 +114,8 @@ class ClassLeaveSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return DabblerSheetBody(
+      // `gap:15px` (7C).
+      spacing: DabblerSpacing.space5,
       children: <Widget>[
         // The frame's bold `login` glyph draws as the filled left-arrow disc.
         const ClassSheetTile(
@@ -202,6 +207,9 @@ Future<ClassOutcomeChoice?> showClassCancelledSheet({
   detent: DabblerSheetDetent.content,
   pageBackground: true,
   showCloseButton: false,
+  // 7E: the bar 9 under the hairline, the content 15 under the bar.
+  hairlineOutside: true,
+  compactHandle: true,
   builder: (_) => ClassesThemed(
     child: ClassCancelledSheet(
       classTitle: classTitle,
@@ -230,6 +238,8 @@ class ClassCancelledSheet extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final who = partnerName;
     return DabblerSheetBody(
+      // `gap:15px` (7E).
+      spacing: DabblerSpacing.space5,
       children: <Widget>[
         const ClassSheetTile(
           icon: 'close-circle',

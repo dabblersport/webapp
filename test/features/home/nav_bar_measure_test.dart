@@ -706,9 +706,9 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
         find.descendant(of: _bar, matching: find.byType(DabblerIcon)),
       )
       .toList();
-  // The CEO's `ceo-design-menu.png`: while open the action shows the
-  // close-circle (a light disc carrying a brand x), upright, on-brand.
-  expect(icons.last.name, 'close-circle');
+  // KAN-1093 (Classes/Creation frames): while open the action keeps the
+  // "+" glyph and turns it 45 degrees into an x, on-brand.
+  expect(icons.last.name, 'add');
   expect(icons.last.weight, DabblerIconWeight.bold);
   expect(icons.last.size, DabblerSizing.navGlyphLarge);
   expect(icons.last.color, colors.onBrand);
@@ -718,7 +718,7 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
           find.descendant(of: _bar, matching: find.byType(AnimatedRotation)),
         )
         .turns,
-    0,
+    0.125,
   );
   for (final DabblerIcon tile in icons.sublist(0, 2)) {
     expect(tile.size, DabblerSizing.navGlyphLarge);
@@ -727,9 +727,9 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
   _fact(
     'open $dir',
     'create button glyph',
-    'close-circle bold 26 on-brand, upright (ceo-design-menu.png)',
+    'add bold 26 on-brand, turned 45 degrees (Classes/Creation frames)',
     '${icons.last.name} ${icons.last.weight.name} ${icons.last.size}',
-    'actionOpenIcon: close-circle, rotateActionOnOpen: false',
+    'package default: rotateActionOnOpen true, no actionOpenIcon (KAN-1093)',
   );
   _fact(
     'open $dir',

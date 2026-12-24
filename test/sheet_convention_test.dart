@@ -76,6 +76,8 @@ const Set<String> _sheetOptions = <String>{
   'showCloseButton',
   'headerDivider',
   'dragHandle',
+  // KAN-1093 Q6: the 7C/7E confirm sheets' bar 9 under the top.
+  'compactHandle',
   'settings',
   // KAN-1094: a routed sheet that may be the only route closes home.
   'onClose',

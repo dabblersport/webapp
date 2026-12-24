@@ -160,8 +160,11 @@ class _ClassesPage extends ConsumerWidget {
     return <Widget>[
       for (final e in groups.entries) ...<Widget>[
         Padding(
+          // `margin-top:4px` on a day heading, then `gap:12px` (1A): a later
+          // heading sits 12 + 4 under the card above it, whose own bottom
+          // padding is the 12.
           padding: const EdgeInsetsDirectional.only(
-            top: DabblerSpacing.space4,
+            top: DabblerSpacing.space1 + DabblerSizing.borderDefault,
             bottom: DabblerSpacing.space4,
           ),
           child: DabblerText(
@@ -235,6 +238,7 @@ class _ClassesPage extends ConsumerWidget {
                   if (bookedOn > 0) l.classes_day_booked(bookedOn),
                 ].join(' · '),
                 style: DabblerType.caption1,
+                weight: DabblerTextWeight.semibold,
                 tone: DabblerTextTone.tertiary,
               ),
             ],

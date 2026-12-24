@@ -218,13 +218,13 @@ void main() {
       // KAN-1091 "+ menu · New · player": one entry for game and meetup.
       expect(items.map((i) => i.id), <String>['post', 'play']);
       expect(items.map((i) => i.icon), <String>['edit-2', 'add-square']);
-      // The action shows the frame's open glyph: close-circle, upright.
+      // KAN-1093: the action keeps "+" and turns 45 degrees while open.
       final DabblerNavigationBottomBar bar = tester
           .widget<DabblerNavigationBottomBar>(
             find.byType(DabblerNavigationBottomBar),
           );
-      expect(bar.actionOpenIcon, 'close-circle');
-      expect(bar.rotateActionOnOpen, isFalse);
+      expect(bar.actionOpenIcon, isNull);
+      expect(bar.rotateActionOnOpen, isTrue);
       expect(
         tester
             .widgetList<DabblerIcon>(
@@ -234,7 +234,7 @@ void main() {
               ),
             )
             .map((i) => i.name),
-        <String>['close-circle'],
+        <String>['add'],
       );
       expect(items.map((i) => i.iconTone), <DabblerNavigationIconTone>[
         DabblerNavigationIconTone.themeMain,

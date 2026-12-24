@@ -38,6 +38,9 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
   bool _busy = false;
   bool _cancelShown = false;
 
+  /// The pinned action bar: toasts sit above it, not over it (7D).
+  final GlobalKey _barKey = GlobalKey();
+
   /// The heart while its toggle is in flight (optimistic); null follows the
   /// class.
   bool? _favourite;
@@ -50,7 +53,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     if (!mounted) return;
     r.fold((f) {
       setState(() => _favourite = was);
-      classToast(context, classErrorText(l, f));
+      classToast(context, classErrorText(l, f), above: _barKey);
     }, (saved) => setState(() => _favourite = saved));
   }
 
@@ -61,7 +64,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final msg = await body(l);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (msg != null) classToast(context, msg);
+    if (msg != null) classToast(context, msg, above: _barKey);
   }
 
   Future<void> _book(ClassDetail c, {String? sessionLabel}) => _run((l) async {
@@ -159,6 +162,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
             context,
             l.classes_toast_left_named(c.title),
             onUndo: waitlist ? null : () => _book(c),
+            above: _barKey,
           );
         }
         return null;
@@ -205,10 +209,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final minutes = c.duration.inMinutes;
     final place = classPlaceLabel(l, c.placeLabel);
     final kind = classActionFor(c, now, mode: course?.bookingMode);
-    final chatOpen =
-        c.conversationId != null &&
-        !c.isCancelled &&
-        (c.isOwner || c.myStatus == ClassMyStatus.booked);
+    final chat = classChatTapFor(c, kind);
     return DabblerDetailPage(
       header: ClassDetailBand(
         title: c.title,
@@ -239,14 +240,23 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
       bottomBar: KeyedSubtree(
         key: ClassDetailScreen.actionKey,
         child: ClassBottomBar(
+          key: _barKey,
           status: _status(l, c, now, kind),
-          // 2F: a cancelled class has no chat button.
-          showChat: kind != ClassActionKind.cancelled,
-          onChat: kind == ClassActionKind.cancelled
-              ? null
-              : chatOpen
-              ? () => openClassChat(context, c.conversationId!)
-              : () => classToast(context, l.classes_chat_after_booking),
+          // 2F: a cancelled class has no chat button. A booked player is
+          // never told to book to chat.
+          showChat: chat != ClassChatTap.hidden,
+          onChat: switch (chat) {
+            ClassChatTap.open => () => openClassChat(
+              context,
+              c.conversationId!,
+            ),
+            ClassChatTap.bookFirst => () => classToast(
+              context,
+              l.classes_chat_after_booking,
+              above: _barKey,
+            ),
+            ClassChatTap.hidden || ClassChatTap.unavailable => null,
+          },
           action: _action(context, c, kind, sessionLabel),
         ),
       ),

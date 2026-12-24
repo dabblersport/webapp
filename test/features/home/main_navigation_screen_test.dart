@@ -262,35 +262,37 @@ void main() {
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
-    testWidgets('action: add closed, close-circle open, add again — $dir', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await _pump(tester, locale: locale);
-      Iterable<String> glyph() => tester
-          .widgetList<DabblerIcon>(
-            find.descendant(
-              of: find.byType(AnimatedRotation),
-              matching: find.byType(DabblerIcon),
-            ),
-          )
-          .map((i) => i.name);
-      double turns() =>
-          tester.widget<AnimatedRotation>(find.byType(AnimatedRotation)).turns;
-      expect(glyph(), <String>['add']);
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
-      await tester.pumpAndSettle();
-      expect(glyph(), <String>['close-circle']);
-      expect(turns(), 0);
-      await tester.tap(
-        find.bySemanticsLabel(RegExp(r'^(Close menu|إغلاق القائمة)$')),
-      );
-      await tester.pumpAndSettle();
-      expect(glyph(), <String>['add']);
-      expect(turns(), 0);
-      expect(tester.takeException(), isNull);
-      semantics.dispose();
-    });
+    testWidgets(
+      'action: add closed, add turned 45 degrees open, add again — $dir',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _pump(tester, locale: locale);
+        Iterable<String> glyph() => tester
+            .widgetList<DabblerIcon>(
+              find.descendant(
+                of: find.byType(AnimatedRotation),
+                matching: find.byType(DabblerIcon),
+              ),
+            )
+            .map((i) => i.name);
+        double turns() => tester
+            .widget<AnimatedRotation>(find.byType(AnimatedRotation))
+            .turns;
+        expect(glyph(), <String>['add']);
+        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+        await tester.pumpAndSettle();
+        expect(glyph(), <String>['add']);
+        expect(turns(), 0.125);
+        await tester.tap(
+          find.bySemanticsLabel(RegExp(r'^(Close menu|إغلاق القائمة)$')),
+        );
+        await tester.pumpAndSettle();
+        expect(glyph(), <String>['add']);
+        expect(turns(), 0);
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      },
+    );
   }
 
   for (final locale in const [Locale('en'), Locale('ar')]) {

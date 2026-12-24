@@ -33,6 +33,9 @@ class ClassManageScreen extends ConsumerStatefulWidget {
 class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
   bool _busy = false;
 
+  /// The pinned action bar: toasts sit above it, not over it (7D).
+  final GlobalKey _barKey = GlobalKey();
+
   Future<void> _cancel(ClassRoster r) async {
     final l = AppLocalizations.of(context);
     final choice = await showClassCancelSheet(
@@ -49,8 +52,13 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     res.fold(
-      (f) => classToast(context, classErrorText(l, f)),
-      (_) => classToast(context, l.classes_toast_cancelled, error: false),
+      (f) => classToast(context, classErrorText(l, f), above: _barKey),
+      (_) => classToast(
+        context,
+        l.classes_toast_cancelled,
+        error: false,
+        above: _barKey,
+      ),
     );
   }
 
@@ -83,6 +91,7 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
               ],
       ),
       bottomBar: ClassManageActions(
+        key: _barKey,
         editKey: ClassManageScreen.editKey,
         cancelKey: ClassManageScreen.cancelKey,
         busy: _busy,

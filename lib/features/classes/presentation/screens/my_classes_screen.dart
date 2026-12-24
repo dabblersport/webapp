@@ -110,6 +110,8 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
                   variant: DabblerTabsVariant.listing,
                   value: role,
                   fullWidth: true,
+                  // `color:var(--muted)` on the unselected tab (6A, 6B).
+                  mutedInactive: true,
                   onChanged: (v) => setState(() => _role = v),
                   items: <DabblerTabItem>[
                     DabblerTabItem(id: 'hosting', label: l.classes_hosting),

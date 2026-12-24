@@ -35,6 +35,9 @@ class CourseDetailScreen extends ConsumerStatefulWidget {
 class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
   bool _busy = false;
 
+  /// The pinned action bar: toasts sit above it, not over it (7D).
+  final GlobalKey _barKey = GlobalKey();
+
   Future<void> _run(Future<String?> Function(AppLocalizations l) body) async {
     if (_busy) return;
     final l = AppLocalizations.of(context);
@@ -42,7 +45,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final msg = await body(l);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (msg != null) classToast(context, msg);
+    if (msg != null) classToast(context, msg, above: _barKey);
   }
 
   Future<void> _bookCourse() => _run((l) async {
@@ -63,6 +66,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                   classWeekdayName(context, next.startAt),
                 ),
           o.isWaitlisted ? DabblerToastTone.warning : DabblerToastTone.success,
+          above: _barKey,
         );
       }
       return null;
@@ -88,6 +92,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
             context,
             l.classes_toast_left_named(course?.title ?? ''),
             onUndo: _bookCourse,
+            above: _barKey,
           );
         }
         return null;
@@ -163,6 +168,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
       bottomBar: actions.isEmpty
           ? null
           : ClassBottomBar(
+              key: _barKey,
               action: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: DabblerSpacing.space3,

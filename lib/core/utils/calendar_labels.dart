@@ -59,8 +59,12 @@ String pageDotLabelOf(BuildContext context, int index, int count) =>
 String localeTimeChip(BuildContext context, TimeOfDay time) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   final at = DateTime(2000, 1, 1, time.hour, time.minute);
-  return toWestern(DateFormat.jm(locale).format(at));
+  return plainTimeSpaces(toWestern(DateFormat.jm(locale).format(at)));
 }
+
+/// intl's narrow no-break space (U+202F) before AM/PM as the plain space the
+/// designs write: "6:00 PM", not "6:00\u202FPM" (KAN-1093 Q12).
+String plainTimeSpaces(String s) => s.replaceAll('\u202F', ' ');
 
 /// KAN-1095: the meridiem markers [localeTimeChip] prints ("ص"/"م" in
 /// Arabic, "AM"/"PM" in English), from the same `intl` symbols.

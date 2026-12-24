@@ -176,8 +176,8 @@ class ClassAboutBlock extends StatelessWidget {
     children: <Widget>[
       DabblerText(
         AppLocalizations.of(context).classes_about,
-        style: DabblerType.small,
-        weight: DabblerTextWeight.medium,
+        style: DabblerType.smallTight,
+        weight: DabblerTextWeight.semibold,
       ),
       DabblerText(
         text,
