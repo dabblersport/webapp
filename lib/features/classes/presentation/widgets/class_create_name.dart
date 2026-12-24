@@ -154,7 +154,8 @@ List<Widget> classReviewStep(BuildContext context, ClassCreateHost h) {
         if (level != null)
           row('ranking', l.class_create_level, level, ClassStep.place),
         row(
-          'calendar',
+          // The frame's dot-grid calendar (see the Schedule month link).
+          'calendar-1',
           l.class_create_schedule,
           classCreateScheduleValue(context, d),
           ClassStep.schedule,

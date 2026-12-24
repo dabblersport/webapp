@@ -7339,6 +7339,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messaging_course_chat_details => 'Course details';
 
   @override
+  String get messaging_class_chat_empty =>
+      'Say hello to everyone in this class.';
+
+  @override
+  String get messaging_course_chat_empty =>
+      'Say hello to everyone in this course.';
+
+  @override
   String get messaging_meetup_chat_open => 'Meetup chat';
 
   @override

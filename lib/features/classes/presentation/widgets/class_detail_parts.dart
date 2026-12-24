@@ -1,4 +1,5 @@
 import 'package:dabbler/core/config/environment.dart';
+import 'package:dabbler/core/maps/dabbler_map.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_share.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -6,6 +7,7 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'class_tags.dart';
@@ -319,10 +321,13 @@ class ClassWhenRow extends StatelessWidget {
   );
 }
 
-/// The place card (§2A): the map well with the pin, the place over "Venue",
-/// and Open in Maps when the place has a pin.
+/// The place card (§2A): the map on the place, the place over "Venue",
+/// and Open in Maps on the same coordinates.
 class ClassPlaceCard extends StatelessWidget {
   const ClassPlaceCard({super.key, required this.place, this.lat, this.lng});
+
+  /// The live map, shown when the place has coordinates.
+  static const mapKey = ValueKey<String>('class-place-map');
 
   final String place;
   final double? lat;
@@ -338,7 +343,26 @@ class ClassPlaceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const DabblerMapPlaceholder(),
+          // The live map on the class's pin or venue, as on venue detail;
+          // the placeholder only when the class has no coordinates.
+          if (lat != null && lng != null)
+            SizedBox(
+              key: mapKey,
+              height: DabblerMapPlaceholder.defaultHeight,
+              child: Semantics(
+                label: place,
+                child: DabblerMap(
+                  showUserLocation: false,
+                  initialCenter: LatLng(lat!, lng!),
+                  initialZoom: 15,
+                  markers: <DabblerMapMarker>[
+                    DabblerMapMarker(id: 'class', point: LatLng(lat!, lng!)),
+                  ],
+                ),
+              ),
+            )
+          else
+            const DabblerMapPlaceholder(),
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: DabblerSpacing.space4,

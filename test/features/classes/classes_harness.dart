@@ -1,4 +1,5 @@
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/core/maps/map_config.dart';
 import 'package:dabbler/features/classes/data/class_cancel_seen.dart';
 import 'package:dabbler/features/classes/data/classes_datasource.dart';
 import 'package:dabbler/features/classes/domain/class_zone.dart';
@@ -273,6 +274,10 @@ Future<void> pumpClasses(
     ProviderScope(
       overrides: [
         classesDataSourceProvider.overrideWithValue(ds),
+        // The place card's live map: no network tiles in tests.
+        mapTileLayerOverrideProvider.overrideWithValue(
+          () => const SizedBox.shrink(),
+        ),
         classesNowProvider.overrideWithValue(() => now ?? kNow),
         // A cold deep link: the profile has not loaded, so the id comes
         // from the shared active-profile lookup, a moment later.

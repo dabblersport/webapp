@@ -391,7 +391,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       ref.watch(activePersonaProvider)?.name,
     );
     // Create game or meetup follows the persona rule alone (unknown persona:
-    // hidden); partners never see it.
+    // hidden); partners see it too (CEO 2026-12-24, KAN-1093 B3).
     final canCreatePlay = canCreateGameOrMeetup(
       ref.watch(activePersonaProvider),
     );

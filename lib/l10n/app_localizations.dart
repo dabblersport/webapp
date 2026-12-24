@@ -13136,6 +13136,18 @@ abstract class AppLocalizations {
   /// **'Course details'**
   String get messaging_course_chat_details;
 
+  /// KAN-1093 class chat: the empty state text before anyone has written.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to everyone in this class.'**
+  String get messaging_class_chat_empty;
+
+  /// KAN-1093 course chat: the empty state text before anyone has written.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to everyone in this course.'**
+  String get messaging_course_chat_empty;
+
   /// KAN-559 meetup detail: the meetup chat entry (open). Arabic is PROVISIONAL pending content review.
   ///
   /// In en, this message translates to:

@@ -312,14 +312,11 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
     }
     final room = MessagingImagePolicy.maxPerTray - _tray.length;
     if (room <= 0) return;
-    final outcome = await ref.read(chatImagePickerProvider)(
-      switch (choice) {
-        ChatShareChoice.camera => ChatImageSource.camera,
-        ChatShareChoice.file => ChatImageSource.file,
-        _ => ChatImageSource.gallery,
-      },
-      remaining: room,
-    );
+    final outcome = await ref.read(chatImagePickerProvider)(switch (choice) {
+      ChatShareChoice.camera => ChatImageSource.camera,
+      ChatShareChoice.file => ChatImageSource.file,
+      _ => ChatImageSource.gallery,
+    }, remaining: room);
     if (!mounted) return;
     if (outcome.images.isNotEmpty) {
       setState(() => _tray = [..._tray, ...outcome.images]);
@@ -459,9 +456,14 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
                 key: GameChatScreen.emptyKey,
                 icon: 'messages-2',
                 title: l10n.messaging_chat_empty_title,
-                text: widget.meetupId != null
-                    ? l10n.messaging_meetup_chat_empty
-                    : l10n.messaging_chat_empty_body,
+                text: switch (view.group?.kind) {
+                  GroupThreadKind.classChat => l10n.messaging_class_chat_empty,
+                  GroupThreadKind.courseChat =>
+                    l10n.messaging_course_chat_empty,
+                  _ when widget.meetupId != null =>
+                    l10n.messaging_meetup_chat_empty,
+                  _ => l10n.messaging_chat_empty_body,
+                },
                 size: DabblerEmptyStateSize.page,
               ),
             ),
@@ -568,12 +570,8 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
     final imageHeaders = ref.watch(chatImageHeadersProvider);
     final items = gameChatThreadItems(
       items: view.items,
-      imageOf: (item) => _imageOf(
-        l10n,
-        item,
-        imageHeaders.valueOrNull,
-        imageHeaders.hasValue,
-      ),
+      imageOf: (item) =>
+          _imageOf(l10n, item, imageHeaders.valueOrNull, imageHeaders.hasValue),
       l10n: l10n,
       locale: locale,
       now: ref.watch(messagingClockProvider)(),

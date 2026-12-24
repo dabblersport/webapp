@@ -200,6 +200,35 @@ void main() {
     },
   );
 
+  // CEO 2026-12-24 (KAN-1093 B3): a partner's "Create game or meetup" opens
+  // the same creation entry as a player's.
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    final rtl = locale.languageCode == 'ar';
+    testWidgets('partner: Create game or meetup opens the play entry - '
+        '${rtl ? 'rtl' : 'ltr'}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, locale: locale, persona: PersonaType.partner);
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+      await tester.pumpAndSettle();
+      final items = tester
+          .widget<DabblerNavigationBottomBar>(
+            find.byType(DabblerNavigationBottomBar),
+          )
+          .createItems;
+      expect(items.map((i) => i.icon), [
+        'edit-2',
+        'add-square',
+        'calendar-tick',
+      ]);
+      await tester.tap(
+        find.text(rtl ? 'أنشئ ماتش أو لقاء' : 'Create game or meetup'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('create-play-route'), findsOneWidget);
+      semantics.dispose();
+    });
+  }
+
   // CEO ruling 2026-10-06: Create game and Create meetup are for the player
   // and the organiser; Create post is for everyone. Unknown persona: hidden.
   for (final locale in const [Locale('en'), Locale('ar')]) {
@@ -219,7 +248,9 @@ void main() {
       ('host', PersonaType.host, true, [post, klass]),
       // KAN-1084: the two live personas.
       ('contributor', PersonaType.contributor, true, [post, play]),
-      ('partner', PersonaType.partner, true, [post, klass]),
+      // CEO 2026-12-24 (KAN-1093 B3): "+ menu · New · partner" has three
+      // tiles in this order.
+      ('partner', PersonaType.partner, true, [post, play, klass]),
       ('persona not known yet', null, true, [post]),
       ('player, meetups flag off', PersonaType.player, false, [post, play]),
       (
@@ -299,7 +330,8 @@ void main() {
     final dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
     for (final c in <(String, PersonaType)>[
       ('1tile', PersonaType.socialiser),
-      ('3tiles', PersonaType.organiser),
+      ('2tiles', PersonaType.organiser),
+      ('3tiles', PersonaType.partner),
     ]) {
       testWidgets('renders the create menu with ${c.$1} - $dir', (
         tester,

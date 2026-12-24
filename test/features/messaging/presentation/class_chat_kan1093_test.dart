@@ -56,12 +56,27 @@ List<MyConversation> _rows() => [
   ),
 ];
 
-FakeMessagingRepository _repo() {
+FakeMessagingRepository _repo({bool empty = false}) {
   final repo = FakeMessagingRepository(currentUserId: 'me')
-    ..seedMyConversations(_rows());
+    ..seedMyConversations([
+      for (final r in _rows())
+        // An empty course chat still takes messages.
+        empty && r.kind == MyConversationKind.courseChat
+            ? MyConversation(
+                conversationId: r.conversationId,
+                kind: r.kind,
+                courseId: r.courseId,
+                title: r.title,
+                sport: r.sport,
+                startAt: r.startAt,
+                state: MyConversationState.send,
+                lastActivityAt: r.lastActivityAt,
+              )
+            : r,
+    ]);
   // The fake keeps messages by conversation id (`conv-<id>`).
-  repo.seedGameConversation('cls', messageCount: 2);
-  repo.seedGameConversation('crs', messageCount: 1);
+  repo.seedGameConversation('cls', messageCount: empty ? 0 : 2);
+  repo.seedGameConversation('crs', messageCount: empty ? 0 : 1);
   repo.seedGameConversation('g1', messageCount: 1);
   return repo;
 }
@@ -265,6 +280,37 @@ void main() {
           expect(opened, [RoutePaths.courseDetail('crs-1')]);
         },
       );
+
+      // QA round 4, A2: the empty class and course chats speak of the
+      // class or course, never of "the players in this game".
+      for (final (id, isCourse) in [('conv-cls', false), ('conv-crs', true)]) {
+        testWidgets('an empty ${isCourse ? 'course' : 'class'} chat greets '
+            'its ${isCourse ? 'course' : 'class'}', (tester) async {
+          await tester.pumpWidget(
+            _app(_repo(empty: true), locale, initial: '/messaging/thread/$id'),
+          );
+          await _settle(tester);
+          expect(find.byKey(GameChatScreen.emptyKey), findsOneWidget);
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(GameChatScreen)),
+          );
+          final text = isCourse
+              ? l10n.messaging_course_chat_empty
+              : l10n.messaging_class_chat_empty;
+          expect(
+            text,
+            ar
+                ? (isCourse
+                      ? 'قول أهلاً لكل اللي في الدورة.'
+                      : 'قول أهلاً لكل اللي في الحصة.')
+                : (isCourse
+                      ? 'Say hello to everyone in this course.'
+                      : 'Say hello to everyone in this class.'),
+          );
+          expect(find.text(text), findsOneWidget);
+          expect(find.text(l10n.messaging_chat_empty_body), findsNothing);
+        });
+      }
 
       testWidgets('a game chat opened by id works beside class chats', (
         tester,

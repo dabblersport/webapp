@@ -26,7 +26,6 @@ void main() {
       expect(PersonaType.fromString('coach'), isNull);
       expect(PersonaType.fromString(null), isNull);
     });
-
   });
 
   group('capabilities', () {
@@ -38,12 +37,13 @@ void main() {
       expect(canCreateGameOrMeetup(c), isTrue);
     });
 
-    test('partner is host-equivalent and cannot create games', () {
+    // CEO 2026-12-24 (KAN-1093 B3): partners create games and meet-ups.
+    test('partner is host-equivalent and may create games', () {
       const p = PersonaType.partner;
       expect(p.hasHostCapabilities, isTrue);
       expect(p.hasPlayerCapabilities, isFalse);
       expect(p.hasOrganiserCapabilities, isFalse);
-      expect(canCreateGameOrMeetup(p), isFalse);
+      expect(canCreateGameOrMeetup(p), isTrue);
     });
 
     test('legacy capabilities are unchanged', () {

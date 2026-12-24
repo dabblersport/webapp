@@ -2,11 +2,16 @@ import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// CEO ruling 2026-10-06: Create game and Create meet-up are for the player
-/// and the organiser; an unknown persona is not allowed.
+/// and the organiser; an unknown persona is not allowed. CEO 2026-12-24
+/// (KAN-1093 B3): the partner may too; the host still may not.
 void main() {
   test('player and organiser may create a game or a meet-up', () {
     expect(canCreateGameOrMeetup(PersonaType.player), isTrue);
     expect(canCreateGameOrMeetup(PersonaType.organiser), isTrue);
+  });
+
+  test('the partner may (CEO 2026-12-24)', () {
+    expect(canCreateGameOrMeetup(PersonaType.partner), isTrue);
   });
 
   test('socialiser and host may not', () {

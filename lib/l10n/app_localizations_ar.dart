@@ -7384,6 +7384,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messaging_course_chat_details => 'تفاصيل الدورة';
 
   @override
+  String get messaging_class_chat_empty => 'قول أهلاً لكل اللي في الحصة.';
+
+  @override
+  String get messaging_course_chat_empty => 'قول أهلاً لكل اللي في الدورة.';
+
+  @override
   String get messaging_meetup_chat_open => 'محادثة اللقاء';
 
   @override

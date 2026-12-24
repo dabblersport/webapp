@@ -1,6 +1,7 @@
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
@@ -155,6 +156,26 @@ String classErrorText(AppLocalizations l, Failure f) => switch (f.code ??
     if (top < screen) bottom = screen - top + DabblerSpacing.space4;
   }
   return (gutter: DabblerSpacing.space6, bottom: bottom);
+}
+
+/// Shows a toast placed [above] a pinned bar only once that bar has its
+/// final height: after [fresh] (the screen's refreshed data, read again after
+/// an action) lands and the frame that rebuilds the bar with it is laid out.
+/// Measured earlier, a booked bar with its status line shrinks under the
+/// toast and leaves it floating (KAN-1093 QA round 4, A1).
+Future<void> classToastAfterRefresh(
+  Future<Object?> fresh,
+  bool Function() mounted,
+  VoidCallback show,
+) async {
+  try {
+    await fresh;
+  } catch (_) {}
+  final binding = SchedulerBinding.instance;
+  binding.addPostFrameCallback((_) {
+    if (mounted()) show();
+  });
+  binding.scheduleFrame();
 }
 
 DabblerToastSpec _classSpec(

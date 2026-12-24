@@ -156,17 +156,20 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
       final r = await ref
           .read(classActionsProvider)
           .leaveClass(c.classId, courseId: c.courseId);
-      return r.fold((f) => classErrorText(l, f), (_) {
-        if (mounted) {
-          classLeftToast(
-            context,
-            l.classes_toast_left_named(c.title),
-            onUndo: waitlist ? null : () => _book(c),
-            above: _barKey,
-          );
-        }
-        return null;
-      });
+      if (r.isFailure) return classErrorText(l, r.requireError);
+      // The booked bar loses its status line once the class is read again;
+      // place the toast above the bar it ends up as.
+      await classToastAfterRefresh(
+        ref.read(classDetailProvider(c.classId).future),
+        () => mounted,
+        () => classLeftToast(
+          context,
+          l.classes_toast_left_named(c.title),
+          onUndo: waitlist ? null : () => _book(c),
+          above: _barKey,
+        ),
+      );
+      return null;
     });
   }
 
@@ -293,7 +296,11 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           length: l.classes_duration_min(minutes),
         ),
         if (place != null)
-          ClassPlaceCard(place: place, lat: c.pinLat, lng: c.pinLng),
+          ClassPlaceCard(
+            place: place,
+            lat: c.mapPoint?.lat,
+            lng: c.mapPoint?.lng,
+          ),
         if (!c.isCancelled && price != null)
           ClassPriceCard(
             price: classPrice(l, price),

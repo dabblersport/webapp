@@ -2596,6 +2596,8 @@
   "messaging_class_chat_closed": "الحصة خلصت أو اتلغت. تقدر تقرا الشات بس مش هتقدر تبعت رسايل.",
   "messaging_class_chat_details": "تفاصيل الحصة",
   "messaging_course_chat_details": "تفاصيل الدورة",
+  "messaging_class_chat_empty": "قول أهلاً لكل اللي في الحصة.",
+  "messaging_course_chat_empty": "قول أهلاً لكل اللي في الدورة.",
   "messaging_meetup_chat_open": "محادثة اللقاء",
   "messaging_meetup_chat_semantic": "فتح محادثة اللقاء",
   "messaging_meetup_chat_unavailable": "محادثة اللقاء غير متاحة بعد",

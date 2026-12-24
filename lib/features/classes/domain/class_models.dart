@@ -114,6 +114,8 @@ class ClassDetail {
     this.placeLabel,
     this.pinLat,
     this.pinLng,
+    this.venueLat,
+    this.venueLng,
     required this.startAt,
     required this.endAt,
     required this.capacity,
@@ -149,6 +151,19 @@ class ClassDetail {
   final String? placeLabel;
   final double? pinLat;
   final double? pinLng;
+
+  /// The venue's coordinates for a class at a venue (`venue_lat`,
+  /// `venue_lng`); a class has a venue or a dropped pin, never both.
+  final double? venueLat;
+  final double? venueLng;
+
+  /// Where the place card's map is centred: the dropped pin, else the venue.
+  /// Null when the class has neither (the card then keeps the placeholder).
+  ({double lat, double lng})? get mapPoint => pinLat != null && pinLng != null
+      ? (lat: pinLat!, lng: pinLng!)
+      : venueLat != null && venueLng != null
+      ? (lat: venueLat!, lng: venueLng!)
+      : null;
   final DateTime startAt;
   final DateTime endAt;
   final int capacity;
@@ -200,6 +215,8 @@ class ClassDetail {
     placeLabel: _str(j['place_label']),
     pinLat: _num(j['pin_lat']),
     pinLng: _num(j['pin_lng']),
+    venueLat: _num(j['venue_lat']),
+    venueLng: _num(j['venue_lng']),
     startAt: _date(j['start_at']) ?? ClassZone.current.now(),
     endAt: _date(j['end_at']) ?? ClassZone.current.now(),
     capacity: _int(j['capacity']),

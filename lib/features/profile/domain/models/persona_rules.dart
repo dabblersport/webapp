@@ -81,6 +81,12 @@ PersonaType? personaTypeOrNull(String? value) {
 /// (CEO product ruling, 2026-10-06): the player and the organiser may; the
 /// socialiser and the host may not. Create post is not governed by this.
 ///
+/// CEO decision, 2026-12-24 (KAN-1093 B3): the partner may create games and
+/// meet-ups too; its "+" menu follows the Creation design ("+ menu · New ·
+/// partner": Create post, Create game or meetup, Create class). This replaces
+/// the 2026-10-06 ruling for the partner only; the host and the socialiser
+/// still may not.
+///
 /// An unknown persona (`null`: the active profile has not loaded, or its
 /// persona is not one we know) is **not allowed**. The Create menu hides the
 /// two tiles until the persona is known, so a socialiser or host never sees a
@@ -88,4 +94,6 @@ PersonaType? personaTypeOrNull(String? value) {
 /// persona itself (`persona_not_allowed`).
 bool canCreateGameOrMeetup(PersonaType? persona) =>
     persona != null &&
-    (persona.hasPlayerCapabilities || persona.hasOrganiserCapabilities);
+    (persona.hasPlayerCapabilities ||
+        persona.hasOrganiserCapabilities ||
+        persona == PersonaType.partner);

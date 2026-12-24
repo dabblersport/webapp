@@ -50,8 +50,14 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
 
   Future<void> _bookCourse() => _run((l) async {
     final r = await ref.read(classActionsProvider).bookCourse(widget.courseId);
-    return r.fold((f) => classErrorText(l, f), (o) {
-      if (mounted) {
+    if (r.isFailure) return classErrorText(l, r.requireError);
+    final o = r.requireValue;
+    // The bar changes once the course is read again; place the toast above
+    // the bar it ends up as.
+    await classToastAfterRefresh(
+      ref.read(courseDetailProvider(widget.courseId).future),
+      () => mounted,
+      () {
         final next = ref
             .read(courseDetailProvider(widget.courseId))
             .valueOrNull
@@ -68,9 +74,9 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
           o.isWaitlisted ? DabblerToastTone.warning : DabblerToastTone.success,
           above: _barKey,
         );
-      }
-      return null;
-    });
+      },
+    );
+    return null;
   });
 
   Future<void> _leaveCourse() async {
@@ -86,17 +92,20 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
       final r = await ref
           .read(classActionsProvider)
           .leaveCourse(widget.courseId);
-      return r.fold((f) => classErrorText(l, f), (_) {
-        if (mounted) {
-          classLeftToast(
-            context,
-            l.classes_toast_left_named(course?.title ?? ''),
-            onUndo: _bookCourse,
-            above: _barKey,
-          );
-        }
-        return null;
-      });
+      if (r.isFailure) return classErrorText(l, r.requireError);
+      // The bar changes once the course is read again; place the toast
+      // above the bar it ends up as.
+      await classToastAfterRefresh(
+        ref.read(courseDetailProvider(widget.courseId).future),
+        () => mounted,
+        () => classLeftToast(
+          context,
+          l.classes_toast_left_named(course?.title ?? ''),
+          onUndo: _bookCourse,
+          above: _barKey,
+        ),
+      );
+      return null;
     });
   }
 

@@ -68,7 +68,9 @@ List<Widget> classScheduleStep(BuildContext context, ClassCreateHost h) {
       label: course ? l.class_create_start_date : l.class_create_date,
       trailing: DabblerCreationLink(
         label: classCreateMonth(context, date ?? start),
-        icon: 'calendar',
+        // The frame's `calendar` draws the dot grid, Iconsax `calendar-1`
+        // here (`calendar` draws a dated page).
+        icon: 'calendar-1',
         size: DabblerCreationLinkSize.small,
         onTap: locked ? null : h.pickDate,
       ),
