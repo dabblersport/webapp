@@ -28,9 +28,30 @@ class GameCountRow {
     this.participation,
     this.title,
     this.sportId,
+    this.venueName,
+    this.capacity,
+    this.rosterCount,
+    this.seriesFrequency,
   });
 
   final String id;
+
+  /// KAN-1100: the venue (or area) name the profile game cards print.
+  final String? venueName;
+
+  /// KAN-1100: the game's places, for the `filled` figure; null is unknown.
+  final int? capacity;
+
+  /// KAN-1100: active players on the roster.
+  final int? rosterCount;
+
+  /// KAN-1100: `weekly` or `biweekly` for a series game, null for a one-off.
+  final String? seriesFrequency;
+
+  /// Places left, or null when the capacity or roster is unknown.
+  int? get spotsLeft => capacity == null || rosterCount == null
+      ? null
+      : (capacity! - rosterCount!).clamp(0, capacity!);
 
   /// KAN-1074 D16a: the sport, so a row with no title can name its sport.
   final String? sportId;
@@ -85,6 +106,10 @@ GameCounts computeGameCounts(Iterable<GameCountRow> rows, {DateTime? now}) {
             id: r.id,
             title: seen.title ?? r.title,
             sportId: seen.sportId ?? r.sportId,
+            venueName: seen.venueName ?? r.venueName,
+            capacity: seen.capacity ?? r.capacity,
+            rosterCount: seen.rosterCount ?? r.rosterCount,
+            seriesFrequency: seen.seriesFrequency ?? r.seriesFrequency,
             startAt: seen.startAt,
             isCancelled: false,
             isOrganiser: seen.isOrganiser || r.isOrganiser,

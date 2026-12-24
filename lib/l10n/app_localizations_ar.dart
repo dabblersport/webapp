@@ -14344,4 +14344,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String class_create_detail_hint(String field) {
     return 'أضف $field';
   }
+
+  @override
+  String get profile_upcoming_note_own =>
+      'الماتشات اللي انضميت لها واللي بتنظّمها';
+
+  @override
+  String get profile_organised_note => 'متكررة ولمرة واحدة';
+
+  @override
+  String get profile_calendar => 'التقويم';
+
+  @override
+  String get profile_create_game => 'اعمل ماتش';
+
+  @override
+  String get profile_lead_filled => 'محجوز';
+
+  @override
+  String get profile_tag_open => 'مفتوح';
+
+  @override
+  String get profile_tag_full => 'كامل';
+
+  @override
+  String profile_when_weekly(String when) {
+    return 'كل أسبوع، $when';
+  }
+
+  @override
+  String profile_when_biweekly(String when) {
+    return 'كل أسبوعين، $when';
+  }
+
+  @override
+  String profile_when_one_off(String when) {
+    return 'مرة واحدة · $when';
+  }
 }

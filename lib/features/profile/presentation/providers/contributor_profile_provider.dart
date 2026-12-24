@@ -11,7 +11,8 @@ typedef ContributorProfileArgs = ({String userId, String profileId});
 
 const String _gameColumns =
     'id, title, start_at, is_cancelled, is_creator, is_joined, '
-    'creator_profile_id, sport_id';
+    'creator_profile_id, sport_id, venue_name, area_name, capacity, '
+    'roster_count, series_frequency';
 
 /// Columns of `v_meetup_list`; the view has no `creator_user_id`.
 const String meetupColumns =
@@ -188,10 +189,19 @@ List<ContributorEntity> gameRowsToEntities(
             ? row['is_creator'] == true
             : row['creator_profile_id'] == profileId,
         takesPart: isOwn ? row['is_joined'] == true : rostered.contains(id),
+        venueName: _text(row['venue_name']) ?? _text(row['area_name']),
+        capacity: (row['capacity'] as num?)?.toInt(),
+        rosterCount: (row['roster_count'] as num?)?.toInt(),
+        seriesFrequency: row['series_frequency'] as String?,
       ),
     );
   }
   return out;
+}
+
+String? _text(Object? v) {
+  final String t = v is String ? v.trim() : '';
+  return t.isEmpty ? null : t;
 }
 
 /// Maps `v_meetup_list` rows. Hosting a meetup is organising; saying "going"

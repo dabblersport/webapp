@@ -4530,5 +4530,18 @@
   "class_create_desc_class": "حصة {sport}{level} مدتها {minutes} دقيقة في {place}. {day}، {time}، حتى {players}.",
   "class_create_desc_sessions": "{count, plural, =1{حصة {sport} واحدة} =2{حصتان {sport}} few{{count} حصص {sport}} other{{count} حصة {sport}}}",
   "class_create_desc_course": "{sessions}{level} في {place}. {days} {time}، {range}، حتى {players}.",
-  "class_create_detail_hint": "أضف {field}"
+  "class_create_detail_hint": "أضف {field}",
+  "profile_upcoming_note_own": "الماتشات اللي انضميت لها واللي بتنظّمها",
+  "profile_organised_note": "متكررة ولمرة واحدة",
+  "profile_calendar": "التقويم",
+  "profile_create_game": "اعمل ماتش",
+  "profile_lead_filled": "محجوز",
+  "profile_tag_open": "مفتوح",
+  "profile_tag_full": "كامل",
+  "profile_when_weekly": "كل أسبوع، {when}",
+  "@profile_when_weekly": {"placeholders": {"when": {"type": "String"}}},
+  "profile_when_biweekly": "كل أسبوعين، {when}",
+  "@profile_when_biweekly": {"placeholders": {"when": {"type": "String"}}},
+  "profile_when_one_off": "مرة واحدة · {when}",
+  "@profile_when_one_off": {"placeholders": {"when": {"type": "String"}}}
 }

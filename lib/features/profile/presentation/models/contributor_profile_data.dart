@@ -15,6 +15,10 @@ class ContributorEntity {
     this.isOrganiser = false,
     this.takesPart = false,
     this.isCancelled = false,
+    this.venueName,
+    this.capacity,
+    this.rosterCount,
+    this.seriesFrequency,
   });
 
   final ContributorEntityKind kind;
@@ -25,6 +29,18 @@ class ContributorEntity {
   final bool isOrganiser;
   final bool takesPart;
   final bool isCancelled;
+
+  /// KAN-1100: the venue (or area) name; null when the source has none.
+  final String? venueName;
+
+  /// KAN-1100: the game's places; null for a meetup or an unknown capacity.
+  final int? capacity;
+
+  /// KAN-1100: active players on the roster.
+  final int? rosterCount;
+
+  /// KAN-1100: `weekly` or `biweekly` for a series game.
+  final String? seriesFrequency;
 
   String get key => '${kind.name}:$id';
 
@@ -37,6 +53,10 @@ class ContributorEntity {
     isOrganiser: isOrganiser || other.isOrganiser,
     takesPart: takesPart || other.takesPart,
     isCancelled: isCancelled && other.isCancelled,
+    venueName: venueName ?? other.venueName,
+    capacity: capacity ?? other.capacity,
+    rosterCount: rosterCount ?? other.rosterCount,
+    seriesFrequency: seriesFrequency ?? other.seriesFrequency,
   );
 }
 
@@ -245,6 +265,10 @@ ContributorScope buildContributorScope({
             id: e.id,
             title: e.title,
             sportId: e.sportId,
+            venueName: e.venueName,
+            capacity: e.capacity,
+            rosterCount: e.rosterCount,
+            seriesFrequency: e.seriesFrequency,
             startAt: e.startAt,
             isCancelled: false,
             isOrganiser: e.isOrganiser,

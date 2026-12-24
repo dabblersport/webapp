@@ -14223,4 +14223,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String class_create_detail_hint(String field) {
     return 'Add $field';
   }
+
+  @override
+  String get profile_upcoming_note_own =>
+      'Games you joined and games you organise';
+
+  @override
+  String get profile_organised_note => 'Recurring and one-off';
+
+  @override
+  String get profile_calendar => 'Calendar';
+
+  @override
+  String get profile_create_game => 'Create game';
+
+  @override
+  String get profile_lead_filled => 'filled';
+
+  @override
+  String get profile_tag_open => 'Open';
+
+  @override
+  String get profile_tag_full => 'Full';
+
+  @override
+  String profile_when_weekly(String when) {
+    return 'Weekly, $when';
+  }
+
+  @override
+  String profile_when_biweekly(String when) {
+    return 'Every 2 weeks, $when';
+  }
+
+  @override
+  String profile_when_one_off(String when) {
+    return 'One-off · $when';
+  }
 }

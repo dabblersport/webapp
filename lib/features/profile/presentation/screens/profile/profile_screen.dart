@@ -398,6 +398,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             // KAN-706: On bench badge + line; nothing when not benched.
             const BenchProfileIndicator(),
             const DabblerGap.v(DabblerSpacing.space8),
+            if (personaType != 'socialiser') ...<Widget>[
+              sportsLoading
+                  ? const ProfileSportsSkeleton()
+                  : OwnProfileSportPicker(
+                      sports: mySports,
+                      title: newContributor
+                          ? l10n.profile_section_sports_you_play
+                          : null,
+                      selectedId: selected?.id,
+                      primaryId: profile?.primarySport,
+                      onSelect: (id) => setState(() => _selectedSportId = id),
+                      onManage: () => ManageSportsSheet.show(context),
+                    ),
+              const DabblerGap.v(DabblerSpacing.space8),
+            ],
             OwnProfileStats(
               posts: postsAsync.valueOrNull,
               postsFailed: postsFailed,
@@ -467,20 +482,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             RatingSummary(userId: profile?.userId),
             const ProfileSquadsEntry(),
             if (personaType == 'socialiser')
-              OwnProfileFollowedSports(sports: followedSports)
-            else if (sportsLoading)
-              const ProfileSportsSkeleton()
-            else
-              OwnProfileSportPicker(
-                sports: mySports,
-                title: newContributor
-                    ? l10n.profile_section_sports_you_play
-                    : null,
-                selectedId: selected?.id,
-                primaryId: profile?.primarySport,
-                onSelect: (id) => setState(() => _selectedSportId = id),
-                onManage: () => ManageSportsSheet.show(context),
-              ),
+              OwnProfileFollowedSports(sports: followedSports),
             const DabblerGap.v(DabblerSpacing.space8),
             if (counts != null) ContributorGamesSections(counts: counts),
             if (profileId == null)

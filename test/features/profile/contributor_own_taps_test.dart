@@ -256,7 +256,7 @@ void main() {
   });
 
   testWidgets(
-    'Upcoming and organised rows open the game; Create game or meetup opens Step 0',
+    'Upcoming and organised rows open the game; Create game opens Step 0',
     (tester) async {
       final _Landed l = await _pump(tester);
       await tester.tap(
@@ -269,15 +269,16 @@ void main() {
       l.reset();
       // g-org sits in Upcoming and in Games I organise; tap the organised copy.
       await tester.tap(
-        find.byKey(const ValueKey<String>('contributor-game-g-org')).last,
+        find.byKey(const ValueKey<String>('contributor-organised-g-org')),
       );
       await _settle(tester);
       expect(l.uri?.path, RoutePaths.gameDetail('g-org'));
       GoRouter.of(tester.element(find.text('landed'))).pop();
       await _settle(tester);
       l.reset();
-      // KAN-1091: the one entry opens Step 0.
-      await tester.tap(find.text('Create game or meetup'));
+      // KAN-1091: the one entry opens Step 0; KAN-1100: labelled as the
+      // design writes it, "Create game".
+      await tester.tap(find.text('Create game'));
       await _settle(tester);
       expect(l.uri?.path, RoutePaths.createPlay);
     },

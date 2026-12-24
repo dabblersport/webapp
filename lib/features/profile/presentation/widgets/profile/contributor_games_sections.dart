@@ -7,14 +7,15 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'profile_game_cards.dart';
 
-/// The Contributor profile's game lists: Upcoming (joined or organised) and
-/// Games I organise, each row opening the real game detail. A visitor sees
+/// The Contributor profile's game lists (`Profiles.dc.html` contributor
+/// frames, KAN-1100): Upcoming (games joined or organised, as date cards with
+/// time, place, headcount and role) and Games I organise (the owner's
+/// upcoming games with how full they are, Open or Full). A visitor sees
 /// nothing for an empty list; the owner with no games at all sees the
-/// calendar empty answer and a Find a game link into the Games tab
-/// (`Profiles.dc.html` `contributorNew`, lines 740-745). [onOpenGame] and
-/// [onFindGame] are for tests.
+/// calendar empty answer and a Find a game link (`contributorNew`, lines
+/// 740-745). The `on*` callbacks and [now] are for tests.
 class ContributorGamesSections extends StatelessWidget {
   const ContributorGamesSections({
     super.key,
@@ -23,6 +24,8 @@ class ContributorGamesSections extends StatelessWidget {
     this.onOpenGame,
     this.onFindGame,
     this.onCreateGame,
+    this.onOpenCalendar,
+    this.now,
   });
 
   final GameCounts counts;
@@ -31,135 +34,154 @@ class ContributorGamesSections extends StatelessWidget {
   final bool showOrganised;
   final ValueChanged<String>? onOpenGame;
 
-  /// Replaces the push to the Games tab behind Find a game.
+  /// Replaces the push to the Play tab behind Find a game.
   final VoidCallback? onFindGame;
 
   /// Replaces the push to the game composer behind the Create game action.
   final VoidCallback? onCreateGame;
 
+  /// Replaces the push to the Play tab behind the Calendar action.
+  final VoidCallback? onOpenCalendar;
+
+  /// The clock Games I organise is cut at; tests pin it.
+  final DateTime? now;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateTime at = now ?? DateTime.now();
     final List<GameCountRow> upcoming = counts.upcomingGames;
-    final List<GameCountRow> organised = counts.organisedGames;
+    // The design's organiser rows are live games (how full, Open / Full); a
+    // game that has started is history, not a game to organise.
+    final List<GameCountRow> organised = showOrganised
+        ? counts.organisedGames
+              .where((GameCountRow r) => r.startAt.isAfter(at))
+              .toList()
+        : const <GameCountRow>[];
     final bool ownerEmpty =
         showOrganised && upcoming.isEmpty && organised.isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (ownerEmpty) _emptyUpcoming(context, l10n),
-        if (upcoming.isNotEmpty)
-          _section(context, l10n.listing_upcoming, upcoming),
-        if (showOrganised && organised.isNotEmpty)
-          _section(
-            context,
-            l10n.profile_section_games_organised,
-            organised,
-            // KAN-1091 QA: its own button node in the accessibility tree.
-            action: Semantics(
-              key: const ValueKey<String>('contributor-create-play'),
-              container: true,
-              button: true,
-              label: l10n.nav_create_play,
-              onTap: onCreateGame ?? () => context.push(RoutePaths.createPlay),
-              excludeSemantics: true,
-              child: DabblerTextLink(
-                label: l10n.nav_create_play,
-                underline: false,
-                style: DabblerType.footnote
-                    .resolveForDirection(Directionality.of(context))
-                    .copyWith(fontWeight: DabblerType.semibold),
-                onPressed:
-                    onCreateGame ?? () => context.push(RoutePaths.createPlay),
+        if (ownerEmpty)
+          _block(
+            key: const ValueKey<String>('contributor-upcoming-empty'),
+            child: DabblerSection(
+              title: l10n.listing_upcoming,
+              style: DabblerSectionStyle.note,
+              action: _link(
+                context,
+                l10n.profile_find_a_game,
+                onFindGame ?? () => context.go(RoutePaths.gamesTab),
               ),
+              children: <Widget>[
+                DabblerEmptyState(
+                  // The web Iconsax `calendar` dot grid is `calendar-1` in
+                  // iconsax_flutter (DS calendar_glyph_test).
+                  icon: 'calendar-1',
+                  iconSize: DabblerEmptyState.sectionGlyph,
+                  text: l10n.profile_upcoming_empty,
+                ),
+              ],
+            ),
+          ),
+        if (upcoming.isNotEmpty)
+          _block(
+            child: DabblerSection(
+              title: l10n.listing_upcoming,
+              subtitle: showOrganised ? l10n.profile_upcoming_note_own : null,
+              style: DabblerSectionStyle.note,
+              action: showOrganised
+                  ? _link(
+                      context,
+                      l10n.profile_calendar,
+                      onOpenCalendar ?? () => context.go(RoutePaths.play),
+                    )
+                  : null,
+              children: <Widget>[
+                for (final GameCountRow r in upcoming)
+                  Consumer(
+                    builder: (context, ref, _) => ProfileUpcomingGameCard(
+                      key: ValueKey<String>('contributor-game-${r.id}'),
+                      title: gameRowTitle(context, ref, r),
+                      startAt: r.startAt,
+                      isOrganiser: r.isOrganiser,
+                      takesPart: r.participation?.takesPart ?? false,
+                      venueName: r.venueName,
+                      rosterCount: r.rosterCount,
+                      capacity: r.capacity,
+                      onTap: () => _open(context, r.id),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (organised.isNotEmpty)
+          _block(
+            child: DabblerSection(
+              title: l10n.profile_section_games_organised,
+              subtitle: l10n.profile_organised_note,
+              style: DabblerSectionStyle.note,
+              gap: DabblerSpacing.space2,
+              // KAN-1091 QA: its own button node in the accessibility tree.
+              action: Semantics(
+                key: const ValueKey<String>('contributor-create-play'),
+                container: true,
+                button: true,
+                label: l10n.profile_create_game,
+                onTap:
+                    onCreateGame ?? () => context.push(RoutePaths.createPlay),
+                excludeSemantics: true,
+                child: _link(
+                  context,
+                  l10n.profile_create_game,
+                  onCreateGame ?? () => context.push(RoutePaths.createPlay),
+                ),
+              ),
+              children: <Widget>[
+                for (final GameCountRow r in organised)
+                  Consumer(
+                    builder: (context, ref, _) => ProfileOrganisedGameRow(
+                      key: ValueKey<String>('contributor-organised-${r.id}'),
+                      title: gameRowTitle(context, ref, r),
+                      startAt: r.startAt,
+                      venueName: r.venueName,
+                      rosterCount: r.rosterCount,
+                      capacity: r.capacity,
+                      seriesFrequency: r.seriesFrequency,
+                      onTap: () => _open(context, r.id),
+                    ),
+                  ),
+              ],
             ),
           ),
       ],
     );
   }
 
-  Widget _emptyUpcoming(BuildContext context, AppLocalizations l10n) {
-    final TextDirection direction = Directionality.of(context);
-    return Padding(
-      key: const ValueKey<String>('contributor-upcoming-empty'),
-      padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DabblerSpacing.space6,
-            ),
-            child: DabblerSection(
-              title: l10n.listing_upcoming,
-              style: DabblerSectionStyle.label,
-              action: DabblerTextLink(
-                label: l10n.profile_find_a_game,
-                underline: false,
-                style: DabblerType.footnote
-                    .resolveForDirection(direction)
-                    .copyWith(fontWeight: DabblerType.semibold),
-                onPressed: onFindGame ?? () => context.go(RoutePaths.gamesTab),
-              ),
-            ),
-          ),
-          const DabblerGap.v(DabblerSpacing.space3),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DabblerSpacing.space6,
-            ),
-            child: DabblerEmptyState(
-              icon: 'calendar',
-              text: l10n.profile_upcoming_empty,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  void _open(BuildContext context, String id) => onOpenGame != null
+      ? onOpenGame!(id)
+      : context.push(RoutePaths.gameDetail(id));
 
-  Widget _section(
-    BuildContext context,
-    String title,
-    List<GameCountRow> rows, {
-    Widget? action,
-  }) {
-    final String locale = Localizations.localeOf(context).toString();
-    final DateFormat when = DateFormat.MMMEd(locale).add_jm();
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DabblerSpacing.space6,
-            ),
-            child: DabblerSection(
-              title: title,
-              style: DabblerSectionStyle.label,
-              action: action,
-            ),
-          ),
-          const DabblerGap.v(DabblerSpacing.space3),
-          for (final GameCountRow r in rows)
-            Consumer(
-              builder: (context, ref, _) => DabblerListRow(
-                key: ValueKey<String>('contributor-game-${r.id}'),
-                title: gameRowTitle(context, ref, r),
-                subtitle: DabblerType.toWesternDigits(
-                  when.format(r.startAt.toLocal()),
-                ),
-                showChevron: true,
-                onTap: () => onOpenGame != null
-                    ? onOpenGame!(r.id)
-                    : context.push(RoutePaths.gameDetail(r.id)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget _block({Key? key, required Widget child}) => Padding(
+    key: key,
+    padding: const EdgeInsetsDirectional.only(
+      start: DabblerSpacing.space6,
+      end: DabblerSpacing.space6,
+      bottom: DabblerSpacing.space8,
+    ),
+    child: child,
+  );
+
+  Widget _link(BuildContext context, String label, VoidCallback onPressed) =>
+      DabblerTextLink(
+        label: label,
+        underline: false,
+        style: DabblerType.footnote
+            .resolveForDirection(Directionality.of(context))
+            .copyWith(fontWeight: DabblerType.semibold),
+        onPressed: onPressed,
+      );
 }
 
 /// KAN-1074 D16a: a game's title, or its sport's name when it has none, or

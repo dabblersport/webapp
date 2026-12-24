@@ -24432,6 +24432,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add {field}'**
   String class_create_detail_hint(String field);
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games you joined and games you organise'**
+  String get profile_upcoming_note_own;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring and one-off'**
+  String get profile_organised_note;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get profile_calendar;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Create game'**
+  String get profile_create_game;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'filled'**
+  String get profile_lead_filled;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get profile_tag_open;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get profile_tag_full;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly, {when}'**
+  String profile_when_weekly(String when);
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks, {when}'**
+  String profile_when_biweekly(String when);
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'One-off · {when}'**
+  String profile_when_one_off(String when);
 }
 
 class _AppLocalizationsDelegate

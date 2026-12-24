@@ -166,7 +166,7 @@ void main() {
       expect(opened, <String>['g1']);
     });
 
-    testWidgets('owner Create game or meetup opens Step 0; visitor has none', (
+    testWidgets('owner Create game opens Step 0; visitor has none', (
       WidgetTester tester,
     ) async {
       int created = 0;
@@ -180,14 +180,14 @@ void main() {
         ),
         _en,
       );
-      await tester.tap(find.text('Create game or meetup'));
+      await tester.tap(find.text('Create game'));
       expect(created, 1);
       await pumpProfileScreen(
         tester,
         _scroll(ContributorGamesSections(counts: counts, showOrganised: false)),
         _en,
       );
-      expect(find.text('Create game or meetup'), findsNothing);
+      expect(find.text('Create game'), findsNothing);
     });
 
     testWidgets('a visitor sees Upcoming only', (WidgetTester tester) async {
