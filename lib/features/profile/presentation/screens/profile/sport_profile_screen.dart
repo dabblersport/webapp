@@ -90,14 +90,20 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
                     value: _tab,
                     onChanged: (id) => setState(() => _tab = id),
                     items: [
-                      const DabblerTabItem(id: _tabTracker, label: 'Tracker'),
+                      DabblerTabItem(
+                        id: _tabTracker,
+                        label: AppLocalizations.of(context).tab_tracker,
+                      ),
                       DabblerTabItem(
                         id: _tabAchievements,
                         label: AppLocalizations.of(
                           context,
                         ).notif_chip_achievements,
                       ),
-                      DabblerTabItem(id: _tabHistory, label: 'History'),
+                      DabblerTabItem(
+                        id: _tabHistory,
+                        label: AppLocalizations.of(context).tab_history,
+                      ),
                     ],
                   ),
                   const DabblerGap.v(DabblerSpacing.space6),

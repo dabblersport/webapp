@@ -247,7 +247,51 @@ void main() {
         await _shoot(tester, 'activities-$dir');
 
         // Category chip drives changeCategory (behaviour kept).
-        await tester.tap(find.widgetWithText(DabblerChip, 'Games'));
+        final bool ar = locale.languageCode == 'ar';
+        // KAN-1098: chip labels follow the locale; English is unchanged.
+        final List<String> labels = ar
+            ? const <String>[
+                'الكل',
+                'المباريات',
+                'الحجوزات',
+                'المجتمع',
+                'المدفوعات',
+                'المكافآت',
+              ]
+            : const <String>[
+                'All',
+                'Games',
+                'Booking',
+                'Community',
+                'Payment',
+                'Rewards',
+              ];
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        for (final String label in labels) {
+          expect(
+            find.widgetWithText(DabblerChip, label),
+            findsOneWidget,
+            reason: label,
+          );
+          expect(
+            find.bySemanticsLabel(RegExp(RegExp.escape(label))),
+            findsWidgets,
+            reason: 'semantics $label',
+          );
+        }
+        if (ar) {
+          for (final String en in const <String>[
+            'All',
+            'Booking',
+            'Community',
+            'Payment',
+            'Rewards',
+          ]) {
+            expect(find.text(en), findsNothing, reason: en);
+          }
+        }
+        semantics.dispose();
+        await tester.tap(find.widgetWithText(DabblerChip, labels[1]));
         await _settle(tester);
         expect(feed.lastCategory, 'Games');
         expect(find.byType(DabblerActivityRow), findsNWidgets(2));
@@ -264,7 +308,10 @@ void main() {
           overrides: _feedOverrides(feed),
         );
         expect(tester.takeException(), isNull);
-        expect(find.text(lookupAppLocalizations(locale).activity_empty_no_activity), findsOneWidget);
+        expect(
+          find.text(lookupAppLocalizations(locale).activity_empty_no_activity),
+          findsOneWidget,
+        );
         expect(find.text('Find Sports Games'), findsOneWidget);
         await _shoot(tester, 'activities-empty-$dir');
       });
@@ -279,7 +326,10 @@ void main() {
           overrides: _feedOverrides(feed),
         );
         expect(tester.takeException(), isNull);
-        expect(find.text(lookupAppLocalizations(locale).error_generic), findsOneWidget);
+        expect(
+          find.text(lookupAppLocalizations(locale).error_generic),
+          findsOneWidget,
+        );
         expect(find.text('Retry'), findsOneWidget);
         await _shoot(tester, 'activities-error-$dir');
       });

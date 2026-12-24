@@ -23708,6 +23708,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get ready and check the time and place.'**
   String get notif_b_class_reminder;
+
+  /// KAN-1098 Activities filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get activities_filter_booking;
+
+  /// KAN-1098 Activities filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get activities_filter_payment;
+
+  /// KAN-1098 tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get tab_tracker;
+
+  /// KAN-1098 tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get tab_history;
+
+  /// KAN-1098 tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get tab_bookmarks;
 }
 
 class _AppLocalizationsDelegate

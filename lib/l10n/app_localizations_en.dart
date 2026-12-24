@@ -13772,4 +13772,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notif_b_class_reminder =>
       'Get ready and check the time and place.';
+
+  @override
+  String get activities_filter_booking => 'Booking';
+
+  @override
+  String get activities_filter_payment => 'Payment';
+
+  @override
+  String get tab_tracker => 'Tracker';
+
+  @override
+  String get tab_history => 'History';
+
+  @override
+  String get tab_bookmarks => 'Bookmarks';
 }

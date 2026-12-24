@@ -13891,4 +13891,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notif_b_class_reminder => 'استعد وتحقق من الوقت والمكان.';
+
+  @override
+  String get activities_filter_booking => 'الحجوزات';
+
+  @override
+  String get activities_filter_payment => 'المدفوعات';
+
+  @override
+  String get tab_tracker => 'المتابعة';
+
+  @override
+  String get tab_history => 'السجل';
+
+  @override
+  String get tab_bookmarks => 'المحفوظات';
 }

@@ -404,7 +404,9 @@ void main() {
       expect(find.text('5-win streak'), findsOneWidget);
       await _shoot(tester, 'sport-profile-achievements-$dir');
 
-      await tester.tap(find.text('History'));
+      await tester.tap(
+        find.text(locale.languageCode == 'ar' ? 'السجل' : 'History'),
+      );
       await _settle(tester);
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerProfileRow), findsNWidgets(2));
@@ -423,7 +425,9 @@ void main() {
       await _settle(tester);
       expect(find.text('No sport achievements yet.'), findsOneWidget);
 
-      await tester.tap(find.text('History'));
+      await tester.tap(
+        find.text(locale.languageCode == 'ar' ? 'السجل' : 'History'),
+      );
       await _settle(tester);
       expect(find.text('No games for this sport yet.'), findsOneWidget);
       await _shoot(tester, 'sport-profile-empty-history-$dir');

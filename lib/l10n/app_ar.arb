@@ -4412,5 +4412,10 @@
   "notif_b_class_left": "أصبح هناك مكان شاغر في حصتك.",
   "notif_b_class_booked": "اطّلع على الموعد والمكان. الدفع يتم مع الشريك مباشرةً.",
   "notif_b_class_waitlist_promoted": "توفّر مكان وأصبح لك. لا تستطيع الحضور؟ يمكنك الانسحاب حتى 12 ساعة قبل البدء.",
-  "notif_b_class_reminder": "استعد وتحقق من الوقت والمكان."
+  "notif_b_class_reminder": "استعد وتحقق من الوقت والمكان.",
+  "activities_filter_booking": "الحجوزات",
+  "activities_filter_payment": "المدفوعات",
+  "tab_tracker": "المتابعة",
+  "tab_history": "السجل",
+  "tab_bookmarks": "المحفوظات"
 }

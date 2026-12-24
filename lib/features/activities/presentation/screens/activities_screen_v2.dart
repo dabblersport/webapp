@@ -138,13 +138,14 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
   Widget _buildCategoryFilters(BuildContext context) {
     final state = ref.watch(activityFeedControllerProvider);
 
+    final l10n = AppLocalizations.of(context);
     final categories = <Map<String, String?>>[
-      {'name': 'All', 'value': null},
-      {'name': 'Games', 'value': 'Games'},
-      {'name': 'Booking', 'value': 'Booking'},
-      {'name': 'Community', 'value': 'Community'},
-      {'name': 'Payment', 'value': 'Payment'},
-      {'name': 'Rewards', 'value': 'Rewards'},
+      {'name': l10n.notif_chip_all, 'value': null},
+      {'name': l10n.notif_chip_games, 'value': 'Games'},
+      {'name': l10n.activities_filter_booking, 'value': 'Booking'},
+      {'name': l10n.nav_community, 'value': 'Community'},
+      {'name': l10n.activities_filter_payment, 'value': 'Payment'},
+      {'name': l10n.notif_chip_rewards, 'value': 'Rewards'},
     ];
 
     return DabblerChipRail(

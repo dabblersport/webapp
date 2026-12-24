@@ -67,16 +67,19 @@ class _SportsLibraryScreenState extends State<SportsLibraryScreen> {
                   });
                 }
               },
-              items: const [
+              items: [
                 DabblerTabItem(
                   id: '0',
-                  label: 'History',
-                  icon: DabblerIcon('clock', size: DabblerSizing.iconSm),
+                  label: AppLocalizations.of(context).tab_history,
+                  icon: const DabblerIcon('clock', size: DabblerSizing.iconSm),
                 ),
                 DabblerTabItem(
                   id: '1',
-                  label: 'Bookmarks',
-                  icon: DabblerIcon('bookmark', size: DabblerSizing.iconSm),
+                  label: AppLocalizations.of(context).tab_bookmarks,
+                  icon: const DabblerIcon(
+                    'bookmark',
+                    size: DabblerSizing.iconSm,
+                  ),
                 ),
               ],
             ),
