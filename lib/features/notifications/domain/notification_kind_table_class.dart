@@ -3,7 +3,8 @@
 ///
 /// The server writes them through `kan1082_notify` (notify_v2) with the args
 /// `title`, `actor`, `booked`, `capacity`, `n`, `moved`, `reason_line` and
-/// `when_<lang>`. Their server facts live here, beside the client rows,
+/// `when_<lang>`; `class.booked` also carries `is_free` ("true") when the
+/// booking's own price is 0. Their server facts live here, beside the client rows,
 /// because they are not in the KAN-974 migration the generated tables read.
 ///
 /// The four Partner notices are drawn as frame 5D draws them: a short title
@@ -151,9 +152,14 @@ const Map<String, List<String>> classNotificationTitleArgs =
       'class.reminder': <String>['title', 'when'],
     };
 
+/// The body arguments a row may leave out: a paid booking has no `is_free`,
+/// and it keeps the app's line, not the server's.
+const Set<String> notificationOptionalBodyArgs = <String>{'is_free'};
+
 /// A class kind's body line in the app's language, or null for another kind
 /// and for the cancellations, whose server line carries the partner's reason.
-/// A missing argument makes the caller keep the server's line.
+/// A missing argument makes the caller keep the server's line, except the
+/// [notificationOptionalBodyArgs].
 String? classNotificationBody(AppLocalizations l, String kind, NotifArg a) =>
     switch (kind) {
       'class.joined' => l.notif_b_class_joined(
@@ -171,7 +177,10 @@ String? classNotificationBody(AppLocalizations l, String kind, NotifArg a) =>
         _count(a('n')),
       ),
       'class.left' => l.notif_b_class_left,
-      'class.booked' => l.notif_b_class_booked,
+      'class.booked' =>
+        a('is_free') == 'true'
+            ? l.notif_b_class_booked_free
+            : l.notif_b_class_booked,
       'class.waitlist_promoted' => l.notif_b_class_waitlist_promoted,
       'class.reminder' => l.notif_b_class_reminder,
       _ => null,

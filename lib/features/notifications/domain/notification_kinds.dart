@@ -224,7 +224,9 @@ abstract final class NotificationKinds {
     final resolve = _resolver(l, args, actorName(args));
     String a(String name) {
       final v = resolve(name);
-      if (v.isEmpty) missing = true;
+      if (v.isEmpty && !notificationOptionalBodyArgs.contains(name)) {
+        missing = true;
+      }
       return v;
     }
 

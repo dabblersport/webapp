@@ -364,6 +364,31 @@ void main() {
       },
     );
 
+    test('a free booking leaves payment out; a paid or older row keeps it', () {
+      const free = {'title': 'Padel Fundamentals', 'is_free': 'true'};
+      expect(
+        NotificationKinds.body(en, 'class.booked', free),
+        'See the time and place.',
+      );
+      expect(
+        NotificationKinds.body(ar, 'class.booked', free),
+        'شوف الميعاد والمكان.',
+      );
+      for (final args in <Map<String, dynamic>?>[
+        {'title': 'Padel Fundamentals'},
+        null,
+      ]) {
+        expect(
+          NotificationKinds.body(en, 'class.booked', args),
+          'See the time and place. Payment is arranged with the partner.',
+        );
+        expect(
+          NotificationKinds.body(ar, 'class.booked', args),
+          'اطّلع على الموعد والمكان. الدفع يتم مع الشريك مباشرةً.',
+        );
+      }
+    });
+
     test('icons, tones, routes and visibility', () {
       expect(NotificationKinds.visualOf('class.joined').$1, 'user-add');
       expect(NotificationKinds.visualOf('class.full').$1, 'people');

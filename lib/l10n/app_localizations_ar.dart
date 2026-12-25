@@ -13911,6 +13911,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'اطّلع على الموعد والمكان. الدفع يتم مع الشريك مباشرةً.';
 
   @override
+  String get notif_b_class_booked_free => 'شوف الميعاد والمكان.';
+
+  @override
   String get notif_b_class_waitlist_promoted =>
       'توفّر مكان وأصبح لك. لا تستطيع الحضور؟ يمكنك الانسحاب حتى 12 ساعة قبل البدء.';
 

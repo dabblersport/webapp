@@ -23733,6 +23733,12 @@ abstract class AppLocalizations {
   /// **'See the time and place. Payment is arranged with the partner.'**
   String get notif_b_class_booked;
 
+  /// No description provided for @notif_b_class_booked_free.
+  ///
+  /// In en, this message translates to:
+  /// **'See the time and place.'**
+  String get notif_b_class_booked_free;
+
   /// No description provided for @notif_b_class_waitlist_promoted.
   ///
   /// In en, this message translates to:

@@ -5777,6 +5777,7 @@
   "@notif_b_class_payments_pending": {"placeholders": {"n": {"type": "int"}}},
   "notif_b_class_left": "A place is open in your class.",
   "notif_b_class_booked": "See the time and place. Payment is arranged with the partner.",
+  "notif_b_class_booked_free": "See the time and place.",
   "notif_b_class_waitlist_promoted": "A place opened and it's yours. Can't make it? Leave up to 12 hours before it starts.",
   "notif_b_class_reminder": "Get ready and check the time and place.",
   "activities_filter_booking": "Booking",

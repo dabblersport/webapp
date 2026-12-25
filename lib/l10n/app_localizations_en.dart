@@ -13793,6 +13793,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'See the time and place. Payment is arranged with the partner.';
 
   @override
+  String get notif_b_class_booked_free => 'See the time and place.';
+
+  @override
   String get notif_b_class_waitlist_promoted =>
       'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.';
 
