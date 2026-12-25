@@ -34,6 +34,7 @@ import 'package:dabbler/features/games/presentation/widgets/game_create_gate.dar
 import 'package:dabbler/features/games/presentation/widgets/game_create_guard.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_sheets.dart';
 import 'package:dabbler/core/widgets/sport_selection_sheet.dart';
+import 'package:dabbler/core/utils/search_fold.dart';
 import 'package:dabbler/features/create_play/presentation/widgets/create_play_sport_summary.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
@@ -1978,13 +1979,11 @@ class _VenuePickerSheetState extends State<_VenuePickerSheet> {
 
   List<Map<String, dynamic>> _filtered() {
     if (_query.isEmpty) return widget.spaces;
-    final q = _query.toLowerCase();
     return widget.spaces.where((sp) {
       final venue = sp['venue'] as Map<String, dynamic>? ?? const {};
-      final area = (venue['area'] as String? ?? '').toLowerCase();
-      return gameRowNameMatches(venue, q) ||
-          gameRowNameMatches(sp, q) ||
-          area.contains(q);
+      return gameRowNameMatches(venue, _query) ||
+          gameRowNameMatches(sp, _query) ||
+          searchMatches(_query, [venue['area'] as String?]);
     }).toList();
   }
 

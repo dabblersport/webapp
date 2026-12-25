@@ -1,3 +1,5 @@
+import 'package:dabbler/core/utils/search_fold.dart';
+
 /// The name of a format (sport variant), venue or venue space in the viewer's
 /// language (KAN-484): Arabic shows `name_ar` when it is non-empty and falls
 /// back to `name_en`; every other language shows `name_en`. The columns are
@@ -23,12 +25,10 @@ String? gameRowName(Map<String, dynamic>? row, String languageCode) =>
       nameAr: row?['name_ar'] as String?,
     );
 
-/// Whether [query] (already lower-cased) is found in either language of a
-/// row's name, so a search typed in Arabic or English finds the row in both.
-bool gameRowNameMatches(Map<String, dynamic>? row, String query) {
-  for (final key in const <String>['name_en', 'name_ar']) {
-    final v = (row?[key] as String?)?.toLowerCase();
-    if (v != null && v.contains(query)) return true;
-  }
-  return false;
-}
+/// Whether [query] is found in either language of a row's name, so a search
+/// typed in Arabic or English finds the row in both ([searchMatches]).
+bool gameRowNameMatches(Map<String, dynamic>? row, String query) =>
+    searchMatches(query, <String?>[
+      row?['name_en'] as String?,
+      row?['name_ar'] as String?,
+    ]);

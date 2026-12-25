@@ -1,3 +1,5 @@
+import 'package:dabbler/core/utils/search_fold.dart';
+
 /// A venue space a partner can hold a class at (the creation flow's "Venue ·
 /// Pick from the list", KAN-1093): `venue_spaces` with its venue.
 class ClassVenueSpace {
@@ -31,6 +33,11 @@ class ClassVenueSpace {
     final venue = venueName(arabic);
     return space == null || space == venue ? venue : '$venue · $space';
   }
+
+  /// Whether a search for [query] finds this space: by its venue's or its own
+  /// name in either language, or by its area.
+  bool matches(String query) =>
+      searchMatches(query, <String?>[venueEn, venueAr, spaceEn, spaceAr, area]);
 
   static String? _str(Object? v) =>
       v is String && v.trim().isNotEmpty ? v.trim() : null;
