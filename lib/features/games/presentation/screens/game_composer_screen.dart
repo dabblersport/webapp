@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
@@ -1069,10 +1070,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
       if (err != null) {
         DabblerToastProvider.of(context).show(
           DabblerToastSpec(
-            message: err.text(
-              AppLocalizations.of(context),
-              Localizations.localeOf(context).toString(),
-            ),
+            message: _errorText(context, err),
             tone: DabblerToastTone.error,
           ),
         );
@@ -1097,14 +1095,11 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
       final err = ref.read(_gameComposerProvider).error;
       DabblerToastProvider.of(context).show(
         DabblerToastSpec(
-          message:
-              err?.text(
-                AppLocalizations.of(context),
-                Localizations.localeOf(context).toString(),
-              ) ??
-              (_isEditing
-                  ? AppLocalizations.of(context).game_save_failed
-                  : AppLocalizations.of(context).game_create_failed),
+          message: err != null
+              ? _errorText(context, err)
+              : (_isEditing
+                    ? AppLocalizations.of(context).game_save_failed
+                    : AppLocalizations.of(context).game_create_failed),
           tone: DabblerToastTone.error,
         ),
       );
@@ -1350,15 +1345,10 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
               onChanged: notifier.setDescription,
             ),
             if (state.error != null &&
-                state.error!
-                    .text(l, Localizations.localeOf(context).toString())
-                    .isNotEmpty)
+                _errorText(context, state.error!).isNotEmpty)
               DabblerBanner(
                 tone: DabblerBannerTone.error,
-                message: state.error!.text(
-                  l,
-                  Localizations.localeOf(context).toString(),
-                ),
+                message: _errorText(context, state.error!),
               ),
             // The Create button scrolls at the end of the form (`:1060`).
             DabblerComposerSubmit(
@@ -1915,6 +1905,17 @@ class _ComposerDateSheetState extends State<ComposerDateSheet> {
   }
 }
 
+/// [error] for display: the viewer's language and time format, and Western
+/// digits (the banner and the toast draw their text as given).
+String _errorText(BuildContext context, GameComposerError error) =>
+    DabblerType.toWesternDigits(
+      error.text(
+        AppLocalizations.of(context),
+        Localizations.localeOf(context).toString(),
+        use24h: use24HourClock(context),
+      ),
+    );
+
 class ComposerTimeSheet extends StatefulWidget {
   const ComposerTimeSheet({super.key, required this.pending});
 
@@ -1935,6 +1936,7 @@ class _ComposerTimeSheetState extends State<ComposerTimeSheet> {
       amLabel: meridiem.am,
       pmLabel: meridiem.pm,
       formatter: (t) => localeTimeChip(context, t),
+      use24HourFormat: use24HourClock(context),
       // KAN-1095: the columns' screen-reader names in the viewer's language.
       hourColumnLabel: l.time_picker_hour,
       minuteColumnLabel: l.time_picker_minute,

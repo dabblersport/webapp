@@ -120,7 +120,6 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
   @override
   Widget build(BuildContext context) {
     final colors = DabblerColors.of(context);
-    final use24h = use24HourClock(context);
     final pastGamesAsync = ref.watch(pastGamesProvider);
 
     return Column(
@@ -203,7 +202,7 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
                         title: game.title,
                         sport: DabblerSport.fromKey(game.sport.toLowerCase()),
                         dateTime:
-                            '${DateFormatter.formatDate(game.scheduledDate)} • ${clockFromHm(game.startTime, use24h: use24h)} - ${clockFromHm(game.endTime, use24h: use24h)}',
+                            '${DateFormatter.formatDate(game.scheduledDate)} • ${localeClockFromHm(context, game.startTime)} - ${localeClockFromHm(context, game.endTime)}',
                         location: game.venueName ?? 'Venue TBD',
                         onTap: () {
                           Navigator.of(context).push(

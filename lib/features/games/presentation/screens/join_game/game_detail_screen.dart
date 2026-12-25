@@ -107,9 +107,8 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   }
 
   Future<void> _shareGame(GameView game) async {
-    final when = DateFormat(
-      'EEE, MMM d · ${clockPattern(use24h: use24HourClock(context))}',
-    ).format(game.startAt);
+    final when =
+        '${DateFormat('EEE, MMM d').format(game.startAt)} · ${plainClock(context, game.startAt)}';
     final where = [
       game.venueName,
       game.areaName,

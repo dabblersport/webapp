@@ -46,11 +46,12 @@ class ProfileEditAvailabilitySection extends StatelessWidget {
   Widget _slotRow(BuildContext context, ProfileEditTimeSlot slot, int index) {
     final dayName = ProfileEditSports.dayName(slot.dayOfWeek);
     final use24h = use24HourClock(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
     return DabblerInputRow(
       leading: const DabblerIconTile.named('calendar-1'),
       title: dayName,
       subtitle:
-          '${ProfileEditSports.formatHour(slot.startHour, use24h: use24h)} - ${ProfileEditSports.formatHour(slot.endHour, use24h: use24h)}',
+          '${ProfileEditSports.formatHour(slot.startHour, use24h: use24h, locale: locale)} - ${ProfileEditSports.formatHour(slot.endHour, use24h: use24h, locale: locale)}',
       trailing: DabblerButton.icon(
         icon: 'trash',
         tone: DabblerButtonTone.text,
@@ -80,14 +81,16 @@ class _ProfileEditAddAvailabilitySheetState
   int _startHour = 9;
   int _endHour = 17;
 
-  static List<DabblerSelectOption<int>> _hours({required bool use24h}) =>
-      <DabblerSelectOption<int>>[
-        for (var h = 0; h < 24; h++)
-          DabblerSelectOption<int>(
-            value: h,
-            label: ProfileEditSports.formatHour(h, use24h: use24h),
-          ),
-      ];
+  static List<DabblerSelectOption<int>> _hours({
+    required bool use24h,
+    required String locale,
+  }) => <DabblerSelectOption<int>>[
+    for (var h = 0; h < 24; h++)
+      DabblerSelectOption<int>(
+        value: h,
+        label: ProfileEditSports.formatHour(h, use24h: use24h, locale: locale),
+      ),
+  ];
 
   void _submit() {
     if (_startHour >= _endHour) {
@@ -111,7 +114,10 @@ class _ProfileEditAddAvailabilitySheetState
 
   @override
   Widget build(BuildContext context) {
-    final hours = _hours(use24h: use24HourClock(context));
+    final hours = _hours(
+      use24h: use24HourClock(context),
+      locale: Localizations.localeOf(context).toLanguageTag(),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

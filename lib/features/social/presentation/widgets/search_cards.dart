@@ -27,16 +27,15 @@ String searchNeedle(String query) => query
     .trim();
 
 String _formatWhen(BuildContext context, DateTime dt) {
-  final clock = clockPattern(use24h: use24HourClock(context));
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(dt.year, dt.month, dt.day);
   final diff = day.difference(today).inDays;
-  final time = DateFormat(clock).format(dt);
+  final time = plainClock(context, dt);
   if (diff == 0) return 'Today · $time';
   if (diff == 1) return 'Tomorrow · $time';
   if (diff > 0 && diff < 7) return '${DateFormat('EEE').format(dt)} · $time';
-  return DateFormat('d MMM · $clock').format(dt);
+  return '${DateFormat('d MMM').format(dt)} · $time';
 }
 
 /// The white result card every result list is drawn on

@@ -12,12 +12,6 @@ final _direct = RegExp(
 /// Files that may keep a direct pattern, each with its reason.
 const _allowed = <String, String>{
   'lib/core/utils/clock_format.dart': 'the helper itself',
-  'lib/features/admin/presentation/screens/safety_overview_screen.dart':
-      'admin-only log stamp, 24-hour in every setting',
-  'lib/features/admin/presentation/screens/moderation_queue_screen.dart':
-      'admin-only log stamp, 24-hour in every setting',
-  'lib/features/games/presentation/widgets/game_composer_error.dart':
-      'the daily-limit reset, 24-hour in every setting as shipped',
   'lib/utils/constants/app_constants.dart': 'unused constants, no surface',
 };
 

@@ -99,9 +99,7 @@ class TransactionDetailsSheet extends StatelessWidget {
         ),
         _detailRow(
           'Date',
-          DateFormat(
-            'MMM d, yyyy • ${clockPattern(use24h: use24HourClock(context))}',
-          ).format(transaction['date']),
+          '${DateFormat('MMM d, yyyy').format(transaction['date'])} • ${plainClock(context, transaction['date'])}',
         ),
         _detailRow('Payment Method', transaction['paymentMethod'] as String),
         _detailRow('Recipient', transaction['recipient'] as String),

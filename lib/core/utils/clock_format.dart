@@ -28,11 +28,22 @@ String localeClock(BuildContext context, DateTime t) => clockFormat(
   use24h: use24HourClock(context),
 ).format(t);
 
+/// [localeClock] with a plain space before AM/PM, for lines written with one.
+String plainClock(BuildContext context, DateTime t) =>
+    localeClock(context, t).replaceAll('\u202F', ' ');
+
 /// [t] as a stored `HH:mm`.
 String toHm(DateTime t) => DateFormat.Hm('en').format(t);
 
 /// A stored `HH:mm` as a [DateTime] (the date is meaningless).
 DateTime parseHm(String hhmm) => DateFormat.Hm().parse(hhmm);
+
+/// [clockFromHm] in [context]'s locale and time format.
+String localeClockFromHm(BuildContext context, String hhmm) => clockFromHm(
+  hhmm,
+  locale: Localizations.localeOf(context).toLanguageTag(),
+  use24h: use24HourClock(context),
+);
 
 /// A stored `HH:mm` for display (`6:05 PM`, plain space); anything else is
 /// returned as it is.

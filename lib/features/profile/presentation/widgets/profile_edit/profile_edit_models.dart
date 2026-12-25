@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
@@ -101,8 +100,13 @@ abstract final class ProfileEditSports {
     return days[(dayOfWeek - 1) % 7];
   }
 
-  static String formatHour(int hour, {required bool use24h}) => DateFormat(
-    clockPattern(use24h: use24h),
-    'en',
-  ).format(DateTime(2000, 1, 1, hour));
+  static String formatHour(
+    int hour, {
+    required bool use24h,
+    String locale = 'en',
+  }) => clockFromHm(
+    toHm(DateTime(2000, 1, 1, hour)),
+    locale: locale,
+    use24h: use24h,
+  );
 }

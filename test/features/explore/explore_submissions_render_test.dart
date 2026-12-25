@@ -276,6 +276,13 @@ void main() {
       expect(find.text('Sunday five-a-side'), findsOneWidget);
       // Players ride in the card's progress slot, not a hand-built footer.
       expect(find.byType(DabblerCardEventPlayers), findsWidgets);
+      // KAN-1096: 12-hour here, with the locale's own AM/PM.
+      expect(
+        find.textContaining(
+          dir == 'rtl' ? '6:00 م - 7:30 م' : '6:00 PM - 7:30 PM',
+        ),
+        findsWidgets,
+      );
       await _shoot(tester, key, 'explore-games-$dir');
       _restoreOnError();
     });
@@ -305,6 +312,12 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Friday five-a-side'), findsOneWidget);
+      expect(
+        find.textContaining(
+          dir == 'rtl' ? '7:00 م - 8:00 م' : '7:00 PM - 8:00 PM',
+        ),
+        findsOneWidget,
+      );
       await _shoot(tester, key, 'sports-library-$dir');
       _restoreOnError();
     });

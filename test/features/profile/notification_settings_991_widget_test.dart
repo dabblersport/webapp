@@ -304,6 +304,41 @@ void main() {
       expect(find.text(l.notif_settings_quiet_saved), findsOneWidget);
     });
 
+    // KAN-1096: the picker follows Settings > Time format.
+    testWidgets('[$lang] 24-hour quiet picker: no AM/PM, 18:00 is saved', (
+      tester,
+    ) async {
+      final env = await _pump(
+        tester,
+        locale,
+        _Env(
+          const NotificationSettings(
+            userId: 'u1',
+            quietStartMin: 17 * 60,
+            quietEndMin: 6 * 60,
+          ),
+        ),
+      );
+      await _tapKey(tester, 'notif-quiet-from');
+      expect(find.byKey(DabblerTimePicker.amKey), findsNothing);
+      expect(find.byKey(DabblerTimePicker.pmKey), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(DabblerTimePicker.hourColumnKey),
+          matching: find.text('18'),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(DabblerTimePicker.confirmKey));
+      await _settle(tester);
+      expect(
+        find.text(l.notif_settings_quiet_toggle_on('18:00', '06:00')),
+        findsOneWidget,
+      );
+      await _tapKey(tester, 'notif-quiet-save');
+      expect(env.repo.patches.single['quiet_start_min'], 18 * 60);
+    });
+
     testWidgets('[$lang] quiet hours custom, then invalid blocks Save', (
       tester,
     ) async {

@@ -346,8 +346,6 @@ class _TransactionRow extends StatelessWidget {
     if (diff.inMinutes < 1) return 'Just now';
     if (diff.inHours < 1) return '${diff.inMinutes}m ago';
     if (diff.inDays < 1) return '${diff.inHours}h ago';
-    return DateFormat(
-      clockPattern(use24h: use24HourClock(context)),
-    ).format(date);
+    return plainClock(context, date);
   }
 }

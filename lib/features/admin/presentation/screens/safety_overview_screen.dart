@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,7 +135,7 @@ class SafetyOverviewScreen extends ConsumerWidget {
   }
 
   Widget _buildOverviewInfo(BuildContext context, SafetyOverview overview) {
-    final dateFormat = DateFormat('MMM dd, yyyy HH:mm');
+    final dateFormat = DateFormat('MMM dd, yyyy');
     DabblerKeyValueRow row(String label, String value) =>
         DabblerKeyValueRow(label: label, value: value);
     return DabblerCard(
@@ -144,7 +145,10 @@ class SafetyOverviewScreen extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          row('Last Updated', dateFormat.format(overview.asOf)),
+          row(
+            'Last Updated',
+            '${dateFormat.format(overview.asOf)} ${plainClock(context, overview.asOf)}',
+          ),
           row('Open Reports', '${overview.reportsOpen}'),
           row('Active Enforcements', '${overview.activeEnforcements}'),
           row('Active Takedowns', '${overview.takedownsActive}'),

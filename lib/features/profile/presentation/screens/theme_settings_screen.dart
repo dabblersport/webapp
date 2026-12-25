@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/setting_sync_hint.dart';
 import 'package:dabbler/core/sync/settings_sync_handlers.dart' show SettingKeys;
@@ -247,6 +248,7 @@ class _TimeSheetState extends State<_TimeSheet> {
       amLabel: meridiem.am,
       pmLabel: meridiem.pm,
       formatter: (t) => localeTimeChip(context, t),
+      use24HourFormat: use24HourClock(context),
       minuteStep: 1,
       onChanged: (t) => setState(() => _value = t),
       onConfirm: () => Navigator.pop(context, _value),

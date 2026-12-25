@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -120,7 +121,6 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
     ModerationReportSummary report,
   ) {
     final colors = DabblerColors.of(context);
-    final dateFormat = DateFormat('MMM dd, yyyy HH:mm');
 
     return DabblerCard(
       onTap: () => _showReportDetails(context, report),
@@ -133,7 +133,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
           ),
           const Spacer(),
           DabblerText(
-            dateFormat.format(report.createdAt),
+            _stamp(context, report.createdAt),
             style: DabblerType.footnote,
             tone: DabblerTextTone.secondary,
           ),
@@ -226,10 +226,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
             _detailRow('Reason', report.reason.toPostgresString()),
             _detailRow('Status', report.status.toPostgresString()),
             _detailRow('Report ID', report.reportId),
-            _detailRow(
-              'Reported At',
-              DateFormat('MMM dd, yyyy HH:mm').format(report.createdAt),
-            ),
+            _detailRow('Reported At', _stamp(context, report.createdAt)),
             if (report.details != null && report.details!.isNotEmpty)
               DabblerKeyValueRow(
                 label: 'Details',
@@ -364,3 +361,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
     }
   }
 }
+
+/// `Jan 03, 2026 6:05 PM`.
+String _stamp(BuildContext context, DateTime t) =>
+    '${DateFormat('MMM dd, yyyy').format(t)} ${plainClock(context, t)}';
