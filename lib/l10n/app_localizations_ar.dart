@@ -13612,60 +13612,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get play_sort_lowest_price => 'الأقل سعرًا';
 
   @override
-  String get play_empty_all_title => 'لا توجد مباريات أو لقاءات متاحة';
+  String get play_empty_all_title => 'مفيش ماتشات أو لقاءات متاحة';
 
   @override
   String play_empty_games_title(String sport) {
-    return 'لا توجد مباريات $sport بعد';
+    return 'لسه مفيش ماتشات $sport';
   }
 
   @override
   String play_empty_games_text(String sport) {
-    return 'كن الأول: أنشئ مباراة $sport وسيراها اللاعبون القريبون منك.';
+    return 'خليك أول واحد: أنشئ ماتش $sport والناس اللي قريبة هتشوفه.';
   }
 
   @override
   String play_empty_meetups_title(String sport) {
-    return 'لا توجد لقاءات $sport بعد';
+    return 'لسه مفيش لقاءات $sport';
   }
 
   @override
   String play_empty_meetups_text(String sport) {
-    return 'كن الأول: أنشئ لقاء $sport وسيراه القريبون منك.';
+    return 'خليك أول واحد: أنشئ لقاء $sport والناس اللي قريبة هتشوفه.';
   }
 
   @override
-  String get play_badge_team_game => 'مباراة جماعية';
+  String get play_badge_team_game => 'ماتش جماعي';
 
   @override
   String get play_badge_meetup => 'لقاء';
 
   @override
-  String get play_filtered_all_title =>
-      'لا توجد مباريات أو لقاءات بهذه الفلاتر';
+  String get play_filtered_all_title => 'مفيش ماتشات أو لقاءات بالفلاتر دي';
 
   @override
   String play_filtered_games_title(String sport) {
-    return 'لا توجد مباريات $sport بهذه الفلاتر';
+    return 'مفيش ماتشات $sport بالفلاتر دي';
   }
 
   @override
   String play_filtered_meetups_title(String sport) {
-    return 'لا توجد لقاءات $sport بهذه الفلاتر';
+    return 'مفيش لقاءات $sport بالفلاتر دي';
   }
 
   @override
   String get play_filtered_games_text =>
-      'جرّب تغيير الفلاتر، أو أنشئ مباراة بنفسك.';
+      'جرّب تغيّر الفلاتر، أو أنشئ ماتش بنفسك.';
 
   @override
-  String get play_filtered_text => 'جرّب تغيير الفلاتر، أو أنشئ واحدًا بنفسك.';
+  String get play_filtered_text => 'جرّب تغيّر الفلاتر، أو أنشئ واحد بنفسك.';
 
   @override
-  String get play_clear_filters => 'مسح الفلاتر';
+  String get play_clear_filters => 'امسح الفلاتر';
 
   @override
-  String get play_tips_title => 'إلى أن يحين ذلك، استعد للعب';
+  String get play_tips_title => 'لحد ما ييجي، جهّز نفسك للعب';
 
   @override
   String play_tips_page(String index, String count) {
@@ -13677,87 +13676,283 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get play_tip_level_text =>
-      'اختر مباريات ولقاءات تناسب مستواك، فتكون المتعة للجميع.';
+      'اختار ماتشات ولقاءات على قد مستواك، المتعة بتبقى للكل.';
 
   @override
-  String get play_tip_bring_title => 'ماذا تحضر معك';
+  String get play_tip_bring_title => 'تجيب إيه معاك';
 
   @override
   String get play_tip_bring_text =>
-      'الماء والحذاء المناسب والمنشفة تكفي لمعظم الرياضات.';
+      'مياه وكوتشي مناسب وفوطة بيكفوا لمعظم الرياضات.';
 
   @override
-  String get play_tip_warmup_title => 'الإحماء';
+  String get play_tip_warmup_title => 'سخّن 5 دقايق';
 
   @override
   String get play_tip_warmup_text =>
-      'خمس دقائق من الحركة الخفيفة قبل البدء تقيك من الإصابات.';
+      '5 دقايق حركة خفيفة قبل ما تبدأ بيحموك من الإصابات.';
 
   @override
-  String get play_tip_start_title => 'ابدأ أنت';
+  String get play_tip_start_title => 'ابدأ إنت';
 
   @override
   String get play_tip_start_text =>
-      'لم ينشر أحد هنا بعد. أنشئ واحدًا وسينضم إليك الآخرون.';
+      'محدش نزّل حاجة هنا لسه. أنشئ واحد والناس هتنضم.';
 
   @override
-  String get play_tip_first_title => 'أول مرة مع أشخاص جدد';
+  String get play_tip_first_title => 'أول مرة مع ناس متعرفهمش';
 
   @override
   String get play_tip_first_text =>
-      'احضر قبل الموعد بعشر دقائق، وكن صريحًا بشأن مستواك، وأخبرهم مبكرًا إن لم تستطع الحضور.';
+      'اوصل بدري 10 دقايق، وقول مستواك بصراحة، ولو مش جاي بلّغهم بدري.';
 
   @override
-  String get play_tip_mistake_title => 'خطأ شائع لدى المبتدئين';
+  String get play_tip_mistake_title => 'غلطة كل المبتدئين';
 
   @override
   String get play_tip_padel_rules_title => 'القواعد في دقيقة';
 
   @override
   String get play_tip_padel_rules_text =>
-      'لاعبان ضد لاعبين، والعدّ كما في التنس. يجب أن ترتد الكرة على أرضك أولًا، وبعدها يمكن أن تلمس الزجاج وتبقى في اللعب.';
+      '2 ضد 2، والعد زي التنس. الكورة لازم تنزل على الأرض عندك الأول، وبعدها عادي تخبط في الإزاز وتكمل لعب.';
 
   @override
   String get play_tip_padel_bring_text =>
-      'مضرب وحذاء يثبت جيدًا على الأرض وماء. ليس لديك مضرب؟ اسأل الملعب، فكثير من الملاعب تؤجّره.';
+      'مضرب، وكوتشي نعله بيمسك في الأرض، ومياه. لو معندكش مضرب، اسأل الملعب، أماكن كتير بتأجره.';
 
   @override
   String get play_tip_padel_warmup_text =>
-      'خمس دقائق: هرولة خفيفة، وحرّك كتفيك ومعصميك، ثم بعض الضربات الهادئة.';
+      'جري خفيف، ولف كتافك ورسغك، وبعدين كام كورة بالراحة قبل ما تبدأوا.';
 
   @override
   String get play_tip_padel_mistake_text =>
-      'ضرب كل كرة بكل قوتك. البادل يكافئ التمركز والصبر.';
+      'بتضرب بكل قوتك. البادل لعبة مكان وصبر، فرجّع الكورة صح واستنى الفرصة.';
 
   @override
-  String get play_tip_swim_rules_title => 'قواعد المسبح';
+  String get play_tip_swim_rules_title => 'قواعد البيسين';
 
   @override
   String get play_tip_swim_rules_text =>
-      'استحم قبل السباحة، وارتدِ القبعة، والتزم بسرعة حارتك.';
+      'خد دش قبل ما تنزل، والبس كاب، وامشي على سرعة الحارة بتاعتك.';
 
   @override
-  String get play_tip_swim_bring_text => 'نظارة سباحة وقبعة ومنشفة وشبشب.';
+  String get play_tip_swim_bring_text => 'نضارة وكاب وفوطة وشبشب.';
 
   @override
   String get play_tip_swim_warmup_text =>
-      'بضع دقائق من تدوير الذراعين، ثم بعض الأطوال الهادئة قبل أن تزيد السرعة.';
+      'لف دراعاتك شوية، وبعدين كام طول بالراحة قبل ما تضغط.';
 
   @override
   String get play_tip_swim_mistake_text =>
-      'حبس النفس. أخرج الزفير تحت الماء وخذ الشهيق فوقه.';
+      'بتكتم نفسك. طلّع النفس تحت المية وخده فوقها.';
+
+  @override
+  String get play_tip_football_rules_text =>
+      'ممنوع الإيد، إلا الجون جوه منطقته. في الملاعب الصغيرة غالبًا مفيش أوفسايد، فاتفقوا على القواعد قبل ما تبدأوا.';
+
+  @override
+  String get play_tip_football_bring_text =>
+      'جزمة كورة أو كوتشي مناسب للأرض، وواقي للساق، ومياه. وتيشيرت فاتح وواحد غامق هيسهّلوا تقسيم الفرق.';
+
+  @override
+  String get play_tip_football_warmup_text =>
+      'جري خفيف، ومرجحة للرجلين، وبعدين كام باصة قصيرة.';
+
+  @override
+  String get play_tip_football_mistake_text =>
+      'الكل بيجري ورا الكورة. افردوا الملعب، ودوّر على مساحة، وباصي بدري.';
+
+  @override
+  String get play_tip_basketball_rules_text =>
+      'نطّط الكورة وإنت بتتحرك. أول ما تمسكها، باصي أو شوت، مينفعش تنطّطها تاني. والشوتة من ورا القوس بنقط أكتر.';
+
+  @override
+  String get play_tip_basketball_bring_text =>
+      'كوتشي بيمسك في الأرض، وشورت مريح، ومياه، وفوطة صغيرة.';
+
+  @override
+  String get play_tip_basketball_warmup_text =>
+      'جري خفيف في الملعب، وكام خطوة بالجنب، وبعدين شوتات سهلة من قريب.';
+
+  @override
+  String get play_tip_basketball_mistake_text =>
+      'تنطيط الكورة وعينك عليها. بص قدامك، وباصي للي فاضي.';
+
+  @override
+  String get play_tip_volleyball_rules_text =>
+      'غالبًا 6 ضد 6، ولكل فريق 3 لمسات بالكتير قبل ما الكورة تعدّي الشبكة. ممنوع تمسكها أو تلمسها مرتين ورا بعض.';
+
+  @override
+  String get play_tip_volleyball_bring_text =>
+      'كوتشي بيمسك في الأرض، وواقي ركبة لو عندك، ومياه. هتلعب على الرمل؟ مش هتحتاج الكوتشي.';
+
+  @override
+  String get play_tip_volleyball_warmup_text =>
+      'جري خفيف، ولف دراعاتك، وكام نطة صغيرة، وبعدين باصات سهلة كل اتنين مع بعض.';
+
+  @override
+  String get play_tip_volleyball_mistake_text =>
+      'مرجحة الدراعات على الكورة الواطية. افرد دراعاتك وثبّتها، وخلّي رجليك هي اللي ترفع الكورة.';
+
+  @override
+  String get play_tip_cricket_rules_text =>
+      'فريق بيضرب ويجمّع نقط (رنز)، والتاني بيرمي ويلمّ الكورة، وبعدين بتبدّلوا. اللي يجمّع رنز أكتر يكسب.';
+
+  @override
+  String get play_tip_cricket_bring_text =>
+      'كوتشي بيمسك في الأرض، وكاب، ومياه كتير. هتلعبوا بكورة ناشفة؟ لازم واقي رجل وجوانتي وخوذة.';
+
+  @override
+  String get play_tip_cricket_warmup_text =>
+      'جري خفيف، وفُك كتافك، وبعدين كام رمية ومسكة بالراحة.';
+
+  @override
+  String get play_tip_cricket_mistake_text =>
+      'محاولة ضرب كل كورة لبرّه الملعب. خلّي عينك على الكورة لحد المضرب، وخد الرنز السهلة.';
+
+  @override
+  String get play_tip_tennis_rules_text =>
+      'الإرسال بالورب، والكورة ليها نطة واحدة عندك قبل ما ترجّعها. العد 15 و30 و40 وبعدين الجيم.';
+
+  @override
+  String get play_tip_tennis_bring_text =>
+      'مضرب، وكوتشي تنس، وكام كورة، ومياه. هتلعب في مكان مفتوح؟ هات كاب.';
+
+  @override
+  String get play_tip_tennis_warmup_text =>
+      'جري خفيف، وخطوات بالجنب، ولف دراعاتك، وبعدين كام كورة بالراحة قريب من الشبكة.';
+
+  @override
+  String get play_tip_tennis_mistake_text =>
+      'الاستعجال على الضربة اللي تكسب. خلّي الكورة في الملعب واستنى فرصتك.';
+
+  @override
+  String get play_tip_badminton_rules_text =>
+      'نزّل الريشة في الناحية التانية قبل ما تنزل عندك. كل لعبة بنقطة، مهما كان مين اللي بدأ الإرسال.';
+
+  @override
+  String get play_tip_badminton_bring_text =>
+      'مضرب، وكوتشي صالات مبيعلّمش في الأرض، وكام ريشة، ومياه.';
+
+  @override
+  String get play_tip_badminton_warmup_text =>
+      'خطوات خفيفة وسريعة، وفُك رسغك وكتافك، وبعدين كام ضربة عالية بالراحة.';
+
+  @override
+  String get play_tip_badminton_mistake_text =>
+      'الضرب بالدراع كله. امسك المضرب بإيد مرتاحة وخلّي الساعد هو اللي يشتغل.';
+
+  @override
+  String get play_tip_running_rules_title => 'أصول الجري';
+
+  @override
+  String get play_tip_running_rules_text =>
+      'اجري على الرصيف أو التراك، ولو مفيش، خلّي وشك للعربيات. وبالكتير اتنين جنب بعض عشان غيركم يعدّي.';
+
+  @override
+  String get play_tip_running_bring_text =>
+      'كوتشي جري رجلك متعودة عليه، ولبس خفيف، ومياه. هتجري بالليل؟ البس حاجة بتعكس النور.';
+
+  @override
+  String get play_tip_running_warmup_text =>
+      'مشي سريع، ومرجحة للرجلين، وبعدين ادخل في جري هادي.';
+
+  @override
+  String get play_tip_running_mistake_text =>
+      'البداية السريعة. لو الكلام صعب وإنت بتجري، هدّي شوية.';
+
+  @override
+  String get play_tip_cycling_rules_title => 'أصول ركوب العجل';
+
+  @override
+  String get play_tip_cycling_rules_text =>
+      'البس الخوذة، وامشي مع اتجاه الطريق وفي خط ثابت. شاور على الحفر، ونبّه اللي وراك قبل ما تقف.';
+
+  @override
+  String get play_tip_cycling_bring_text =>
+      'خوذة، ومياه، وكاوتش داخلي احتياطي، ومنفاخ صغير. ونور قدام وورا لو الدنيا ممكن تضلّم.';
+
+  @override
+  String get play_tip_cycling_warmup_text =>
+      'بص على الفرامل والكاوتش، وبعدين ابدأ على غيار خفيف.';
+
+  @override
+  String get play_tip_cycling_mistake_text =>
+      'الضغط على غيار تقيل. خفّف الغيار ولف البدال أسرع، خصوصًا قبل المطالع.';
+
+  @override
+  String get play_tip_gym_rules_title => 'أصول الجيم';
+
+  @override
+  String get play_tip_gym_rules_text =>
+      'امسح الجهاز لما تخلّص، ورجّع الأوزان مكانها، وسيب غيرك يلعب بين مجموعاتك.';
+
+  @override
+  String get play_tip_gym_bring_text =>
+      'كوتشي مقفول، وفوطة، ومياه، ولبس تتحرك فيه براحتك.';
+
+  @override
+  String get play_tip_gym_warmup_text =>
+      'اركب العجلة أو امشي على المشاية، وبعدين مجموعة خفيفة قبل ما تزوّد الوزن.';
+
+  @override
+  String get play_tip_gym_mistake_text =>
+      'شيل أوزان تقيلة بدري. اظبط الحركة الأول، وبعدين زوّد الوزن واحدة واحدة.';
+
+  @override
+  String get play_join_game_or_meetup => 'انضم لماتش أو لقاء';
+
+  @override
+  String play_join_sport_game(String sport) {
+    return 'انضم لماتش $sport';
+  }
+
+  @override
+  String play_join_sport_meetup(String sport) {
+    return 'انضم للقاء $sport';
+  }
+
+  @override
+  String get classes_none_badge => 'حصة';
+
+  @override
+  String classes_none_sport_title(String sport) {
+    return 'لسه مفيش حصص $sport';
+  }
+
+  @override
+  String get classes_none_sport_text => 'أول ما مدرب ينزّل حصة هتظهر هنا.';
+
+  @override
+  String get classes_none_all_title => 'مفيش حصص متاحة دلوقتي';
+
+  @override
+  String get classes_tip_start_text =>
+      'مش لازم تستنى حصة. أنشئ ماتش والناس هتنضم.';
+
+  @override
+  String get classes_filtered_all_title => 'مفيش حصص بالفلاتر دي';
+
+  @override
+  String classes_filtered_sport_title(String sport) {
+    return 'مفيش حصص $sport بالفلاتر دي';
+  }
+
+  @override
+  String get classes_filtered_text =>
+      'جرّب تغيّر الفلاتر، أو امسحها عشان تشوف كل الحصص.';
 
   @override
   String get play_create_game_or_meetup => 'أنشئ ماتش أو لقاء';
 
   @override
   String play_create_sport_game(String sport) {
-    return 'إنشاء مباراة $sport';
+    return 'أنشئ ماتش $sport';
   }
 
   @override
   String play_create_sport_meetup(String sport) {
-    return 'إنشاء لقاء $sport';
+    return 'أنشئ لقاء $sport';
   }
 
   @override

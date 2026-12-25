@@ -23488,6 +23488,306 @@ abstract class AppLocalizations {
   /// **'Holding your breath. Breathe out under water and in above it.'**
   String get play_tip_swim_mistake_text;
 
+  /// No description provided for @play_tip_football_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'No hands, except the goalkeeper inside their own area. Small-sided games often skip offside, so agree on the rules before you start.'**
+  String get play_tip_football_rules_text;
+
+  /// No description provided for @play_tip_football_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Boots or trainers that suit the pitch, shin pads and water. A light and a dark shirt make it easy to split the teams.'**
+  String get play_tip_football_bring_text;
+
+  /// No description provided for @play_tip_football_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, a few leg swings, then some short passes.'**
+  String get play_tip_football_warmup_text;
+
+  /// No description provided for @play_tip_football_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone chasing the ball. Spread out, find space and pass early.'**
+  String get play_tip_football_mistake_text;
+
+  /// No description provided for @play_tip_basketball_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce the ball while you move. Once you hold it, pass or shoot; you can\'t dribble again. Shots from behind the arc are worth more.'**
+  String get play_tip_basketball_rules_text;
+
+  /// No description provided for @play_tip_basketball_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoes with good grip, comfortable shorts, water and a small towel.'**
+  String get play_tip_basketball_bring_text;
+
+  /// No description provided for @play_tip_basketball_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: jog the court, a few side steps, then easy shots from close in.'**
+  String get play_tip_basketball_warmup_text;
+
+  /// No description provided for @play_tip_basketball_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Dribbling with your eyes on the ball. Look up, and pass when someone is free.'**
+  String get play_tip_basketball_mistake_text;
+
+  /// No description provided for @play_tip_volleyball_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually six against six, with up to three touches before the ball goes back over the net. No catching, and no hitting it twice in a row.'**
+  String get play_tip_volleyball_rules_text;
+
+  /// No description provided for @play_tip_volleyball_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoes with good grip, knee pads if you have them, and water. Playing on sand? Leave the shoes.'**
+  String get play_tip_volleyball_bring_text;
+
+  /// No description provided for @play_tip_volleyball_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, arm circles and a few small jumps, then easy passes in pairs.'**
+  String get play_tip_volleyball_warmup_text;
+
+  /// No description provided for @play_tip_volleyball_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Swinging your arms at a low ball. Keep them straight and still, and let your legs lift it.'**
+  String get play_tip_volleyball_mistake_text;
+
+  /// No description provided for @play_tip_cricket_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'One team bats for runs while the other bowls and fields, then you swap. The team with more runs wins.'**
+  String get play_tip_cricket_rules_text;
+
+  /// No description provided for @play_tip_cricket_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoes with good grip, a cap and plenty of water. Playing with a hard ball? You need pads, gloves and a helmet.'**
+  String get play_tip_cricket_bring_text;
+
+  /// No description provided for @play_tip_cricket_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, loosen your shoulders, then a few easy throws and catches.'**
+  String get play_tip_cricket_warmup_text;
+
+  /// No description provided for @play_tip_cricket_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying to smash every ball. Watch it all the way onto the bat and take the easy runs.'**
+  String get play_tip_cricket_mistake_text;
+
+  /// No description provided for @play_tip_tennis_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve diagonally. The ball can bounce once on your side before you hit it back. Points go 15, 30, 40, then game.'**
+  String get play_tip_tennis_rules_text;
+
+  /// No description provided for @play_tip_tennis_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A racket, tennis shoes, a few balls and water. Playing outdoors? Add a cap.'**
+  String get play_tip_tennis_bring_text;
+
+  /// No description provided for @play_tip_tennis_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, side steps and arm circles, then easy shots close to the net.'**
+  String get play_tip_tennis_warmup_text;
+
+  /// No description provided for @play_tip_tennis_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Going for the winning shot too soon. Keep the ball in play and wait for your chance.'**
+  String get play_tip_tennis_mistake_text;
+
+  /// No description provided for @play_tip_badminton_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Land the shuttle on the other side before it lands on yours. Every rally is worth a point, whoever served.'**
+  String get play_tip_badminton_rules_text;
+
+  /// No description provided for @play_tip_badminton_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A racket, indoor shoes that don\'t mark the floor, a few shuttles and water.'**
+  String get play_tip_badminton_bring_text;
+
+  /// No description provided for @play_tip_badminton_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: quick light steps, loosen your wrists and shoulders, then some easy high shots.'**
+  String get play_tip_badminton_warmup_text;
+
+  /// No description provided for @play_tip_badminton_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Hitting with your whole arm. Hold the racket loosely and let your forearm do the work.'**
+  String get play_tip_badminton_mistake_text;
+
+  /// No description provided for @play_tip_running_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Running etiquette'**
+  String get play_tip_running_rules_title;
+
+  /// No description provided for @play_tip_running_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep to the path. If there isn\'t one, run facing the traffic. Go two across at most, so others can pass.'**
+  String get play_tip_running_rules_text;
+
+  /// No description provided for @play_tip_running_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Running shoes you have already worn in, light clothes and water. Running after dark? Wear something reflective.'**
+  String get play_tip_running_bring_text;
+
+  /// No description provided for @play_tip_running_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: walk briskly, add a few leg swings, then ease into a slow jog.'**
+  String get play_tip_running_warmup_text;
+
+  /// No description provided for @play_tip_running_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting too fast. If you can\'t chat while you run, slow down.'**
+  String get play_tip_running_mistake_text;
+
+  /// No description provided for @play_tip_cycling_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Riding etiquette'**
+  String get play_tip_cycling_rules_title;
+
+  /// No description provided for @play_tip_cycling_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear a helmet, ride with the traffic and hold a steady line. Point out holes, and call out before you stop.'**
+  String get play_tip_cycling_rules_text;
+
+  /// No description provided for @play_tip_cycling_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A helmet, water, a spare tube and a small pump. Add front and back lights if it might get dark.'**
+  String get play_tip_cycling_bring_text;
+
+  /// No description provided for @play_tip_cycling_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your brakes and tyres, then ride the first ten minutes in an easy gear.'**
+  String get play_tip_cycling_warmup_text;
+
+  /// No description provided for @play_tip_cycling_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pushing a heavy gear. Shift down and pedal lighter and quicker, especially before a climb.'**
+  String get play_tip_cycling_mistake_text;
+
+  /// No description provided for @play_tip_gym_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym etiquette'**
+  String get play_tip_gym_rules_title;
+
+  /// No description provided for @play_tip_gym_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe the equipment when you finish, put the weights back, and share the machine between your sets.'**
+  String get play_tip_gym_rules_text;
+
+  /// No description provided for @play_tip_gym_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed training shoes, a towel, water and clothes you can move in.'**
+  String get play_tip_gym_bring_text;
+
+  /// No description provided for @play_tip_gym_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes on a bike or treadmill, then a light set before you add weight.'**
+  String get play_tip_gym_warmup_text;
+
+  /// No description provided for @play_tip_gym_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifting too heavy too soon. Get the movement right first, then add weight little by little.'**
+  String get play_tip_gym_mistake_text;
+
+  /// No description provided for @play_join_game_or_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a game or meetup'**
+  String get play_join_game_or_meetup;
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a {sport} game'**
+  String play_join_sport_game(String sport);
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a {sport} meetup'**
+  String play_join_sport_meetup(String sport);
+
+  /// No description provided for @classes_none_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get classes_none_badge;
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} classes yet'**
+  String classes_none_sport_title(String sport);
+
+  /// No description provided for @classes_none_sport_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes show up here as soon as a coach posts one.'**
+  String get classes_none_sport_text;
+
+  /// No description provided for @classes_none_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes available'**
+  String get classes_none_all_title;
+
+  /// No description provided for @classes_tip_start_text.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have to wait for a class. Create a game and people will join.'**
+  String get classes_tip_start_text;
+
+  /// No description provided for @classes_filtered_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes with these filters'**
+  String get classes_filtered_all_title;
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} classes with these filters'**
+  String classes_filtered_sport_title(String sport);
+
+  /// No description provided for @classes_filtered_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the filters, or clear them to see every class.'**
+  String get classes_filtered_text;
+
   /// KAN-1092 Play empty state: opens Step 0.
   ///
   /// In en, this message translates to:

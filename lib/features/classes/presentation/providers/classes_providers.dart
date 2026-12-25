@@ -133,12 +133,27 @@ final classVenueSpacesProvider = FutureProvider.autoDispose
           _unwrap(ref.watch(classesRepositoryProvider).venueSpaces(sportId)),
     );
 
+/// Every upcoming class of the viewer's sports, whatever the filters, the
+/// view and the month say: the list with no sport picked, and how an empty
+/// page knows whether the sport has classes at all (KAN-1103).
+final classUpcomingProvider = FutureProvider.autoDispose<List<ClassListing>>(
+  (ref) => _upcomingClasses(
+    ref.watch(classesRepositoryProvider),
+    // KAN-1093: all of the viewer's sports.
+    ref.watch(classScopeIdsProvider) ?? const <String>{},
+    ref.watch(classesNowProvider)(),
+  ),
+);
+
 /// Upcoming classes for the list (from now) or the calendar month.
 final classListProvider = FutureProvider.autoDispose<List<ClassListing>>((
   ref,
 ) async {
   final view = ref.watch(classesViewProvider);
   final picked = ref.watch(classesSportFilterProvider);
+  if (view == ClassesView.list && picked.isEmpty) {
+    return ref.watch(classUpcomingProvider.future);
+  }
   // KAN-1093: an empty filter means all of the viewer's sports.
   final sports = picked.isNotEmpty
       ? picked
@@ -156,6 +171,14 @@ final classListProvider = FutureProvider.autoDispose<List<ClassListing>>((
       ),
     );
   }
+  return _upcomingClasses(repo, sports, now);
+});
+
+Future<List<ClassListing>> _upcomingClasses(
+  ClassesRepository repo,
+  Set<String> sports,
+  DateTime now,
+) async {
   final open = await _unwrap(repo.list(sportIds: sports.toList(), from: now));
   // KAN-1093 D4: `rpc_list_classes` leaves out cancelled classes, but one
   // the viewer booked stays in 1A, faded and tagged "Cancelled". Its
@@ -168,7 +191,7 @@ final classListProvider = FutureProvider.autoDispose<List<ClassListing>>((
     for (final c in cancelled)
       if (!seen.contains(c.classId)) c,
   ]..sort((a, b) => a.startAt.compareTo(b.startAt));
-});
+}
 
 /// The viewer's booked, upcoming classes that were cancelled, drawn from
 /// each class's own detail (level, price, host) when it reads. A failure
@@ -245,6 +268,7 @@ class ClassActions {
   );
 
   void _refresh({String? classId, String? courseId}) {
+    _ref.invalidate(classUpcomingProvider);
     _ref.invalidate(classListProvider);
     _ref.invalidate(myClassesProvider);
     if (classId != null) {
@@ -364,6 +388,7 @@ void classesRefreshAfterSave(
       ..invalidate(classRosterProvider(id));
   }
   ref
+    ..invalidate(classUpcomingProvider)
     ..invalidate(classListProvider)
     ..invalidate(myClassesProvider);
 }

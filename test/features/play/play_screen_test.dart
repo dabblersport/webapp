@@ -12,6 +12,7 @@ import 'package:dabbler/features/meetups/presentation/providers/meetup_create_en
 import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
 import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
+import 'package:dabbler/features/play/presentation/utils/open_play.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
@@ -180,5 +181,25 @@ void main() {
     expect(find.bySemanticsLabel('Browse all sports'), findsNothing);
     final header = t.widget<DabblerPageHeader>(find.byType(DabblerPageHeader));
     expect(header.actions.map((a) => a.icon), isNot(contains('global')));
+  });
+
+  // KAN-1103: Classes' "Join a football game" opens Play on that sport.
+  testWidgets('opens on the requested sport tab, once', (t) async {
+    await _pump(t, const Locale('en'));
+    String? tab() => t.widget<DabblerTabs>(find.byType(DabblerTabs)).value;
+    final c = ProviderScope.containerOf(t.element(find.byType(PlayScreen)));
+    expect(tab(), kPlayAllTab);
+    for (final (ask, want) in [
+      ('s1', 's1'),
+      ('gone', 's1'),
+      (kPlayAllTab, kPlayAllTab),
+    ]) {
+      c.read(playOpenTabProvider.notifier).state = ask;
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(tab(), want);
+      expect(c.read(playOpenTabProvider), isNull);
+    }
   });
 }

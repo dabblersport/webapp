@@ -2,7 +2,6 @@
 // and meetups are one list, ordered by start time, under one set of filters.
 // No "game"/"meetup" tag: each row keeps its own card.
 
-import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
@@ -12,9 +11,10 @@ import 'package:dabbler/features/location/presentation/active_location_label.dar
 import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
 import 'package:dabbler/features/location/presentation/widgets/home_location_picker_sheet.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
-import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_formatters.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
+import 'package:dabbler/features/play/presentation/providers/play_scope.dart';
+import 'package:dabbler/features/play/presentation/utils/open_play.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_filter_sheet.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_list_body.dart';
@@ -91,51 +91,28 @@ class PlayScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     // KAN-1097: tapped before the viewer's sports load, Play shows the
     // loading state (the tab no longer waits for the data).
-    if (ref.watch(mySportsNavProvider) == null) {
-      return const DabblerPage(body: Center(child: DabblerSpinner()));
-    }
-    final mine = ref.watch(mySportsNowProvider);
-    final wantsGames = mine.showsGames;
-    // QA KAN-1090: Play lists the viewer's own sports only.
-    const wantsMeetups = FeatureFlags.enableMeetups;
-    final gameCat = wantsGames
-        ? ref.watch(activeChallengeSportsByProfileCountryProvider)
-        : const AsyncValue<List<Sport>>.data(<Sport>[]);
-    final meetupCat = wantsMeetups
-        ? ref.watch(meetupSportsProvider)
-        : const AsyncValue<List<MeetupSport>>.data(<MeetupSport>[]);
-
-    if ((gameCat.isLoading && !gameCat.hasValue) ||
-        (meetupCat.isLoading && !meetupCat.hasValue)) {
-      return const DabblerPage(body: Center(child: DabblerSpinner()));
-    }
-    if (!gameCat.hasValue && !meetupCat.hasValue) {
+    final scopeAsync = ref.watch(playScopeProvider);
+    final scope = scopeAsync.valueOrNull;
+    if (scope == null) {
       return DabblerPage(
         body: Center(
-          child: DabblerEmptyState.error(
-            title: l.listing_load_sports_failed,
-            retryLabel: l.feed_retry,
-            onRetry: () {
-              ref.invalidate(activeChallengeSportsByProfileCountryProvider);
-              ref.invalidate(meetupSportsProvider);
-            },
-          ),
+          child: scopeAsync.isLoading
+              ? const DabblerSpinner()
+              : DabblerEmptyState.error(
+                  title: l.listing_load_sports_failed,
+                  retryLabel: l.feed_retry,
+                  onRetry: () {
+                    ref.invalidate(
+                      activeChallengeSportsByProfileCountryProvider,
+                    );
+                    ref.invalidate(meetupSportsProvider);
+                  },
+                ),
         ),
       );
     }
-
-    final gCatalogue = gameCat.valueOrNull ?? const <Sport>[];
-    final mCatalogue = meetupCat.valueOrNull ?? const <MeetupSport>[];
-    final gSports = mine.scope(gCatalogue, SportSection.games, (s) => s.id);
-    // Unlike `scope`, no fallback to the whole catalogue: by default Play
-    // shows meetups of the viewer's own sports only, possibly none.
-    final myMeetupIds = mine.idsFor(SportSection.meetups);
-    final mSports = myMeetupIds == null
-        ? mCatalogue
-        : [
-            for (final s in mCatalogue)
-              if (myMeetupIds.contains(s.id)) s,
-          ];
+    final gSports = scope.gameSports;
+    final mSports = scope.meetupSports;
     final tabs = unionPlaySports(
       gameSports: [
         for (final s in gSports) (id: s.id, label: s.localizedName(context)),
@@ -147,28 +124,16 @@ class PlayScreen extends ConsumerWidget {
         for (final s in mSports) s.id: s.sportKey ?? s.nameEn,
         for (final s in gSports) s.id: s.sportKey ?? s.nameEn,
       },
-      // Meetup sports are the can-solo ones (`soloSports`); a game sport says
-      // so itself. Without meetups every sport opens the game flow.
-      soloIds: wantsMeetups
-          ? <String>{
-              for (final s in mCatalogue) s.id,
-              for (final s in gCatalogue)
-                if (s.canSolo) s.id,
-            }
-          : const <String>{},
+      soloIds: scope.soloIds,
     );
     return _PlayTabs(
       key: ValueKey(tabs.map((t) => t.id).join()),
       tabs: tabs,
       gameSports: gSports,
-      includeGames: wantsGames && gameCat.hasValue,
-      includeMeetups: wantsMeetups && meetupCat.hasValue && mSports.isNotEmpty,
-      gameScopeNames: gSports.length < gCatalogue.length
-          ? {for (final s in gSports) s.nameEn.toLowerCase()}
-          : null,
-      meetupScopeIds: mSports.length < mCatalogue.length
-          ? {for (final s in mSports) s.id}
-          : null,
+      includeGames: scope.includeGames,
+      includeMeetups: scope.includeMeetups,
+      gameScopeNames: scope.gameScopeNames,
+      meetupScopeIds: scope.meetupScopeIds,
     );
   }
 }
@@ -251,9 +216,12 @@ class _PlayTabs extends ConsumerWidget {
             ],
           ),
           tabs: <DabblerTabItem>[
-            DabblerTabItem(id: 'all', label: l.listing_all_sports),
+            DabblerTabItem(id: kPlayAllTab, label: l.listing_all_sports),
             for (final t in tabs) DabblerTabItem(id: t.id, label: t.label),
           ],
+          openTab: ref.watch(playOpenTabProvider),
+          onTabOpened: () =>
+              ref.read(playOpenTabProvider.notifier).state = null,
           filters: active,
           clearAllLabel: l.listing_clear_all,
           onClearAll: () => resetPlayFilters(ref),

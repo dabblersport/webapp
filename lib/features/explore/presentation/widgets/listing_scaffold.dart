@@ -28,6 +28,8 @@ class ListingScaffold extends ConsumerStatefulWidget {
     this.filtersTapSemanticLabel,
     this.mutedTabs = false,
     this.bandBottom = 0,
+    this.openTab,
+    this.onTabOpened,
   });
 
   final Widget header;
@@ -51,6 +53,11 @@ class ListingScaffold extends ConsumerStatefulWidget {
   /// See [DabblerListingPage.bandBottom].
   final double bandBottom;
 
+  /// A tab id to jump to (another page asked for it); [onTabOpened] then
+  /// clears the request. An unknown id stays on the current tab.
+  final String? openTab;
+  final VoidCallback? onTabOpened;
+
   @override
   ConsumerState<ListingScaffold> createState() => _ListingScaffoldState();
 }
@@ -58,6 +65,25 @@ class ListingScaffold extends ConsumerStatefulWidget {
 class _ListingScaffoldState extends ConsumerState<ListingScaffold> {
   Color? _band;
   Color? _published;
+
+  /// Marks the first page: it is always built and kept, so its pager can be
+  /// reached from it.
+  final GlobalKey _firstPage = GlobalKey();
+
+  void _openRequestedTab() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final String? id = mounted ? widget.openTab : null;
+      if (id == null) return;
+      final int target = widget.tabs.indexWhere((t) => t.id == id);
+      final PageController? pager = _firstPage.currentContext
+          ?.findAncestorWidgetOfExactType<PageView>()
+          ?.controller;
+      if (target >= 0 && pager != null && pager.hasClients) {
+        pager.jumpToPage(target);
+      }
+      widget.onTabOpened?.call();
+    });
+  }
 
   /// A shell keeps every branch mounted (indexed stack); only the visible one
   /// — the one whose tickers run — may claim the status bar and the shell's
@@ -98,6 +124,7 @@ class _ListingScaffoldState extends ConsumerState<ListingScaffold> {
   Widget build(BuildContext context) {
     final bool visible = TickerMode.valuesOf(context).enabled;
     _sync(visible);
+    if (widget.openTab != null) _openRequestedTab();
     return SystemChromeSurface(
       top: visible ? _band : null,
       child: DabblerListingPage(
@@ -105,7 +132,10 @@ class _ListingScaffoldState extends ConsumerState<ListingScaffold> {
         onBandColor: _onBand,
         header: widget.header,
         tabs: widget.tabs,
-        pages: widget.pages,
+        pages: <Widget>[
+          for (final (int i, Widget page) in widget.pages.indexed)
+            i == 0 ? KeyedSubtree(key: _firstPage, child: page) : page,
+        ],
         filters: widget.filters,
         clearAllLabel: widget.clearAllLabel,
         onClearAll: widget.onClearAll,
