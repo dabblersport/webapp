@@ -13,12 +13,21 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
-/// A sport's name as it sits inside an English sentence ("No padel games");
-/// other languages keep the name as it is.
+/// A sport's name as it sits inside a sentence. English lower-cases it ("No
+/// padel games"). Every Arabic sentence here puts it right after its noun with
+/// no article ("لقاءات سباحة"), so a name that starts with "ال" loses it, on
+/// its adjective too ("الكرة الطائرة" is "كرة طائرة"); "كرة القدم" and "بادل"
+/// stay as they are.
 String sportInSentence(BuildContext context, String label) =>
-    Localizations.localeOf(context).languageCode == 'en'
-    ? label.toLowerCase()
-    : label;
+    switch (Localizations.localeOf(context).languageCode) {
+      'en' => label.toLowerCase(),
+      'ar' when label.startsWith('ال') =>
+        label
+            .split(' ')
+            .map((word) => word.startsWith('ال') ? word.substring(2) : word)
+            .join(' '),
+      _ => label,
+    };
 
 /// An empty answer's button.
 typedef ListingEmptyAction = ({String label, VoidCallback onPressed});

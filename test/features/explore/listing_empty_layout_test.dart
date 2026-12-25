@@ -3,6 +3,7 @@
 // text sizes.
 
 import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_empty_answer.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_tips.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -152,6 +153,40 @@ void main() {
       }
     });
   }
+
+  testWidgets('ar: a sport loses its article inside a sentence', (t) async {
+    const names = <String, (String, String)>{
+      'football': ('كرة القدم', 'كرة القدم'),
+      'padel': ('بادل', 'بادل'),
+      'cricket': ('كريكيت', 'كريكيت'),
+      'gym_training': ('الجيم', 'جيم'),
+      'badminton': ('الريشة الطائرة', 'ريشة طائرة'),
+      'basketball': ('كرة السلة', 'كرة السلة'),
+      'road_cycling': ('ركوب الدراجات', 'ركوب الدراجات'),
+      'running': ('الجري', 'جري'),
+      'swimming': ('السباحة', 'سباحة'),
+      'tennis': ('التنس', 'تنس'),
+      'volleyball': ('الكرة الطائرة', 'كرة طائرة'),
+    };
+    expect(names.keys.toSet(), kActiveSportKeys.toSet());
+    await _pump(
+      t,
+      'ar',
+      PlayEmptyKind.sport,
+      sport: const PlayEmptySport(
+        id: 'swimming',
+        label: 'السباحة',
+        sportKey: 'swimming',
+        games: false,
+      ),
+    );
+    expect(find.text('لسه مفيش لقاءات سباحة'), findsOneWidget);
+    expect(find.text('أنشئ لقاء سباحة'), findsOneWidget);
+    final context = t.element(find.byType(PlayEmpty));
+    for (final MapEntry(:key, value: (label, inSentence)) in names.entries) {
+      expect(sportInSentence(context, label), inSentence, reason: key);
+    }
+  });
 
   testWidgets('only the buttons act, each as its own node', (t) async {
     final handle = t.ensureSemantics();
