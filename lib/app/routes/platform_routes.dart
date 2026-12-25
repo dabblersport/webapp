@@ -13,6 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/error/presentation/pages/error_page.dart';
 import 'package:dabbler/features/rewards/presentation/screens/rewards_screen.dart';
+import 'package:dabbler/features/messaging/presentation/messages_list_route.dart';
 import 'package:dabbler/features/misc/presentation/screens/help_center_screen.dart';
 import 'package:dabbler/features/misc/presentation/screens/transactions_screen.dart';
 import 'package:dabbler/features/admin/presentation/screens/moderation_queue_screen.dart';
@@ -116,14 +117,9 @@ RouteBase get socialMessagesRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: RoutePaths.socialMessages,
   name: RouteNames.socialMessages,
-  redirect: (context, state) {
-    if (!FeatureFlags.messaging) return RoutePaths.home;
-    return null;
-  },
-  pageBuilder: (context, state) => FadeThroughTransitionPage(
-    key: state.pageKey,
-    child: const PlaceholderScreen(title: 'Messages'),
-  ),
+  // KAN-1101: an old address, kept so a typed or saved link still works.
+  redirect: (context, state) =>
+      FeatureFlags.messaging ? messagesListRoutePath : RoutePaths.home,
 );
 
 RouteBase get socialChatConversationIdRoute => GoRoute(

@@ -1,10 +1,14 @@
 import 'package:dabbler/features/games/presentation/controllers/game_counts.dart';
+import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/models/sport_profile_route_args.dart';
+import 'package:dabbler/features/profile/presentation/providers/contributor_profile_provider.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_game_counts_provider.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_games_sections.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/own_contributor_bento.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
-import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_stats.dart';
+import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'profile_render_support.dart';
@@ -47,47 +51,6 @@ void main() {
         SportProfileRouteArgs.fromQueryParameters(q)!.isOrganiserPersona,
         isFalse,
       );
-    });
-  });
-
-  group('Contributor stats', () {
-    testWidgets(
-      'Played, Organised and Upcoming draw; fabricated tiles do not',
-      (WidgetTester tester) async {
-        await pumpProfileScreen(
-          tester,
-          _scroll(
-            const OwnProfileStats(
-              posts: 0,
-              sportsCount: 2,
-              gamesPlayed: 4,
-              organised: 3,
-              upcoming: 1,
-              minutesPlayed: null,
-            ),
-          ),
-          _en,
-        );
-        expect(find.text('Games played'), findsOneWidget);
-        expect(find.text('Games organised'), findsOneWidget);
-        expect(find.text('Upcoming'), findsOneWidget);
-        expect(find.text('Minutes played'), findsNothing);
-        expect(find.text('Reliability'), findsNothing);
-        expect(find.textContaining('Show-up'), findsNothing);
-        expect(find.textContaining('Partners'), findsNothing);
-      },
-    );
-
-    testWidgets('no counts, no Organised or Upcoming tile', (
-      WidgetTester tester,
-    ) async {
-      await pumpProfileScreen(
-        tester,
-        _scroll(const OwnProfileStats(posts: 0, sportsCount: 0)),
-        _en,
-      );
-      expect(find.text('Games organised'), findsNothing);
-      expect(find.text('Upcoming'), findsNothing);
     });
   });
 
@@ -204,14 +167,26 @@ void main() {
   group('New Contributor (Profiles.dc.html contributorNew)', () {
     setUpAll(loadProfileFonts);
     final GameCounts none = computeGameCounts(<GameCountRow>[]);
+    final List<Override> noGames = <Override>[
+      contributorProfileProvider.overrideWith(
+        (ref, args) async => const ContributorProfileData(
+          profileId: 'p',
+          isOwner: true,
+          games: SourceData<List<ContributorEntity>>(<ContributorEntity>[]),
+          meetups: SourceData<List<ContributorEntity>>(<ContributorEntity>[]),
+          sports: SourceData<List<ContributorSport>>(<ContributorSport>[]),
+        ),
+      ),
+      showUpRateProvider.overrideWith((ref, id) async => null),
+    ];
     Widget newUser({VoidCallback? onFindGame, bool owner = true}) => _scroll(
       Column(
         children: <Widget>[
           if (owner)
-            const OwnProfileStats(
-              posts: 0,
+            const OwnContributorBento(
+              userId: 'u',
+              profileId: 'p',
               sportsCount: 1,
-              newContributor: true,
             ),
           ContributorGamesSections(
             counts: none,
@@ -226,7 +201,12 @@ void main() {
       WidgetTester tester,
     ) async {
       int found = 0;
-      await pumpProfileScreen(tester, newUser(onFindGame: () => found++), _en);
+      await pumpProfileScreen(
+        tester,
+        newUser(onFindGame: () => found++),
+        _en,
+        overrides: noGames,
+      );
       expect(find.text('Upcoming'), findsOneWidget);
       expect(
         find.text('No games yet. Join one nearby or create your own.'),
@@ -240,7 +220,7 @@ void main() {
     testWidgets('bento is the three-tile zero state', (
       WidgetTester tester,
     ) async {
-      await pumpProfileScreen(tester, newUser(), _en);
+      await pumpProfileScreen(tester, newUser(), _en, overrides: noGames);
       expect(find.text('Games & meetups'), findsOneWidget);
       expect(
         find.text('Join or organise one to start your list'),
@@ -255,7 +235,12 @@ void main() {
     testWidgets('a visitor sees neither the empty state nor its button', (
       WidgetTester tester,
     ) async {
-      await pumpProfileScreen(tester, newUser(owner: false), _en);
+      await pumpProfileScreen(
+        tester,
+        newUser(owner: false),
+        _en,
+        overrides: noGames,
+      );
       expect(
         find.text('No games yet. Join one nearby or create your own.'),
         findsNothing,
@@ -271,7 +256,13 @@ void main() {
       testWidgets('renders in ${locale.languageCode}', (
         WidgetTester tester,
       ) async {
-        await pumpProfileScreen(tester, newUser(), locale, height: 560);
+        await pumpProfileScreen(
+          tester,
+          newUser(),
+          locale,
+          overrides: noGames,
+          height: 560,
+        );
         expect(
           find.byKey(const ValueKey<String>('contributor-upcoming-empty')),
           findsOneWidget,

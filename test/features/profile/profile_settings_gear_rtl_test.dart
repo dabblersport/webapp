@@ -7,12 +7,13 @@ import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/data/models/social/sport.dart';
-import 'package:dabbler/features/games/presentation/controllers/game_counts.dart';
 import 'package:dabbler/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/controllers/sports_profile_controller.dart';
-import 'package:dabbler/features/profile/presentation/providers/profile_game_counts_provider.dart';
+import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
+import 'package:dabbler/features/profile/presentation/providers/contributor_profile_provider.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile/profile_screen.dart';
+import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/social/providers/public_activity_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -83,26 +84,31 @@ const List<Sport> _sports = [
 
 final DateTime _soon = DateTime.now().add(const Duration(days: 2));
 
-GameCounts _counts({bool empty = false}) => computeGameCounts(
-  empty
-      ? <GameCountRow>[]
-      : <GameCountRow>[
-          GameCountRow(
-            id: 'g-play',
-            title: 'Padel doubles',
-            startAt: _soon,
-            isCancelled: false,
-            isOrganiser: false,
-            participation: GameParticipation.joined,
-          ),
-          GameCountRow(
-            id: 'g-org',
-            title: 'Thursday football',
-            startAt: _soon.add(const Duration(days: 1)),
-            isCancelled: false,
-            isOrganiser: true,
-          ),
-        ],
+ContributorProfileData _data({bool empty = false}) => ContributorProfileData(
+  profileId: 'profile-c',
+  isOwner: true,
+  games: SourceData<List<ContributorEntity>>(
+    empty
+        ? const <ContributorEntity>[]
+        : <ContributorEntity>[
+            ContributorEntity(
+              kind: ContributorEntityKind.game,
+              id: 'g-play',
+              title: 'Padel doubles',
+              startAt: _soon,
+              takesPart: true,
+            ),
+            ContributorEntity(
+              kind: ContributorEntityKind.game,
+              id: 'g-org',
+              title: 'Thursday football',
+              startAt: _soon.add(const Duration(days: 1)),
+              isOrganiser: true,
+            ),
+          ],
+  ),
+  meetups: const SourceData<List<ContributorEntity>>(<ContributorEntity>[]),
+  sports: const SourceData<List<ContributorSport>>(<ContributorSport>[]),
 );
 
 class _Landed {
@@ -183,9 +189,10 @@ Future<_Landed> _pump(
         followingCountProvider.overrideWith((ref, id) => pending(48)),
         followersCountProvider.overrideWith((ref, id) => pending(1204)),
         sportsProvider.overrideWith((ref) async => _sports),
-        profileGameCountsProvider.overrideWith(
-          (ref, args) async => _counts(empty: empty),
+        contributorProfileProvider.overrideWith(
+          (ref, args) async => _data(empty: empty),
         ),
+        showUpRateProvider.overrideWith((ref, id) async => null),
         userPostsProvider.overrideWith(posts),
         userCommentedPostsProvider.overrideWith(posts),
         userLikedPostsProvider.overrideWith(posts),

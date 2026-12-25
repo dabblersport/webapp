@@ -1,3 +1,4 @@
+import 'package:dabbler/features/explore/presentation/widgets/listing_filter_item.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
@@ -113,24 +114,28 @@ class _MeetupsTabs extends ConsumerWidget {
 
     final active = <DabblerFilterRailItem>[
       if (radius != null)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: l.listing_within_km((radius / 1000).round()),
           onRemove: () => ref.read(meetupRadiusProvider.notifier).state = null,
         ),
       if (date != null)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: _dateLabel(l, date),
           onRemove: () => ref.read(meetupDateProvider.notifier).state = null,
         ),
       if (indoor != null)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: indoor ? l.listing_indoor : l.listing_outdoor,
           onRemove: () => ref.read(meetupIndoorProvider.notifier).state = null,
         ),
       // The default shows no chip: soonest, or A to Z while only a city is
       // known (KAN-588). Choosing "Starting soonest" there is a chip.
       if (sort != null && (sort != MeetupSort.soonest || cityOnly))
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: _sortLabel(l, sort),
           onRemove: () => ref.read(meetupSortProvider.notifier).state = null,
         ),

@@ -146,3 +146,54 @@ class ProfileOrganisedGameRow extends StatelessWidget {
     );
   }
 }
+
+/// KAN-1101: a "Needs attention" row, an organised game that starts soon and
+/// is short of players (`Profiles.dc.html` lines 696-701): the time left, how
+/// many players it is short, what to do about it, and Needs players, on the
+/// error pastel.
+class ProfileAttentionGameRow extends StatelessWidget {
+  const ProfileAttentionGameRow({
+    super.key,
+    required this.title,
+    required this.startAt,
+    required this.now,
+    required this.playersShort,
+    required this.onTap,
+    this.sportName,
+  });
+
+  /// The game's own title, named when it has no known sport.
+  final String title;
+
+  /// The localized sport; the frame names the game "Thursday football".
+  final String? sportName;
+  final DateTime startAt;
+  final DateTime now;
+  final int playersShort;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String locale = Localizations.localeOf(context).toString();
+    final Duration left = startAt.difference(now);
+    final String? sport = sportName;
+    final String game = sport == null
+        ? _iso(context, title)
+        : l10n.profile_attention_game(
+            DateFormat.EEEE(locale).format(startAt.toLocal()),
+            sport.toLowerCase(),
+          );
+    return DabblerProfileRow(
+      tone: DabblerProfileRowTone.error,
+      lead: left.inDays > 0
+          ? l10n.profile_attention_days(left.inDays)
+          : l10n.profile_attention_hours(left.inHours < 1 ? 1 : left.inHours),
+      leadCaption: l10n.profile_attention_left,
+      title: l10n.profile_attention_short(playersShort, game),
+      subtitle: l10n.profile_attention_invite,
+      tag: l10n.profile_attention_tag,
+      onTap: onTap,
+    );
+  }
+}

@@ -14579,4 +14579,72 @@ class AppLocalizationsAr extends AppLocalizations {
   String profile_when_one_off(String when) {
     return 'مرة واحدة · $when';
   }
+
+  @override
+  String get profile_follows_note =>
+      'رياضات متابَعة — أخبار ونتايج، من غير إحصائيات';
+
+  @override
+  String profile_stat_sport_games_meetups(String sport) {
+    return 'ماتشات ولقاءات $sport';
+  }
+
+  @override
+  String get profile_attention_title => 'محتاج انتباهك';
+
+  @override
+  String get profile_attention_note => 'انت بس اللي شايف ده';
+
+  @override
+  String profile_attention_game(String day, String sport) {
+    return 'ماتش $sport يوم $day';
+  }
+
+  @override
+  String profile_attention_short(int count, String game) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لاعب',
+      few: '$count لاعيبة',
+      two: 'لاعبين',
+      one: 'لاعب واحد',
+    );
+    return 'ناقصك $_temp0 في $game';
+  }
+
+  @override
+  String get profile_attention_invite => 'اعزم ناس لعبت معاهم قبل كده';
+
+  @override
+  String get profile_attention_tag => 'محتاج لاعيبة';
+
+  @override
+  String profile_attention_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_attention_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count س',
+      few: '$count س',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_attention_left => 'باقي';
 }

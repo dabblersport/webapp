@@ -1,3 +1,4 @@
+import 'package:dabbler/features/explore/presentation/widgets/listing_filter_item.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
@@ -186,19 +187,22 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
     final locState = ref.watch(activeLocationProvider).valueOrNull;
     final active = <DabblerFilterRailItem>[
       if (nearby)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: nearbyRadiusLabel(l, radius),
           onRemove: () =>
               ref.read(nearbyGamesFilterEnabledProvider.notifier).state = false,
         ),
       if (dateFilter != GamesDateFilter.any)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: _dateLabel(l, dateFilter),
           onRemove: () => ref.read(gamesDateFilterProvider.notifier).state =
               GamesDateFilter.any,
         ),
       if (skillFilter != GamesSkillFilter.any)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: _skillLabel(l, skillFilter),
           onRemove: () => ref.read(gamesSkillFilterProvider.notifier).state =
               GamesSkillFilter.any,
@@ -206,7 +210,8 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
       // Every applied key is a chip, the sort included
       // (`Listings.2026-10-08.dc.html:2009-2021`).
       if (sortOrder != null)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: gamesSortLabel(l, sortOrder),
           onRemove: () =>
               ref.read(nearbyGameSortProvider.notifier).state = null,

@@ -116,11 +116,6 @@ abstract final class ContributorGaps {
     'partners-source',
     'No query returns the people a Contributor has played with.',
   );
-  static const ContributorGap needsAttention = ContributorGap(
-    'needs-attention-source',
-    'No query returns pending items for the organiser (requests, unpaid, '
-        'unconfirmed).',
-  );
   static const ContributorGap mutuals = ContributorGap(
     'mutuals-source',
     'No query returns mutual connections between viewer and profile.',
@@ -187,7 +182,6 @@ class ContributorProfileData {
     this.minutesPlayed = const SourceGap<int>(ContributorGaps.minutesPlayed),
     this.partners = const SourceGap<int>(ContributorGaps.partners),
     this.mutuals = const SourceGap<int>(ContributorGaps.mutuals),
-    this.needsAttention = const SourceGap<int>(ContributorGaps.needsAttention),
     this.sportTiers = const SourceGap<Object>(ContributorGaps.sportTiers),
   });
 
@@ -206,9 +200,6 @@ class ContributorProfileData {
   /// Never derived from the reliability heuristic.
   final SourceState<double> showUpRate;
   final SourceState<int> minutesPlayed;
-
-  /// Owner-private: pending organiser work, never shown to a visitor.
-  final SourceState<int> needsAttention;
 
   /// Visitor-facing connection facts.
   final SourceState<int> partners;

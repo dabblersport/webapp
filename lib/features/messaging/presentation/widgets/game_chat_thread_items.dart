@@ -65,7 +65,7 @@ List<DabblerThreadItem> gameChatThreadItems({
             ? l10n.messaging_chat_today
             : diff == 1
             ? l10n.messaging_chat_yesterday
-            : DateFormat.yMMMd(locale).format(local),
+            : (DateFormat.yMMMd(locale)..useNativeDigits = false).format(local),
       ),
     );
   }

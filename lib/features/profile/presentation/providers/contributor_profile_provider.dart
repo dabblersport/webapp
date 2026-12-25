@@ -20,12 +20,6 @@ const String meetupColumns =
 
 const String _meetupColumns = meetupColumns;
 
-const ContributorGap _ownerPrivate = ContributorGap(
-  'owner-private',
-  'Organiser work queue is private to the owner and is never read for a '
-      'visitor.',
-);
-
 /// The Contributor read model for [args]. One implementation serves the owner
 /// and a visitor; the viewer is whoever is signed in.
 final contributorProfileProvider = FutureProvider.autoDispose
@@ -71,9 +65,6 @@ Future<ContributorProfileData> loadContributorProfile(
     games: read[0] as SourceState<List<ContributorEntity>>,
     meetups: read[1] as SourceState<List<ContributorEntity>>,
     sports: read[2] as SourceState<List<ContributorSport>>,
-    needsAttention: isOwn
-        ? const SourceGap<int>(ContributorGaps.needsAttention)
-        : const SourceGap<int>(_ownerPrivate),
   );
 }
 

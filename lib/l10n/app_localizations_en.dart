@@ -14460,4 +14460,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String profile_when_one_off(String when) {
     return 'One-off · $when';
   }
+
+  @override
+  String get profile_follows_note => 'Follows — news and results, no stats';
+
+  @override
+  String profile_stat_sport_games_meetups(String sport) {
+    return '$sport games & meetups';
+  }
+
+  @override
+  String get profile_attention_title => 'Needs attention';
+
+  @override
+  String get profile_attention_note => 'Only you can see this';
+
+  @override
+  String profile_attention_game(String day, String sport) {
+    return '$day $sport';
+  }
+
+  @override
+  String profile_attention_short(int count, String game) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      two: 'two players',
+      one: 'one player',
+    );
+    return '$game is $_temp0 short';
+  }
+
+  @override
+  String get profile_attention_invite => 'Invite people you have played with';
+
+  @override
+  String get profile_attention_tag => 'Needs players';
+
+  @override
+  String profile_attention_days(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String profile_attention_hours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String get profile_attention_left => 'left';
 }

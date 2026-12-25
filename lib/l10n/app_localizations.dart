@@ -24798,6 +24798,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One-off · {when}'**
   String profile_when_one_off(String when);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Follows — news and results, no stats'**
+  String get profile_follows_note;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} games & meetups'**
+  String profile_stat_sport_games_meetups(String sport);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get profile_attention_title;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this'**
+  String get profile_attention_note;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{day} {sport}'**
+  String profile_attention_game(String day, String sport);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{game} is {count, plural, =1{one player} =2{two players} other{{count} players}} short'**
+  String profile_attention_short(int count, String game);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Invite people you have played with'**
+  String get profile_attention_invite;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Needs players'**
+  String get profile_attention_tag;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String profile_attention_days(int count);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h'**
+  String profile_attention_hours(int count);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get profile_attention_left;
 }
 
 class _AppLocalizationsDelegate

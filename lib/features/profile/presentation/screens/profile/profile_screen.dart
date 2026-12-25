@@ -13,6 +13,7 @@ import 'package:dabbler/features/games/presentation/controllers/game_counts.dart
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_game_counts_provider.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_games_sections.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/own_contributor_bento.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_feed.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_followed_sports.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
@@ -23,11 +24,11 @@ import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_se
 import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import '../../../../../app/app_router.dart';
 import '../../providers/profile_providers.dart';
+import '../../providers/profile_takedown_provider.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import '../../../../../utils/constants/route_constants.dart';
 import '../../models/sport_profile_route_args.dart';
 
-import 'package:dabbler/services/moderation_service.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -35,21 +36,7 @@ import 'package:dabbler/features/profile/presentation/screens/settings/header_co
 import 'package:dabbler/features/profile/presentation/screens/profile/profile_sports_loading.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
-/// Provider that checks if a profile is under takedown
-/// Uses autoDispose.family to cache per profileId and clean up when not needed
-final profileTakedownProvider = FutureProvider.autoDispose.family<bool, String>(
-  (ref, profileId) async {
-    try {
-      final moderationService = ref.read(moderationServiceProvider);
-      return await moderationService
-          .isContentTakedown(ModTarget.profile, profileId)
-          .timeout(DabblerMotion.timeoutNetwork);
-    } catch (e) {
-      // If check fails, assume not takedown to avoid blocking content
-      return false;
-    }
-  },
-);
+export '../../providers/profile_takedown_provider.dart';
 
 /// Provider to get current user's posts count. A failed fetch surfaces as an
 /// error (the profile shows a retry); 0 means a successful fetch found none.
@@ -289,7 +276,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
     final byId = {for (final s in allSports) s.id: s};
     // KAN-1061: My sports are the active cards (sport_profiles with
     // hidden_at IS NULL, loaded by the sports profile controller), never the
-    // interests. Following (interests) is only the socialiser's labelled row.
+    // interests. Following (interests) is a labelled row of its own.
     // A card's `sportId` is the sport's text key (`sport_profiles.sport`,
     // e.g. "football"), not its UUID, so cards resolve by key or id.
     final byKey = {
@@ -332,8 +319,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
         (personaType == 'player' ||
             personaType == 'organiser' ||
             isContributor);
-    // Contributor figures come from the games the user holds a seat in or
-    // created; until they load (or when the read fails) the tiles are omitted.
+    // The game lists; omitted until they load, or when the read fails.
     final AsyncValue<GameCounts>? countsAsync =
         isContributor && profile?.userId != null && profileId != null
         ? ref.watch(
@@ -344,7 +330,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
           )
         : null;
     final GameCounts? counts = ownProfileCountsData(countsAsync);
-    final bool countsFailed = ownProfileCountsFailed(countsAsync);
     final bool newContributor = ownProfileIsNewContributor(countsAsync);
 
     return DabblerPage(
@@ -413,70 +398,76 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                     ),
               const DabblerGap.v(DabblerSpacing.space8),
             ],
-            OwnProfileStats(
-              posts: postsAsync.valueOrNull,
-              postsFailed: postsFailed,
-              sportsCount: mySports.length,
-              // KAN-1077 D8: cards resolve to sports only with the catalogue.
-              sportsLoading: sportsLoading || allSports.isEmpty,
-              organised: counts?.organised,
-              upcoming: counts?.upcoming,
-              countsFailed: countsFailed,
-              onRetryCounts: () => ref.invalidate(profileGameCountsProvider),
-              gamesPlayed: isContributor
-                  ? counts?.played
-                  : sportProfiles.isEmpty
-                  ? (personaType == 'socialiser'
+            if (isContributor && profileId != null && profile?.userId != null)
+              OwnContributorBento(
+                userId: profile!.userId,
+                profileId: profileId,
+                sportsCount: sportsLoading || allSports.isEmpty
+                    ? null
+                    : mySports.length,
+                selected: selected,
+                onOpenSport: selected == null
+                    ? null
+                    : () => _openSportProfile(profile, selected),
+              )
+            else
+              OwnProfileStats(
+                posts: postsAsync.valueOrNull,
+                postsFailed: postsFailed,
+                sportsCount: mySports.length,
+                // KAN-1077 D8: cards resolve to sports only with the catalogue.
+                sportsLoading: sportsLoading || allSports.isEmpty,
+                gamesPlayed: sportProfiles.isEmpty
+                    ? (personaType == 'socialiser'
+                          ? null
+                          : profile?.statistics.totalGamesPlayed)
+                    : shown.fold<int>(0, (a, p) => a + p.gamesPlayed),
+                rating: shown.isEmpty
+                    ? (sportProfiles.isEmpty && personaType != 'socialiser'
+                          ? profile?.statistics.averageRating
+                          : null)
+                    : shown.fold<double>(0, (a, p) => a + p.averageRating) /
+                          shown.length,
+                minutesPlayed: personaType == 'player'
+                    ? ((profile?.statistics.totalHoursPlayed ?? 0) * 60).round()
+                    : null,
+                primarySports: sportProfiles
+                    .where((p) => p.isPrimarySport)
+                    .length,
+                sportsLabel: personaType == 'socialiser'
+                    ? l10n.profile_stat_sports_followed
+                    : null,
+                sportsTone: personaType == 'socialiser'
+                    ? DabblerStatTileTone.ink
+                    : DabblerStatTileTone.card,
+                scoped: selected != null,
+                heroLabel: selected == null
+                    ? null
+                    : l10n.profile_stat_sport_matches(
+                        selected.localizedName(context),
+                      ),
+                heroSub: selected == null
+                    ? (allSub.isEmpty ? null : allSub)
+                    : (shown.isEmpty ? null : shown.first.getSkillLevelName()),
+                accent: switch (personaType) {
+                  'socialiser' => DabblerSportAccent.socialRamp,
+                  'organiser' => DabblerSportAccent.mainRamp,
+                  _ => DabblerSportAccent.of(
+                    selected == null
                         ? null
-                        : profile?.statistics.totalGamesPlayed)
-                  : shown.fold<int>(0, (a, p) => a + p.gamesPlayed),
-              rating: shown.isEmpty
-                  ? (sportProfiles.isEmpty && personaType != 'socialiser'
-                        ? profile?.statistics.averageRating
-                        : null)
-                  : shown.fold<double>(0, (a, p) => a + p.averageRating) /
-                        shown.length,
-              minutesPlayed: personaType == 'player' && !isContributor
-                  ? ((profile?.statistics.totalHoursPlayed ?? 0) * 60).round()
-                  : null,
-              primarySports: sportProfiles
-                  .where((p) => p.isPrimarySport)
-                  .length,
-              sportsLabel: personaType == 'socialiser'
-                  ? l10n.profile_stat_sports_followed
-                  : null,
-              sportsTone: personaType == 'socialiser'
-                  ? DabblerStatTileTone.ink
-                  : DabblerStatTileTone.card,
-              scoped: selected != null,
-              newContributor: newContributor && selected == null,
-              heroLabel: selected == null
-                  ? null
-                  : l10n.profile_stat_sport_matches(
-                      selected.localizedName(context),
-                    ),
-              heroSub: selected == null
-                  ? (allSub.isEmpty ? null : allSub)
-                  : (shown.isEmpty ? null : shown.first.getSkillLevelName()),
-              accent: switch (personaType) {
-                'socialiser' => DabblerSportAccent.socialRamp,
-                'organiser' => DabblerSportAccent.mainRamp,
-                _ => DabblerSportAccent.of(
-                  selected == null
-                      ? null
-                      : OwnProfileSportPicker.sportKeyOf(selected),
-                ),
-              },
-              heroTone: isPartnerPersona(personaType)
-                  ? DabblerStatTileTone.amber
-                  : DabblerStatTileTone.brand,
-              // Selected sport: its personal Sport Profile. All sports: no
-              // entry — KAN-852 moved the owner's All Activities (KAN-688) into
-              // Home bell → Activity log.
-              onOpenSport: selected != null && canOpen
-                  ? () => _openSportProfile(profile, selected)
-                  : null,
-            ),
+                        : OwnProfileSportPicker.sportKeyOf(selected),
+                  ),
+                },
+                heroTone: isPartnerPersona(personaType)
+                    ? DabblerStatTileTone.amber
+                    : DabblerStatTileTone.brand,
+                // Selected sport: its personal Sport Profile. All sports: no
+                // entry — KAN-852 moved the owner's All Activities (KAN-688) into
+                // Home bell → Activity log.
+                onOpenSport: selected != null && canOpen
+                    ? () => _openSportProfile(profile, selected)
+                    : null,
+              ),
             const DabblerGap.v(DabblerSpacing.space8),
             ShowUpRateSection(userId: profile?.userId, own: true),
             RatingSummary(userId: profile?.userId),
@@ -484,7 +475,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
             if (personaType == 'socialiser')
               OwnProfileFollowedSports(sports: followedSports),
             const DabblerGap.v(DabblerSpacing.space8),
-            if (counts != null) ContributorGamesSections(counts: counts),
+            if (counts != null)
+              ContributorGamesSections(
+                counts: counts,
+                followed: sportsLoading
+                    ? const <Sport>[]
+                    : OwnProfileFollowedSports.onlyFollowed(
+                        followedSports,
+                        mySports.map((Sport s) => s.id),
+                      ),
+              ),
             if (profileId == null)
               const Padding(
                 padding: EdgeInsets.all(DabblerSpacing.space11),

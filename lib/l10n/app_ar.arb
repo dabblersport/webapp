@@ -4594,5 +4594,21 @@
   "profile_when_biweekly": "كل أسبوعين، {when}",
   "@profile_when_biweekly": {"placeholders": {"when": {"type": "String"}}},
   "profile_when_one_off": "مرة واحدة · {when}",
-  "@profile_when_one_off": {"placeholders": {"when": {"type": "String"}}}
+  "@profile_when_one_off": {"placeholders": {"when": {"type": "String"}}},
+  "profile_follows_note": "رياضات متابَعة — أخبار ونتايج، من غير إحصائيات",
+  "profile_stat_sport_games_meetups": "ماتشات ولقاءات {sport}",
+  "@profile_stat_sport_games_meetups": {"placeholders": {"sport": {"type": "String"}}},
+  "profile_attention_title": "محتاج انتباهك",
+  "profile_attention_note": "انت بس اللي شايف ده",
+  "profile_attention_game": "ماتش {sport} يوم {day}",
+  "@profile_attention_game": {"placeholders": {"day": {"type": "String"}, "sport": {"type": "String"}}},
+  "profile_attention_short": "ناقصك {count, plural, =1{لاعب واحد} =2{لاعبين} few{{count} لاعيبة} other{{count} لاعب}} في {game}",
+  "@profile_attention_short": {"placeholders": {"count": {"type": "int"}, "game": {"type": "String"}}},
+  "profile_attention_invite": "اعزم ناس لعبت معاهم قبل كده",
+  "profile_attention_tag": "محتاج لاعيبة",
+  "profile_attention_days": "{count, plural, =1{يوم} =2{يومين} few{{count} أيام} other{{count} يوم}}",
+  "@profile_attention_days": {"placeholders": {"count": {"type": "int"}}},
+  "profile_attention_hours": "{count, plural, =1{ساعة} =2{ساعتين} few{{count} س} other{{count} س}}",
+  "@profile_attention_hours": {"placeholders": {"count": {"type": "int"}}},
+  "profile_attention_left": "باقي"
 }

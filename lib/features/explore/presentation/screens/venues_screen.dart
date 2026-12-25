@@ -1,3 +1,4 @@
+import 'package:dabbler/features/explore/presentation/widgets/listing_filter_item.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
@@ -127,32 +128,37 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
 
     final active = <DabblerFilterRailItem>[
       if (nearby)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: nearbyRadiusLabel(l, radius),
           onRemove: () =>
               ref.read(nearbyVenuesFilterEnabledProvider.notifier).state =
                   false,
         ),
       if (indoor != null)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: indoor ? l.listing_indoor : l.listing_outdoor,
           onRemove: () =>
               ref.read(venueIndoorFilterProvider.notifier).state = null,
         ),
       if (maxPrice != null)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: l.listing_price_up_to(maxPrice.toStringAsFixed(0)),
           onRemove: () =>
               ref.read(venueMaxPriceFilterProvider.notifier).state = null,
         ),
       if (minRating != null)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: l.listing_rating_and_up(minRating.toStringAsFixed(1)),
           onRemove: () =>
               ref.read(venueMinRatingFilterProvider.notifier).state = null,
         ),
       if (sort != VenueSortOrder.distance)
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: _sortLabel(l, sort),
           onRemove: () => ref.read(nearbyVenueSortProvider.notifier).state =
               VenueSortOrder.distance,

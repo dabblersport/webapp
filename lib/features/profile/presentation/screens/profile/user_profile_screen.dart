@@ -271,6 +271,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                 userId: authUserId,
                 profileId: profileId,
                 primarySportId: profile?.primarySport,
+                interests: mySports,
                 onOpenSport: (sport) => _openSportProfile(profile, sport),
                 onOpenAllSports: () => context.push(RoutePaths.activities),
               )
