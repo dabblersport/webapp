@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/constants/timing/profile_timing.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -333,18 +334,20 @@ class _TransactionRow extends StatelessWidget {
       amount:
           '${isRefund ? '+' : '-'}${transaction['currency']} ${transaction['amount'].toStringAsFixed(0)}',
       amountTone: isRefund ? DabblerTextTone.success : DabblerTextTone.primary,
-      amountCaption: _formatTime(transaction['date']),
+      amountCaption: _formatTime(context, transaction['date']),
       onTap: () => showTransactionDetails(context, transaction),
     );
   }
 
-  String _formatTime(DateTime date) {
+  String _formatTime(BuildContext context, DateTime date) {
     final now = DateTime.now();
     final diff = now.difference(date);
 
     if (diff.inMinutes < 1) return 'Just now';
     if (diff.inHours < 1) return '${diff.inMinutes}m ago';
     if (diff.inDays < 1) return '${diff.inHours}h ago';
-    return DateFormat('h:mm a').format(date);
+    return DateFormat(
+      clockPattern(use24h: use24HourClock(context)),
+    ).format(date);
   }
 }

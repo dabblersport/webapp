@@ -4,6 +4,7 @@
 // on with no window starts from 00:00 – 08:00. The server default stays off
 // until KAN-979 delivers pushes silently.
 
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'dart:async';
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -213,8 +214,12 @@ class _QuietTimeSheetState extends State<_QuietTimeSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final meridiem = localeMeridiem(context);
     return DabblerTimePicker(
       value: _value,
+      amLabel: meridiem.am,
+      pmLabel: meridiem.pm,
+      formatter: (TimeOfDay t) => localeTimeChip(context, t),
       onChanged: (TimeOfDay t) => setState(() => _value = t),
       onConfirm: () {
         widget.onPicked(_value);

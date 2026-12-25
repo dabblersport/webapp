@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,7 +183,11 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
           return _classRow(context, l10n, c, now, locale, i < chats.length - 1);
         }
         if (c.isMeetup) {
-          final time = messagesListGameTime(c.startAt, locale);
+          final time = messagesListGameTime(
+            c.startAt,
+            locale,
+            use24h: use24HourClock(context),
+          );
           return MessagesListMeetupRow(
             key: MessagesListScreen.meetupRowKey(c.conversationId),
             title: messagesListTitle(l10n, c),
@@ -208,7 +213,11 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
           seed: gameId,
           title: messagesListTitle(l10n, c),
           timestamp: messagesListRelative(c.lastActivityAt, now, locale),
-          kindLabel: messagesListGameTime(c.startAt, locale),
+          kindLabel: messagesListGameTime(
+            c.startAt,
+            locale,
+            use24h: use24HourClock(context),
+          ),
           state: DabblerConversationState(
             label: messagesListStateLabel(l10n, c.state),
           ),
@@ -233,7 +242,13 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
     String locale,
     bool divider,
   ) {
-    final time = messagesListClassTime(c.startAt, locale) ?? '';
+    final time =
+        messagesListClassTime(
+          c.startAt,
+          locale,
+          use24h: use24HourClock(context),
+        ) ??
+        '';
     final isCourse = c.kind == MyConversationKind.courseChat;
     final mark = isCourse ? l10n.classes_tag_course : l10n.classes_tag_class;
     return DabblerConversationRow(
@@ -328,16 +343,26 @@ String messagesListStateLabel(
 
 /// The game's local date and time, e.g. `Thu, Oct 16 7:30 PM`; empty when
 /// unknown.
-String? messagesListGameTime(DateTime? start, String locale) => start == null
+String? messagesListGameTime(
+  DateTime? start,
+  String locale, {
+  bool use24h = false,
+}) => start == null
     ? null
-    : DateFormat.MMMEd(locale).add_jm().format(start.toLocal());
+    : DateFormat.MMMEd(locale).addClock(use24h: use24h).format(start.toLocal());
 
 /// A class or course session's date and time on the class's own clock
 /// ([ClassZone.current], the zone Classes shows), not the device's, so the
 /// Messages row and the class screens agree (KAN-1102); null when unknown.
-String? messagesListClassTime(DateTime? start, String locale) => start == null
+String? messagesListClassTime(
+  DateTime? start,
+  String locale, {
+  bool use24h = false,
+}) => start == null
     ? null
-    : DateFormat.MMMEd(locale).add_jm().format(ClassZone.current.wall(start));
+    : DateFormat.MMMEd(
+        locale,
+      ).addClock(use24h: use24h).format(ClassZone.current.wall(start));
 
 bool _arRegistered = false;
 

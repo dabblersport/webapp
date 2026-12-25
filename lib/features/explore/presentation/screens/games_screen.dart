@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
@@ -683,8 +684,8 @@ class _UpcomingRail extends StatelessWidget {
       when: at == null
           ? null
           : single
-          ? DateFormat.jm(locale).format(at)
-          : '${DateFormat.MMMd(locale).format(at)} · ${DateFormat.jm(locale).format(at)}',
+          ? clockFormat(locale, use24h: use24HourClock(context)).format(at)
+          : '${DateFormat.MMMd(locale).format(at)} · ${clockFormat(locale, use24h: use24HourClock(context)).format(at)}',
       place: g.venueName,
       distance: !single && g.distanceMeters > 0 ? g.distanceLabel : null,
       onTap: () => context.push(RoutePaths.gameDetail(g.id)),

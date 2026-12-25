@@ -17,6 +17,20 @@ void main() {
     expect(applyHourFormat(off, HourFormat.h24).alwaysUse24HourFormat, true);
   });
 
+  test('on the web, system follows the browser; 12/24 still win', () {
+    const web = MediaQueryData();
+    bool of(HourFormat f, bool? browser) => applyHourFormat(
+      web,
+      f,
+      browser24h: () => browser,
+    ).alwaysUse24HourFormat;
+    expect(of(HourFormat.system, true), true);
+    expect(of(HourFormat.system, false), false);
+    expect(of(HourFormat.system, null), false);
+    expect(of(HourFormat.h12, true), false);
+    expect(of(HourFormat.h24, false), true);
+  });
+
   test('the choice is stored and read back', () async {
     SharedPreferences.setMockInitialValues({});
     final c = ProviderContainer();

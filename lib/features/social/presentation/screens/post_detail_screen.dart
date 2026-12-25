@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/social/presentation/widgets/post_delete_confirm.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
@@ -415,8 +416,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
   // KAN-1074 D1: the locale's time and date, Western digits.
   String _loc() => Localizations.localeOf(context).toLanguageTag();
-  String _time(DateTime dt) =>
-      DabblerType.toWesternDigits(DateFormat.jm(_loc()).format(dt));
+  String _time(DateTime dt) => localeClock(context, dt);
   String _date(DateTime dt) =>
       DabblerType.toWesternDigits(DateFormat.yMMMd(_loc()).format(dt));
   String _fullTimestamp(DateTime dt) => '${_time(dt)} · ${_date(dt)}';

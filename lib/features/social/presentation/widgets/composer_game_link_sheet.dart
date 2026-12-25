@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:dabbler/core/utils/instant.dart';
 import 'package:flutter/widgets.dart';
@@ -133,7 +134,9 @@ class _ComposerGameLinkSheetState extends ConsumerState<ComposerGameLinkSheet> {
         if ((game['game_type'] as String? ?? '').isNotEmpty)
           game['game_type'] as String,
       ].join(' · '),
-      time: start == null ? null : DateFormat.jm(locale).format(start),
+      time: start == null
+          ? null
+          : clockFormat(locale, use24h: use24HourClock(context)).format(start),
       selected: current?.id == id,
       onTap: () => widget.pending.value = (id: id, name: title),
     );

@@ -11378,7 +11378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_time_format_title => 'Time format';
 
   @override
-  String get settings_time_format_system => 'System';
+  String get settings_time_format_system => 'Follow device';
 
   @override
   String get settings_time_format_12 => '12-hour';

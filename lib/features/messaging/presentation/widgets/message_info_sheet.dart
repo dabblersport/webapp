@@ -1,7 +1,7 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import 'package:dabbler/features/messaging/data/receipts_transport.dart';
 import 'package:dabbler/features/messaging/domain/receipt_summary.dart';
@@ -32,10 +32,14 @@ Future<void> showMessageInfo({
   final nameOf = ref.read(receiptPersonNameProvider);
   final names = await Future.wait(recipients.map((r) => nameOf(r.userId)));
   if (!context.mounted) return;
+  final use24h = use24HourClock(context);
 
   String time(RecipientReceipt r) => r.updatedAt == null
       ? ''
-      : DateFormat.jm(locale.toLanguageTag()).format(r.updatedAt!.toLocal());
+      : clockFormat(
+          locale.toLanguageTag(),
+          use24h: use24h,
+        ).format(r.updatedAt!.toLocal());
 
   DabblerReceiptGroup group(
     DabblerDeliveryState state,

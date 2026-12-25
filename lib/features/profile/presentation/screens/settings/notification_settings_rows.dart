@@ -1,18 +1,14 @@
 // KAN-991: the rows and helpers the notification settings sections share.
 
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// Minutes after local midnight as a clock time in the device's 12/24-hour
 /// setting (`MediaQuery.alwaysUse24HourFormat`, decision I-7), Western digits.
 String notifSettingsClock(BuildContext context, int minutes) {
-  final String locale = Localizations.localeOf(context).toLanguageTag();
   final DateTime at = DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60);
-  final DateFormat f = MediaQuery.alwaysUse24HourFormatOf(context)
-      ? DateFormat.Hm(locale)
-      : DateFormat.jm(locale);
-  return DabblerType.toWesternDigits(f.format(at));
+  return localeClock(context, at);
 }
 
 /// One switch row: icon, title, subtitle, toggle. [disabled] greys the toggle

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/attendance/presentation/check_in_bar.dart';
@@ -106,7 +107,9 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   }
 
   Future<void> _shareGame(GameView game) async {
-    final when = DateFormat('EEE, MMM d · h:mm a').format(game.startAt);
+    final when = DateFormat(
+      'EEE, MMM d · ${clockPattern(use24h: use24HourClock(context))}',
+    ).format(game.startAt);
     final where = [
       game.venueName,
       game.areaName,

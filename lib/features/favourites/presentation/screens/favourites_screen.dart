@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
     show ListingEmpty, ListingLayout;
 import 'package:dabbler/features/favourites/data/favourite_item.dart';
@@ -315,6 +316,7 @@ class FavouriteRow extends StatelessWidget {
     FavouriteItem i,
     String locale, {
     required bool ended,
+    required bool use24h,
     String? distance,
   }) {
     final at = i.startAt;
@@ -322,7 +324,7 @@ class FavouriteRow extends StatelessWidget {
         ? null
         : ended
         ? DateFormat('EEE d MMM', locale).format(at)
-        : DateFormat('EEE h:mm a', locale).format(at);
+        : DateFormat('EEE ${clockPattern(use24h: use24h)}', locale).format(at);
     final parts = switch (i.kind) {
       FavouriteKind.venue => <String?>[i.area, distance],
       FavouriteKind.game => <String?>[
@@ -382,6 +384,7 @@ class FavouriteRow extends StatelessWidget {
                           l,
                           item,
                           locale.toString(),
+                          use24h: use24HourClock(context),
                           ended: ended,
                           distance: distance,
                         ),

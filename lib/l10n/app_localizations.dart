@@ -19603,7 +19603,7 @@ abstract class AppLocalizations {
   /// Settings: follow the device's 12/24-hour setting.
   ///
   /// In en, this message translates to:
-  /// **'System'**
+  /// **'Follow device'**
   String get settings_time_format_system;
 
   /// Settings: show times as 2:45 PM.

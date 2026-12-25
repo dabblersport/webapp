@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
@@ -18,7 +19,6 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 /// Whether a meetup earns the "Popular" tag: at least half of its capacity is
 /// going, or - with no capacity - at least 20 are.
@@ -184,7 +184,10 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
           ),
       ],
       dayLabel: meetupDayLabel(l, m.startAt, now, locale),
-      timeLabel: DateFormat.jm(locale).format(m.startAt),
+      timeLabel: clockFormat(
+        locale,
+        use24h: use24HourClock(context),
+      ).format(m.startAt),
       meta: <String>[
         ?place,
         if (distance != null)

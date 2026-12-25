@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -8,8 +9,10 @@ import 'package:intl/intl.dart' show DateFormat;
 
 /// `intl` puts a narrow no-break space before AM/PM; the design sets a plain
 /// space ("7:00 PM").
-String _time(String locale, DateTime at) =>
-    DateFormat.jm(locale).format(at).replaceAll('\u202f', ' ');
+String _time(BuildContext context, String locale, DateTime at) => clockFormat(
+  locale,
+  use24h: use24HourClock(context),
+).format(at).replaceAll('\u202f', ' ');
 
 /// Wraps user data (a title, a venue) in a first-strong isolate, so an
 /// English name keeps its own order inside Arabic UI ("6-a-side football",
@@ -54,7 +57,7 @@ class ProfileUpcomingGameCard extends StatelessWidget {
         ? l10n.profile_tag_organising
         : l10n.profile_tag_playing;
     final String meta = <String>[
-      _time(locale, at),
+      _time(context, locale, at),
       if (venueName != null) _iso(context, venueName!),
       if (rosterCount != null && capacity != null) '$rosterCount/$capacity',
     ].join(' · ');
@@ -106,7 +109,7 @@ class ProfileOrganisedGameRow extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String locale = Localizations.localeOf(context).toString();
     final DateTime at = startAt.toLocal();
-    final String time = _time(locale, at);
+    final String time = _time(context, locale, at);
     final String when = switch (seriesFrequency) {
       'weekly' => l10n.profile_when_weekly(
         '${DateFormat.E(locale).format(at)} $time',

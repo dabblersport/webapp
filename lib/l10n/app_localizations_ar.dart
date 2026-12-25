@@ -11470,7 +11470,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_time_format_title => 'تنسيق الوقت';
 
   @override
-  String get settings_time_format_system => 'النظام';
+  String get settings_time_format_system => 'زي الجهاز';
 
   @override
   String get settings_time_format_12 => '12 ساعة';

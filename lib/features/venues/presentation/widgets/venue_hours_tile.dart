@@ -1,6 +1,6 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 import 'package:dabbler/data/models/games/venue.dart' as games_venue;
 import 'package:dabbler/features/venues/domain/venue_open_hours.dart';
@@ -43,8 +43,7 @@ DabblerStatTile venueHoursTile(
   DateTime now,
 ) {
   final l10n = AppLocalizations.of(context);
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  String clock(String hhmm) => _formatClock(hhmm, locale);
+  String clock(String hhmm) => _formatClock(context, hhmm);
 
   final isOpen = venue.isOpenAt(now);
   final local = venueWallClock(now, venue.timeZone);
@@ -138,9 +137,9 @@ bool _isAllDay(String open, String close) {
   return o == c || (o == 0 && c >= 23 * 60 + 59);
 }
 
-String _formatClock(String hhmm, String locale) {
+String _formatClock(BuildContext context, String hhmm) {
   final m = _minutes(hhmm);
   if (m == null) return hhmm;
   final t = DateTime(2000, 1, 1, (m ~/ 60) % 24, m % 60);
-  return DabblerType.toWesternDigits(DateFormat.jm(locale).format(t));
+  return localeClock(context, t);
 }

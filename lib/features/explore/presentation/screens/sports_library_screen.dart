@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 // Material is imported for one non-visual symbol only: the
 // `MaterialPageRoute` route type the existing pushes use (no behaviour change).
@@ -119,6 +120,7 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
   @override
   Widget build(BuildContext context) {
     final colors = DabblerColors.of(context);
+    final use24h = use24HourClock(context);
     final pastGamesAsync = ref.watch(pastGamesProvider);
 
     return Column(
@@ -201,7 +203,7 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
                         title: game.title,
                         sport: DabblerSport.fromKey(game.sport.toLowerCase()),
                         dateTime:
-                            '${DateFormatter.formatDate(game.scheduledDate)} • ${game.startTime} - ${game.endTime}',
+                            '${DateFormatter.formatDate(game.scheduledDate)} • ${clockFromHm(game.startTime, use24h: use24h)} - ${clockFromHm(game.endTime, use24h: use24h)}',
                         location: game.venueName ?? 'Venue TBD',
                         onTap: () {
                           Navigator.of(context).push(

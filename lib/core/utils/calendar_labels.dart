@@ -2,6 +2,7 @@
 // it is given the locale's own. These read them from intl's bundled date
 // symbols, so they need no async initialisation.
 
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show DabblerType;
@@ -54,12 +55,15 @@ String pageDotLabelOf(BuildContext context, int index, int count) =>
       context,
     ).page_dots_label(toWestern('${index + 1}'), toWestern('$count'));
 
-/// KAN-1094: a composer time chip in the viewer's locale ("6:00 ص" in Arabic),
+/// KAN-1094: a composer time chip in the viewer's locale ("6:00 ص" in Arabic,
+/// "06:00" in 24-hour format),
 /// Western digits, as the game cards and check-in show times.
 String localeTimeChip(BuildContext context, TimeOfDay time) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   final at = DateTime(2000, 1, 1, time.hour, time.minute);
-  return plainTimeSpaces(toWestern(DateFormat.jm(locale).format(at)));
+  return plainTimeSpaces(
+    toWestern(clockFormat(locale, use24h: use24HourClock(context)).format(at)),
+  );
 }
 
 /// intl's narrow no-break space (U+202F) before AM/PM as the plain space the
@@ -70,7 +74,7 @@ String plainTimeSpaces(String s) => s.replaceAll('\u202F', ' ');
 /// Arabic, "AM"/"PM" in English), from the same `intl` symbols.
 ({String am, String pm}) localeMeridiem(BuildContext context) {
   final locale = Localizations.localeOf(context).toLanguageTag();
-  final ampms = DateFormat.jm(locale).dateSymbols.AMPMS;
+  final ampms = DateFormat.d(locale).dateSymbols.AMPMS;
   return (am: ampms[0], pm: ampms[1]);
 }
 

@@ -4665,7 +4665,7 @@
   "@hc_check_in_closed": {"description": "Home game card: check-in window has closed without a check-in."},
   "settings_time_format_title": "Time format",
   "@settings_time_format_title": {"description": "Settings: heading of the 12/24-hour clock choice."},
-  "settings_time_format_system": "System",
+  "settings_time_format_system": "Follow device",
   "@settings_time_format_system": {"description": "Settings: follow the device's 12/24-hour setting."},
   "settings_time_format_12": "12-hour",
   "@settings_time_format_12": {"description": "Settings: show times as 2:45 PM."},

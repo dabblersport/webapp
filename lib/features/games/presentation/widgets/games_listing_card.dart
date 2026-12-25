@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
@@ -116,7 +117,9 @@ class GamesListingCard extends ConsumerWidget {
           ),
       ],
       dayLabel: at == null ? null : _dayLabel(l, at, locale),
-      timeLabel: at == null ? null : DateFormat.jm(locale).format(at),
+      timeLabel: at == null
+          ? null
+          : clockFormat(locale, use24h: use24HourClock(context)).format(at),
       meta: [
         if (game.venueName?.isNotEmpty == true) game.venueName!,
         // Only the location path measures distance; "Any distance" has none.

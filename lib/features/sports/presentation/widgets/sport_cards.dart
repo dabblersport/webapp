@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
@@ -217,7 +218,8 @@ class _SportRailGameCardState extends ConsumerState<SportRailGameCard>
         ? null
         : _dateParts(at, locale);
     final String when = <String>[
-      if (at != null) DateFormat.jm(locale).format(at),
+      if (at != null)
+        clockFormat(locale, use24h: use24HourClock(context)).format(at),
       if (game.venueName?.isNotEmpty == true) game.venueName!,
     ].join(' · ');
 
@@ -652,7 +654,8 @@ class _SportGameRowState extends ConsumerState<SportGameRow>
         ? null
         : _dateParts(at, locale);
     final String sub = <String>[
-      if (at != null) DateFormat.jm(locale).format(at),
+      if (at != null)
+        clockFormat(locale, use24h: use24HourClock(context)).format(at),
       if (game.venueName?.isNotEmpty == true) game.venueName!,
       ?format,
       if (skill != null) gamesSkillTierLabel(l, skill),
@@ -742,7 +745,7 @@ class _SportMeetupRowState extends ConsumerState<SportMeetupRow> {
     final String? place = m.venueName ?? m.locationName ?? m.areaName;
     final parts = _dateParts(m.startAt, locale);
     final String sub = <String>[
-      DateFormat.jm(locale).format(m.startAt),
+      clockFormat(locale, use24h: use24HourClock(context)).format(m.startAt),
       ?place,
     ].join(' · ');
     final String note = <String>[

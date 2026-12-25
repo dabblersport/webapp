@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -46,8 +47,10 @@ String _digits(String s) {
 String _fmt(DateFormat f, DateTime at) => classWesternDigits(f.format(at));
 
 /// `6:00 PM` / `6:00 م`. [at] is a class-zone wall time (see `ClassZone`).
-String classTime(BuildContext context, DateTime at) =>
-    _fmt(DateFormat.jm(classesLocale(context)), at);
+String classTime(BuildContext context, DateTime at) => _fmt(
+  clockFormat(classesLocale(context), use24h: use24HourClock(context)),
+  at,
+);
 
 /// `Mon 5 Jan`.
 String classDay(BuildContext context, DateTime at) =>

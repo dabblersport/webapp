@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -115,11 +116,19 @@ abstract final class ActiveHonours {
     ].join(' · ');
   }
 
-  static String? _reason(AppLocalizations l, ActiveReason r) {
+  static String? _reason(
+    AppLocalizations l,
+    ActiveReason r, {
+    required bool use24h,
+  }) {
     final v = r.value;
     return switch (r.kind) {
       'free_from' when r.text != null => l.act_reason_free_from(
-        DateFormat.jm(l.localeName).format(DateFormat.Hm().parse(r.text!)),
+        // The reason pill turns the digits Western when it draws them.
+        (clockFormat(
+          l.localeName,
+          use24h: use24h,
+        )..useNativeDigits = true).format(parseHm(r.text!)),
       ),
       'distance_km' when v != null => l.act_reason_km(_km(v)),
       'price_aed' when v != null => l.act_reason_price(v.round().toString()),
@@ -142,6 +151,7 @@ abstract final class ActiveHonours {
     required ActiveLook look,
     required DabblerToneColor tone,
     required String time,
+    required bool use24h,
   }) {
     final badge = period(l, event, look);
     final name = event.actorName?.trim() ?? '';
@@ -237,7 +247,7 @@ abstract final class ActiveHonours {
           runSpacing: DabblerSpacing.space2,
           children: <Widget>[
             for (final r in event.reasons)
-              if (_reason(l, r) case final String text)
+              if (_reason(l, r, use24h: use24h) case final String text)
                 DabblerActivityReason(
                   icon: _reasonIcon(r.kind),
                   text: text,

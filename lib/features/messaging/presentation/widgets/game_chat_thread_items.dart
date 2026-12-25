@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -33,6 +34,7 @@ List<DabblerThreadItem> gameChatThreadItems({
   Map<int, ReceiptCounts> receipts = const <int, ReceiptCounts>{},
   Set<String> freshIds = const <String>{},
   Widget? Function(ChatItem item)? imageOf,
+  bool use24h = false,
 }) {
   final out = <DabblerThreadItem>[];
   final today = _day(now.toLocal());
@@ -74,7 +76,7 @@ List<DabblerThreadItem> gameChatThreadItems({
       DabblerThreadSystem(
         text: l10n.messaging_chat_game_finished,
         icon: 'flag',
-        timestamp: DateFormat.jm(locale).format(endLocal),
+        timestamp: clockFormat(locale, use24h: use24h).format(endLocal),
       ),
     );
     finishedDrawn = true;
@@ -87,7 +89,7 @@ List<DabblerThreadItem> gameChatThreadItems({
     final at = (m?.createdAt ?? now).toLocal();
     if (!finishedDrawn && at.isAfter(endLocal!)) finishedRow();
     dateRow(at);
-    final time = DateFormat.jm(locale).format(at);
+    final time = clockFormat(locale, use24h: use24h).format(at);
     if (m != null && m.kind == MessageKind.system) {
       out.add(DabblerThreadSystem(text: m.body, timestamp: time));
       continue;

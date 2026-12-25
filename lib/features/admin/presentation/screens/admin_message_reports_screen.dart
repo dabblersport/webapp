@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +150,11 @@ class _AdminMessageReportsScreenState
                 adminShortReportId(r.reportId),
               ),
               title: adminReportReasonLabel(l10n, r.reason),
-              subtitle: adminReportTime(r.createdAt, locale),
+              subtitle: adminReportTime(
+                r.createdAt,
+                locale,
+                use24h: use24HourClock(context),
+              ),
               trailing: DabblerBadge(
                 label: adminReportStatusLabel(l10n, r.status),
                 tone: DabblerBadgeTone.warning,
@@ -181,8 +186,8 @@ class _AdminMessageReportsScreenState
 String adminShortReportId(String id) =>
     id.length <= 8 ? id : id.substring(0, 8);
 
-String adminReportTime(DateTime at, String locale) =>
-    DateFormat.yMMMd(locale).add_jm().format(at.toLocal());
+String adminReportTime(DateTime at, String locale, {bool use24h = false}) =>
+    DateFormat.yMMMd(locale).addClock(use24h: use24h).format(at.toLocal());
 
 String adminReportReasonLabel(AppLocalizations l10n, String reason) =>
     switch (reason) {
