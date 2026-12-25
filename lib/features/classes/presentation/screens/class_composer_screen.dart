@@ -1,4 +1,5 @@
 import 'package:dabbler/core/constants/timing/class_timing.dart';
+import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
 import 'package:dabbler/features/location/data/point_geocoder.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
@@ -458,39 +459,47 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
         : classSportCarousel(context, this);
 
     final bool enabled = errors.isEmpty && !_busy;
-    return DabblerCreationFlowPage(
-      key: ValueKey<int>(step),
-      stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
-      stepIndex: step - _first,
-      label: label,
-      title: title,
-      navLabel: step == _first ? l.classes_close : l.auth_back,
-      navKind: step == ClassStep.sport
-          ? DabblerCreationNavKind.close
-          : DabblerCreationNavKind.back,
-      onNav: _back,
-      body: body,
-      bodyPadding: step == ClassStep.sport
-          ? const EdgeInsetsDirectional.only(
-              top: DabblerCreationFlowPage.sportCarouselTop,
-            )
-          : DabblerCreationFlowPage.defaultBodyPadding,
-      bodyGap: gap,
-      hintStyle: step == ClassStep.sport
-          ? DabblerType.caption1
-          : DabblerType.captionNotif,
-      nextHint: hint,
-      disabledReason: errors.isEmpty
-          ? null
-          : classCreateErrorText(l, errors.first),
-      continueLabel: continueLabel,
-      onContinue: !enabled
-          ? null
-          : last
-          ? _publish
-          : () => goTo(step + 1),
-      theme: DabblerTheme.active,
-      children: children,
+    // The flow is dark in every app theme, so the status and navigation bars
+    // take the page's own colour while it is open.
+    const theme = DabblerTheme.active;
+    final Color ground = DabblerCreationStyle.forTheme(theme).page;
+    return SystemChromeSurface(
+      top: ground,
+      bottom: ground,
+      child: DabblerCreationFlowPage(
+        key: ValueKey<int>(step),
+        stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
+        stepIndex: step - _first,
+        label: label,
+        title: title,
+        navLabel: step == _first ? l.classes_close : l.auth_back,
+        navKind: step == ClassStep.sport
+            ? DabblerCreationNavKind.close
+            : DabblerCreationNavKind.back,
+        onNav: _back,
+        body: body,
+        bodyPadding: step == ClassStep.sport
+            ? const EdgeInsetsDirectional.only(
+                top: DabblerCreationFlowPage.sportCarouselTop,
+              )
+            : DabblerCreationFlowPage.defaultBodyPadding,
+        bodyGap: gap,
+        hintStyle: step == ClassStep.sport
+            ? DabblerType.caption1
+            : DabblerType.captionNotif,
+        nextHint: hint,
+        disabledReason: errors.isEmpty
+            ? null
+            : classCreateErrorText(l, errors.first),
+        continueLabel: continueLabel,
+        onContinue: !enabled
+            ? null
+            : last
+            ? _publish
+            : () => goTo(step + 1),
+        theme: theme,
+        children: children,
+      ),
     );
   }
 }
