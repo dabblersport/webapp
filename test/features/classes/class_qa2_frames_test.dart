@@ -2,6 +2,7 @@
 // (D9), the empty card (D11) and the Latin title on an Arabic page (D13).
 // Renders: --dart-define=CLASSES_SHOTS_DIR=<dir>.
 
+import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/classes_screen.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_detail_parts.dart';
@@ -9,6 +10,7 @@ import 'package:dabbler/features/classes/presentation/widgets/class_outcome_scre
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/render_mode.dart';
@@ -78,10 +80,17 @@ void main() {
       await pumpFrame(
         tester,
         ClassesScreen(onOpen: (_) {}),
-        FakeClassesDataSource(),
+        // KAN-1103: 1C is the calendar's day without classes, so the sport
+        // has one on another date.
+        FakeClassesDataSource()
+          ..listRows = [classRow(start: DateTime(2032, 1, 20, 18))],
         locale,
         now: _now,
       );
+      ProviderScope.containerOf(
+        tester.element(find.byType(ClassesScreen)),
+      ).read(classesViewProvider.notifier).state = ClassesView.calendar;
+      await settle(tester);
       final tabs = tester.widget<DabblerTabs>(find.byType(DabblerTabs));
       expect(tabs.mutedInactive, isTrue);
       final page = tester.widget<DabblerListingPage>(

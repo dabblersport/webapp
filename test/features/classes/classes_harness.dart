@@ -6,6 +6,8 @@ import 'package:dabbler/features/classes/data/classes_datasource.dart';
 import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
+import 'package:dabbler/features/play/presentation/providers/play_scope.dart';
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
@@ -13,6 +15,7 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 /// The fixed clock of the classes tests: Mon 5 Jan 2030, 10:00 in the
 /// class zone (Asia/Dubai). Every `DateTime` the tests build is a wall time
@@ -272,6 +275,10 @@ Future<void> pumpClasses(
   DateTime? now,
   Widget Function(Widget child)? toastHost,
   MySports mySports = MySports.none,
+  bool? playHasUpcoming = false,
+  Set<String> soloSportIds = const <String>{},
+  PersonaType? persona = PersonaType.player,
+  GoRouter? router,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -287,6 +294,20 @@ Future<void> pumpClasses(
           () => const SizedBox.shrink(),
         ),
         classesNowProvider.overrideWithValue(() => now ?? kNow),
+        // KAN-1103: what the empty page's Join / Create button reads.
+        playHasUpcomingProvider.overrideWith((ref, id) => playHasUpcoming),
+        playScopeProvider.overrideWithValue(
+          AsyncData(
+            PlayScope(
+              gameSports: const [],
+              meetupSports: const [],
+              includeGames: true,
+              includeMeetups: true,
+              soloIds: soloSportIds,
+            ),
+          ),
+        ),
+        activePersonaProvider.overrideWithValue(persona),
         // A cold deep link: the profile has not loaded, so the id comes
         // from the shared active-profile lookup, a moment later.
         classesProfileIdProvider.overrideWithValue(coldProfile ? null : 'me'),
@@ -303,19 +324,39 @@ Future<void> pumpClasses(
           cancelSeen ?? ClassCancelSeen(() => throw StateError('no store')),
         ),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        // The app's class routes and sheets are drawn under the section
-        // theme (ClassesThemed); the render tests opt in.
-        builder: (context, child) {
-          final themed = sectionTheme ? ClassesThemed(child: child!) : child!;
-          return toastHost?.call(themed) ?? DabblerToastProvider(child: themed);
+      child: Builder(
+        builder: (context) {
+          // The app's class routes and sheets are drawn under the section
+          // theme (ClassesThemed); the render tests opt in.
+          Widget build(BuildContext context, Widget? child) {
+            final themed = sectionTheme ? ClassesThemed(child: child!) : child!;
+            return toastHost?.call(themed) ??
+                DabblerToastProvider(child: themed);
+          }
+
+          final theme = DabblerDesignSystemTheme.withTokens(ThemeData.light());
+          return router != null
+              ? MaterialApp.router(
+                  debugShowCheckedModeBanner: false,
+                  builder: build,
+                  locale: locale,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  theme: theme,
+                  routerConfig: router,
+                )
+              : MaterialApp(
+                  debugShowCheckedModeBanner: false,
+                  builder: build,
+                  locale: locale,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  theme: theme,
+                  home: home,
+                );
         },
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: DabblerDesignSystemTheme.withTokens(ThemeData.light()),
-        home: home,
       ),
     ),
   );

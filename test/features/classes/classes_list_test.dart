@@ -113,16 +113,15 @@ void main() {
     );
   }
 
-  testWidgets('empty state with Clear filters after a sport chip', (
+  // KAN-1103: a sport tab without classes shows the shared empty state.
+  testWidgets('a sport tab with no classes: the get-ready answer', (
     tester,
   ) async {
-    final ds = _ds();
-    await pumpClasses(tester, ClassesScreen(onOpen: (_) {}), ds);
-    ds.listRows = <Map<String, dynamic>>[];
+    await pumpClasses(tester, ClassesScreen(onOpen: (_) {}), _ds());
     await tester.tap(find.text('Football').first);
     await settle(tester);
-    expect(find.text('No classes yet'), findsOneWidget);
-    expect(find.text('Clear filters'), findsOneWidget);
+    expect(find.text('No football classes yet'), findsOneWidget);
+    expect(find.text('Clear filters'), findsNothing);
   });
 
   testWidgets('tapping a card opens it', (tester) async {

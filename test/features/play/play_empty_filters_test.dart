@@ -61,13 +61,6 @@ void main() {
     );
   });
 
-  test('padel and swimming have their own tips, others the generic set', () {
-    expect(playTipsFor(l, 'padel').first.title, l.play_tip_padel_rules_title);
-    expect(playTipsFor(l, 'swimming').first.title, l.play_tip_swim_rules_title);
-    expect(playTipsFor(l, 'football').first.title, l.play_tip_level_title);
-    expect(playTipsFor(l, null).last.title, l.play_tip_first_title);
-  });
-
   testWidgets('empty_all: title and get-ready tips', (t) async {
     await _host(t, PlayEmpty(kind: PlayEmptyKind.all, onClearFilters: () {}));
     expect(find.text('No games or meetups available'), findsOneWidget);
@@ -110,8 +103,8 @@ void main() {
       locale: const Locale('ar'),
     );
     expect(find.text('لقاء'), findsOneWidget);
-    expect(find.text('لا توجد لقاءات سباحة بعد'), findsOneWidget);
-    expect(find.text('قواعد المسبح'), findsOneWidget);
+    expect(find.text('لسه مفيش لقاءات سباحة'), findsOneWidget);
+    expect(find.text('قواعد البيسين'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 

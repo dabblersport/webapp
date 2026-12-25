@@ -11,6 +11,7 @@ import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
 import '../widgets/class_calendar_view.dart';
 import '../widgets/class_card.dart';
+import '../widgets/class_empty_state.dart';
 import '../widgets/class_filter_sheet.dart';
 import '../widgets/class_formatters.dart';
 
@@ -85,8 +86,8 @@ class ClassesScreen extends ConsumerWidget {
         clearAllLabel: l.listing_clear_all,
         onClearAll: () => resetClassFilters(ref),
         pages: <Widget>[
-          _ClassesPage(sportId: null, open: open),
-          for (final s in sports) _ClassesPage(sportId: s.id, open: open),
+          _ClassesPage(sport: null, open: open),
+          for (final s in sports) _ClassesPage(sport: s, open: open),
         ],
       ),
     );
@@ -95,9 +96,10 @@ class ClassesScreen extends ConsumerWidget {
 
 /// One sport's page: the list (1A) or the calendar (1B).
 class _ClassesPage extends ConsumerWidget {
-  const _ClassesPage({required this.sportId, required this.open});
+  const _ClassesPage({required this.sport, required this.open});
 
-  final String? sportId;
+  /// Null on the All tab.
+  final ClassSport? sport;
   final ValueChanged<ClassListing> open;
 
   @override
@@ -122,17 +124,27 @@ class _ClassesPage extends ConsumerWidget {
           DabblerEmptyState.error(
             title: l.classes_load_failed,
             retryLabel: l.classes_retry,
-            onRetry: () => ref.invalidate(classListProvider),
+            onRetry: () => ref
+              ..invalidate(classUpcomingProvider)
+              ..invalidate(classListProvider),
           ),
         ],
       ),
       data: (all) {
         final rows = <ClassListing>[
           for (final r in all)
-            if ((sportId == null || r.sport.id == sportId) &&
-                classPassesFilters(ref, r))
-              r,
+            if (_ofSport(r) && classPassesFilters(ref, r)) r,
         ];
+        final empty = rows.isEmpty && view == ClassesView.list
+            ? _emptyKind(ref, calendar: false)
+            : null;
+        if (empty != null) {
+          return ClassesEmptyPage(
+            key: ClassesScreen.listKey,
+            kind: empty,
+            sport: sport,
+          );
+        }
         final children = view == ClassesView.calendar
             ? _calendar(context, ref, rows, today)
             : _list(context, ref, rows, now);
@@ -145,18 +157,30 @@ class _ClassesPage extends ConsumerWidget {
     );
   }
 
+  bool _ofSport(ClassListing r) => sport == null || r.sport.id == sport!.id;
+
+  /// Why this page has nothing to show (KAN-1103).
+  ClassEmptyKind _emptyKind(WidgetRef ref, {required bool calendar}) {
+    final upcoming = ref.watch(classUpcomingProvider);
+    final mine = upcoming.valueOrNull?.where(_ofSport).toList();
+    return classEmptyKind(
+      loading: upcoming.isLoading,
+      hasUpcoming: mine?.isNotEmpty,
+      // The sport filter is the server's in the list; here it is checked too.
+      hasMatching: mine?.any(
+        (r) => classPassesFilters(ref, r) && classPassesSportFilter(ref, r),
+      ),
+      filtersActive: classFiltersActive(ref),
+      calendar: calendar,
+    );
+  }
+
   List<Widget> _list(
     BuildContext context,
     WidgetRef ref,
     List<ClassListing> rows,
     DateTime now,
   ) {
-    if (rows.isEmpty) {
-      return <Widget>[
-        const DabblerGap.v(DabblerSpacing.space11),
-        const _Empty(),
-      ];
-    }
     final groups = <DateTime, List<ClassListing>>{};
     for (final r in rows) {
       final d = DateTime(r.startAt.year, r.startAt.month, r.startAt.day);
@@ -210,6 +234,7 @@ class _ClassesPage extends ConsumerWidget {
           : _sameDay(d, day);
       if (keep) (groups[d] ??= <ClassListing>[]).add(r);
     }
+    final empty = groups.isEmpty ? _emptyKind(ref, calendar: true) : null;
     return <Widget>[
       ClassMonthCard(
         month: month,
@@ -224,10 +249,11 @@ class _ClassesPage extends ConsumerWidget {
         },
       ),
       const DabblerGap.v(DabblerSpacing.space6),
-      if (day != null && groups.isEmpty)
-        _dayHeader(context, l, day, const [], picked: true),
-      if (groups.isEmpty)
-        const _Empty()
+      if (empty == ClassEmptyKind.day) ...<Widget>[
+        if (day != null) _dayHeader(context, l, day, const [], picked: true),
+        const _Empty(),
+      ] else if (empty != null)
+        ClassesEmpty(kind: empty, sport: sport)
       else
         for (final e in groups.entries) ...<Widget>[
           _dayHeader(context, l, e.key, e.value, picked: day != null),
@@ -286,9 +312,10 @@ class _ClassesPage extends ConsumerWidget {
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
-/// 1C: "No classes yet" in the listing's empty card: a plain well, the copy
-/// on one line in `--muted`, and Clear filters, which the frame always
-/// shows.
+/// 1C, the calendar's day or month without classes while the sport has some
+/// on other dates: a plain well, the copy on one line in `--muted`, and Clear
+/// filters, which the frame always shows. A sport with no classes at all gets
+/// [ClassesEmpty] instead (KAN-1103).
 class _Empty extends ConsumerWidget {
   const _Empty();
 

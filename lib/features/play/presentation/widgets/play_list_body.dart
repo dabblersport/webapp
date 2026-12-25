@@ -3,8 +3,6 @@
 // by start time. Each row keeps its own card.
 
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
-import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart'
-    show openCreateForSportId;
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
@@ -21,10 +19,8 @@ import 'package:dabbler/features/meetups/presentation/providers/meetup_setting.d
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_listing_card.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_load_more.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
+import 'package:dabbler/features/play/presentation/providers/play_scope.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
-import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
-import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
-    show activePersonaProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -155,7 +151,7 @@ class PlayListBody extends ConsumerWidget {
 
     final listedGames = watchGamesWithFollowing(ref, <NearbyGameModel>[
       for (final g in games ?? const <NearbyGameModel>[])
-        if (_inGameScope(g) &&
+        if (playGameInScope(g, gameScopeNames) &&
             playGamePasses(g, date: date, skill: skill, now: now))
           g,
     ]);
@@ -213,16 +209,10 @@ class PlayListBody extends ConsumerWidget {
         filtersActive: filtersActive,
         sportId: sportId,
       );
-      final canCreate = canCreateGameOrMeetup(ref.watch(activePersonaProvider));
-      final createSportId = emptySport?.id ?? sportId;
       return PlayEmpty(
         kind: kind,
         sport: emptySport,
-        onCreate: !canCreate
-            ? null
-            : createSportId == null
-            ? () => context.push(RoutePaths.createPlay)
-            : () => openCreateForSportId(context, ref, createSportId),
+        onCreate: playCreateAction(context, ref, emptySport?.id ?? sportId),
         onClearFilters: () => resetPlayFilters(ref),
         onRefresh: refresh,
       );
@@ -268,12 +258,5 @@ class PlayListBody extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  bool _inGameScope(NearbyGameModel g) {
-    final names = gameScopeNames;
-    if (names == null) return true;
-    final n = g.sportName?.toLowerCase();
-    return n != null && names.contains(n);
   }
 }

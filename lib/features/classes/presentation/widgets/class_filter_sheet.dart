@@ -27,6 +27,18 @@ bool classPassesFilters(WidgetRef ref, ClassListing c) {
   return true;
 }
 
+/// Whether [c] survives the sport filter, for rows the server did not narrow.
+bool classPassesSportFilter(WidgetRef ref, ClassListing c) {
+  final picked = ref.watch(classesSportFilterProvider);
+  return picked.isEmpty || picked.contains(c.sport.id);
+}
+
+/// Whether any filter [resetClassFilters] clears is on.
+bool classFiltersActive(WidgetRef ref) =>
+    ref.watch(classesSportFilterProvider).isNotEmpty ||
+    ref.watch(classesLevelFilterProvider) != null ||
+    ref.watch(classesDayFilterProvider).isNotEmpty;
+
 /// Clears every filter of the sheet.
 void resetClassFilters(WidgetRef ref) {
   ref.read(classesSportFilterProvider.notifier).state = <String>{};
