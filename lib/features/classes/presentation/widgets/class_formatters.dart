@@ -76,8 +76,9 @@ String classDayHeading(BuildContext context, DateTime at, DateTime now) {
 String classAmount(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
+/// `AED 60` / `60 د.إ`; a price of 0 reads "Free" / "مجاني".
 String classPrice(AppLocalizations l, double v) =>
-    l.listing_price_aed(classAmount(v));
+    v == 0 ? l.listing_free : l.listing_price_aed(classAmount(v));
 
 String? classLevelLabel(AppLocalizations l, String? level) =>
     switch (ClassLevel.parse(level)) {

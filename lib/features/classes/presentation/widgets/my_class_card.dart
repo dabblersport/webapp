@@ -154,11 +154,14 @@ class MyClassCard extends StatelessWidget {
                 ),
               ),
               if (counts) ...<Widget>[
-                DabblerText(
-                  l.classes_paid_ratio(row.paidCount ?? 0, row.bookedCount),
-                  style: DabblerType.caption2,
-                  tone: DabblerTextTone.tertiary,
-                ),
+                // A course session's price is its drop-in price: the course
+                // itself may still be paid.
+                if (row.isCourse || price != 0)
+                  DabblerText(
+                    l.classes_paid_ratio(row.paidCount ?? 0, row.bookedCount),
+                    style: DabblerType.caption2,
+                    tone: DabblerTextTone.tertiary,
+                  ),
                 DabblerText(
                   '${row.bookedCount}/${row.capacity}',
                   style: DabblerType.headline,

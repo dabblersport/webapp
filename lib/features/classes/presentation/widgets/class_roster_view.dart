@@ -12,13 +12,21 @@ import 'class_formatters.dart';
 /// with a Paid toggle per player and the waitlist card with Promote (design
 /// §5A, §5C). Every action is the server's to allow.
 class ClassRosterView extends ConsumerStatefulWidget {
-  const ClassRosterView({super.key, required this.classId, this.title});
+  const ClassRosterView({
+    super.key,
+    required this.classId,
+    this.title,
+    this.free = false,
+  });
 
   final String classId;
 
   /// The roster card's title; "Roster" when null. A course session shows
   /// "Session 3 · Mon 12 Jan" (5C).
   final String? title;
+
+  /// A free class has no payments: no paid count, no Paid toggles.
+  final bool free;
 
   static ValueKey<String> paidKey(String bookingId) =>
       ValueKey<String>('class-paid-$bookingId');
@@ -72,12 +80,14 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
         ClassListCard(
           header: ClassListHeader(
             title: widget.title ?? l.classes_roster,
-            trailing: DabblerText(
-              l.classes_paid_of(r.paidCount, r.bookedCount),
-              style: DabblerType.caption1,
-              weight: DabblerTextWeight.semibold,
-              tone: DabblerTextTone.success,
-            ),
+            trailing: widget.free
+                ? null
+                : DabblerText(
+                    l.classes_paid_of(r.paidCount, r.bookedCount),
+                    style: DabblerType.caption1,
+                    weight: DabblerTextWeight.semibold,
+                    tone: DabblerTextTone.success,
+                  ),
           ),
           rows: <Widget>[
             if (r.booked.isEmpty)
@@ -97,37 +107,39 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
                 seed: b.displayName ?? b.profileId,
                 avatarUrl: b.avatarUrl,
                 sub: rosterRowSubtitle(l, b, isCourse: r.courseId != null),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: DabblerSpacing.space4,
-                  children: <Widget>[
-                    DabblerText(
-                      l.classes_paid,
-                      style: DabblerType.caption2,
-                      weight: DabblerTextWeight.semibold,
-                      tone: DabblerTextTone.tertiary,
-                    ),
-                    DabblerToggle(
-                      // The 44x26 switch; the 44 target is hit-test only.
-                      compactHitArea: true,
-                      key: ClassRosterView.paidKey(b.bookingId ?? ''),
-                      checked: b.paid,
-                      semanticLabel: l.classes_paid,
-                      disabled: _busy || b.bookingId == null,
-                      onChanged: (v) => _run((l) async {
-                        final res = await actions.markPaid(
-                          r.classId,
-                          b.bookingId!,
-                          v,
-                        );
-                        return res.fold(
-                          (f) => classErrorText(l, f),
-                          (_) => null,
-                        );
-                      }),
-                    ),
-                  ],
-                ),
+                trailing: widget.free
+                    ? null
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: DabblerSpacing.space4,
+                        children: <Widget>[
+                          DabblerText(
+                            l.classes_paid,
+                            style: DabblerType.caption2,
+                            weight: DabblerTextWeight.semibold,
+                            tone: DabblerTextTone.tertiary,
+                          ),
+                          DabblerToggle(
+                            // The 44x26 switch; the 44 target is hit-test only.
+                            compactHitArea: true,
+                            key: ClassRosterView.paidKey(b.bookingId ?? ''),
+                            checked: b.paid,
+                            semanticLabel: l.classes_paid,
+                            disabled: _busy || b.bookingId == null,
+                            onChanged: (v) => _run((l) async {
+                              final res = await actions.markPaid(
+                                r.classId,
+                                b.bookingId!,
+                                v,
+                              );
+                              return res.fold(
+                                (f) => classErrorText(l, f),
+                                (_) => null,
+                              );
+                            }),
+                          ),
+                        ],
+                      ),
               ),
           ],
         ),
@@ -193,7 +205,7 @@ class _PersonRow extends StatelessWidget {
     required this.seed,
     this.avatarUrl,
     this.sub,
-    required this.trailing,
+    this.trailing,
   });
 
   final String? rank;
@@ -201,7 +213,7 @@ class _PersonRow extends StatelessWidget {
   final String seed;
   final String? avatarUrl;
   final String? sub;
-  final Widget trailing;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -243,7 +255,7 @@ class _PersonRow extends StatelessWidget {
             ],
           ),
         ),
-        trailing,
+        ?trailing,
       ],
     ),
   );

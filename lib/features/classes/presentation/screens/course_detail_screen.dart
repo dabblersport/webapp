@@ -58,16 +58,17 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
       ref.read(courseDetailProvider(widget.courseId).future),
       () => mounted,
       () {
-        final next = ref
+        final course = ref
             .read(courseDetailProvider(widget.courseId))
-            .valueOrNull
-            ?.nextSession(ref.read(classesNowProvider)());
+            .valueOrNull;
+        final next = course?.nextSession(ref.read(classesNowProvider)());
+        final free = course?.coursePriceAed == 0;
         classToneToast(
           context,
           o.isWaitlisted
               ? l.classes_toast_waitlist_added(o.position ?? 0)
               : next == null
-              ? l.classes_toast_booked
+              ? (free ? l.classes_booked_title : l.classes_toast_booked)
               : l.classes_booked_see_you(
                   classWeekdayName(context, next.startAt),
                 ),

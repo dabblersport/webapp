@@ -57,12 +57,14 @@ class ClassPriceCard extends StatelessWidget {
   const ClassPriceCard({
     super.key,
     required this.price,
-    required this.caption,
+    this.caption,
     this.payAtVenue = true,
   });
 
   final String price;
-  final String caption;
+
+  /// The unit under the figure; null for a free class.
+  final String? caption;
   final bool payAtVenue;
 
   @override
@@ -74,11 +76,12 @@ class ClassPriceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             DabblerText(price, style: DabblerType.figureXl),
-            DabblerText(
-              caption,
-              style: DabblerType.caption2,
-              tone: DabblerTextTone.tertiary,
-            ),
+            if (caption != null)
+              DabblerText(
+                caption!,
+                style: DabblerType.caption2,
+                tone: DabblerTextTone.tertiary,
+              ),
           ],
         ),
         if (payAtVenue) const Expanded(child: PayAtVenueNote()),

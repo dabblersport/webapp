@@ -16,7 +16,8 @@ void main() {
       final l = AppLocalizationsAr();
       expect(classPrice(l, 60), l.listing_price_aed('60'));
       expect(classPrice(l, 60), contains('د.إ'));
-      expect(classPrice(l, 0), isNot(contains('درهم')));
+      expect(classPrice(l, 60), '60 د.إ');
+      expect(classPrice(l, 60), isNot(contains('درهم')));
     });
     test('EN shows AED', () {
       expect(classPrice(AppLocalizationsEn(), 62.5), 'AED 62.50');

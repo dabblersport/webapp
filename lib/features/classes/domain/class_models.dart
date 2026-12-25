@@ -317,6 +317,11 @@ class CourseDetail {
     return null;
   }
 
+  /// Every price the course offers is 0; an unknown price is not free.
+  bool get isFree =>
+      (!bookingMode.allowsCourse || coursePriceAed == 0) &&
+      (!bookingMode.allowsDropIn || dropInPriceAed == 0);
+
   /// The drop-in total minus the course price, when both exist and it saves.
   double? savingAed() {
     final c = coursePriceAed;

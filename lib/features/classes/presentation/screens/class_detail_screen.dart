@@ -304,7 +304,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
         if (!c.isCancelled && price != null)
           ClassPriceCard(
             price: classPrice(l, price),
-            caption: l.classes_per_session,
+            caption: price == 0 ? null : l.classes_per_session,
             payAtVenue: price > 0,
           ),
         if (!c.isCancelled)

@@ -67,6 +67,11 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
     final l = AppLocalizations.of(context);
     final roster = ref.watch(classRosterProvider(widget.classId)).valueOrNull;
     final detail = ref.watch(classDetailProvider(widget.classId)).valueOrNull;
+    final courseId = detail?.courseId;
+    final free = courseId == null
+        ? detail?.priceAed == 0
+        : ref.watch(courseDetailProvider(courseId)).valueOrNull?.isFree ??
+              false;
     final live = roster != null && !roster.isCancelled;
     return DabblerPage(
       topBar: ClassManageBand(
@@ -83,10 +88,11 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
                   '${roster.bookedCount}/${roster.capacity}',
                   l.classes_stat_booked,
                 ),
-                (
-                  '${roster.paidCount}/${roster.bookedCount}',
-                  l.classes_stat_paid,
-                ),
+                if (!free)
+                  (
+                    '${roster.paidCount}/${roster.bookedCount}',
+                    l.classes_stat_paid,
+                  ),
                 ('${roster.waitlistCount}', l.classes_stat_waitlist),
               ],
       ),
@@ -120,7 +126,7 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
             ),
             const DabblerGap.v(DabblerSpacing.space4),
           ],
-          ClassRosterView(classId: widget.classId),
+          ClassRosterView(classId: widget.classId, free: free),
         ],
       ),
     );
@@ -271,6 +277,7 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
                   child: ClassRosterView(
                     key: ValueKey<String>(session.classId),
                     classId: session.classId,
+                    free: c.isFree,
                     title: l.classes_session_label(
                       session.sessionIndex ?? 0,
                       classDay(context, session.startAt),

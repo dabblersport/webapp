@@ -121,21 +121,28 @@ String classCreatePlayersValue(AppLocalizations l, ClassDraft d) =>
     : l.class_create_up_to(d.capacity);
 
 /// The review's Price value: "AED 60 per player" or "AED 400 course, AED 50
-/// session".
+/// session"; "Free" when every price it offers is 0.
 String classCreatePriceValue(AppLocalizations l, ClassDraft d) {
   if (!d.isCourse) {
     final p = d.priceAed;
-    return p == null ? '' : l.class_create_price_player_value(classAmount(p));
+    if (p == null) return '';
+    return p == 0
+        ? classPrice(l, p)
+        : l.class_create_price_player_value(classAmount(p));
   }
   final c = d.coursePriceAed;
   final s = d.dropInPriceAed;
+  final mode = d.bookingMode;
+  if ((!mode.allowsCourse || c == 0) && (!mode.allowsDropIn || s == 0)) {
+    return classPrice(l, 0);
+  }
   final course = c == null
       ? null
       : l.class_create_price_course_value(classAmount(c));
   final session = s == null
       ? null
       : l.class_create_price_session_value(classAmount(s));
-  return switch (d.bookingMode) {
+  return switch (mode) {
     CourseBookingMode.courseOnly => course ?? '',
     CourseBookingMode.dropInOnly => session ?? '',
     CourseBookingMode.both =>
