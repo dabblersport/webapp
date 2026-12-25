@@ -77,7 +77,7 @@ String classAmount(double v) =>
     v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
 String classPrice(AppLocalizations l, double v) =>
-    l.classes_price_aed(classAmount(v));
+    l.listing_price_aed(classAmount(v));
 
 String? classLevelLabel(AppLocalizations l, String? level) =>
     switch (ClassLevel.parse(level)) {

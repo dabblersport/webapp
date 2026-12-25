@@ -179,10 +179,14 @@ class ClassAboutBlock extends StatelessWidget {
         style: DabblerType.smallTight,
         weight: DabblerTextWeight.semibold,
       ),
-      DabblerText(
-        text,
-        style: DabblerType.footnote,
-        tone: DabblerTextTone.secondary,
+      // KAN-1102: user-written text reads in its own direction.
+      DabblerContentDirection(
+        text: text,
+        child: DabblerText(
+          text,
+          style: DabblerType.footnote,
+          tone: DabblerTextTone.secondary,
+        ),
       ),
     ],
   );

@@ -419,10 +419,13 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
             style: DabblerSectionStyle.label,
             title: AppLocalizations.of(context).settings_section_about,
             children: [
-              DabblerText(
-                venue.description,
-                style: DabblerType.footnoteRelaxed,
-                tone: DabblerTextTone.secondary,
+              DabblerContentDirection(
+                text: venue.description,
+                child: DabblerText(
+                  venue.description,
+                  style: DabblerType.footnoteRelaxed,
+                  tone: DabblerTextTone.secondary,
+                ),
               ),
             ],
           ),

@@ -418,10 +418,14 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             style: DabblerSectionStyle.label,
             title: l.meetups_about,
             children: <Widget>[
-              DabblerText(
-                c.description!.trim(),
-                style: DabblerType.footnoteRelaxed,
-                tone: DabblerTextTone.secondary,
+              // KAN-1102: user-written text reads in its own direction.
+              DabblerContentDirection(
+                text: c.description!.trim(),
+                child: DabblerText(
+                  c.description!.trim(),
+                  style: DabblerType.footnoteRelaxed,
+                  tone: DabblerTextTone.secondary,
+                ),
               ),
             ],
           ),
