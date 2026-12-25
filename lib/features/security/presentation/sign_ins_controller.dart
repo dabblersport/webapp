@@ -113,3 +113,19 @@ final signInsProvider =
     StateNotifierProvider.autoDispose<SignInsController, SignInsState>(
       (ref) => SignInsController(ref.watch(securityRepositoryProvider)),
     );
+
+/// KAN-1102: the id of this device's own sign-in, the ledger row of the
+/// session in the token (`rpc_security_sign_ins.is_current`); null when there
+/// is none or the ledger cannot be read. The server refuses "This was me"
+/// (42501) and "Not me" (22023) on that row, so its notice offers neither.
+final currentSignInIdProvider = FutureProvider.autoDispose<String?>((
+  ref,
+) async {
+  final r = await ref.watch(securityRepositoryProvider).signIns();
+  return r.fold((_) => null, (rows) {
+    for (final s in rows) {
+      if (s.isCurrent) return s.id;
+    }
+    return null;
+  });
+});

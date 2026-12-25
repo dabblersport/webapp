@@ -207,25 +207,33 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           ),
         ],
       ),
-      bottomBar: DabblerActionBar(
-        price: fromPrice == null
-            ? '—'
-            : '${venue.currency} ${fromPrice.toStringAsFixed(0)}',
-        caption: fromPrice == null
-            ? null
-            : '${l10n.listing_starting_from} · ${l10n.venue_per_hour}',
-      ),
+      // KAN-1102: the price in the venues list's own AED format ("د.إ" in
+      // Arabic); with no listed price the bar has nothing to show (it holds
+      // no action), so it is left out instead of showing a lone "—".
+      bottomBar: fromPrice == null
+          ? null
+          : DabblerActionBar(
+              price: l10n.listing_price_aed(fromPrice.toStringAsFixed(0)),
+              caption: '${l10n.listing_starting_from} · ${l10n.venue_per_hour}',
+            ),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DabblerText(venueName, style: DabblerType.title1),
+            // KAN-1102: the name and address read in their own direction.
+            DabblerContentDirection(
+              text: venueName,
+              child: DabblerText(venueName, style: DabblerType.title1),
+            ),
             if (address.isNotEmpty) ...[
               const DabblerGap.v(DabblerSpacing.space3),
-              DabblerText(
-                address,
-                style: DabblerType.footnote,
-                tone: DabblerTextTone.secondary,
+              DabblerContentDirection(
+                text: address,
+                child: DabblerText(
+                  address,
+                  style: DabblerType.footnote,
+                  tone: DabblerTextTone.secondary,
+                ),
               ),
             ],
           ],
@@ -291,8 +299,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                           DabblerText(
                             price == 0
                                 ? l10n.venue_free
-                                : l10n.venue_price_per_hour_value(
-                                    venue.currency,
+                                : l10n.listing_price_per_hour(
                                     price.toStringAsFixed(0),
                                   ),
                             style: DabblerType.smallTight,
@@ -357,18 +364,29 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          DabblerText(
-                            venueName,
-                            style: DabblerType.smallTight,
-                            weight: DabblerTextWeight.semibold,
+                          DabblerContentDirection(
+                            text: venueName,
+                            child: DabblerText(
+                              venueName,
+                              style: DabblerType.smallTight,
+                              weight: DabblerTextWeight.semibold,
+                            ),
                           ),
-                          DabblerText(
-                            fullAddress.isEmpty
-                                ? l10n.venue_address_unavailable
-                                : fullAddress,
-                            style: DabblerType.footnote,
-                            tone: DabblerTextTone.secondary,
-                          ),
+                          if (fullAddress.isEmpty)
+                            DabblerText(
+                              l10n.venue_address_unavailable,
+                              style: DabblerType.footnote,
+                              tone: DabblerTextTone.secondary,
+                            )
+                          else
+                            DabblerContentDirection(
+                              text: fullAddress,
+                              child: DabblerText(
+                                fullAddress,
+                                style: DabblerType.footnote,
+                                tone: DabblerTextTone.secondary,
+                              ),
+                            ),
                         ],
                       ),
                     ),

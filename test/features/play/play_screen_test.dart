@@ -128,7 +128,9 @@ void main() {
       expect(g4, findsOneWidget);
       expect(t.getTopLeft(g1).dy, lessThan(t.getTopLeft(m2).dy));
       expect(t.getTopLeft(m2).dy, lessThan(t.getTopLeft(g4).dy));
-      expect(Directionality.of(t.element(g1)), dir);
+      // KAN-1102: the Latin title reads in its own direction (LTR), on the
+      // Arabic page too.
+      expect(Directionality.of(t.element(g1)), TextDirection.ltr);
       expect(t.takeException(), isNull);
     });
   }

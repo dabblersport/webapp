@@ -215,6 +215,10 @@ class _AuthLocaleChipsState extends ConsumerState<AuthLocaleChips> {
     return showAppSheet<void>(
       context: context,
       title: AppLocalizations.of(context).auth_sheet_language,
+      // KAN-1102: picking a language inside the open sheet switches the app
+      // under it, so the title is read again from the sheet's own context
+      // (a plain title string would keep the language it opened in).
+      titleWidget: const _LanguageSheetTitle(),
       detent: DabblerSheetDetent.content,
       showCloseButton: false,
       builder: (BuildContext ctx) => Consumer(
@@ -313,4 +317,16 @@ class _AuthLocaleChipsState extends ConsumerState<AuthLocaleChips> {
       ],
     );
   }
+}
+
+/// The language sheet's title in the app's current language, drawn as the
+/// sheet draws its own [DabblerSheet.title] (title 3, primary ink).
+class _LanguageSheetTitle extends StatelessWidget {
+  const _LanguageSheetTitle();
+
+  @override
+  Widget build(BuildContext context) => DabblerText(
+    AppLocalizations.of(context).auth_sheet_language,
+    style: DabblerType.title3,
+  );
 }

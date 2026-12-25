@@ -28,6 +28,11 @@ class ClassesScreen extends ConsumerWidget {
   static const calendarKey = ClassMonthCard.gridKey;
   static const legendKey = ClassMonthCard.legendKey;
   static const dayHeaderKey = ValueKey<String>('classes-calendar-day-header');
+
+  /// A date's heading in a month listed without a picked day (KAN-1102).
+  static ValueKey<String> monthDayHeaderKey(DateTime d) => ValueKey<String>(
+    'classes-calendar-day-header-${d.year}-${d.month}-${d.day}',
+  );
   static const viewToggleKey = ValueKey<String>('classes-view-toggle');
 
   @override
@@ -195,13 +200,16 @@ class _ClassesPage extends ConsumerWidget {
     final day =
         picked ??
         (today.year == month.year && today.month == month.month ? today : null);
-    final dayRows = <ClassListing>[
-      for (final r in rows)
-        if (day == null || _sameDay(r.startAt, day)) r,
-    ];
-    final bookedOn = dayRows
-        .where((r) => r.myStatus == ClassMyStatus.booked)
-        .length;
+    // KAN-1102: with no day picked (another month), the month's sessions
+    // are grouped by date, each under the same heading the picked day shows.
+    final groups = <DateTime, List<ClassListing>>{};
+    for (final r in rows) {
+      final d = DateTime(r.startAt.year, r.startAt.month, r.startAt.day);
+      final keep = day == null
+          ? d.year == month.year && d.month == month.month
+          : _sameDay(d, day);
+      if (keep) (groups[d] ??= <ClassListing>[]).add(r);
+    }
     return <Widget>[
       ClassMonthCard(
         month: month,
@@ -216,45 +224,62 @@ class _ClassesPage extends ConsumerWidget {
         },
       ),
       const DabblerGap.v(DabblerSpacing.space6),
-      if (day != null)
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            bottom: DabblerSpacing.space4,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: <Widget>[
-              Expanded(
-                child: DabblerText(
-                  classDay(context, day),
-                  style: DabblerType.title3,
-                ),
-              ),
-              DabblerText(
-                key: ClassesScreen.dayHeaderKey,
-                [
-                  l.classes_day_count(dayRows.length),
-                  if (bookedOn > 0) l.classes_day_booked(bookedOn),
-                ].join(' · '),
-                style: DabblerType.caption1,
-                weight: DabblerTextWeight.semibold,
-                tone: DabblerTextTone.tertiary,
-              ),
-            ],
-          ),
-        ),
-      if (dayRows.isEmpty)
+      if (day != null && groups.isEmpty)
+        _dayHeader(context, l, day, const [], picked: true),
+      if (groups.isEmpty)
         const _Empty()
       else
-        for (final c in dayRows)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              bottom: DabblerSpacing.space4,
+        for (final e in groups.entries) ...<Widget>[
+          _dayHeader(context, l, e.key, e.value, picked: day != null),
+          for (final c in e.value)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                bottom: DabblerSpacing.space4,
+              ),
+              child: ClassTimelineRow(item: c, onTap: () => open(c)),
             ),
-            child: ClassTimelineRow(item: c, onTap: () => open(c)),
-          ),
+        ],
     ];
+  }
+
+  /// The day heading of 1B: the date, then the count and the booked count.
+  Widget _dayHeader(
+    BuildContext context,
+    AppLocalizations l,
+    DateTime day,
+    List<ClassListing> dayRows, {
+    required bool picked,
+  }) {
+    final bookedOn = dayRows
+        .where((r) => r.myStatus == ClassMyStatus.booked)
+        .length;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: <Widget>[
+          Expanded(
+            child: DabblerText(
+              classDay(context, day),
+              style: DabblerType.title3,
+            ),
+          ),
+          DabblerText(
+            key: picked
+                ? ClassesScreen.dayHeaderKey
+                : ClassesScreen.monthDayHeaderKey(day),
+            [
+              l.classes_day_count(dayRows.length),
+              if (bookedOn > 0) l.classes_day_booked(bookedOn),
+            ].join(' · '),
+            style: DabblerType.caption1,
+            weight: DabblerTextWeight.semibold,
+            tone: DabblerTextTone.tertiary,
+          ),
+        ],
+      ),
+    );
   }
 
   static bool _sameDay(DateTime a, DateTime b) =>

@@ -91,14 +91,17 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
       case DabblerRsvpCtaState.interested:
       case DabblerRsvpCtaState.pending:
         final l = AppLocalizations.of(context);
-        final locale = Localizations.localeOf(context).toString();
+        final locale = Localizations.localeOf(context).languageCode;
         final at = card.startAt;
         final picked = await showMeetupRsvpSheet(
           context,
           title: l.meetups_sheet_title,
           subtitle: <String>[
             card.title ?? '',
-            if (at != null) DateFormat.MMMd(locale).add_jm().format(at),
+            if (at != null)
+              DabblerType.toWesternDigits(
+                DateFormat.MMMd(locale).add_jm().format(at),
+              ),
             ?card.locationName,
           ].where((s) => s.isNotEmpty).join(' · '),
           current: switch (state) {
@@ -228,7 +231,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     MeetupCard c,
     VoidCallback back,
   ) {
-    final locale = Localizations.localeOf(context).toString();
+    final locale = Localizations.localeOf(context).languageCode;
     final now = DateTime.now();
     final at = c.startAt;
     final end = c.endAt;
@@ -314,7 +317,9 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
               : l.meetups_km_away((distance / 1000).toStringAsFixed(1)),
           extra: at == null
               ? null
-              : '${meetupDayLabel(l, at, now, locale)} ${DateFormat.jm(locale).format(at)}',
+              : DabblerType.toWesternDigits(
+                  '${meetupDayLabel(l, at, now, locale)} ${DateFormat.jm(locale).format(at)}',
+                ),
         ),
       ),
       bottomBar: DabblerActionBar(
@@ -374,11 +379,17 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                 tone: DabblerStatTileTone.accent,
                 icon: glyph('clock'),
                 value: end == null
-                    ? DateFormat.jm(locale).format(at)
+                    ? DabblerType.toWesternDigits(
+                        DateFormat.jm(locale).format(at),
+                      )
                     : '${end.difference(at).inMinutes} ${l.listing_unit_min}',
                 label: end == null
-                    ? DateFormat.yMMMEd(locale).format(at)
-                    : '${DateFormat.jm(locale).format(at)} – ${DateFormat.jm(locale).format(end)}',
+                    ? DabblerType.toWesternDigits(
+                        DateFormat.yMMMEd(locale).format(at),
+                      )
+                    : DabblerType.toWesternDigits(
+                        '${DateFormat.jm(locale).format(at)} – ${DateFormat.jm(locale).format(end)}',
+                      ),
                 fitValue: true,
               ),
             DabblerStatTile(

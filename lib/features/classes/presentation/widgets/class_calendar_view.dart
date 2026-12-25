@@ -292,10 +292,14 @@ class ClassTimelineRow extends StatelessWidget {
                               ?room,
                             ],
                           ),
-                          DabblerText(
-                            item.title,
-                            style: DabblerType.copy,
-                            weight: DabblerTextWeight.semibold,
+                          // KAN-1102: the title reads in its own direction.
+                          DabblerContentDirection(
+                            text: item.title,
+                            child: DabblerText(
+                              item.title,
+                              style: DabblerType.copy,
+                              weight: DabblerTextWeight.semibold,
+                            ),
                           ),
                           ClassHostPlaceLine(
                             partnerName: item.partnerName,

@@ -9,6 +9,8 @@ import 'package:dabbler/features/notifications/presentation/widgets/notif_action
 import 'package:dabbler/features/notifications/presentation/widgets/notif_row.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
+import 'package:dabbler/features/security/presentation/sign_ins_controller.dart'
+    show currentSignInIdProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +86,7 @@ Future<(AppLocalizations, List<String>)> pumpRows(
   Locale locale = const Locale('en'),
   FakeNotifActions? handler,
   bool use24h = false,
+  String? currentSignInId,
 }) async {
   final opened = <String>[];
   tester.view.physicalSize = const Size(393, 1400);
@@ -97,6 +100,8 @@ Future<(AppLocalizations, List<String>)> pumpRows(
         ),
         // No signed-in profile: the follow-back lookup stays false.
         myProfileIdProvider.overrideWith((ref) async => null),
+        // KAN-1102: this device's own sign-in id (none by default).
+        currentSignInIdProvider.overrideWith((ref) async => currentSignInId),
       ],
       child: MaterialApp(
         locale: locale,

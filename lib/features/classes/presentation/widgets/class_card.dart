@@ -126,13 +126,17 @@ class ClassCard extends StatelessWidget {
                       style: DabblerType.body.resolveForDirection(
                         Directionality.of(context),
                       ),
-                      child: DabblerText(
-                        item.title,
-                        style: DabblerType.body,
-                        weight: DabblerTextWeight.semibold,
-                        strikethrough: cancelled,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      // KAN-1102: the title reads in its own direction.
+                      child: DabblerContentDirection(
+                        text: item.title,
+                        child: DabblerText(
+                          item.title,
+                          style: DabblerType.body,
+                          weight: DabblerTextWeight.semibold,
+                          strikethrough: cancelled,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ],

@@ -1,5 +1,6 @@
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
@@ -17,7 +18,8 @@ String meetupDayLabel(
   ).difference(DateTime(now.year, now.month, now.day)).inDays;
   if (diff == 0) return l.listing_today;
   if (diff == 1) return l.listing_tomorrow;
-  return DateFormat.MMMd(locale).format(at);
+  // KAN-1102: Western digits, as every other screen shows them.
+  return DabblerType.toWesternDigits(DateFormat.MMMd(locale).format(at));
 }
 
 /// A sport's name in the viewer's language, English when there is none.

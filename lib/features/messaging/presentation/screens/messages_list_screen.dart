@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 import 'package:dabbler/core/fp/result.dart';
+import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/messaging/domain/models/my_conversation.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
 import 'package:dabbler/features/messaging/presentation/messages_list_route.dart';
@@ -232,7 +233,7 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
     String locale,
     bool divider,
   ) {
-    final time = messagesListGameTime(c.startAt, locale) ?? '';
+    final time = messagesListClassTime(c.startAt, locale) ?? '';
     final isCourse = c.kind == MyConversationKind.courseChat;
     final mark = isCourse ? l10n.classes_tag_course : l10n.classes_tag_class;
     return DabblerConversationRow(
@@ -330,6 +331,13 @@ String messagesListStateLabel(
 String? messagesListGameTime(DateTime? start, String locale) => start == null
     ? null
     : DateFormat.MMMEd(locale).add_jm().format(start.toLocal());
+
+/// A class or course session's date and time on the class's own clock
+/// ([ClassZone.current], the zone Classes shows), not the device's, so the
+/// Messages row and the class screens agree (KAN-1102); null when unknown.
+String? messagesListClassTime(DateTime? start, String locale) => start == null
+    ? null
+    : DateFormat.MMMEd(locale).add_jm().format(ClassZone.current.wall(start));
 
 bool _arRegistered = false;
 

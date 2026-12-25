@@ -24,6 +24,7 @@ import 'package:dabbler/features/social/presentation/widgets/gif_picker_sheet.da
 import 'package:dabbler/data/models/social/post_enums.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/data/models/social/vibe.dart';
 import 'package:dabbler/features/social/providers/post_composer_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
@@ -37,14 +38,6 @@ import 'package:dabbler/l10n/app_localizations.dart';
 /// Before insert it auto-detects language, extracts hashtags, resolves
 /// the author profile via RLS-safe lookup, and generates link_token
 /// when visibility == link.
-String _prettifyLabel(String raw) {
-  return raw
-      .replaceAll('_', ' ')
-      .split(' ')
-      .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
-      .join(' ');
-}
-
 class PostComposerScreen extends ConsumerStatefulWidget {
   const PostComposerScreen({super.key});
 
@@ -468,7 +461,9 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
                 DabblerText(displayName, style: DabblerType.subheadline),
                 if (showPersona)
                   DabblerText(
-                    _prettifyLabel(
+                    // KAN-1102: the same localized role the feed shows.
+                    personaLabel(
+                      context,
                       composerState.personaTypeSnapshot ?? activePersona,
                     ),
                     style: DabblerType.footnote,

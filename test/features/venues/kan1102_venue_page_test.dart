@@ -1,0 +1,110 @@
+// KAN-1102 (4, 5, 2): the venue page writes prices in the venues list's own
+// AED format ("د.إ" in Arabic); a venue with no listed price has no bottom
+// bar with a lone "—"; a Latin venue name and address on an Arabic page
+// read left to right.
+import 'package:dabbler/data/models/games/venue.dart';
+import 'package:dabbler/features/venues/presentation/screens/venue_detail_screen.dart';
+import 'package:dabbler/features/venues/providers.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/themes/dabbler_design_system_theme.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../home/home_test_harness.dart';
+import '../../support/render_mode.dart';
+
+Venue _venue({
+  double price = 450,
+  Map<String, double> sportPrices = const {},
+}) => Venue(
+  id: 'v1',
+  name: 'Elite Arena',
+  description: 'Courts.',
+  addressLine1: 'Sector 3, Silicon Oasis',
+  city: 'Dubai',
+  state: 'Dubai',
+  country: 'UAE',
+  postalCode: '00000',
+  latitude: 25.1,
+  longitude: 55.3,
+  openingTime: '06:00',
+  closingTime: '23:30',
+  rating: 4.6,
+  totalRatings: 3,
+  pricePerHour: price,
+  currency: 'AED',
+  sportPrices: sportPrices,
+  supportedSports: const ['padel'],
+  amenities: const <String>[],
+  createdAt: DateTime(2026, 1, 1),
+  updatedAt: DateTime(2026, 1, 1),
+);
+
+Future<void> _pump(WidgetTester tester, Venue venue, Locale locale) async {
+  tester.view.physicalSize = const Size(393, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        venueDetailProvider.overrideWith((ref, id) async => venue),
+        favoriteVenueIdsForCurrentUserProvider.overrideWith(
+          (ref) async => <String>{},
+        ),
+      ],
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: DabblerDesignSystemTheme.withFonts(
+          DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+          locale: locale,
+        ),
+        home: const VenueDetailScreen(venueId: 'v1'),
+      ),
+    ),
+  );
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  setUpAll(() async {
+    await initHomeTestSupabase();
+    await loadRenderFonts();
+  });
+
+  testWidgets('AR: prices read "د.إ", as the venues list', (tester) async {
+    await _pump(
+      tester,
+      _venue(sportPrices: const {'padel': 450}),
+      const Locale('ar'),
+    );
+    final bar = tester.widget<DabblerActionBar>(find.byType(DabblerActionBar));
+    expect(bar.price, '450 د.إ');
+    expect(find.text('450 د.إ / ساعة'), findsOneWidget);
+    expect(find.textContaining('AED'), findsNothing);
+    // KAN-1102 (2): the Latin name and address read LTR.
+    expect(
+      Directionality.of(tester.element(find.text('Elite Arena').first)),
+      TextDirection.ltr,
+    );
+    expect(
+      Directionality.of(
+        tester.element(find.text('Sector 3, Silicon Oasis · Dubai')),
+      ),
+      TextDirection.ltr,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('EN: no listed price, no bottom bar with "—"', (tester) async {
+    await _pump(tester, _venue(price: 0), const Locale('en'));
+    expect(find.byType(DabblerActionBar), findsNothing);
+    expect(find.text('—'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+}
