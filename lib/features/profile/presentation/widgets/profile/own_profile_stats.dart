@@ -12,10 +12,6 @@ GameCounts? ownProfileCountsData(AsyncValue<GameCounts>? counts) =>
       _ => null,
     };
 
-/// The counts source failed (never a zero, never a new contributor).
-bool ownProfileCountsFailed(AsyncValue<GameCounts>? counts) =>
-    counts is AsyncError<GameCounts>;
-
 /// True only for a real answer of zero played, organised and upcoming.
 bool ownProfileIsNewContributor(AsyncValue<GameCounts>? counts) {
   final GameCounts? c = ownProfileCountsData(counts);
@@ -26,7 +22,8 @@ bool ownProfileIsNewContributor(AsyncValue<GameCounts>? counts) {
 /// small tiles in a six-column [DabblerStatGrid] (rated, minutes, sports
 /// played, primary sports). The show-up rate is its own section
 /// (ShowUpRateSection, KAN-1001). Only figures the app holds are drawn; the
-/// same composition serves the own profile and another user's.
+/// same composition serves the own profile and another user's. A Contributor's
+/// own figures are `OwnContributorBento`'s.
 class OwnProfileStats extends StatelessWidget {
   const OwnProfileStats({
     super.key,
@@ -34,11 +31,7 @@ class OwnProfileStats extends StatelessWidget {
     required this.sportsCount,
     this.sportsLoading = false,
     this.gamesPlayed,
-    this.organised,
-    this.upcoming,
     this.postsFailed = false,
-    this.countsFailed = false,
-    this.onRetryCounts,
     this.rating,
     this.minutesPlayed,
     this.primarySports,
@@ -50,7 +43,6 @@ class OwnProfileStats extends StatelessWidget {
     this.sportsLabel,
     this.sportsTone = DabblerStatTileTone.card,
     this.scoped = false,
-    this.newContributor = false,
   });
 
   /// KAN-1077 D8: null while the posts count loads (a dash, never `0`).
@@ -65,19 +57,8 @@ class OwnProfileStats extends StatelessWidget {
   /// no sport profiles (the hero then shows posts).
   final int? gamesPlayed;
 
-  /// Distinct games the user created; null draws no tile.
-  final int? organised;
-
-  /// Distinct upcoming games the user joined or created; null draws no tile.
-  final int? upcoming;
-
   /// The posts fetch failed: the hero shows a dash, never a zero.
   final bool postsFailed;
-
-  /// The games-count source failed: the hero reads as an error with a retry,
-  /// never a zero, and the count tiles are omitted.
-  final bool countsFailed;
-  final VoidCallback? onRetryCounts;
 
   /// The mean player rating over the shown sport profiles; null or zero draws
   /// no tile.
@@ -112,11 +93,6 @@ class OwnProfileStats extends StatelessWidget {
   /// A sport is chosen: the bento narrows to that sport's own figures.
   final bool scoped;
 
-  /// A Contributor with no games yet: the design's three-tile bento (hero,
-  /// Played, Organised, all zero) with the invitation under the hero
-  /// (`Profiles.dc.html` `contributorNew`, lines 573-579).
-  final bool newContributor;
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -124,36 +100,6 @@ class OwnProfileStats extends StatelessWidget {
     final double? stars = rating;
     final int? minutes = minutesPlayed;
     final int? primary = primarySports;
-    if (newContributor) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: DabblerSpacing.space6),
-        child: DabblerStatGrid(
-          children: <DabblerStatTile>[
-            DabblerStatTile(
-              size: DabblerStatTileSize.hero,
-              tone: heroTone,
-              accent: accent,
-              value: '0',
-              label: l10n.profile_stat_games_meetups,
-              sub: l10n.profile_stat_new_hero_sub,
-              fitValue: true,
-            ),
-            DabblerStatTile(
-              value: '0',
-              label: l10n.profile_stat_played,
-              tone: DabblerStatTileTone.amber,
-              fitValue: true,
-            ),
-            DabblerStatTile(
-              value: '0',
-              label: l10n.profile_stat_organised,
-              tone: DabblerStatTileTone.accent,
-              fitValue: true,
-            ),
-          ],
-        ),
-      );
-    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DabblerSpacing.space6),
       child: DabblerStatGrid(
@@ -162,38 +108,20 @@ class OwnProfileStats extends StatelessWidget {
             size: DabblerStatTileSize.hero,
             tone: heroTone,
             accent: accent,
-            value: countsFailed || sportsLoading
+            value: sportsLoading
                 ? '\u2014'
                 : games == null && (postsFailed || posts == null)
                 ? '\u2014'
                 : '${games ?? posts}',
-            label: countsFailed
-                ? l10n.feed_retry
-                : games != null
+            label: games != null
                 ? (heroLabel ?? l10n.user_profile_stat_games)
                 : l10n.profile_tab_posts,
             sub: sportsLoading ? null : heroSub,
             fitValue: true,
-            link: countsFailed || onOpenSport != null,
-            onTap: countsFailed ? onRetryCounts : onOpenSport,
-            trailing: onOpenSport != null && !countsFailed
-                ? const DabblerChevron()
-                : null,
+            link: onOpenSport != null,
+            onTap: onOpenSport,
+            trailing: onOpenSport != null ? const DabblerChevron() : null,
           ),
-          if (!scoped && organised != null)
-            DabblerStatTile(
-              value: '$organised',
-              label: l10n.profile_stat_games_organised,
-              tone: DabblerStatTileTone.card,
-              fitValue: true,
-            ),
-          if (!scoped && upcoming != null)
-            DabblerStatTile(
-              value: '$upcoming',
-              label: l10n.listing_upcoming,
-              tone: DabblerStatTileTone.accent,
-              fitValue: true,
-            ),
           if (stars != null && stars > 0)
             DabblerStatTile(
               value: stars.toStringAsFixed(1),

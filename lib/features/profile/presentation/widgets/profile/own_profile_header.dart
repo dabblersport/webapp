@@ -4,6 +4,7 @@ import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 /// What a counter knows: a figure, nothing yet, or a failed read. Loading and
 /// failed both draw a dash, never a zero (KAN-688); only failed offers retry.
@@ -130,6 +131,11 @@ class OwnProfileHeader extends StatelessWidget {
       ? DabblerType.displayNameMid
       : DabblerType.displayNameSmall;
 
+  /// The direction (and so the display face) [name] is set in: right to left
+  /// when it holds an Arabic letter, else left to right.
+  static TextDirection nameDirection(String name) =>
+      Bidi.hasAnyRtl(name) ? TextDirection.rtl : TextDirection.ltr;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -165,13 +171,22 @@ class OwnProfileHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      DabblerText(
-                        name.isNotEmpty
-                            ? name
-                            : l10n.profile_complete_your_profile,
-                        style: nameStyle(name),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      // KAN-1101: the display face follows the name's own
+                      // script, not the page's: Wingx has no Latin glyphs
+                      // and Gloock no Arabic ones, so the page direction
+                      // alone drops a Latin name in Arabic to a system face.
+                      Directionality(
+                        textDirection: name.isEmpty
+                            ? Directionality.of(context)
+                            : nameDirection(name),
+                        child: DabblerText(
+                          name.isNotEmpty
+                              ? name
+                              : l10n.profile_complete_your_profile,
+                          style: nameStyle(name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       if (username != null && username.isNotEmpty)
                         Row(

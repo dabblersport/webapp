@@ -139,3 +139,30 @@ GameCounts computeGameCounts(Iterable<GameCountRow> rows, {DateTime? now}) {
     organisedGames: organised,
   );
 }
+
+/// KAN-1101: how close an unfilled game must be to ask for its organiser's
+/// attention. `Profiles.dc.html` states no number: it lists the game two days
+/// away that is two short and leaves out the one four days away that is one
+/// short.
+const Duration needsPlayersWindow = Duration(days: 3);
+
+/// The organised games of [rows] that start within [needsPlayersWindow] of
+/// [now] and still have places, soonest first. A game whose capacity or
+/// headcount is unknown is never listed.
+List<GameCountRow> gamesNeedingPlayers(
+  Iterable<GameCountRow> rows, {
+  required DateTime now,
+}) =>
+    rows
+        .where(
+          (GameCountRow r) =>
+              r.isOrganiser &&
+              !r.isCancelled &&
+              r.startAt.isAfter(now) &&
+              r.startAt.difference(now) < needsPlayersWindow &&
+              (r.spotsLeft ?? 0) > 0,
+        )
+        .toList()
+      ..sort(
+        (GameCountRow a, GameCountRow b) => a.startAt.compareTo(b.startAt),
+      );

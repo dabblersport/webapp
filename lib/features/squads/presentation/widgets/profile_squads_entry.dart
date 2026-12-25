@@ -20,12 +20,12 @@ class ProfileSquadsEntry extends ConsumerWidget {
     if (playerId == null) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: DabblerSpacing.space6,
-        vertical: DabblerSpacing.space4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: DabblerSpacing.space6),
       child: DabblerInputRow(
         key: const ValueKey<String>('profile-squads-entry'),
+        // KAN-1101: unboxed, so its content starts on the page gutter.
+        flat: true,
+        showDivider: false,
         leading: const DabblerIcon('people'),
         title: l.squads_title,
         subtitle: l.squads_profile_row_sub,

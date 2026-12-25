@@ -1,3 +1,4 @@
+import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/games/presentation/controllers/game_counts.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
@@ -7,19 +8,26 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'own_profile_followed_sports.dart';
 import 'profile_game_cards.dart';
 
 /// The Contributor profile's game lists (`Profiles.dc.html` contributor
 /// frames, KAN-1100): Upcoming (games joined or organised, as date cards with
-/// time, place, headcount and role) and Games I organise (the owner's
-/// upcoming games with how full they are, Open or Full). A visitor sees
-/// nothing for an empty list; the owner with no games at all sees the
-/// calendar empty answer and a Find a game link (`contributorNew`, lines
-/// 740-745). The `on*` callbacks and [now] are for tests.
+/// time, place, headcount and role), Needs attention (the owner's games that
+/// start soon and are short of players, KAN-1101) and Games I organise (the
+/// owner's games with how full they are, Open or Full). The sports the
+/// profile only follows sit above Upcoming.
+///
+/// A visitor sees nothing for an empty list. The calendar empty answer and
+/// its Find a game link belong to the new-user frame (`contributorNew`, lines
+/// 740-745), so only an owner with no history at all sees them; no frame
+/// draws Upcoming for an owner who has played but has nothing coming, and the
+/// section is left out. The `on*` callbacks and [now] are for tests.
 class ContributorGamesSections extends StatelessWidget {
   const ContributorGamesSections({
     super.key,
     required this.counts,
+    this.followed = const <Sport>[],
     this.showOrganised = true,
     this.onOpenGame,
     this.onFindGame,
@@ -29,6 +37,9 @@ class ContributorGamesSections extends StatelessWidget {
   });
 
   final GameCounts counts;
+
+  /// The sports the profile follows and does not play; empty draws nothing.
+  final List<Sport> followed;
 
   /// The "Games I organise" list is the owner's; a visitor sees Upcoming only.
   final bool showOrganised;
@@ -57,10 +68,29 @@ class ContributorGamesSections extends StatelessWidget {
         ? _organisedOrder(counts.organisedGames, at)
         : const <GameCountRow>[];
     final bool ownerEmpty =
-        showOrganised && upcoming.isEmpty && organised.isEmpty;
+        showOrganised &&
+        counts.played == 0 &&
+        upcoming.isEmpty &&
+        organised.isEmpty;
+    final List<GameCountRow> attention = showOrganised
+        ? gamesNeedingPlayers(counts.organisedGames, now: at)
+        : const <GameCountRow>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (followed.isNotEmpty) ...<Widget>[
+          OwnProfileFollowedSports(
+            sports: followed,
+            note: l10n.profile_follows_note,
+          ),
+          // The frame sets the chips inside the Upcoming section, 12 above
+          // its title.
+          DabblerGap.v(
+            ownerEmpty || upcoming.isNotEmpty
+                ? DabblerSpacing.space4
+                : DabblerSpacing.space8,
+          ),
+        ],
         if (ownerEmpty)
           _block(
             key: const ValueKey<String>('contributor-upcoming-empty'),
@@ -108,6 +138,30 @@ class ContributorGamesSections extends StatelessWidget {
                       venueName: r.venueName,
                       rosterCount: r.rosterCount,
                       capacity: r.capacity,
+                      onTap: () => _open(context, r.id),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (attention.isNotEmpty)
+          _block(
+            key: const ValueKey<String>('contributor-attention'),
+            child: DabblerSection(
+              title: l10n.profile_attention_title,
+              subtitle: l10n.profile_attention_note,
+              style: DabblerSectionStyle.note,
+              gap: DabblerSpacing.space2,
+              children: <Widget>[
+                for (final GameCountRow r in attention)
+                  Consumer(
+                    builder: (context, ref, _) => ProfileAttentionGameRow(
+                      key: ValueKey<String>('contributor-attention-${r.id}'),
+                      title: gameRowTitle(context, ref, r),
+                      sportName: gameRowSport(context, ref, r),
+                      startAt: r.startAt,
+                      now: at,
+                      playersShort: r.spotsLeft ?? 0,
                       onTap: () => _open(context, r.id),
                     ),
                   ),
@@ -201,10 +255,15 @@ class ContributorGamesSections extends StatelessWidget {
 String gameRowTitle(BuildContext context, WidgetRef ref, GameCountRow r) {
   final title = r.title?.trim() ?? '';
   if (title.isNotEmpty) return title;
-  if (r.sportId != null) {
-    for (final s in ref.watch(sportsProvider).valueOrNull ?? const []) {
-      if (s.id == r.sportId) return s.localizedName(context);
-    }
+  return gameRowSport(context, ref, r) ??
+      AppLocalizations.of(context).gd_untitled_game;
+}
+
+/// The localized name of a game's sport; null when it is unknown.
+String? gameRowSport(BuildContext context, WidgetRef ref, GameCountRow r) {
+  for (final Sport s
+      in ref.watch(sportsProvider).valueOrNull ?? const <Sport>[]) {
+    if (s.id == r.sportId) return s.localizedName(context);
   }
-  return AppLocalizations.of(context).gd_untitled_game;
+  return null;
 }
