@@ -198,9 +198,9 @@ void main() {
       // KAN-465: title and search hint come from the ARB in both locales.
       expect(find.text(l.composer_add_location), findsWidgets);
       expect(find.text(l.composer_place_search), findsOneWidget);
-      expect(find.text(isAr ? 'إضافة موقع' : 'Add location'), findsWidgets);
+      expect(find.text(isAr ? 'ضيف موقع' : 'Add location'), findsWidgets);
       expect(
-        find.text(isAr ? 'ابحث عن ملاعب ومناطق' : 'Search venues and areas'),
+        find.text(isAr ? 'دوّر على ملاعب ومناطق' : 'Search venues and areas'),
         findsOneWidget,
       );
       await tester.enterText(find.byType(EditableText), 'Nad');
@@ -230,7 +230,7 @@ void main() {
       expect(find.text(l.composer_link_a_game), findsWidgets);
       expect(
         find.text(
-          isAr ? 'المباريات التي انضممت إليها' : 'Games you have joined',
+          isAr ? 'الماتشات اللي انضميت لها' : 'Games you have joined',
         ),
         findsOneWidget,
       );
@@ -268,7 +268,7 @@ void main() {
       await _settle(tester);
       expect(tester.takeException(), isNull);
       expect(
-        find.text(isAr ? 'ما الأجواء؟' : "What's the vibe?"),
+        find.text(isAr ? 'إيه الأجواء؟' : "What's the vibe?"),
         findsWidgets,
       );
       expect(
@@ -419,7 +419,7 @@ void main() {
     );
     expect(
       lookupAppLocalizations(const Locale('ar')).game_select_sport_first,
-      'اختر رياضة أولًا',
+      'اختار الرياضة الأول',
     );
   });
 

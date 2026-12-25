@@ -50,8 +50,8 @@ void main() {
   group('D2 Explore', () {
     test('title, chip and sheet strings are Arabic', () {
       expect(ar.explore_title, 'الرياضات');
-      expect(ar.explore_filter_title, 'تصفية النتائج');
-      expect(ar.explore_filter_apply, 'تطبيق الفلاتر');
+      expect(ar.explore_filter_title, 'فلترة النتايج');
+      expect(ar.explore_filter_apply, 'طبّق الفلاتر');
       expect(ar.explore_sport_all, 'الكل');
       for (final key in kActiveSportKeys) {
         expect(sportLabel(ar, key), isNot(ar.venue_sport_other), reason: key);
@@ -67,7 +67,7 @@ void main() {
     test('filter option labels are Arabic, values stay English', () {
       expect(exploreFilterOptionLabel(ar, 'Singles'), 'فردي');
       expect(exploreFilterOptionLabel(ar, 'All'), 'الكل');
-      expect(exploreFilterOptionLabel(ar, 'Parking'), 'موقف سيارات');
+      expect(exploreFilterOptionLabel(ar, 'Parking'), 'مواقف');
       expect(exploreFilterOptionLabel(ar, '6 Overs'), '6 أوفر');
       expect(exploreFilterOptionLabel(ar, 'T20'), 'T20');
     });
@@ -83,7 +83,7 @@ void main() {
           onFilterChanged: (_, _) {},
         )!,
       );
-      expect(find.text('نوع المباراة'), findsOneWidget);
+      expect(find.text('نوع الماتش'), findsOneWidget);
       expect(find.text('فردي'), findsOneWidget);
       expect(find.text('Game Type'), findsNothing);
       expect(find.text('Singles'), findsNothing);
@@ -116,7 +116,7 @@ void main() {
         builder: (_) => const Text('body'),
       );
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('إغلاق'), findsOneWidget);
+      expect(find.bySemanticsLabel('اقفل'), findsOneWidget);
       expect(find.bySemanticsLabel('Close'), findsNothing);
     });
   });

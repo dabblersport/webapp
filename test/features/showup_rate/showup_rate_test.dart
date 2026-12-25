@@ -102,7 +102,7 @@ void main() {
           );
           expect(
             find.text(
-              ar ? 'لا توجد مباريات كافية بعد' : 'Not enough games yet',
+              ar ? 'لسه مفيش ماتشات كفاية' : 'Not enough games yet',
             ),
             findsOneWidget,
           );
@@ -116,16 +116,16 @@ void main() {
         expect(repo.asked, 'u1');
         expect(find.text(ar ? '86%' : '86%'), findsOneWidget);
         expect(
-          find.text(ar ? 'من 14 مباراة مؤكدة' : 'from 14 confirmed games'),
+          find.text(ar ? 'من 14 ماتش مؤكد' : 'from 14 confirmed games'),
           findsOneWidget,
         );
-        final how = ar ? 'كيف تُحتسب' : "How it's counted";
+        final how = ar ? 'بتتحسب إزاي' : "How it's counted";
         expect(find.text(how), findsOneWidget);
         await t.tap(find.text(how));
         await t.pump();
         expect(
           find.textContaining(
-            ar ? 'لا تُحتسب الفعاليات الملغاة' : 'Cancelled events',
+            ar ? 'الفعاليات الملغاة، والانسحاب بعذر' : 'Cancelled events',
           ),
           findsOneWidget,
         );
@@ -144,10 +144,10 @@ void main() {
         );
         expect(find.text(ar ? '86%' : '86%'), findsOneWidget);
         expect(
-          find.text(ar ? 'من 14 مباراة مؤكدة' : 'from 14 confirmed games'),
+          find.text(ar ? 'من 14 ماتش مؤكد' : 'from 14 confirmed games'),
           findsOneWidget,
         );
-        expect(find.text(ar ? 'كيف تُحتسب' : "How it's counted"), findsNothing);
+        expect(find.text(ar ? 'بتتحسب إزاي' : "How it's counted"), findsNothing);
       });
     });
   }

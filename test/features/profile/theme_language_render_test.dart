@@ -26,7 +26,7 @@ void main() {
       expect(find.byType(DabblerOptionSegments), findsOneWidget);
       await shootSettings(tester, 'appearance-default-$dir');
 
-      await tester.tap(find.text(t('Dark', 'داكن')));
+      await tester.tap(find.text(t('Dark', 'غامق')));
       await settleSettings(tester);
       expect(tester.takeException(), isNull);
       await shootSettings(tester, 'appearance-dark-$dir');

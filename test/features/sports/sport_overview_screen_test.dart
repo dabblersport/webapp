@@ -23,7 +23,7 @@ import 'sport_test_harness.dart';
 const SportInfo _tennis = SportInfo(
   id: kTennis,
   nameEn: 'Tennis',
-  nameAr: 'التنس',
+  nameAr: 'تنس',
   sportKey: 'tennis',
 );
 
@@ -1081,7 +1081,7 @@ void main() {
         brightness: Brightness.dark,
       );
       expect(find.text('كرة القدم'), findsWidgets);
-      expect(find.text('تتابعها'), findsOneWidget);
+      expect(find.text('بتتابعها'), findsOneWidget);
       expect(find.text(l.sport_overview_tile_games_meetups), findsOneWidget);
       expect(find.text(l.sport_overview_public_chip), findsOneWidget);
     });

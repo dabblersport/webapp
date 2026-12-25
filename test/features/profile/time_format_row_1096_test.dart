@@ -21,7 +21,7 @@ void main() {
 
   for (final (locale, title, labels) in const [
     (Locale('en'), 'Time format', ['Follow device', '12-hour', '24-hour']),
-    (Locale('ar'), 'تنسيق الوقت', ['زي الجهاز', '12 ساعة', '24 ساعة']),
+    (Locale('ar'), 'شكل الوقت', ['زي الجهاز', '12 ساعة', '24 ساعة']),
   ]) {
     testWidgets('time format choices - ${locale.languageCode}', (tester) async {
       await pumpSettings(

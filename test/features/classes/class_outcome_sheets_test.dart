@@ -66,7 +66,7 @@ void main() {
       expect(find.byType(ClassWaitlistScreen), findsOneWidget);
       expect(find.text('02'), findsOneWidget);
       expect(
-        find.text(ar ? 'أنت في قائمة الانتظار' : "You're on the waitlist"),
+        find.text(ar ? 'إنت في قائمة الانتظار' : "You're on the waitlist"),
         findsOneWidget,
       );
       expect(

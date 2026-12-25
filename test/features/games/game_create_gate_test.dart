@@ -45,7 +45,7 @@ void main() {
     final rtl = locale.languageCode == 'ar';
     final dir = rtl ? 'rtl' : 'ltr';
     final refusal = rtl
-        ? 'لا يمكنك إنشاء مباراة الآن. حاول مرة أخرى لاحقًا.'
+        ? 'مش هتقدر تعمل ماتش دلوقتي. جرّب تاني بعدين.'
         : "You can't create a game right now. Try again later.";
     for (final persona in <PersonaType?>[
       PersonaType.socialiser,

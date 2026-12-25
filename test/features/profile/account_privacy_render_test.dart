@@ -75,7 +75,7 @@ void main() {
         size: tall,
         overrides: _overrides(const PrivacyState(settings: PrivacySettings())),
       );
-      await tester.tap(find.text(t('Email address', 'البريد الإلكتروني')));
+      await tester.tap(find.text(t('Email address', 'الإيميل')));
       await settleSettings(tester);
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerTextField), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
         size: tall,
         overrides: _overrides(const PrivacyState(settings: PrivacySettings())),
       );
-      await tester.tap(find.text(t('Password', 'كلمة المرور')));
+      await tester.tap(find.text(t('Password', 'كلمة السر')));
       await settleSettings(tester);
       expect(tester.takeException(), isNull);
       // No session: the account has no password yet, so the form is the "set"
@@ -150,7 +150,7 @@ void main() {
         size: tall,
         overrides: _overrides(const PrivacyState(settings: PrivacySettings())),
       );
-      await tester.tap(find.text(t('Profile & identity', 'الملف والهوية')));
+      await tester.tap(find.text(t('Profile & identity', 'البروفايل والهوية')));
       await settleSettings(tester);
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerToggle), findsNWidgets(8));
@@ -176,14 +176,14 @@ void main() {
         overrides: _overrides(const PrivacyState(settings: PrivacySettings())),
       );
       await tester.tap(
-        find.text(t('Who can contact you', 'من يمكنه التواصل معك')),
+        find.text(t('Who can contact you', 'مين يقدر يتواصل معاك')),
       );
       await settleSettings(tester);
       await shootSettings(tester, 'privacy-contact-$dir');
       await tester.tap(find.text(t('Direct messages', 'الرسائل المباشرة')));
       await settleSettings(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text(t('No one', 'لا أحد')), findsOneWidget);
+      expect(find.text(t('No one', 'محدش')), findsOneWidget);
       await shootSettings(tester, 'privacy-contact-sheet-$dir');
     });
 

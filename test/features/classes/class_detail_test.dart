@@ -197,7 +197,7 @@ void main() {
       ...classRow(),
       'place_label': 'Selected location',
     }, locale: const Locale('ar'));
-    expect(find.text('الموقع المحدد'), findsOneWidget);
+    expect(find.text('المكان المختار'), findsOneWidget);
     expect(find.text('Selected location'), findsNothing);
   });
 

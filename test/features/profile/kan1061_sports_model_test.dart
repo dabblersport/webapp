@@ -204,7 +204,7 @@ void main() {
         en.manage_sports_unfollow_in_my_sports,
         'Remove it from your sports first',
       );
-      expect(ar.manage_sports_unfollow_in_my_sports, 'أزلها من رياضاتك أولاً');
+      expect(ar.manage_sports_unfollow_in_my_sports, 'شيلها من رياضاتك الأول');
       expect(en.manage_sports_section_mine, 'My sports');
       expect(ar.manage_sports_section_following, 'أتابعها');
     });

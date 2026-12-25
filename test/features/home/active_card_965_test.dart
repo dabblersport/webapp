@@ -168,7 +168,7 @@ void main() {
     );
     expect(
       ActiveEventCard.timeLabel(ar, at, at.add(const Duration(minutes: 3))),
-      'قبل 3 د',
+      'من 3 د',
     );
     expect(
       n(ActiveEventCard.timeLabel(en, at, at.add(const Duration(minutes: 71)))),

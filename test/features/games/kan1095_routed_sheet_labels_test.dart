@@ -49,7 +49,7 @@ Future<void> _pumpRouted(WidgetTester tester, Locale locale) async {
 void main() {
   final cases = <Locale, List<String>>{
     const Locale('en'): ['Dismiss', 'Back'],
-    const Locale('ar'): ['إخفاء', 'رجوع'],
+    const Locale('ar'): ['اخفي', 'رجوع'],
   };
 
   for (final entry in cases.entries) {

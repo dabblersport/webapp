@@ -63,7 +63,7 @@ final List<Sport> kSports1101 = <Sport>[
   _sport('padel', 'Padel', 'بادل'),
   _sport('football', 'Football', 'كرة القدم'),
   _sport('basketball', 'Basketball', 'كرة السلة'),
-  _sport('running', 'Running', 'الجري'),
+  _sport('running', 'Running', 'جري'),
 ];
 
 ContributorEntity game1101(

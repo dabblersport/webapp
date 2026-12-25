@@ -372,7 +372,7 @@ void main() {
       );
       expect(
         NotificationKinds.body(ar, 'class.booked', free),
-        'شوف الميعاد والمكان.',
+        'شوف الموعد والمكان.',
       );
       for (final args in <Map<String, dynamic>?>[
         {'title': 'Padel Fundamentals'},
@@ -384,7 +384,7 @@ void main() {
         );
         expect(
           NotificationKinds.body(ar, 'class.booked', args),
-          'اطّلع على الموعد والمكان. الدفع يتم مع الشريك مباشرةً.',
+          'شوف الموعد والمكان. الدفع بيتم مع الشريك.',
         );
       }
     });

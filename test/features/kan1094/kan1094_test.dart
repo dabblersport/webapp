@@ -99,7 +99,7 @@ void main() {
         final l = calendarActionLabelsOf(c);
         return '${l.previous}|${l.next}|${l.cancel}|${l.confirm}';
       });
-      expect(ar, 'الشهر السابق|الشهر التالي|إلغاء|تأكيد');
+      expect(ar, 'الشهر اللي فات|الشهر الجاي|إلغاء|تأكيد');
       final en = await _in(tester, 'en', (c) {
         final l = calendarActionLabelsOf(c);
         return '${l.previous}|${l.next}|${l.cancel}|${l.confirm}';

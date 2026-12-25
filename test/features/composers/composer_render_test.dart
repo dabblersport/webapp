@@ -398,7 +398,7 @@ void main() {
       }
       expect(find.text(l.composer_media_gif), findsOneWidget);
       if (rtl) {
-        expect(labels.first, 'الأجواء: \u2068Inspired\u2069. اضغط للتغيير.');
+        expect(labels.first, 'الأجواء: \u2068Inspired\u2069. اضغط عشان تغيّر.');
         expect(l.composer_media_image, 'صورة');
         for (final String s in labels) {
           expect(RegExp('Vibe:|Sport:|Location:|Game:|Posting as|Tap to').hasMatch(s), isFalse);
@@ -433,7 +433,7 @@ void main() {
         expect(l.composer_posting_as(l.composer_you), 'Posting as You');
         expect(vibe, 'Vibe: set. Tap to change.');
       } else {
-        expect(vibe, 'الأجواء: \u2068تم التحديد\u2069. اضغط للتغيير.');
+        expect(vibe, 'الأجواء: \u2068متحدد\u2069. اضغط عشان تغيّر.');
       }
     }, variant: desktop);
 
@@ -484,8 +484,8 @@ void main() {
             <String>['Content Class', 'Social', 'Editorial', 'Standard social post',
             'Editorial or long-form content']);
       } else {
-        expect(find.text('فئة المحتوى'), findsOneWidget);
-        expect(find.text('منشور اجتماعي عادي'), findsOneWidget);
+        expect(find.text('نوع المحتوى'), findsOneWidget);
+        expect(find.text('بوست اجتماعي عادي'), findsOneWidget);
       }
       await _shoot(tester, key, 'kan467-content-class-$dir');
     }, variant: desktop);

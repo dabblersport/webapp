@@ -417,7 +417,7 @@ void main() {
     ) async {
       await pump(tester);
       // The app passes no `actionLabel`, so the action is the DS default.
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
       await _settle(tester);
       expect(tester.takeException(), isNull);
       expect(
@@ -465,7 +465,7 @@ void main() {
     testWidgets('post options sheet - $dir', (tester) async {
       await pump(tester);
       await tester.tap(
-        find.bySemanticsLabel(RegExp('^(More options|خيارات أخرى)\$')).first,
+        find.bySemanticsLabel(RegExp('^(More options|خيارات تانية)\$')).first,
       );
       await _settle(tester);
       _measureDsSheet(

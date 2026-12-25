@@ -357,7 +357,7 @@ void main() {
       expect(
         find.text(
           ar
-              ? 'لا توجد لقاءات في جري الآن. توجد جلسات قادمة في يوغا.'
+              ? 'مفيش لقاءات جري دلوقتي. فيه لقاءات قادمة في يوغا.'
               : 'Running has no meetups right now. Sessions are coming up in Yoga.',
         ),
         findsOneWidget,

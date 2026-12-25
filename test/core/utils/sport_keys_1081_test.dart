@@ -30,13 +30,13 @@ void main() {
   };
   const labelsAr = <String, String>{
     'gym_training': 'الجيم',
-    'badminton': 'الريشة الطائرة',
+    'badminton': 'ريشة طائرة',
     'basketball': 'كرة السلة',
-    'road_cycling': 'ركوب الدراجات',
-    'running': 'الجري',
-    'swimming': 'السباحة',
-    'tennis': 'التنس',
-    'volleyball': 'الكرة الطائرة',
+    'road_cycling': 'عجل',
+    'running': 'جري',
+    'swimming': 'سباحة',
+    'tennis': 'تنس',
+    'volleyball': 'كرة الطائرة',
   };
 
   test('eleven active sports', () {

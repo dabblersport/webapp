@@ -500,7 +500,7 @@ void main() {
 
       _closedFacts(tester, dir, rtl, active);
       // Inactive items carry accessible names.
-      expect(find.bySemanticsLabel(rtl ? 'ملاعب' : 'Venues'), findsOneWidget);
+      expect(find.bySemanticsLabel(rtl ? 'الملاعب' : 'Venues'), findsOneWidget);
       expect(find.bySemanticsLabel(rtl ? 'العب' : 'Play'), findsOneWidget);
       // The pill is on the frame's physical side in both directions.
       expect(_pill(tester).left, 18);
@@ -512,7 +512,7 @@ void main() {
 
     for (final ({String id, String en, String ar}) item
         in const <({String id, String en, String ar})>[
-          (id: 'venues', en: 'Venues', ar: 'ملاعب'),
+          (id: 'venues', en: 'Venues', ar: 'الملاعب'),
           (id: 'play', en: 'Play', ar: 'العب'),
         ]) {
       testWidgets('active ${item.id}: one white chip with its label — $dir', (
@@ -551,7 +551,7 @@ void main() {
       const Key key = Key('nav-shot');
       await _pump(tester, locale: locale, boundaryKey: key);
       await tester.tap(
-        find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')).first,
+        find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')).first,
         warnIfMissed: false,
       );
       await _settle(tester);
@@ -675,7 +675,7 @@ void _closedFacts(WidgetTester t, String dir, bool rtl, String active) {
     'closed $dir',
     'inactive item accessible names',
     'none in the frame (no aria-label)',
-    rtl ? 'ملاعب, العب' : 'Venues, Play',
+    rtl ? 'الملاعب, العب' : 'Venues, Play',
     'DS supplies Semantics(button, label) per item',
   );
   _fact(

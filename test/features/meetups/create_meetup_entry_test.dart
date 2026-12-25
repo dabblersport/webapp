@@ -71,7 +71,7 @@ const List<MeetupSport> _frameSports = <MeetupSport>[
   MeetupSport(
     id: 's2',
     nameEn: 'Cycling',
-    nameAr: 'ركوب الدراجات',
+    nameAr: 'عجل',
     emoji: '\u{1F6B4}',
   ),
   MeetupSport(
@@ -323,7 +323,7 @@ void main() {
       expect(
         find.text(
           rtl
-              ? 'لا يمكنك إنشاء هذا اللقاء الآن. حاول مرة أخرى لاحقًا.'
+              ? 'مش هتقدر تعمل اللقاء ده دلوقتي. جرّب تاني بعدين.'
               : "You can't create this meet-up right now. Try again later.",
         ),
         findsOneWidget,
@@ -347,7 +347,7 @@ void main() {
       final Rect panel = tester.getRect(
         find.descendant(of: sheet, matching: find.byType(ClipRRect)).first,
       );
-      final String title = rtl ? 'لقاء جديد' : 'Create meet-up';
+      final String title = rtl ? 'أنشئ لقاء' : 'Create meet-up';
       final Rect t = tester.getRect(
         find.descendant(of: sheet, matching: find.text(title)).first,
       );
@@ -478,7 +478,7 @@ void main() {
       expect(find.byType(MeetupComposerScreen), findsOneWidget);
       expect(
         find.text(
-          rtl ? 'أضف موقعًا للقاء.' : 'Add a location for the meet-up.',
+          rtl ? 'ضيف مكان للقاء.' : 'Add a location for the meet-up.',
         ),
         findsOneWidget,
       );
@@ -515,7 +515,7 @@ void main() {
       expect(repo.createCalls, hasLength(1));
       expect(find.byType(MeetupComposerScreen), findsOneWidget);
       expect(
-        find.text(rtl ? 'تعذّر إنشاء اللقاء' : 'Failed to create meet-up'),
+        find.text(rtl ? 'مقدرناش نعمل اللقاء' : 'Failed to create meet-up'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

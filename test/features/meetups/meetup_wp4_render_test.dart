@@ -362,7 +362,7 @@ void main() {
           );
           await settle(tester);
           await tester.tap(
-            find.text(t == 'ar' ? 'الإبلاغ عن اللقاء' : 'Report meetup'),
+            find.text(t == 'ar' ? 'بلّغ عن اللقاء' : 'Report meetup'),
           );
           await settle(tester);
           await settle(tester);

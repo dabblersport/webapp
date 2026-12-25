@@ -97,7 +97,7 @@ void main() {
     ) async {
       await pump(tester);
       await tester.tap(
-        find.bySemanticsLabel(RegExp('^(More options|خيارات أخرى)\$')).first,
+        find.bySemanticsLabel(RegExp('^(More options|خيارات تانية)\$')).first,
       );
       await settleHome(tester);
       final AppLocalizations l = lookupAppLocalizations(locale);

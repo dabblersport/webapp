@@ -129,7 +129,7 @@ void main() {
 
     for (final (Locale locale, String text) in const <(Locale, String)>[
       (Locale('en'), "You're all caught up"),
-      (Locale('ar'), 'وصلت لآخر المنشورات'),
+      (Locale('ar'), 'شفت كل البوستات'),
     ]) {
       testWidgets('ends the Active list with no more pages — '
           '${locale.languageCode}', (tester) async {
@@ -182,8 +182,8 @@ void main() {
         ),
         (
           Locale('ar'),
-          'لا توجد منشورات من الأشخاص الذين تتابعهم بعد',
-          'تابع لاعبين لترى منشوراتهم هنا.',
+          'لسه مفيش بوستات من الناس اللي بتتابعهم',
+          'تابع لاعبين عشان تشوف بوستاتهم هنا.',
         ),
       ]) {
     testWidgets('Following empty state — ${locale.languageCode}', (

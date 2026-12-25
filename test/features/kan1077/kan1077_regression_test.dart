@@ -287,7 +287,7 @@ void main() {
         'start_at': '2026-12-20T10:00:00Z',
       });
       expect(g.title, isEmpty);
-      expect(ar.gd_untitled_game, 'مباراة');
+      expect(ar.gd_untitled_game, 'ماتش');
     });
   });
 }

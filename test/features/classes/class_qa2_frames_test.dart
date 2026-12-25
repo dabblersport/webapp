@@ -106,7 +106,7 @@ void main() {
       final copy = tester.renderObject<RenderParagraph>(
         find.text(
           ar
-              ? 'لا شيء بالقرب منك هذا الأسبوع. جرّب رياضة أو أسبوعًا آخر.'
+              ? 'مفيش حاجة قريبة منك الأسبوع ده. جرّب رياضة أو أسبوع تاني.'
               : 'Nothing near you this week. Try another sport or week.',
         ),
       );

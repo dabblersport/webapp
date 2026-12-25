@@ -233,13 +233,13 @@ void main() {
         tester.takeException();
         expect(
           find.text(
-            tag == 'ar' ? 'لا توجد لقاءات متاحة.' : 'No meetups available.',
+            tag == 'ar' ? 'مفيش لقاءات متاحة.' : 'No meetups available.',
           ),
           findsOneWidget,
         );
         expect(
           find.text(
-            tag == 'ar' ? 'استكشف نشاطًا آخر' : 'Explore another activity',
+            tag == 'ar' ? 'شوف نشاط تاني' : 'Explore another activity',
           ),
           findsOneWidget,
         );
@@ -311,7 +311,7 @@ void main() {
           expect(
             find.text(
               locale.languageCode == 'ar'
-                  ? 'تعذّر تحميل اللقاءات'
+                  ? 'مقدرناش نحمّل اللقاءات'
                   : "Couldn't load meetups",
             ),
             findsOneWidget,

@@ -97,7 +97,7 @@ void main() {
     expect(find.text(ar.notif_perm_no_thanks), findsOneWidget);
     expect(find.text(ar.notif_perm_body), findsOneWidget);
     expect(find.text('Enable Notifications'), findsNothing);
-    expect(ar.notif_perm_title, 'ابقَ على اطلاع');
+    expect(ar.notif_perm_title, 'خليك متابع');
   });
 
   testWidgets('Manage Sports list stays mounted while the profile refreshes', (

@@ -2,7 +2,7 @@
 ///
 /// The English strings are the file's `RECENT`/`NEWS`/`UPCOMING` data. The
 /// Arabic strings are the Arabic frame's own dictionary in the same file
-/// (`Home Feed.dc.html`, the `'Create post': 'منشور جديد'` block) — copied
+/// (`Home Feed.dc.html`, the `'Create post': 'اعمل بوست'` block) — copied
 /// from the design, never written here.
 library;
 

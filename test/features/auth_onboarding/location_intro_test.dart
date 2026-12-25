@@ -647,8 +647,8 @@ void main() {
     expect(l.location_intro_denied_title, 'Location access is off');
     expect(l.location_intro_country_title, 'Choose your country');
     final ar = lookupAppLocalizations(const Locale('ar'));
-    expect(ar.location_intro_later, 'لاحقًا');
-    expect(ar.location_intro_country_title, 'اختر دولتك');
+    expect(ar.location_intro_later, 'بعدين');
+    expect(ar.location_intro_country_title, 'اختار بلدك');
   });
 
   test('the supplied artwork source is unchanged and not bundled', () {

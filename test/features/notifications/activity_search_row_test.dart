@@ -120,7 +120,7 @@ void main() {
       find.byType(DabblerSearchField),
     );
     expect(field.placeholder, ar.activity_search_hint);
-    expect(field.placeholder, 'ابحث في النشاط…');
+    expect(field.placeholder, 'دوّر في النشاط…');
 
     // RTL: the clear button sits at the inline end — the LEFT — of the field.
     final Rect fieldRect = tester.getRect(find.byType(DabblerSearchField));

@@ -549,7 +549,7 @@ void main() {
         isTrue,
       );
 
-      expect(find.text(dir == 'rtl' ? 'ملاعب' : 'Venues'), findsOneWidget);
+      expect(find.text(dir == 'rtl' ? 'الملاعب' : 'Venues'), findsOneWidget);
       expect(find.text('Dubai Sports City Pitch 3'), findsOneWidget);
       expect(find.byType(DabblerCardVenue), findsWidgets);
       // KAN-638: details-only cards. No cover, with or without a photo URL

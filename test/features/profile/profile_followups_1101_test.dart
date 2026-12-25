@@ -370,9 +370,9 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('محتاج انتباهك'), findsOneWidget);
     expect(find.text('يومين'), findsOneWidget);
-    expect(find.textContaining('ناقصك لاعبين في ماتش'), findsOneWidget);
+    expect(find.textContaining('ناقصك لاعبين اتنين في ماتش'), findsOneWidget);
     expect(
-      find.text('رياضات متابَعة — أخبار ونتايج، من غير إحصائيات'),
+      find.text('رياضات بتتابعها — أخبار ونتايج، من غير إحصاءات'),
       findsOneWidget,
     );
   });
