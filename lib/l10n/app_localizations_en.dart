@@ -13518,6 +13518,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get play_empty_swim_text =>
+      'Be the first: create a swimming meetup and swimmers nearby will see it.';
+
+  @override
   String get play_badge_team_game => 'Team game';
 
   @override

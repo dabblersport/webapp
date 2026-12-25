@@ -13635,6 +13635,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get play_empty_swim_text =>
+      'خليك أول واحد: أنشئ لقاء سباحة والسباحين اللي قريبين هيشوفوه.';
+
+  @override
   String get play_badge_team_game => 'ماتش جماعي';
 
   @override

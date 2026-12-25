@@ -5678,6 +5678,7 @@
   "@play_empty_meetups_title": {"description": "KAN-1092 Play listing.", "placeholders": {"sport": {"type": "String"}}},
   "play_empty_meetups_text": "Be the first: create a {sport} meetup and people nearby will see it.",
   "@play_empty_meetups_text": {"description": "KAN-1092 Play listing.", "placeholders": {"sport": {"type": "String"}}},
+  "play_empty_swim_text": "Be the first: create a swimming meetup and swimmers nearby will see it.",
   "play_badge_team_game": "Team game",
   "play_badge_meetup": "Meetup",
   "play_filtered_all_title": "No games or meetups with these filters",

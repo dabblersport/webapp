@@ -4346,6 +4346,7 @@
   "play_empty_games_text": "خليك أول واحد: أنشئ ماتش {sport} والناس اللي قريبة هتشوفه.",
   "play_empty_meetups_title": "لسه مفيش لقاءات {sport}",
   "play_empty_meetups_text": "خليك أول واحد: أنشئ لقاء {sport} والناس اللي قريبة هتشوفه.",
+  "play_empty_swim_text": "خليك أول واحد: أنشئ لقاء سباحة والسباحين اللي قريبين هيشوفوه.",
   "play_badge_team_game": "ماتش جماعي",
   "play_badge_meetup": "لقاء",
   "play_filtered_all_title": "مفيش ماتشات أو لقاءات بالفلاتر دي",

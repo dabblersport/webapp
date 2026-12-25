@@ -23302,6 +23302,12 @@ abstract class AppLocalizations {
   /// **'Be the first: create a {sport} meetup and people nearby will see it.'**
   String play_empty_meetups_text(String sport);
 
+  /// No description provided for @play_empty_swim_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first: create a swimming meetup and swimmers nearby will see it.'**
+  String get play_empty_swim_text;
+
   /// No description provided for @play_badge_team_game.
   ///
   /// In en, this message translates to:

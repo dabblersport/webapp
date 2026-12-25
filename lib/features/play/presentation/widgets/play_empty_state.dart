@@ -11,6 +11,7 @@
 
 import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart'
     show openCreateForSportId;
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_empty_answer.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_tips.dart';
@@ -115,7 +116,7 @@ class PlayEmpty extends StatelessWidget {
         : (label: playCreateLabel(context, s), onPressed: create);
     if (kind == PlayEmptyKind.filtered) {
       return ListingEmptyPage(
-        top: ListingLayout.emptyTop,
+        top: ListingLayout.filteredTop,
         onRefresh: onRefresh,
         child: ListingFilteredEmpty(
           title: s == null
@@ -150,6 +151,8 @@ class PlayEmpty extends StatelessWidget {
                     : l.play_empty_meetups_title(name),
                 text: s.games
                     ? l.play_empty_games_text(name)
+                    : designSportKey(s.sportKey) == 'swimming'
+                    ? l.play_empty_swim_text
                     : l.play_empty_meetups_text(name),
               ),
               tips: tips,

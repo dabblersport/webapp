@@ -80,6 +80,10 @@ abstract final class ListingLayout {
   static const double emptyTop =
       DabblerSpacing.space11 + DabblerSpacing.space4 + DabblerSpacing.space1;
 
+  /// The filtered answer sits 24 below the list's [listTop]
+  /// (`Play · empty_filter`: `margin-top: 24px`).
+  static const double filteredTop = listTop + DabblerSpacing.space8;
+
   /// The list's bottom inset above the floating bar.
   static const double listBottom = DabblerSpacing.space8;
 

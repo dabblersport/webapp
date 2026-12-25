@@ -150,8 +150,23 @@ class _ClassesPage extends ConsumerWidget {
             : _list(context, ref, rows, now);
         return ListView(
           key: ClassesScreen.listKey,
-          padding: padding,
-          children: children,
+          padding: EdgeInsetsDirectional.only(
+            top: padding.top,
+            bottom: padding.bottom,
+          ),
+          children: <Widget>[
+            for (final c in children)
+              // The empty answer runs edge to edge and brings its own gutter.
+              if (c is ClassesEmpty)
+                c
+              else
+                Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: DabblerSpacing.space6,
+                  ),
+                  child: c,
+                ),
+          ],
         );
       },
     );

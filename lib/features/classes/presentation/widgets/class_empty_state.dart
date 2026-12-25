@@ -65,7 +65,7 @@ class ClassesEmptyPage extends StatelessWidget {
   Widget build(BuildContext context) => ListingEmptyPage(
     top: kind == ClassEmptyKind.noClasses
         ? ListingLayout.listTop
-        : ListingLayout.emptyTop,
+        : ListingLayout.filteredTop,
     child: ClassesEmpty(kind: kind, sport: sport),
   );
 }

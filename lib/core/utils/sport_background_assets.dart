@@ -36,13 +36,18 @@ String? sportBackgroundAsset(String? key) {
 }
 
 /// The cover-fit background for [key], or null when the sport has none.
-Widget? sportBackgroundWidget(String? key, {Key? widgetKey}) {
+Widget? sportBackgroundWidget(
+  String? key, {
+  Key? widgetKey,
+  Alignment alignment = Alignment.center,
+}) {
   final asset = sportBackgroundAsset(key);
   if (asset == null) return null;
   return DabblerSportBackground.maybe(
     _dsSport(key)!,
     key: widgetKey ?? ValueKey<String>('sport-background-$asset'),
     artwork: DabblerSportArtwork.asset(asset),
+    alignment: alignment,
   );
 }
 

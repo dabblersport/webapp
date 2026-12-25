@@ -40,6 +40,9 @@ Future<void> _host(
 }
 
 void main() {
+  // The buttons sit side by side at their real label widths.
+  setUpAll(loadRenderFonts);
+
   final l = AppLocalizationsEn();
 
   test('the empty answer follows the filters and the tab', () {
