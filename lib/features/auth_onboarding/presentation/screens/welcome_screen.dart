@@ -6,6 +6,8 @@ import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_pro
     show routerRefreshNotifier;
 import 'package:dabbler/features/auth_onboarding/presentation/welcome_sport_poster.dart';
 import 'package:dabbler/features/location/location_intro/location_intro.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart'
+    show isPartnerPersona;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -128,6 +130,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final container = ProviderScope.containerOf(context, listen: false);
     // KAN-597: someone who came in through a shared link goes straight to the item: no location introduction.
     if (routerRefreshNotifier.hasPendingDeepLink) {
+      routerRefreshNotifier.clearPostLoginWelcome(notify: false);
+      context.go(RoutePaths.home);
+      return;
+    }
+    // KAN-1105: a new partner's button opens Home, with no introduction first.
+    if (widget.isFirstTime && isPartnerPersona(widget.personaType)) {
       routerRefreshNotifier.clearPostLoginWelcome(notify: false);
       context.go(RoutePaths.home);
       return;

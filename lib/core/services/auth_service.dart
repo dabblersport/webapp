@@ -113,6 +113,7 @@ class AuthService {
           .maybeSingle();
 
       if (existingProfile != null) {
+        ProfileExistenceCache.instance.markHasProfile(userId);
         return;
       }
 
@@ -140,6 +141,7 @@ class AuthService {
           .insert(profileData)
           .select('id, profile_type, preferred_sport')
           .single();
+      ProfileExistenceCache.instance.markHasProfile(userId);
 
       // Extract values from inserted profile
       final profileId = insertedProfile['id'] as String;
@@ -1370,6 +1372,8 @@ class AuthService {
               },
             )
             as String;
+    // KAN-1105: the router may still remember "no profile" for this user.
+    ProfileExistenceCache.instance.markHasProfile(user.id);
 
     await DefaultAvatarService(
       client: _supabase,
@@ -1384,11 +1388,17 @@ class AuthService {
   /// passes the same [input], so the intention key is unchanged.
   Future<Result<String, UnifiedOnboardingFailure>> onboardUnifiedProfile(
     UnifiedOnboardingInput input,
-  ) {
-    return UnifiedOnboardingClient(
+  ) async {
+    final userId = _supabase.auth.currentUser?.id;
+    final result = await UnifiedOnboardingClient(
       _supabase,
       resolveCountryCode: _resolveCountryCode,
     ).onboard(input);
+    // KAN-1105: the router may still remember "no profile" for this user.
+    if (result.isSuccess && userId != null) {
+      ProfileExistenceCache.instance.markHasProfile(userId);
+    }
+    return result;
   }
 
   /// KAN-648: the auth-metadata half of onboarding, run before the unified

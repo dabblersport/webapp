@@ -1,5 +1,7 @@
 // KAN-1077 item 8: the router's profile check queries at most once per user.
 
+import 'dart:async';
+
 import 'package:dabbler/app/profile_existence_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,5 +58,15 @@ void main() {
       throwsException,
     );
     expect(await cache.hasProfile('u1', () async => true), isTrue);
+  });
+
+  test('KAN-1105: a late "no" does not overwrite a created profile', () async {
+    final cache = ProfileExistenceCache();
+    final answer = Completer<bool>();
+    final pending = cache.hasProfile('u1', () => answer.future);
+    cache.markHasProfile('u1');
+    answer.complete(false);
+    expect(await pending, isTrue);
+    expect(await cache.hasProfile('u1', () async => false), isTrue);
   });
 }

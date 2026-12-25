@@ -517,26 +517,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get persona_host_name => 'Host';
 
   @override
-  String get persona_host_headline => 'Your venue’s on the map.';
+  String get persona_host_headline => 'You’re ready to host and coach.';
 
   @override
-  String get persona_host_principle => 'Great venues make playing easy.';
+  String get persona_host_principle =>
+      'Great hosts and coaches keep people playing.';
 
   @override
   String get persona_host_list_title => 'What players expect';
 
   @override
-  String get persona_host_item1 => 'Availability that matches reality.';
+  String get persona_host_item1 => 'Times and places that match reality.';
 
   @override
-  String get persona_host_item2 => 'Pricing and facilities kept current.';
+  String get persona_host_item2 => 'Clear prices and details, kept up to date.';
 
   @override
-  String get persona_host_item3 =>
-      'Bookings honoured — that’s what brings them back.';
+  String get persona_host_item3 => 'Games and classes that start as promised.';
 
   @override
-  String get persona_host_cta => 'Set up my venue';
+  String get persona_host_cta => 'Host your first game or class';
 
   @override
   String get persona_socialiser_name => 'Socialiser';
@@ -8286,7 +8286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onb_intention_host_games_body =>
-      'Welcome players to your venue and spots.';
+      'Host players at your venue, or coach classes and courses.';
 
   @override
   String get onb_intention_continue => 'Continue';

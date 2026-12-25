@@ -506,25 +506,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get persona_host_name => 'المضيف';
 
   @override
-  String get persona_host_headline => 'ملعبك على الخريطة.';
+  String get persona_host_headline => 'جاهز تستضيف وتدرّب.';
 
   @override
-  String get persona_host_principle => 'الملاعب الرائعة تجعل اللعب سهلًا.';
+  String get persona_host_principle =>
+      'المضيف والمدرب الشاطر بيخلّوا الناس تلعب أكتر.';
 
   @override
-  String get persona_host_list_title => 'ما يتوقعه اللاعبون';
+  String get persona_host_list_title => 'اللاعيبة مستنية منك إيه';
 
   @override
-  String get persona_host_item1 => 'توفّر يطابق الواقع.';
+  String get persona_host_item1 => 'مواعيد وأماكن مظبوطة.';
 
   @override
-  String get persona_host_item2 => 'أسعار ومرافق محدّثة دائمًا.';
+  String get persona_host_item2 => 'أسعار وتفاصيل واضحة ومتحدّثة.';
 
   @override
-  String get persona_host_item3 => 'حجوزات يُوفى بها — وهذا ما يعيدهم.';
+  String get persona_host_item3 => 'ماتشات وحصص بتبدأ في ميعادها.';
 
   @override
-  String get persona_host_cta => 'جهّز ملعبي';
+  String get persona_host_cta => 'استضيف أول ماتش أو حصة';
 
   @override
   String get persona_socialiser_name => 'الاجتماعي';
@@ -8338,7 +8339,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onb_intention_host_games_body =>
-      'رحّب باللاعبين في ملعبك وأماكنك.';
+      'استقبل اللاعيبة في مكانك، أو درّب حصص وكورسات.';
 
   @override
   String get onb_intention_continue => 'المتابعة';

@@ -242,6 +242,31 @@ void main() {
       await _shoot(tester, key, 'step2-$dir');
     }, variant: desktop);
 
+    // KAN-1105: the partner card's longer line, whole on small phones.
+    testWidgets('step 2 partner card is not clipped — $dir', (tester) async {
+      for (final size in const <Size>[Size(393, 852), Size(360, 740)]) {
+        await _pump(tester, const IntentSelectionScreen(), locale, key);
+        tester.view.physicalSize = size;
+        await _settle(tester);
+        final body = find.text(
+          lookupAppLocalizations(locale).onb_intention_host_games_body,
+        );
+        await tester.ensureVisible(body);
+        await _settle(tester);
+        final text = tester.renderObject<RenderParagraph>(
+          find.descendant(of: body, matching: find.byType(RichText)).first,
+        );
+        expect(text.didExceedMaxLines, isFalse);
+        final card = tester.getRect(find.byType(DabblerSelectableCard).last);
+        final line = tester.getRect(body);
+        expect(card.contains(line.topLeft), isTrue);
+        expect(card.contains(line.bottomRight), isTrue);
+        expect(line.right, lessThanOrEqualTo(size.width));
+        expect(tester.takeException(), isNull);
+        await _shoot(tester, key, 'step2-$dir-${size.width.toInt()}');
+      }
+    }, variant: desktop);
+
     testWidgets('step 3 sports — $dir', (tester) async {
       await _pump(tester, const InterestsSelectionScreen(), locale, key);
       expect(tester.takeException(), isNull);

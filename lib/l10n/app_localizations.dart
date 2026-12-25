@@ -1004,13 +1004,13 @@ abstract class AppLocalizations {
   /// No description provided for @persona_host_headline.
   ///
   /// In en, this message translates to:
-  /// **'Your venue’s on the map.'**
+  /// **'You’re ready to host and coach.'**
   String get persona_host_headline;
 
   /// No description provided for @persona_host_principle.
   ///
   /// In en, this message translates to:
-  /// **'Great venues make playing easy.'**
+  /// **'Great hosts and coaches keep people playing.'**
   String get persona_host_principle;
 
   /// No description provided for @persona_host_list_title.
@@ -1022,25 +1022,25 @@ abstract class AppLocalizations {
   /// No description provided for @persona_host_item1.
   ///
   /// In en, this message translates to:
-  /// **'Availability that matches reality.'**
+  /// **'Times and places that match reality.'**
   String get persona_host_item1;
 
   /// No description provided for @persona_host_item2.
   ///
   /// In en, this message translates to:
-  /// **'Pricing and facilities kept current.'**
+  /// **'Clear prices and details, kept up to date.'**
   String get persona_host_item2;
 
   /// No description provided for @persona_host_item3.
   ///
   /// In en, this message translates to:
-  /// **'Bookings honoured — that’s what brings them back.'**
+  /// **'Games and classes that start as promised.'**
   String get persona_host_item3;
 
   /// No description provided for @persona_host_cta.
   ///
   /// In en, this message translates to:
-  /// **'Set up my venue'**
+  /// **'Host your first game or class'**
   String get persona_host_cta;
 
   /// No description provided for @persona_socialiser_name.
@@ -14663,7 +14663,7 @@ abstract class AppLocalizations {
   /// KAN-681 step 2 card helper text, from Auth and Onboarding.dc.html INTENTIONS.
   ///
   /// In en, this message translates to:
-  /// **'Welcome players to your venue and spots.'**
+  /// **'Host players at your venue, or coach classes and courses.'**
   String get onb_intention_host_games_body;
 
   /// KAN-650 onboarding intention copy. AR pending content review unless reused.

@@ -2,6 +2,7 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/features/auth_onboarding/data/unified_onboarding_client.dart';
 import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_intention.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/controllers/onboarding_controller.dart';
@@ -11,6 +12,8 @@ import 'package:dabbler/features/auth_onboarding/presentation/providers/selected
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show initializeProfileDataProvider, myProfileIdProvider;
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/onboarding_step_frame.dart';
 
@@ -154,6 +157,13 @@ class _ProfileOnboardingWelcomeScreenState
 
     // Navigate
     if (!mounted) return;
+    // KAN-1105: nothing the session resolved before the account existed may
+    // decide where the new user goes next, or what Home loads.
+    ref.read(onboardingControllerProvider.notifier).markCompleted();
+    ActiveProfileIdResolver.instance.clear();
+    ref.invalidate(initializeProfileDataProvider);
+    ref.invalidate(myProfileIdProvider);
+
     final displayName = data.displayName ?? '';
     final onboardingIntention = data.onboardingIntention?.key;
     final primarySportKey = await _primarySportKey(data.preferredSport);

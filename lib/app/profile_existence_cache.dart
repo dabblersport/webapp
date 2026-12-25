@@ -38,11 +38,17 @@ class ProfileExistenceCache {
     _userId = userId;
     _askedAt = _now();
     final has = await query();
-    if (_userId == userId) _has = has;
+    if (_userId == userId) {
+      // KAN-1105: the profile was created while this query was in flight; its
+      // late "no" is out of date.
+      if (_has == true) return true;
+      _has = has;
+    }
     return has;
   }
 
-  /// A profile was just created for [userId].
+  /// A profile was just created for [userId]. Wins over an earlier "no" and
+  /// over one still in flight.
   void markHasProfile(String userId) {
     _userId = userId;
     _has = true;
