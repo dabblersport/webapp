@@ -44,6 +44,7 @@ Future<void> pumpFrame(
   bool partner = false,
   DateTime? now,
   Size size = const Size(390, 844),
+  Brightness brightness = Brightness.light,
 }) async {
   tester.view.padding = const FakeViewPadding(top: 50, bottom: 34);
   await pumpClasses(
@@ -55,5 +56,6 @@ Future<void> pumpFrame(
     size: size,
     sectionTheme: true,
     now: now,
+    brightness: brightness,
   );
 }

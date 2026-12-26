@@ -124,7 +124,9 @@ class _DabblerMapState extends ConsumerState<DabblerMap> {
                 child: DabblerIcon(
                   'gps',
                   weight: DabblerIconWeight.bold,
-                  color: colors.textPrimary,
+                  // KAN-1111: the map tiles are light in both themes, so the
+                  // marker keeps the dark ink; the page's turns cream in dark.
+                  color: DabblerPalette.ink,
                   size: DabblerSizing.iconLg,
                   key: const ValueKey('map-user-marker'),
                 ),

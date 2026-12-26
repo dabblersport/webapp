@@ -4,12 +4,14 @@ import 'package:dabbler/core/services/gps_service.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/l10n/app_localizations_en.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../support/contrast.dart';
 import '../../support/render_mode.dart';
 
 /// KAN-667: the reusable map. Grant centres on the user, deny opens the
@@ -26,6 +28,7 @@ Future<_Run> _pump(
   List<DabblerMapMarker> markers = const <DabblerMapMarker>[],
   ValueChanged<DabblerMapMarker>? onTap,
   MapController? controller,
+  Brightness? brightness,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -49,7 +52,11 @@ Future<_Run> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: DabblerDesignSystemTheme.withFonts(
-          DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+          DabblerDesignSystemTheme.withTokens(
+            brightness == null
+                ? renderThemeBase()
+                : ThemeData(brightness: brightness),
+          ),
           locale: const Locale('en'),
         ),
         home: Scaffold(
@@ -89,6 +96,28 @@ void main() {
     expect(controller.camera.center.latitude, closeTo(24.4539, 1e-6));
     expect(controller.camera.center.longitude, closeTo(54.3773, 1e-6));
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'the user marker reads on the light tiles — ${brightness.name}',
+      (tester) async {
+        await _pump(
+          tester,
+          LocationSuccess(lat: 24.4539, lng: 54.3773, accuracyMeters: 10),
+          brightness: brightness,
+        );
+        final icon = tester.widget<DabblerIcon>(
+          find.byKey(const ValueKey('map-user-marker')),
+        );
+        // KAN-1111: OSM tiles are light in both themes.
+        expect(icon.color, DabblerPalette.ink);
+        expect(
+          contrastRatio(icon.color!, DabblerPalette.surfacePage),
+          greaterThan(4.5),
+        );
+      },
+    );
+  }
 
   testWidgets('deny: the existing Set location drawer opens once, no re-ask', (
     tester,

@@ -279,6 +279,7 @@ Future<void> pumpClasses(
   Set<String> soloSportIds = const <String>{},
   PersonaType? persona = PersonaType.player,
   GoRouter? router,
+  Brightness brightness = Brightness.light,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -334,7 +335,11 @@ Future<void> pumpClasses(
                 DabblerToastProvider(child: themed);
           }
 
-          final theme = DabblerDesignSystemTheme.withTokens(ThemeData.light());
+          final theme = DabblerDesignSystemTheme.withTokens(
+            brightness == Brightness.dark
+                ? ThemeData.dark()
+                : ThemeData.light(),
+          );
           return router != null
               ? MaterialApp.router(
                   debugShowCheckedModeBanner: false,

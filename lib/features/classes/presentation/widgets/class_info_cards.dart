@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../domain/class_models.dart';
 import 'class_detail_parts.dart';
+import 'class_form_parts.dart';
 import 'class_formatters.dart';
 import 'class_tags.dart';
 
@@ -37,13 +38,22 @@ class PayAtVenueNote extends StatelessWidget {
             color: colors.tileAmberTone.ink,
           ),
           Expanded(
-            child: DabblerText.rich(<DabblerTextSpan>[
-              DabblerTextSpan(
-                l.classes_pay_at_venue,
-                weight: DabblerTextWeight.bold,
+            // KAN-1111: the amber is the same in both themes, so the words
+            // take its own ink, not the page's.
+            child: ClassInk(
+              color: colors.tileAmberTone.ink,
+              child: DabblerText.rich(
+                <DabblerTextSpan>[
+                  DabblerTextSpan(
+                    l.classes_pay_at_venue,
+                    weight: DabblerTextWeight.bold,
+                  ),
+                  DabblerTextSpan(' · ${l.classes_pay_at_venue_note}'),
+                ],
+                style: DabblerType.caption2,
+                tone: DabblerTextTone.inherit,
               ),
-              DabblerTextSpan(' · ${l.classes_pay_at_venue_note}'),
-            ], style: DabblerType.caption2),
+            ),
           ),
         ],
       ),
