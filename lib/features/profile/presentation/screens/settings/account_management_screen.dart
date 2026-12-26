@@ -406,6 +406,9 @@ class _AccountManagementScreenState
       context: context,
       title: _l10n.acct_delete_title,
       detent: DabblerSheetDetent.content,
+      // KAN-1112: the page colour under the card-coloured field, as the design's
+      // confirm sheet with a field has it (`Classes & Courses.dc.html` 5B).
+      pageBackground: true,
       showCloseButton: false,
       builder: (_) => StatefulBuilder(
         builder: (sheetContext, setSheetState) => DeleteAccountSheetBody(

@@ -4058,7 +4058,7 @@ abstract class AppLocalizations {
   /// No description provided for @account_delete_dialog_warning.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.'**
+  /// **'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for as long as the law requires.'**
   String get account_delete_dialog_warning;
 
   /// No description provided for @account_delete_success_snack.
@@ -4070,7 +4070,7 @@ abstract class AppLocalizations {
   /// No description provided for @danger_zone_delete_confirmation_message.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.'**
+  /// **'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for as long as the law requires.'**
   String get danger_zone_delete_confirmation_message;
 
   /// No description provided for @settings_version_app_name.
@@ -5377,6 +5377,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get acct_cancel;
+
+  /// No description provided for @acct_delete_type_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Type \"DELETE\" to confirm'**
+  String get acct_delete_type_label;
 
   /// No description provided for @acct_delete_type_error.
   ///

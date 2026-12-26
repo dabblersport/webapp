@@ -2235,7 +2235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get account_delete_dialog_warning =>
-      'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.';
+      'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for as long as the law requires.';
 
   @override
   String get account_delete_success_snack =>
@@ -2243,7 +2243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danger_zone_delete_confirmation_message =>
-      'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.';
+      'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for as long as the law requires.';
 
   @override
   String get settings_version_app_name => 'Dabbler';
@@ -3005,6 +3005,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acct_cancel => 'Cancel';
+
+  @override
+  String get acct_delete_type_label => 'Type \"DELETE\" to confirm';
 
   @override
   String get acct_delete_type_error => 'Please type \"DELETE\" to confirm';

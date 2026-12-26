@@ -844,9 +844,9 @@
   "settings_sign_out_error": "Error signing out: {error}",
   "@settings_sign_out_error": { "placeholders": { "error": { "type": "String" } } },
 
-  "account_delete_dialog_warning": "This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.",
+  "account_delete_dialog_warning": "This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for as long as the law requires.",
   "account_delete_success_snack": "Your account and personal data have been deleted.",
-  "danger_zone_delete_confirmation_message": "This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.",
+  "danger_zone_delete_confirmation_message": "This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for as long as the law requires.",
 
   "settings_version_app_name": "Dabbler",
   "settings_version_label": "Version {version}",
@@ -1118,6 +1118,7 @@
   "acct_delete_body": "This permanently deletes your account and all data, including games, stats and messages. It cannot be undone.",
   "acct_delete_confirm": "Delete permanently",
   "acct_cancel": "Cancel",
+  "acct_delete_type_label": "Type \"DELETE\" to confirm",
   "acct_delete_type_error": "Please type \"DELETE\" to confirm",
   "acct_delete_failed": "Failed to delete account: {error}",
   "@acct_delete_failed": {"placeholders": {"error": {"type": "String"}}},

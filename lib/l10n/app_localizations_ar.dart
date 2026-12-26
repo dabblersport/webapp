@@ -2219,14 +2219,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get account_delete_dialog_warning =>
-      'لا يمكن التراجع عن هذا الإجراء. سيُحذف ملفك الشخصي وبياناتك الشخصية. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، ولم تُحدَّد مدة الاحتفاظ بها بعد.';
+      'لا يمكن التراجع عن هذا الإجراء. سيُحذف ملفك الشخصي وبياناتك الشخصية. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، للمدة اللي القانون بيطلبها.';
 
   @override
   String get account_delete_success_snack => 'تم حذف حسابك وبياناتك الشخصية.';
 
   @override
   String get danger_zone_delete_confirmation_message =>
-      'سيؤدي هذا إلى حذف حسابك وبياناتك الشخصية ولا يمكن التراجع عنه. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، ولم تُحدَّد مدة الاحتفاظ بها بعد.';
+      'سيؤدي هذا إلى حذف حسابك وبياناتك الشخصية ولا يمكن التراجع عنه. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، للمدة اللي القانون بيطلبها.';
 
   @override
   String get settings_version_app_name => 'دابلر';
@@ -3010,6 +3010,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get acct_cancel => 'إلغاء';
+
+  @override
+  String get acct_delete_type_label => 'اكتب \"DELETE\" للتأكيد';
 
   @override
   String get acct_delete_type_error => 'اكتب «DELETE» للتأكيد';
