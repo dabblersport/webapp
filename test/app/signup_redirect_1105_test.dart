@@ -12,6 +12,7 @@ import 'dart:convert';
 
 import 'package:dabbler/app/app_router.dart';
 import 'package:dabbler/app/profile_existence_cache.dart';
+import 'package:dabbler/app/routes/identity_routes.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_intention.dart';
@@ -21,7 +22,6 @@ import 'package:dabbler/features/auth_onboarding/presentation/onboarding_scenari
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/selected_country_provider.dart';
-import 'package:dabbler/features/auth_onboarding/presentation/screens/welcome_screen.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/services/onboarding_completion_path.dart';
 import 'package:dabbler/features/location/location_intro/location_intro.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
@@ -48,6 +48,10 @@ const _sharedGame = '/sports/games/3f1c2a9e-8b7d-4c6e-9a5f-0d1e2b3c4d5e';
 
 /// The server: no profile until an onboarding RPC runs.
 bool _created = false;
+
+/// The saved profile the welcome reads.
+String _persona = 'partner';
+String _intention = 'host_games';
 
 /// Set to hold the next existence query (it answers for the moment it was
 /// asked, as a database would).
@@ -82,7 +86,14 @@ Future<http.Response> _serve(http.Request r) async {
   if (path.endsWith('/rest/v1/${SupabaseConfig.usersTable}')) {
     final rows = _created
         ? [
-            {'id': _profileId, 'user_id': 'u1', 'onboard': true},
+            {
+              'id': _profileId,
+              'user_id': 'u1',
+              'onboard': true,
+              'display_name': 'Sam Saved',
+              'persona_type': _persona,
+              'onboarding_intention': _intention,
+            },
           ]
         : <Object>[];
     final hold = _holdExistence;
@@ -183,22 +194,32 @@ class _StubPages extends RouterDelegate<RouteMatchList> with ChangeNotifier {
 
   @override
   Widget build(BuildContext context) {
-    final extra = currentConfiguration.extra;
     return InheritedGoRouter(
       goRouter: AppRouter.router,
       child: switch (_at) {
         RoutePaths.onboardingWelcome => const ProfileOnboardingWelcomeScreen(),
-        RoutePaths.welcome => WelcomeScreen(
-          displayName: 'Sam',
-          personaType: (extra! as Map)['personaType'] as String,
-          isFirstTime: (extra as Map)['isFirstTime'] as bool,
-          savedSportLoader: () async => null,
-        ),
+        RoutePaths.welcome => _welcomePage(context),
         final location => Text(location),
       },
     );
   }
 }
+
+/// The real welcome route's page for the current location.
+Widget _welcomePage(BuildContext context) {
+  final config = AppRouter.router.routerDelegate.currentConfiguration;
+  final page = (welcomeRoute as GoRoute).pageBuilder!(
+    context,
+    AppRouter.router.configuration.buildTopLevelGoRouterState(config),
+  );
+  return (page as CustomTransitionPage<Object?>).child;
+}
+
+Object? get _extra =>
+    AppRouter.router.routerDelegate.currentConfiguration.extra;
+
+/// Every line the welcome has shown, so a wrong one cannot flash unseen.
+final Set<String> _shown = {};
 
 Future<void> _settle(WidgetTester tester, [int turns = 12]) async {
   for (var i = 0; i < turns; i++) {
@@ -206,8 +227,22 @@ Future<void> _settle(WidgetTester tester, [int turns = 12]) async {
       () => Future<void>.delayed(const Duration(milliseconds: 5)),
     );
     await tester.pump(const Duration(milliseconds: 100));
+    if (_at == RoutePaths.welcome) {
+      _shown.addAll(
+        tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? ''),
+      );
+    }
   }
 }
+
+const _hostTitle = 'You’re ready to host and coach.';
+const _hostCta = 'Host your first game or class';
+const _titles = {
+  OnboardingIntention.connectPlay: 'Your sports circle starts here.',
+  OnboardingIntention.playOrganise: 'You’re in. Let’s play.',
+  OnboardingIntention.organise: 'Time to bring the game together.',
+  OnboardingIntention.hostGames: _hostTitle,
+};
 
 /// Signed in without a profile: Home is refused, which leaves "no profile"
 /// remembered; then the progress screen opens with [data].
@@ -215,6 +250,21 @@ Future<void> _signUp(
   WidgetTester tester,
   RegistrationOnboardingData data,
 ) async {
+  await _open(tester);
+  // The sign-in event asks for a welcome (auth_providers).
+  routerRefreshNotifier.requirePostLoginWelcome();
+  AppRouter.router.go(RoutePaths.home);
+  await _settle(tester);
+  expect(_at, RoutePaths.createUserInfo, reason: 'no profile yet');
+
+  _container.read(onboardingDataProvider.notifier).loadFromMap(data.toMap());
+  _visited.clear();
+  _shown.clear();
+  AppRouter.router.go(RoutePaths.onboardingWelcome);
+}
+
+/// The app, signed in, on the real router.
+Future<void> _open(WidgetTester tester) async {
   tester.view.physicalSize = const Size(402, 874);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -253,15 +303,6 @@ Future<void> _signUp(
       ),
     ),
   );
-  // The sign-in event asks for a welcome (auth_providers).
-  routerRefreshNotifier.requirePostLoginWelcome();
-  AppRouter.router.go(RoutePaths.home);
-  await _settle(tester);
-  expect(_at, RoutePaths.createUserInfo, reason: 'no profile yet');
-
-  _container.read(onboardingDataProvider.notifier).loadFromMap(data.toMap());
-  _visited.clear();
-  AppRouter.router.go(RoutePaths.onboardingWelcome);
 }
 
 /// Taps the welcome's button the moment the welcome is up.
@@ -305,7 +346,10 @@ void main() {
     _created = false;
     _holdExistence = null;
     _holdRpc = null;
+    _persona = 'partner';
+    _intention = 'host_games';
     _visited.clear();
+    _shown.clear();
     ProfileExistenceCache.instance.reset();
     routerRefreshNotifier
       ..clearPostLoginWelcome(notify: false)
@@ -419,5 +463,95 @@ void main() {
     expect(_at, RoutePaths.home);
     neverBackInSignUp();
     await _finish(tester);
+  });
+
+  // KAN-1105 (reopened): the welcome keeps the sign-up's words when the
+  // redirect (Home -> Welcome) is what opens it, which drops the extra.
+  for (final intention in OnboardingIntention.values) {
+    final partner = intention == OnboardingIntention.hostGames;
+    void setSaved() {
+      _persona = intention.targetPersona;
+      _intention = intention.key;
+    }
+
+    void onlyItsOwnWords() {
+      expect(_shown, contains(_titles[intention]));
+      for (final other in _titles.values) {
+        if (other != _titles[intention]) expect(_shown, isNot(contains(other)));
+      }
+      expect(_shown.any((t) => t.startsWith('Welcome')), isFalse);
+      expect(_shown.contains(_hostCta), partner);
+    }
+
+    testWidgets('${intention.key}: the extra survives a normal sign-up', (
+      tester,
+    ) async {
+      setSaved();
+      await _signUp(tester, _data(intention));
+      await _settle(tester, 20);
+      expect(_at, RoutePaths.welcome);
+      expect((_extra! as Map)['personaType'], intention.targetPersona);
+      onlyItsOwnWords();
+      await _finish(tester);
+    });
+
+    testWidgets('${intention.key}: words kept when the redirect drops the '
+        'extra', (tester) async {
+      setSaved();
+      await _signUp(tester, _data(intention));
+      await _settle(tester, 20);
+      // The progress screen opened once more: its data is gone, so it leaves
+      // for Home, and the redirect returns the user to Welcome.
+      AppRouter.router.go(RoutePaths.onboardingWelcome);
+      await _settle(tester, 20);
+      expect(_at, RoutePaths.welcome);
+      expect(_extra, isNull, reason: 'the redirect carries none');
+      onlyItsOwnWords();
+      await tester.tap(find.byType(DabblerButton).first);
+      await _settle(tester);
+      expect(_at, partner ? RoutePaths.home : RoutePaths.locationIntro);
+      expect(
+        routerRefreshNotifier.signUpWelcomeFor('u1'),
+        isNull,
+        reason: 'the next sign-in is a returning one',
+      );
+      await _finish(tester);
+    });
+
+    testWidgets('${intention.key}: a returning user without extra gets '
+        'Welcome Back', (tester) async {
+      setSaved();
+      _created = true;
+      await _open(tester);
+      routerRefreshNotifier.requirePostLoginWelcome();
+      _shown.clear();
+      AppRouter.router.go(RoutePaths.home);
+      await _settle(tester, 20);
+      expect(_at, RoutePaths.welcome);
+      expect(_extra, isNull);
+      expect(find.text('Welcome back, Sam'), findsOneWidget);
+      expect(
+        find.text('Great hosts and coaches keep people playing.'),
+        partner ? findsOneWidget : findsNothing,
+      );
+      for (final title in _titles.values) {
+        expect(_shown, isNot(contains(title)));
+      }
+      await tester.tap(find.byType(DabblerButton).first);
+      await _settle(tester);
+      // As before: only a new partner skips the location introduction.
+      expect(_at, RoutePaths.locationIntro);
+      await _finish(tester);
+    });
+  }
+
+  testWidgets('another account never sees the last sign-up words', (
+    tester,
+  ) async {
+    routerRefreshNotifier.rememberSignUpWelcome('someone-else', {
+      'personaType': 'partner',
+      'isFirstTime': true,
+    });
+    expect(routerRefreshNotifier.signUpWelcomeFor('u1'), isNull);
   });
 }

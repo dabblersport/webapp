@@ -4,6 +4,7 @@ import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_intent
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart'
     show routerRefreshNotifier;
+import 'package:dabbler/features/auth_onboarding/presentation/welcome_persona_words.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/welcome_sport_poster.dart';
 import 'package:dabbler/features/location/location_intro/location_intro.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart'
@@ -20,7 +21,10 @@ import 'package:go_router/go_router.dart';
 /// frame of `Auth and Onboarding.dc.html`.
 class WelcomeScreen extends StatefulWidget {
   final String displayName;
-  final String personaType; // player, organiser, host, socialiser
+
+  /// The persona, or null when the route carried none: it is then read from
+  /// the saved profile, and never assumed (KAN-1105).
+  final String? personaType;
   final bool
   isFirstTime; // true = onboarding, false = returning user or add persona
   final bool isConversion; // true = converting from one persona type to another
@@ -28,6 +32,13 @@ class WelcomeScreen extends StatefulWidget {
   /// The DS key of the user's primary sport; its artwork fills the page when
   /// the design system has one.
   final String? primarySportKey;
+
+  /// The [OnboardingIntention.key] chosen at sign-up, when the route has it.
+  final String? onboardingIntention;
+
+  /// Test seam: how the saved profile is read (default: the signed-in user's).
+  @visibleForTesting
+  final Future<Map<String, dynamic>?> Function()? savedProfileLoader;
 
   /// Test seam: how the saved primary sport is read when the route carried
   /// none (default: the signed-in user's profile).
@@ -37,10 +48,12 @@ class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({
     super.key,
     required this.displayName,
-    required this.personaType,
+    this.personaType,
     this.isFirstTime = true,
     this.isConversion = false,
     this.primarySportKey,
+    this.onboardingIntention,
+    this.savedProfileLoader,
     this.savedSportLoader,
   });
 
@@ -58,9 +71,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void initState() {
     super.initState();
-    _profileFuture = AuthService().getUserProfile(
-      fields: const ['avatar_url', 'display_name', 'username'],
-    );
+    _profileFuture = _readProfile();
     _resolvePosterSport();
     // KAN-597: a shared-link entry (including a first sign-up) does not stop on Welcome; it continues straight to the
     // item once this screen is up.
@@ -92,10 +103,50 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         .catchError((_) {});
   }
 
+  /// The saved profile, or null when it cannot be read.
+  Future<Map<String, dynamic>?> _readProfile() async {
+    try {
+      return await (widget.savedProfileLoader ?? _loadSavedProfile)();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>?> _loadSavedProfile() =>
+      AuthService().getUserProfile(
+        fields: const [
+          'avatar_url',
+          'display_name',
+          'username',
+          'persona_type',
+          'onboarding_intention',
+        ],
+      );
+
+  /// [type] when it names a persona, else null.
+  static String? _knownPersona(String? type) {
+    final t = type?.trim().toLowerCase();
+    return const {
+          'contributor',
+          'player',
+          'organiser',
+          'socialiser',
+          'partner',
+          'host',
+        }.contains(t)
+        ? t
+        : null;
+  }
+
+  /// The route's persona, else the saved profile's, else null.
+  String? _persona(Map<String, dynamic>? profile) =>
+      _knownPersona(widget.personaType) ??
+      _knownPersona(profile?['persona_type'] as String?);
+
   /// The active persona's existing principle line, or null for an unknown
   /// persona (then the card shows the greeting alone).
-  String? _returningQuote(AppLocalizations l) {
-    switch (widget.personaType.trim().toLowerCase()) {
+  String? _returningQuote(AppLocalizations l, String? persona) {
+    switch (persona) {
       case 'contributor':
       case 'player':
       case 'organiser':
@@ -134,8 +185,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       context.go(RoutePaths.home);
       return;
     }
-    // KAN-1105: a new partner's button opens Home, with no introduction first.
-    if (widget.isFirstTime && isPartnerPersona(widget.personaType)) {
+    // KAN-1105: a new partner's button opens Home, with no introduction first. A
+    // persona still being read gets a bounded wait, so the button always works.
+    var persona = _persona(null);
+    if (persona == null) {
+      persona = _persona(
+        await _profileFuture.timeout(
+          DabblerMotion.timeoutShort,
+          onTimeout: () => null,
+        ),
+      );
+      if (!mounted) return;
+    }
+    if (widget.isFirstTime && isPartnerPersona(persona)) {
       routerRefreshNotifier.clearPostLoginWelcome(notify: false);
       context.go(RoutePaths.home);
       return;
@@ -155,7 +217,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final persona = _personaContent(widget.personaType);
     final returning = !widget.isFirstTime && !widget.isConversion;
     final Widget? background = welcomePosterBackground(_posterSportKey);
 
@@ -166,6 +227,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         final avatarUrl = profile?['avatar_url'] as String?;
         final profileName = (profile?['display_name'] as String?)?.trim();
         final username = (profile?['username'] as String?)?.trim();
+        final personaType = _persona(profile);
         final name = (profileName != null && profileName.isNotEmpty)
             ? profileName
             : widget.displayName;
@@ -180,7 +242,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         // in at the top, text cards resting on the sport poster, and the one
         // action inside the last card.
         if (returning) {
-          final quote = _returningQuote(l10n);
+          final quote = _returningQuote(l10n, personaType);
           return DabblerFlowPage(
             leading: identity,
             background: background,
@@ -193,7 +255,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 children: <Widget>[
                   // The frame greets by first name only.
                   DabblerText(
-                    l10n.auth_welcome_back_title(_firstName(name)),
+                    name.trim().isEmpty
+                        ? l10n.welcome_screen_title_returning
+                        : l10n.auth_welcome_back_title(_firstName(name)),
                     style: DabblerType.displayWelcome,
                   ),
                   if (quote != null) ...<Widget>[
@@ -212,6 +276,36 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           );
         }
 
+        // KAN-1105: the persona is not known (yet, or its read failed): words
+        // that are right for everyone, never another persona's.
+        if (personaType == null) {
+          return DabblerFlowPage(
+            leading: identity,
+            background: background,
+            spreadChildren: true,
+            bodyTopPadding: DabblerSpacing.space4,
+            bodyBottomPadding: DabblerSpacing.space9,
+            content: <Widget>[
+              const SizedBox.shrink(),
+              _posterCard(
+                children: <Widget>[
+                  DabblerText(
+                    l10n.welcome_screen_title_first_time,
+                    style: DabblerType.displayWelcome,
+                  ),
+                  const DabblerGap.v(DabblerSpacing.space4),
+                  _action(l10n.auth_welcome_continue),
+                ],
+              ),
+            ],
+          );
+        }
+
+        final persona = welcomePersonaWords(
+          l10n,
+          personaType,
+          _onboardingIntention(profile),
+        );
         return DabblerFlowPage(
           leading: identity,
           background: background,
@@ -343,9 +437,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   /// The intention chosen on step 2. Onboarding clears its data before it
-  /// navigates here, so the route extra carries it; the held onboarding data
-  /// is the fallback. Null for a returning user.
-  OnboardingIntention? _onboardingIntention() {
+  /// navigates here, so the route carries it; the saved profile answers when
+  /// the persona came from it too, and the held onboarding data is the
+  /// fallback. Null for a returning user.
+  OnboardingIntention? _onboardingIntention(Map<String, dynamic>? profile) {
+    final carried = OnboardingIntention.fromKey(
+      widget.onboardingIntention ??
+          (_knownPersona(widget.personaType) == null
+              ? (profile?['onboarding_intention'] as String?)
+              : null),
+    );
+    if (carried != null) return carried;
     try {
       final extra = GoRouterState.of(context).extra;
       final key = extra is Map ? extra['onboardingIntention'] : null;
@@ -364,91 +466,4 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       return null;
     }
   }
-
-  _PersonaContent _personaContent(String persona) {
-    final l = AppLocalizations.of(context);
-    switch (persona.toLowerCase()) {
-      case 'host':
-      case 'partner':
-        return _PersonaContent(
-          icon: 'location',
-          name: l.persona_label_partner,
-          headline: l.persona_host_headline,
-          principle: l.persona_host_principle,
-          listTitle: l.persona_host_list_title,
-          items: [
-            l.persona_host_item1,
-            l.persona_host_item2,
-            l.persona_host_item3,
-          ],
-          cta: l.persona_host_cta,
-        );
-      // KAN-681: the design's Contributor. The first three intentions all
-      // store the existing 'player' value, so the welcome variant is chosen
-      // from the intention the onboarding already holds (read only).
-      default:
-        return switch (_onboardingIntention()) {
-          OnboardingIntention.connectPlay => _PersonaContent(
-            icon: 'people',
-            name: l.persona_contributor_name,
-            headline: l.persona_contributor_connect_headline,
-            principle: l.persona_contributor_connect_principle,
-            listTitle: l.persona_contributor_connect_list_title,
-            items: [
-              l.persona_contributor_connect_item1,
-              l.persona_contributor_connect_item2,
-              l.persona_contributor_connect_item3,
-            ],
-            cta: l.persona_contributor_connect_cta,
-          ),
-          OnboardingIntention.organise => _PersonaContent(
-            icon: 'people',
-            name: l.persona_contributor_name,
-            headline: l.persona_contributor_organise_headline,
-            principle: l.persona_contributor_organise_principle,
-            listTitle: l.persona_contributor_organise_list_title,
-            items: [
-              l.persona_contributor_organise_item1,
-              l.persona_contributor_organise_item2,
-              l.persona_contributor_organise_item3,
-            ],
-            cta: l.persona_contributor_organise_cta,
-          ),
-          _ => _PersonaContent(
-            icon: 'people',
-            name: l.persona_contributor_name,
-            headline: l.persona_contributor_headline,
-            principle: l.persona_contributor_principle,
-            listTitle: l.persona_contributor_list_title,
-            items: [
-              l.persona_contributor_item1,
-              l.persona_contributor_item2,
-              l.persona_contributor_item3,
-            ],
-            cta: l.persona_contributor_cta,
-          ),
-        };
-    }
-  }
-}
-
-/// The persona-specific words of the welcome frame.
-class _PersonaContent {
-  const _PersonaContent({
-    required this.icon,
-    required this.name,
-    required this.headline,
-    required this.principle,
-    required this.listTitle,
-    required this.items,
-    required this.cta,
-  });
-
-  final String icon;
-  final String name;
-  final String headline;
-  final String principle;
-  final String listTitle;
-  final List<String> items;
-  final String cta;
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/auth_onboarding/data/onboarding_intention_store.dart';
@@ -52,6 +53,14 @@ class _FakeLocation extends StateNotifier<AsyncValue<LocationState>>
 
   @override
   dynamic noSuchMethod(Invocation i) => null;
+}
+
+/// The signed-in user's id is all the screen asks of it.
+class _AuthService implements AuthService {
+  @override
+  String? getCurrentUserId() => 'u1';
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
 class _Gateway implements OnboardingCompletionGateway {
@@ -359,6 +368,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           onboardingCompletionGatewayProvider.overrideWithValue(gateway),
+          authServiceProvider.overrideWithValue(_AuthService()),
           simpleAuthProvider.overrideWith((ref) => auth),
           sportsForSelectedCountryProvider.overrideWith(
             (ref) async => const <Sport>[],

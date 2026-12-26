@@ -104,7 +104,7 @@ class _EnterPasswordScreenState extends ConsumerState<EnterPasswordScreen> {
     String email,
   ) async {
     final lookup = await authService.lookupUserProfile(
-      fields: ['id', 'onboard', 'display_name', 'intention'],
+      fields: ['id', 'onboard', 'display_name', 'persona_type', 'intention'],
     );
     if (!mounted) return;
 
@@ -118,7 +118,9 @@ class _EnterPasswordScreenState extends ConsumerState<EnterPasswordScreen> {
             profile['onboard'] == true || profile['onboard'] == 'true';
         if (isOnboarded) {
           final displayName = profile['display_name'] as String? ?? '';
-          final personaType = profile['intention'] as String? ?? 'player';
+          // KAN-1105: the persona is persona_type; intention is the legacy copy.
+          final personaType =
+              (profile['persona_type'] ?? profile['intention']) as String?;
           context.go(
             RoutePaths.welcome,
             extra: {
