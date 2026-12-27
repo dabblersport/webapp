@@ -268,6 +268,24 @@ class SportProfileService {
     }
   }
 
+  /// Where the tier stands among all tiers by `min_level`: 1 for the lowest.
+  Future<int?> getTierNumber(String? tierId) async {
+    if (tierId == null || tierId.isEmpty) {
+      return null;
+    }
+    try {
+      final rows = await _supabase
+          .from(SupabaseConfig.sportProfileTiersTable)
+          .select('id')
+          .order('min_level', ascending: true);
+      final index = rows.indexWhere((row) => row['id'] == tierId);
+      return index < 0 ? null : index + 1;
+    } catch (e) {
+      Logger.error('$_logTag: Failed to rank tier tierId=$tierId', e);
+      throw SportProfileServiceException('Failed to rank tier', cause: e);
+    }
+  }
+
   Future<void> applyMatchOutcome({
     required String profileId,
     required String sportKey,

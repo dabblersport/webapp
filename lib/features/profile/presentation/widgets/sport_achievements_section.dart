@@ -23,9 +23,9 @@ class SportAchievementsSection extends ConsumerWidget {
       child: achievementsAsync.when(
         data: (data) => _buildContent(context, data),
         loading: () => const SportSectionLoading(),
-        error: (_, _) => const SportEmptySection(
+        error: (_, _) => SportEmptySection(
           icon: 'cup',
-          message: 'No sport achievements yet.',
+          message: AppLocalizations.of(context).sport_trk_no_achievements,
         ),
       ),
     );
@@ -33,9 +33,9 @@ class SportAchievementsSection extends ConsumerWidget {
 
   Widget _buildContent(BuildContext context, SportAchievementsData data) {
     if (data.badges.isEmpty && data.recentEvents.isEmpty) {
-      return const SportEmptySection(
+      return SportEmptySection(
         icon: 'cup',
-        message: 'No sport achievements yet.',
+        message: AppLocalizations.of(context).sport_trk_no_achievements,
       );
     }
 
@@ -70,12 +70,12 @@ class SportAchievementsSection extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         DabblerText(
-                          _formatEventType(event.eventType),
+                          _formatEventType(context, event.eventType),
                           style: DabblerType.subheadline,
                           weight: DabblerTextWeight.semibold,
                         ),
                         DabblerText(
-                          _formatEventData(event.eventData),
+                          _formatEventData(context, event.eventData),
                           style: DabblerType.footnote,
                           tone: DabblerTextTone.secondary,
                         ),
@@ -90,9 +90,9 @@ class SportAchievementsSection extends ConsumerWidget {
     );
   }
 
-  static String _formatEventType(String type) {
+  static String _formatEventType(BuildContext context, String type) {
     if (type.isEmpty) {
-      return 'Sport milestone';
+      return AppLocalizations.of(context).sport_trk_milestone;
     }
     return type
         .split('_')
@@ -101,9 +101,12 @@ class SportAchievementsSection extends ConsumerWidget {
         .join(' ');
   }
 
-  static String _formatEventData(Map<String, dynamic> eventData) {
+  static String _formatEventData(
+    BuildContext context,
+    Map<String, dynamic> eventData,
+  ) {
     if (eventData.isEmpty) {
-      return 'Recent progress in this sport.';
+      return AppLocalizations.of(context).sport_trk_progress;
     }
     final entries = eventData.entries
         .take(2)

@@ -25,6 +25,7 @@ export 'features/app_boot/schema_guard.dart';
 export 'features/app_boot/min_build/min_build_providers.dart';
 export 'features/app_boot/min_build/min_build_repository.dart';
 export 'features/app_boot/min_build/min_build_gate.dart';
+export 'features/profile/presentation/providers/sport_profile_view_provider.dart';
 export 'features/profile/providers.dart';
 export 'features/profile/presentation/providers/sport_profiles_providers.dart';
 export 'features/profile/presentation/providers/visited_profile_providers.dart';

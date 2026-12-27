@@ -6146,6 +6146,95 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sport_trk_tabs => 'Sport profile sections';
+
+  @override
+  String get sport_trk_min_played => 'MIN PLAYED';
+
+  @override
+  String sport_trk_across(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'across $count booked games',
+      one: 'across 1 booked game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sport_trk_efficiency => 'efficiency';
+
+  @override
+  String get sport_trk_game_stats => 'Complete game stats';
+
+  @override
+  String get sport_trk_player_points => 'Player points';
+
+  @override
+  String get sport_trk_open_history => 'Open match history';
+
+  @override
+  String get sport_trk_completed => 'Completed matches';
+
+  @override
+  String get sport_trk_recent => 'Recent matches';
+
+  @override
+  String get sport_trk_vs => 'VS';
+
+  @override
+  String get sport_trk_won => 'Won';
+
+  @override
+  String get sport_trk_lost => 'Lost';
+
+  @override
+  String get sport_trk_draw => 'Draw';
+
+  @override
+  String get sport_trk_preferences => 'Preferences';
+
+  @override
+  String get sport_trk_organiser_level => 'Organiser level';
+
+  @override
+  String get sport_trk_save_failed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get sport_trk_load_failed => 'Couldn\'t load this sport profile.';
+
+  @override
+  String get sport_trk_no_games => 'No games for this sport yet.';
+
+  @override
+  String get sport_trk_history_failed => 'Couldn\'t load game history.';
+
+  @override
+  String get sport_trk_no_achievements => 'No sport achievements yet.';
+
+  @override
+  String get sport_trk_milestone => 'Sport milestone';
+
+  @override
+  String get sport_trk_progress => 'Recent progress in this sport.';
+
+  @override
+  String get sport_trk_activity => 'Sport activity';
+
+  @override
+  String get sport_trk_no_posts => 'No sport-related posts yet.';
+
+  @override
+  String get sport_trk_authored => 'Authored';
+
+  @override
+  String get sport_trk_commented => 'Commented';
+
+  @override
+  String get sport_trk_reacted => 'Reacted';
+
+  @override
   String sport_profile_overall_level(String sport, String level) {
     return '$sport · overall level $level';
   }
