@@ -17,10 +17,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/features/notifications/domain/notification_kinds.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show isFollowingProvider, profileIdByUserIdProvider, myProfileIdProvider;
-import 'package:dabbler/features/security/domain/security_sign_in.dart'
-    show SecurityNoticeKind;
-import 'package:dabbler/features/security/presentation/sign_ins_controller.dart'
-    show currentSignInIdProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
 
 import '../../data/models/notification_model.dart';
@@ -195,7 +191,6 @@ class _NotificationRowState extends ConsumerState<NotificationRow> {
         _phase == _Phase.idle &&
         !expired &&
         fixed == null &&
-        !_ownSignIn() &&
         NotifCenterScope.actionsEnabledOf(context);
 
     final spec = NotificationKinds.of(n.kindKey);
@@ -292,17 +287,6 @@ class _NotificationRowState extends ConsumerState<NotificationRow> {
         ),
       ),
     );
-  }
-
-  /// KAN-1102: a new-sign-in notice about this device's own session takes
-  /// no answer here (the server refuses both), so it shows no actions; while
-  /// the ledger is still being read, none show either.
-  bool _ownSignIn() {
-    if (n.kindKey != SecurityNoticeKind.newSignIn.key) return false;
-    final current = ref.watch(currentSignInIdProvider);
-    if (current.isLoading && !current.hasValue) return true;
-    final id = notifSignInId(n);
-    return id != null && id == current.valueOrNull;
   }
 
   Widget _leading(NotifCardView view) {

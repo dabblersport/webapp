@@ -128,6 +128,13 @@ class PushPresence {
   /// the AppDelegate; Android launchers follow the notifications).
   void setBadge(int count) => _invoke('setBadge', count < 0 ? 0 : count);
 
+  /// KAN-1114: how many unread rows this device hides (the app sets it); a
+  /// push carries the server's count, which includes them.
+  int Function() hiddenUnread = () => 0;
+
+  /// The badge a foreground push carries, less what this device hides.
+  void setPushBadge(int serverCount) => setBadge(serverCount - hiddenUnread());
+
   /// Re-registers the iOS categories with the action titles in the app's
   /// language ({action id: title}); the AppDelegate registers English ones at
   /// launch.

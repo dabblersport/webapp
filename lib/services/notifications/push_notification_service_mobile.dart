@@ -293,7 +293,7 @@ class PushNotificationService {
       appleBadge: notification?.apple?.badge,
       androidCount: notification?.android?.count,
     );
-    if (badge != null) PushPresence.instance.setBadge(badge);
+    if (badge != null) PushPresence.instance.setPushBadge(badge);
 
     final presence = PushPresence.instance;
     final suppressed = suppressForegroundAlert(

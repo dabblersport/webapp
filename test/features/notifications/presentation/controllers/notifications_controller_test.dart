@@ -17,6 +17,10 @@ import 'package:dabbler/features/notifications/presentation/controllers/notifica
 const _offline = Failure(category: FailureCode.network, message: 'offline');
 
 class FakeRepo implements NotificationsRepository {
+  @override
+  Future<Result<Set<String>, Failure>> getUnreadIds(Set<String> ids) async =>
+      const Ok(<String>{});
+
   /// Pages by cursor (null is the first page).
   final Map<DateTime?, Result<List<AppNotification>, Failure>> pages = {};
   Result<int, Failure> count = const Ok(0);

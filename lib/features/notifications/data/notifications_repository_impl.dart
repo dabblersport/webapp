@@ -60,6 +60,18 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     }, Failure.from);
   }
 
+  @override
+  Future<Result<Set<String>, Failure>> getUnreadIds(Set<String> ids) {
+    return Result.guard(() async {
+      final rows = await _client
+          .from(_table)
+          .select('id')
+          .eq('is_read', false)
+          .inFilter('id', ids.toList());
+      return {for (final r in rows) '${r['id']}'};
+    }, Failure.from);
+  }
+
   // ── Write ────────────────────────────────────────────────────────────
 
   @override

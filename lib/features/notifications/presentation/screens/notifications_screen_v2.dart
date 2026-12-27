@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/notification_model.dart';
 import '../controllers/notifications_controller.dart';
 import '../providers/notifications_providers.dart';
+import '../providers/own_sign_in_notices.dart';
 import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/features/activities/presentation/controllers/activity_log_controller.dart';
@@ -84,9 +85,9 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
       );
     }
 
-    final notificationState = ref.watch(
-      notificationsControllerProvider(userId),
-    );
+    // KAN-1114: what this device shows, not the raw inbox.
+    final notificationState = ref.watch(visibleNotificationsProvider(userId));
+    _skipHiddenPage(userId, notificationState);
     final activityState = ref.watch(activityLogControllerProvider);
     final offline = ref.watch(connectivityProvider) == ConnectionStatus.offline;
     final isWide = MediaQuery.sizeOf(context).width >= 600;
@@ -330,6 +331,22 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
         context.push('/profile');
         break;
     }
+  }
+
+  /// KAN-1114: when the loaded pages hold only hidden rows there is no list
+  /// and no "Load earlier" to tap, so the next page is loaded here.
+  void _skipHiddenPage(String userId, NotificationsState shown) {
+    if (shown.notifications.isNotEmpty) return;
+    final raw = ref.read(notificationsControllerProvider(userId));
+    if (raw.notifications.isEmpty ||
+        raw.isLoading ||
+        !raw.hasMore ||
+        raw.error != null) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadMore(userId);
+    });
   }
 
   Future<void> _loadMore(String userId) async {

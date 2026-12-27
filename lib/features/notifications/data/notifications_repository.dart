@@ -30,4 +30,7 @@ abstract class NotificationsRepository {
 
   /// Return the count of unread notifications for the current user.
   Future<Result<int, Failure>> getUnreadCount();
+
+  /// Which of the notifications [ids] are unread (KAN-1114).
+  Future<Result<Set<String>, Failure>> getUnreadIds(Set<String> ids);
 }

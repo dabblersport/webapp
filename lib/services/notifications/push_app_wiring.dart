@@ -11,6 +11,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:dabbler/features/messaging/presentation/providers/messaging_providers.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notifications_providers.dart';
+import 'package:dabbler/features/notifications/presentation/providers/own_sign_in_notices.dart';
 import 'package:dabbler/features/notifications/presentation/widgets/notif_target_states.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -40,7 +41,8 @@ void wirePushToApp({
 
   router.routerDelegate.addListener(syncChat);
 
-  // The app-icon badge equals the server's unread count; 0 clears it.
+  // The app-icon badge equals the bell's unread count; 0 clears it.
+  presence.hiddenUnread = () => container.read(hiddenUnreadCountProvider);
   container.listen<int>(
     unreadNotificationCountProvider,
     (_, next) => presence.setBadge(next),
