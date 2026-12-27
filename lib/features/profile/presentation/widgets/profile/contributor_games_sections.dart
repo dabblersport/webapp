@@ -108,6 +108,8 @@ class ContributorGamesSections extends StatelessWidget {
                   // iconsax_flutter (DS calendar_glyph_test).
                   icon: 'calendar-1',
                   iconSize: DabblerEmptyState.sectionGlyph,
+                  iconColor: DabblerPalette.subtle,
+                  radius: DabblerRadius.lg,
                   text: l10n.profile_upcoming_empty,
                 ),
               ],
@@ -243,6 +245,7 @@ class ContributorGamesSections extends StatelessWidget {
       DabblerTextLink(
         label: label,
         underline: false,
+        alignment: AlignmentDirectional.centerEnd,
         style: DabblerType.footnote
             .resolveForDirection(Directionality.of(context))
             .copyWith(fontWeight: DabblerType.semibold),

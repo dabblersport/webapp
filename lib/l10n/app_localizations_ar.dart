@@ -2363,19 +2363,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_tab_activity => 'النشاط';
 
   @override
-  String get profile_empty_no_activity => 'لا يوجد نشاط بعد';
+  String get profile_empty_no_activity => 'مفيش نشاط لسه';
 
   @override
-  String get profile_empty_no_posts => 'لا توجد منشورات بعد';
+  String get profile_empty_no_posts => 'مفيش منشورات لسه';
 
   @override
-  String get profile_empty_no_replies => 'لا توجد ردود بعد';
+  String get profile_empty_no_replies => 'مفيش ردود لسه';
 
   @override
-  String get profile_empty_no_liked => 'لا توجد منشورات مُعجَب بها بعد';
+  String get profile_empty_no_liked => 'مفيش إعجابات لسه';
 
   @override
-  String get profile_empty_no_reposts => 'لا توجد إعادات نشر بعد';
+  String get profile_empty_no_reposts => 'مفيش مشاركات لسه';
 
   @override
   String get profile_empty_no_sports => 'لم تُضف رياضات بعد';
@@ -14655,4 +14655,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_attention_left => 'باقي';
+
+  @override
+  String get profile_stat_partners => 'شركاء اللعب';
+
+  @override
+  String get profile_empty_posts_sub => 'أول منشور ليك هيظهر هنا.';
+
+  @override
+  String get profile_empty_replies_sub =>
+      'ردودك على اللعيبة التانيين هتظهر هنا.';
+
+  @override
+  String get profile_empty_liked_sub => 'المنشورات اللي تعجبك هتظهر هنا.';
+
+  @override
+  String get profile_empty_reposts_sub => 'شارك منشور مع متابعينك وهيظهر هنا.';
+
+  @override
+  String get profile_empty_activity_sub =>
+      'المتابعات والانضمامات وتحديثات الماتشات هتظهر هنا.';
+
+  @override
+  String profile_mutual_one(String a) {
+    return 'بيتابعه $a';
+  }
+
+  @override
+  String profile_mutual_two(String a, String b) {
+    return 'بيتابعه $a و$b';
+  }
+
+  @override
+  String profile_mutual_many(String a, String b, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كمان تعرفهم',
+      many: '$count كمان تعرفهم',
+      few: '$count كمان تعرفهم',
+      two: 'اتنين كمان تعرفهم',
+      one: 'واحد كمان تعرفه',
+    );
+    return 'بيتابعه $a و$b و$_temp0';
+  }
 }

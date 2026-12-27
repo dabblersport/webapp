@@ -2389,7 +2389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_empty_no_replies => 'No replies yet';
 
   @override
-  String get profile_empty_no_liked => 'No liked posts yet';
+  String get profile_empty_no_liked => 'Nothing liked yet';
 
   @override
   String get profile_empty_no_reposts => 'No reposts yet';
@@ -14517,4 +14517,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_attention_left => 'left';
+
+  @override
+  String get profile_stat_partners => 'Partners';
+
+  @override
+  String get profile_empty_posts_sub => 'Your first post shows up here.';
+
+  @override
+  String get profile_empty_replies_sub =>
+      'Replies to other players show up here.';
+
+  @override
+  String get profile_empty_liked_sub => 'Posts you like show up here.';
+
+  @override
+  String get profile_empty_reposts_sub =>
+      'Share a post to your followers and it lands here.';
+
+  @override
+  String get profile_empty_activity_sub =>
+      'Follows, joins and game updates appear here.';
+
+  @override
+  String profile_mutual_one(String a) {
+    return 'Followed by $a';
+  }
+
+  @override
+  String profile_mutual_two(String a, String b) {
+    return 'Followed by $a and $b';
+  }
+
+  @override
+  String profile_mutual_many(String a, String b, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return 'Followed by $a, $b and $_temp0 you know';
+  }
 }

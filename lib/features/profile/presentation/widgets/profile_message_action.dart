@@ -93,10 +93,9 @@ class _ProfileMessageActionState extends ConsumerState<ProfileMessageAction> {
 
     final button = DabblerButton(
       key: ProfileMessageAction.buttonKey,
-      // Text only: an icon beside the label overflows a half-width button on
-      // a 360dp screen.
       label: l10n.messaging_dm_action_label,
-      fullWidth: true,
+      icon: 'sms',
+      metrics: DabblerFeedMetrics.drawn,
       semanticLabel: blocked
           ? l10n.user_profile_cannot_message_blocked
           : l10n.messaging_dm_action_semantic,
@@ -114,8 +113,9 @@ class _ProfileMessageActionState extends ConsumerState<ProfileMessageAction> {
   }
 }
 
-/// The Follow + Message row on another user's profile (KAN-557). Side by side
-/// with equal widths and a gap; stacked when the text scale is large enough
+/// The Follow + Message row on another user's profile (KAN-557). Side by side,
+/// Follow taking the space Message and Invite leave (`Profiles.dc.html`
+/// OTHER_ACTIONS, KAN-1113); stacked when the text scale is large enough
 /// that two labelled buttons would not fit on one line (200% text).
 class ProfileActionButtons extends StatelessWidget {
   const ProfileActionButtons({
@@ -166,7 +166,7 @@ class ProfileActionButtons extends StatelessWidget {
         Expanded(child: follow),
         if (message != null) ...[
           const DabblerGap.h(DabblerSpacing.space3),
-          Expanded(child: message),
+          message,
         ],
         if (invite != null) ...[
           const DabblerGap.h(DabblerSpacing.space3),
@@ -195,6 +195,7 @@ class ProfileInviteAction extends StatelessWidget {
         context,
       ).profile_invite_action_semantic,
       tone: DabblerButtonTone.outlined,
+      metrics: DabblerFeedMetrics.drawn,
     );
   }
 }

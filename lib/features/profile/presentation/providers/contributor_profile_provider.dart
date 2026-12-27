@@ -10,7 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 typedef ContributorProfileArgs = ({String userId, String profileId});
 
 const String _gameColumns =
-    'id, title, start_at, is_cancelled, is_creator, is_joined, '
+    'id, title, start_at, end_at, is_cancelled, is_creator, is_joined, '
     'creator_profile_id, sport_id, venue_name, area_name, capacity, '
     'roster_count, series_frequency';
 
@@ -174,6 +174,7 @@ List<ContributorEntity> gameRowsToEntities(
         id: id,
         title: row['title'] as String?,
         startAt: start,
+        endAt: parseInstantLocal(row['end_at']),
         sportId: row['sport_id'] as String?,
         isCancelled: row['is_cancelled'] == true,
         isOrganiser: isOwn

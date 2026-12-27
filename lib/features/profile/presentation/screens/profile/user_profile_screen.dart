@@ -14,6 +14,7 @@ import 'package:dabbler/features/profile/presentation/widgets/profile/own_profil
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_stats.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_mutuals.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_sections.dart';
 import 'package:dabbler/features/ratings/presentation/widgets/rating_summary.dart';
 import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_section.dart';
@@ -195,6 +196,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         personaTypeOrNull(profile?.personaType ?? profile?.profileType) ==
         PersonaType.contributor;
 
+    final myId = ref.watch(myProfileIdProvider).valueOrNull;
     final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
     final byId = {for (final s in allSports) s.id: s};
     final mySports = [
@@ -207,11 +209,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         title: (username != null && username.isNotEmpty) ? '‎@$username' : null,
         scrollController: _scroll,
         heroTint: true,
+        metrics: DabblerFeedMetrics.drawn,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         actions: [
           DabblerNavigationAction(
-            icon: 'more',
+            // The frame's web `more` is iconsax_flutter's `more-2`.
+            icon: 'more-2',
             label: 'More',
             onPressed: showMoreOptions,
           ),
@@ -243,7 +247,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
               // personas keep their Sports counter.
               sportsCount: isContributor ? null : mySports.length,
               sportsLabel: l10n.user_profile_stat_sports,
-              location: _formatLocation(profile?.city, profile?.country),
               showPersonaBadge: !isContributor,
               onCopyLink: isContributor && profileId != null
                   ? () => copyProfileLink(confirmInPlace: true)
@@ -263,9 +266,15 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                       pathParameters: {'profileId': profileId},
                     ),
               actions: _buildActionButtons(context),
+              mutuals: isContributor && profileId != null && myId != null
+                  ? ContributorVisitorMutuals(
+                      profileId: profileId,
+                      myProfileId: myId,
+                    )
+                  : null,
             ),
             const DabblerGap.v(DabblerSpacing.space8),
-            ShowUpRateSection(userId: authUserId),
+            if (!isContributor) ShowUpRateSection(userId: authUserId),
             if (isContributor && profileId != null && authUserId != null)
               ContributorVisitorSections(
                 userId: authUserId,
@@ -395,6 +404,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     return ProfileActionButtons(
       follow: (myProfileId == null || targetProfileId == null)
           ? DabblerButton(
+              metrics: DabblerFeedMetrics.drawn,
               label: AppLocalizations.of(context).user_profile_btn_loading,
               tone: DabblerButtonTone.outlined,
               loading: true,
@@ -431,6 +441,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
 
     if (isBlocked) {
       return DabblerButton(
+        metrics: DabblerFeedMetrics.drawn,
         label: l10n.user_profile_btn_unblock,
         icon: 'slash',
         tone: DabblerButtonTone.destructive,
@@ -445,6 +456,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
 
     if (isFollowing) {
       return DabblerButton(
+        metrics: DabblerFeedMetrics.drawn,
         label: l10n.user_profile_btn_following,
         icon: 'user-tick',
         tone: DabblerButtonTone.outlined,
@@ -458,6 +470,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     }
 
     return DabblerButton(
+      metrics: DabblerFeedMetrics.drawn,
       label: l10n.user_profile_btn_follow,
       leadingWidget: const DabblerIcon(
         'add',
@@ -472,21 +485,5 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         currentlyFollowing: false,
       ),
     );
-  }
-
-  String _formatLocation(String? city, String? country) {
-    final cityStr = city?.trim();
-    final countryStr = country?.trim();
-    if (cityStr != null &&
-        cityStr.isNotEmpty &&
-        countryStr != null &&
-        countryStr.isNotEmpty) {
-      return '$cityStr, $countryStr';
-    } else if (cityStr != null && cityStr.isNotEmpty) {
-      return cityStr;
-    } else if (countryStr != null && countryStr.isNotEmpty) {
-      return countryStr;
-    }
-    return '';
   }
 }

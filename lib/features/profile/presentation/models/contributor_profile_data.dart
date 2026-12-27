@@ -10,6 +10,7 @@ class ContributorEntity {
     required this.kind,
     required this.id,
     required this.startAt,
+    this.endAt,
     this.title,
     this.sportId,
     this.isOrganiser = false,
@@ -25,6 +26,9 @@ class ContributorEntity {
   final String id;
   final String? title;
   final DateTime startAt;
+
+  /// KAN-1113: when it ends; null when the source has none (a meetup).
+  final DateTime? endAt;
   final String? sportId;
   final bool isOrganiser;
   final bool takesPart;
@@ -49,6 +53,7 @@ class ContributorEntity {
     id: id,
     title: title ?? other.title,
     startAt: startAt,
+    endAt: endAt ?? other.endAt,
     sportId: sportId ?? other.sportId,
     isOrganiser: isOrganiser || other.isOrganiser,
     takesPart: takesPart || other.takesPart,
@@ -108,9 +113,8 @@ abstract final class ContributorGaps {
         'sport_profiles.attendance_rate defaults to 1 and is not measured.',
   );
   static const ContributorGap minutesPlayed = ContributorGap(
-    'attendance-record',
-    'Minutes played needs a record of who attended; '
-        'game_roster holds joined/left only.',
+    'minutes-not-read',
+    'Set per scope by ContributorScope.minutesPlayed (KAN-1113), not here.',
   );
   static const ContributorGap partners = ContributorGap(
     'partners-source',
@@ -139,6 +143,7 @@ class ContributorScope {
     required this.activity,
     required this.upcoming,
     required this.organisedGames,
+    this.minutesPlayed,
   });
 
   final String? sportId;
@@ -155,6 +160,10 @@ class ContributorScope {
 
   /// Games the Contributor organises, soonest first.
   final List<ContributorEntity> organisedGames;
+
+  /// KAN-1113: the scheduled minutes of the finished, non-cancelled games the
+  /// Contributor took part in. Null when one of them has no end time.
+  final int? minutesPlayed;
 
   /// The Contributor has no history at all in this scope.
   bool get hasNoHistory => activity.isEmpty;
@@ -299,5 +308,28 @@ ContributorScope buildContributorScope({
     activity: activity,
     upcoming: upcoming,
     organisedGames: organised,
+    minutesPlayed: minutesPlayedOf(live, now: at),
   );
+}
+
+/// The scheduled minutes of the finished games in [entities] the Contributor
+/// took part in; null when a past one has no usable end time.
+int? minutesPlayedOf(
+  Iterable<ContributorEntity> entities, {
+  required DateTime now,
+}) {
+  int total = 0;
+  for (final ContributorEntity e in entities) {
+    if (e.kind != ContributorEntityKind.game ||
+        e.isCancelled ||
+        !e.takesPart ||
+        e.startAt.isAfter(now)) {
+      continue;
+    }
+    final DateTime? end = e.endAt;
+    if (end == null || !end.isAfter(e.startAt)) return null;
+    if (end.isAfter(now)) continue;
+    total += end.difference(e.startAt).inMinutes;
+  }
+  return total;
 }

@@ -221,13 +221,12 @@ void main() {
     await loadRenderFonts();
   });
 
-  testWidgets('hero with no sport chosen opens nothing: All Activities moved '
-      'to the Home bell (KAN-852)', (tester) async {
+  testWidgets('hero with no sport chosen opens the games listing, not All '
+      'Activities (KAN-852, KAN-1113)', (tester) async {
     final _Landed l = await _pump(tester);
     await tester.tap(find.byType(DabblerStatTile).first, warnIfMissed: false);
     await _settle(tester);
-    expect(l.uri, isNull);
-    expect(l.uri?.path, isNot(RoutePaths.activities));
+    expect(l.uri?.path, RoutePaths.play);
   });
 
   testWidgets('hero with a sport chosen opens that personal Sport Profile', (

@@ -1,9 +1,6 @@
-import 'package:dabbler/features/classes/presentation/widgets/my_classes_entry.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
-import 'package:dabbler/features/squads/presentation/widgets/profile_squads_entry.dart';
-import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +21,7 @@ import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_se
 import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import '../../../../../app/app_router.dart';
 import '../../providers/profile_providers.dart';
+import '../../providers/my_posts_count_provider.dart';
 import '../../providers/profile_takedown_provider.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import '../../../../../utils/constants/route_constants.dart';
@@ -31,38 +29,26 @@ import '../../models/sport_profile_route_args.dart';
 
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/header_collapse.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile/profile_sports_loading.dart';
+import 'package:dabbler/features/profile/presentation/screens/profile/profile_link_copy.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
+export '../../providers/my_posts_count_provider.dart';
 export '../../providers/profile_takedown_provider.dart';
 
-/// Provider to get current user's posts count. A failed fetch surfaces as an
-/// error (the profile shows a retry); 0 means a successful fetch found none.
-final myPostsCountProvider = FutureProvider.autoDispose<int>((ref) async {
-  final supabase = Supabase.instance.client;
-  final userId = supabase.auth.currentUser?.id;
-  if (userId == null) return 0;
-
-  final response = await supabase
-      .from(SupabaseConfig.postsTable)
-      .select('id')
-      .eq('author_user_id', userId)
-      .eq('is_deleted', false)
-      .eq('is_hidden_admin', false);
-
-  return (response as List).length;
-});
-
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.now});
+
+  /// The clock the Contributor's figures and lists are cut at; tests pin it.
+  final DateTime? now;
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
+class _ProfileScreenState extends ConsumerState<ProfileScreen>
+    with RouteAware, ProfileLinkCopy {
   String? _selectedSportId;
 
   String? _selectedProfileType; // 'player' or 'organiser'
@@ -234,10 +220,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
         scrollController: _scroll,
         titleRevealOffset: _collapse.revealOffset,
         heroTint: true,
+        metrics: DabblerFeedMetrics.drawn,
         onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         backLabel: l10n.auth_back,
         actions: [
-          myClassesAction(context),
           DabblerNavigationAction(
             icon: 'setting-2',
             label: l10n.settings_header_title,
@@ -364,6 +350,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                     ? mySports.length
                     : null,
                 showPersonaBadge: !isContributor,
+                onCopyLink: profileId == null
+                    ? null
+                    : () => copyOwnProfileLink(profileId),
+                linkCopied: linkCopied,
                 postsFailed: postsFailed,
                 onRetryPosts: () => ref.invalidate(myPostsCountProvider),
                 onFollowing: profileId == null
@@ -394,6 +384,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                       selectedId: selected?.id,
                       primaryId: profile?.primarySport,
                       onSelect: (id) => setState(() => _selectedSportId = id),
+                      titleOnly: newContributor && mySports.isEmpty,
                       onManage: () => ManageSportsSheet.show(context),
                     ),
               const DabblerGap.v(DabblerSpacing.space8),
@@ -406,6 +397,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                     ? null
                     : mySports.length,
                 selected: selected,
+                now: widget.now,
                 onOpenSport: selected == null
                     ? null
                     : () => _openSportProfile(profile, selected),
@@ -469,15 +461,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                     : null,
               ),
             const DabblerGap.v(DabblerSpacing.space8),
-            ShowUpRateSection(userId: profile?.userId, own: true),
+            if (!isContributor)
+              ShowUpRateSection(userId: profile?.userId, own: true),
             RatingSummary(userId: profile?.userId),
-            const ProfileSquadsEntry(),
-            if (personaType == 'socialiser')
+            if (personaType == 'socialiser') ...<Widget>[
               OwnProfileFollowedSports(sports: followedSports),
-            const DabblerGap.v(DabblerSpacing.space8),
+              const DabblerGap.v(DabblerSpacing.space8),
+            ],
             if (counts != null)
               ContributorGamesSections(
                 counts: counts,
+                now: widget.now,
                 followed: sportsLoading
                     ? const <Sport>[]
                     : OwnProfileFollowedSports.onlyFollowed(
@@ -491,7 +485,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with RouteAware {
                 child: Center(child: DabblerSpinner()),
               )
             else
-              OwnProfileFeed(profileId: profileId, showActivity: false),
+              OwnProfileFeed(profileId: profileId, own: true),
           ],
         ),
       ),

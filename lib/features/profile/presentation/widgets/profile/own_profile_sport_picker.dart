@@ -17,6 +17,7 @@ class OwnProfileSportPicker extends StatelessWidget {
     required this.onSelect,
     this.onManage,
     this.title,
+    this.titleOnly = false,
   });
 
   final List<Sport> sports;
@@ -29,12 +30,48 @@ class OwnProfileSportPicker extends StatelessWidget {
   /// The Manage link; null hides it (another user's profile).
   final VoidCallback? onManage;
 
+  /// The `contributorNew` frame: the title alone, no chips and no link.
+  final bool titleOnly;
+
   /// The section label; defaults to "My sports".
   final String? title;
 
   /// The kebab-case key the DS accent table reads.
   static String sportKeyOf(Sport s) =>
       s.sportKey ?? s.nameEn.toLowerCase().replaceAll(' ', '_');
+
+  /// The frame's glyphs (`Profiles.dc.html` CONTRIB_SPORTS, SPORTS); a sport
+  /// it does not draw keeps the app's own.
+  static const Map<String, String> _frameGlyphs = <String, String>{
+    'padel': 'game',
+    'football': 'activity',
+    'basketball': 'cup',
+    'tennis': 'ticket-2',
+  };
+
+  static Widget _glyph({
+    required Sport sport,
+    required bool selected,
+    required double size,
+    required Color color,
+  }) {
+    final String? icon = _frameGlyphs[sportKeyOf(sport).toLowerCase()];
+    return icon == null
+        ? OnboardingSportGlyph(
+            sport: sport,
+            selected: selected,
+            size: size,
+            color: color,
+          )
+        : DabblerIcon(
+            icon,
+            weight: selected
+                ? DabblerIconWeight.bold
+                : DabblerIconWeight.linear,
+            size: size,
+            color: color,
+          );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,12 +87,13 @@ class OwnProfileSportPicker extends StatelessWidget {
           ),
           child: DabblerSection(
             title: title ?? l10n.profile_section_my_sports,
-            style: DabblerSectionStyle.label,
-            action: onManage == null
+            style: DabblerSectionStyle.note,
+            action: onManage == null || titleOnly
                 ? null
                 : DabblerTextLink(
                     label: l10n.profile_btn_manage,
                     underline: false,
+                    alignment: AlignmentDirectional.centerEnd,
                     style: DabblerType.footnote
                         .resolveForDirection(direction)
                         .copyWith(fontWeight: DabblerType.semibold),
@@ -63,8 +101,11 @@ class OwnProfileSportPicker extends StatelessWidget {
                   ),
           ),
         ),
+        // The frame keeps the gap before its empty rail.
         const DabblerGap.v(DabblerSpacing.space3),
-        if (sports.isEmpty)
+        if (titleOnly)
+          const SizedBox.shrink()
+        else if (sports.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: DabblerSpacing.space6,
@@ -78,6 +119,7 @@ class OwnProfileSportPicker extends StatelessWidget {
         else
           DabblerChipRail(
             size: DabblerChipSize.large,
+            hairlineOutside: true,
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: DabblerSpacing.space6,
             ),
@@ -101,7 +143,7 @@ class OwnProfileSportPicker extends StatelessWidget {
                   accent: DabblerSportAccent.of(sportKeyOf(s)),
                   dot: s.id == primaryId,
                   onTap: () => onSelect(s.id),
-                  leadingIcon: OnboardingSportGlyph(
+                  leadingIcon: _glyph(
                     sport: s,
                     selected: selectedId == s.id,
                     size: DabblerSizing.iconSm,

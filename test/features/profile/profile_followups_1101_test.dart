@@ -225,25 +225,23 @@ void main() {
     }
   });
 
-  testWidgets('the Squads row starts and ends on the page gutter', (
+  testWidgets('no Squads row and no My classes action (KAN-1113)', (
     tester,
   ) async {
     await pumpOwnProfile1101(
       tester,
       data: () async => data1101(frameGames1101(now)),
     );
-    final Finder row = find.byKey(
-      const ValueKey<String>('profile-squads-entry'),
-    );
-    final double heading = tester.getTopLeft(find.text('Upcoming')).dx;
-    expect(heading, DabblerSpacing.space6);
+    expect(tester.getTopLeft(find.text('Upcoming')).dx, DabblerSpacing.space6);
+    expect(find.text('Squads'), findsNothing);
+    expect(find.bySemanticsLabel('My classes'), findsNothing);
+    // The bar holds Back and Settings, nothing else.
     expect(
-      tester
-          .getTopLeft(
-            find.descendant(of: row, matching: find.byType(DabblerIcon)).first,
-          )
-          .dx,
-      heading,
+      find.descendant(
+        of: find.byType(DabblerNavigationTopBar),
+        matching: find.byType(DabblerIcon),
+      ),
+      findsNWidgets(2),
     );
   });
 
@@ -273,7 +271,11 @@ void main() {
       expect(sports.right, closeTo(organised.right, 0.01));
       expect(show.width, closeTo(sports.width, 0.01));
       expect(find.text('Sports played'), findsNothing);
-      expect(find.text('Minutes played'), findsNothing);
+      // KAN-1113: Minutes played sits between them.
+      final Rect minutes = tester.getRect(tile('Minutes played'));
+      expect(minutes.top, show.top);
+      expect(minutes.left, greaterThan(show.right));
+      expect(minutes.right, lessThan(sports.left));
     });
 
     testWidgets('no rate yet is a dash, and the row stays whole', (
@@ -293,7 +295,7 @@ void main() {
       expect(tile('Sport profiles'), findsOneWidget);
     });
 
-    testWidgets('a chosen sport narrows the three tiles', (tester) async {
+    testWidgets('a chosen sport narrows the tiles', (tester) async {
       await pumpOwnProfile1101(
         tester,
         data: () async => data1101(frameGames1101(now)),
@@ -305,7 +307,16 @@ void main() {
         find.descendant(of: tile('Organised'), matching: find.text('1')),
         findsOneWidget,
       );
-      expect(find.byType(DabblerStatTile), findsNWidgets(3));
+      // KAN-1113: the row keeps its three tiles. Partners replaces Sport
+      // profiles; it and the rate have no per-sport source, so a dash.
+      expect(find.byType(DabblerStatTile), findsNWidgets(6));
+      expect(tile('Sport profiles'), findsNothing);
+      for (final String label in <String>['Show-up rate', 'Partners']) {
+        expect(
+          find.descendant(of: tile(label), matching: find.text('\u2014')),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('a failed read is a retry that reads again', (tester) async {

@@ -202,7 +202,12 @@ void main() {
           expect(message.top, greaterThanOrEqualTo(follow.bottom));
         } else {
           expect(message.top, follow.top);
-          expect(message.width, closeTo(follow.width, 0.5));
+          // KAN-1113: Message takes its content's width and Follow the rest,
+          // 9 apart, as in the profile frame.
+          final double gap = follow.left < message.left
+              ? message.left - follow.right
+              : follow.left - message.right;
+          expect(gap, closeTo(DabblerSpacing.space3, 0.5));
           // Message follows Follow in reading order.
           final isRtl = v.locale.languageCode == 'ar';
           expect(

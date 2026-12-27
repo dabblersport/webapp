@@ -406,7 +406,7 @@ void main() {
     });
 
     testWidgets(
-      'profile tabs switch; owner has no Activity tab (KAN-852) - $dir',
+      'profile tabs switch; all five as the frame draws (KAN-1113) - $dir',
       (tester) async {
         await _pump(
           tester,
@@ -416,13 +416,27 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(ProfileScreen)),
         );
-        // The owner's personal activity moved to Home bell -> Activity log.
-        expect(find.text(l10n.profile_tab_activity), findsNothing);
+        for (final String tab in <String>[
+          l10n.profile_tab_posts,
+          l10n.profile_tab_replies,
+          l10n.profile_tab_liked,
+          l10n.profile_tab_reposts,
+          l10n.profile_tab_activity,
+        ]) {
+          expect(
+            find.descendant(
+              of: find.byType(DabblerTabs),
+              matching: find.text(tab),
+            ),
+            findsOneWidget,
+          );
+        }
         await tester.ensureVisible(find.text(l10n.profile_tab_replies));
         await tester.tap(find.text(l10n.profile_tab_replies));
         await _settle(tester);
         expect(tester.takeException(), isNull);
         expect(find.text(l10n.profile_empty_no_replies), findsOneWidget);
+        expect(find.text(l10n.profile_empty_replies_sub), findsOneWidget);
       },
     );
 

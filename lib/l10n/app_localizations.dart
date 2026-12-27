@@ -4325,7 +4325,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_empty_no_liked.
   ///
   /// In en, this message translates to:
-  /// **'No liked posts yet'**
+  /// **'Nothing liked yet'**
   String get profile_empty_no_liked;
 
   /// No description provided for @profile_empty_no_reposts.
@@ -24876,6 +24876,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'left'**
   String get profile_attention_left;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Partners'**
+  String get profile_stat_partners;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Your first post shows up here.'**
+  String get profile_empty_posts_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Replies to other players show up here.'**
+  String get profile_empty_replies_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Posts you like show up here.'**
+  String get profile_empty_liked_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Share a post to your followers and it lands here.'**
+  String get profile_empty_reposts_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Follows, joins and game updates appear here.'**
+  String get profile_empty_activity_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by {a}'**
+  String profile_mutual_one(String a);
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by {a} and {b}'**
+  String profile_mutual_two(String a, String b);
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by {a}, {b} and {count, plural, =1{1 other} other{{count} others}} you know'**
+  String profile_mutual_many(String a, String b, int count);
 }
 
 class _AppLocalizationsDelegate

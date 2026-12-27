@@ -1,8 +1,10 @@
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/providers/contributor_profile_provider.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_bento.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_followed_sports.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
+import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -12,7 +14,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'contributor_visitor_bento.dart';
 import 'contributor_visitor_upcoming.dart';
 
 /// The body of a Contributor's profile as another user sees it, between the
@@ -105,11 +106,10 @@ class _ContributorVisitorSectionsState
       error: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          ContributorVisitorBento(
-            games: SourceFailed<List<ContributorEntity>>(
-              StateError('contributor profile unavailable'),
-            ),
+          ContributorBento(
             scope: null,
+            failed: true,
+            showUpRate: null,
             selected: null,
             sportsCount: null,
             onRetry: _retry,
@@ -164,15 +164,20 @@ class _ContributorVisitorSectionsState
             primaryId: primary,
             onSelect: (String? id) => setState(() => _selectedSportId = id),
           ),
-          const DabblerGap.v(DabblerSpacing.space6),
+          const DabblerGap.v(DabblerSpacing.space8),
         ],
-        ContributorVisitorBento(
-          games: data.games,
+        ContributorBento(
           scope: scope,
+          // Either source missing makes the hero's sum wrong.
+          failed: !eventsKnown,
+          showUpRate: ref
+              .watch(showUpRateProvider(widget.userId))
+              .valueOrNull
+              ?.rate,
           selected: selected,
           sportsCount: practicing?.length,
           onRetry: _retry,
-          onOpenSport: selected == null
+          onOpenHero: selected == null
               ? widget.onOpenAllSports
               : openSport != null
               ? () => openSport(selected)
