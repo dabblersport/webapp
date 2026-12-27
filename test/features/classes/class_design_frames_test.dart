@@ -51,7 +51,7 @@ void main() {
       expect(find.byType(CoursePriceTile), findsNWidgets(2));
       expect(find.byType(CourseSessionsCard), findsOneWidget);
       expect(find.text(ar ? 'الجدول' : 'Schedule'), findsOneWidget);
-      expect(find.text(ar ? 'الدورة كاملة' : 'full course'), findsOneWidget);
+      expect(find.text(ar ? 'الكورس كامل' : 'full course'), findsOneWidget);
       expect(find.text(ar ? 'حضور فردي' : 'drop-in'), findsOneWidget);
     });
 

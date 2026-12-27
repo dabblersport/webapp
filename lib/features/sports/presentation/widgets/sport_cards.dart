@@ -45,6 +45,7 @@ DabblerTextTone _textTone(DabblerProgressBarTone tone) => switch (tone) {
   DabblerProgressBarTone.error ||
   DabblerProgressBarTone.errorStrong => DabblerTextTone.error,
   DabblerProgressBarTone.info => DabblerTextTone.info,
+  DabblerProgressBarTone.neutral => DabblerTextTone.tertiary,
 };
 
 /// The day-of-week and day-of-month a date tile shows.

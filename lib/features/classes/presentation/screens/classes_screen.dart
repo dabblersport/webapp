@@ -8,12 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/class_models.dart';
+import '../providers/class_history_providers.dart';
 import '../providers/classes_providers.dart';
 import '../widgets/class_calendar_view.dart';
 import '../widgets/class_card.dart';
 import '../widgets/class_empty_state.dart';
 import '../widgets/class_filter_sheet.dart';
 import '../widgets/class_formatters.dart';
+import '../widgets/class_upcoming_row.dart';
 
 /// The Classes tab (design §1): the accent header band with the display
 /// title and the calendar/list, search and filter buttons; the sport tabs;
@@ -49,15 +51,25 @@ class ClassesScreen extends ConsumerWidget {
     return DabblerPage(
       body: ListingScaffold(
         head: DabblerListingHead.accent,
-        // Frames 1A–1C: inactive tabs in `--muted`, and the band runs 10
-        // below the tab line (`padding: 6px 18px 10px`).
+        // Frames 1A–1C: inactive tabs in `--muted`; the band ends at the tab
+        // line (`padding: 6px 18px 0`).
         mutedTabs: true,
-        bandBottom: DabblerListingPage.headPaddingBottom,
         header: DabblerPageHeader(
           safeArea: false,
-          contentPadding: DabblerPageHeader.listingPadding,
+          // `padding:6px 18px 0`; the tab rail brings the 12 under it.
+          contentPadding: const EdgeInsetsDirectional.only(
+            start: DabblerSpacing.space6,
+            end: DabblerSpacing.space6,
+            top: DabblerSpacing.space2,
+          ),
           title: l.classes_title,
           actions: <DabblerPageHeaderAction>[
+            // KAN-1116: past classes.
+            DabblerPageHeaderAction(
+              icon: 'clock',
+              semanticLabel: l.classes_history,
+              onPressed: () => context.go(RoutePaths.classHistory),
+            ),
             DabblerPageHeaderAction(
               icon: calendar ? 'row-vertical' : 'calendar-1',
               semanticLabel: calendar
@@ -113,7 +125,8 @@ class _ClassesPage extends ConsumerWidget {
     final padding = EdgeInsetsDirectional.only(
       start: DabblerSpacing.space6,
       end: DabblerSpacing.space6,
-      top: DabblerSpacing.space1,
+      // `padding:18px 18px 150px` (1A, 1B).
+      top: DabblerSpacing.space6,
       bottom: DabblerSpacing.space8 + bottom,
     );
     return async.when(
@@ -131,14 +144,33 @@ class _ClassesPage extends ConsumerWidget {
         ],
       ),
       data: (all) {
-        final rows = <ClassListing>[
+        // KAN-1116: the viewer's own coming classes lead the list, not the
+        // calendar, and leave the days under them (1A). The filters narrow the
+        // list, not the viewer's own classes; the tab does.
+        final own = ref.watch(classMyUpcomingProvider);
+        if (view == ClassesView.list && own.isLoading && !own.hasValue) {
+          return const Center(child: DabblerSpinner());
+        }
+        // A failed read leaves the row out and the list as it is.
+        final mine = <ClassUpcomingItem>[
+          if (view == ClassesView.list)
+            for (final u in own.valueOrNull ?? const <ClassUpcomingItem>[])
+              if (sport == null || u.row.sport.id == sport!.id) u,
+        ];
+        final mineIds = <String>{for (final u in mine) u.row.classId};
+        final passing = <ClassListing>[
           for (final r in all)
             if (_ofSport(r) && classPassesFilters(ref, r)) r,
         ];
-        final empty = rows.isEmpty && view == ClassesView.list
+        final rows = <ClassListing>[
+          for (final r in passing)
+            if (!mineIds.contains(r.classId)) r,
+        ];
+        // Nothing under the row when every listed class is the viewer's own.
+        final empty = passing.isEmpty && view == ClassesView.list
             ? _emptyKind(ref, calendar: false)
             : null;
-        if (empty != null) {
+        if (empty != null && mine.isEmpty) {
           return ClassesEmptyPage(
             key: ClassesScreen.listKey,
             kind: empty,
@@ -147,6 +179,8 @@ class _ClassesPage extends ConsumerWidget {
         }
         final children = view == ClassesView.calendar
             ? _calendar(context, ref, rows, today)
+            : empty != null
+            ? <Widget>[ClassesEmpty(kind: empty, sport: sport)]
             : _list(context, ref, rows, now);
         return ListView(
           key: ClassesScreen.listKey,
@@ -155,6 +189,10 @@ class _ClassesPage extends ConsumerWidget {
             bottom: padding.bottom,
           ),
           children: <Widget>[
+            if (mine.isNotEmpty) ...<Widget>[
+              ClassUpcomingRow(items: mine, now: now),
+              const DabblerGap.v(DabblerSpacing.space4),
+            ],
             for (final c in children)
               // The empty answer runs edge to edge and brings its own gutter.
               if (c is ClassesEmpty)

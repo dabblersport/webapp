@@ -49,7 +49,7 @@ void main() {
         expect(find.text('Adult Learn-to-Swim'), findsOneWidget);
         expect(find.textContaining(ar ? 'اليوم' : 'Today'), findsOneWidget);
         expect(find.textContaining(ar ? 'غدًا' : 'Tomorrow'), findsOneWidget);
-        expect(find.text(ar ? 'دورة' : 'Course'), findsOneWidget);
+        expect(find.text(ar ? 'كورس' : 'Course'), findsOneWidget);
         expect(find.text(ar ? 'حصة' : 'Class'), findsNWidgets(2));
         expect(
           find.text(ar ? 'في قائمة الانتظار' : 'On the waitlist'),

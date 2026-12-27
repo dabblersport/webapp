@@ -226,7 +226,7 @@ void main() {
         final crs = tester.widget<DabblerConversationRow>(
           find.byKey(MessagesListScreen.classRowKey('conv-crs')),
         );
-        expect(crs.kindLabel, startsWith(ar ? 'دورة · ' : 'Course · '));
+        expect(crs.kindLabel, startsWith(ar ? 'كورس · ' : 'Course · '));
       });
 
       testWidgets('tapping a class row opens its thread with a header link', (
@@ -301,7 +301,7 @@ void main() {
             text,
             ar
                 ? (isCourse
-                      ? 'قول أهلاً لكل اللي في الدورة.'
+                      ? 'قول أهلاً لكل اللي في الكورس.'
                       : 'قول أهلاً لكل اللي في الحصة.')
                 : (isCourse
                       ? 'Say hello to everyone in this course.'

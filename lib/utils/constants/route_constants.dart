@@ -80,6 +80,9 @@ class RoutePaths {
   static const String profile = '/profile';
   static const String sportProfile = '/profile/sport';
   static const String games = '/games';
+
+  /// KAN-1117: the viewer's past games, from the History button of Play.
+  static const String gamesHistory = '/games/history';
   static const String social = '/social';
   static const String sportsExplore = '/sports-explore';
 
@@ -108,6 +111,9 @@ class RoutePaths {
   static const String classes = '/classes';
   static const String createClass = '/create-class';
   static const String myClasses = '/my-classes';
+
+  /// Classes history (KAN-1116).
+  static const String classHistory = '/classes/history';
   static String classDetail(String classId) => '/classes/$classId';
   static String classManage(String classId) => '/classes/$classId/manage';
   static String courseDetail(String courseId) => '/courses/$courseId';
@@ -257,6 +263,7 @@ class RouteNames {
   static const String classes = 'classes';
   static const String createClass = 'create-class';
   static const String myClasses = 'my-classes';
+  static const String classHistory = 'class-history';
   static const String classDetail = 'class-detail';
   static const String classManage = 'class-manage';
   static const String courseDetail = 'course-detail';
@@ -321,6 +328,7 @@ class RouteNames {
   static const String community = 'community';
   static const String venuesTab = 'venues-tab';
   static const String gamesTab = 'games-tab';
+  static const String gamesHistory = 'games-history';
   static const String play = 'play';
   static const String activities = 'activities';
 

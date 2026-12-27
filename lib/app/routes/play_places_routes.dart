@@ -18,6 +18,7 @@ import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/explore/presentation/screens/sports_screen.dart';
 import 'package:dabbler/features/venues/presentation/screens/venue_detail_screen.dart';
+import 'package:dabbler/features/games/presentation/screens/games_history_screen.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_screen.dart';
 import 'package:dabbler/features/sports/presentation/screens/sport_overview_screen.dart';
 import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
@@ -65,6 +66,20 @@ RouteBase get sportsGamesGameIdRoute => GoRoute(
       type: SharedAxisType.horizontal,
     );
   },
+);
+
+// /games/history — the viewer's past games (KAN-1117, root-level)
+RouteBase get gamesHistoryRoute => GoRoute(
+  path: RoutePaths.gamesHistory,
+  name: RouteNames.gamesHistory,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => SharedAxisTransitionPage(
+    key: state.pageKey,
+    child: const BackOrTabScope(
+      child: ReadablePage(child: GamesHistoryScreen()),
+    ),
+    type: SharedAxisType.horizontal,
+  ),
 );
 
 // /favourites — the viewer's favourite venues, games and meetups (root-level)

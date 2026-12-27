@@ -4,6 +4,7 @@ import 'package:dabbler/core/maps/map_config.dart';
 import 'package:dabbler/features/classes/data/class_cancel_seen.dart';
 import 'package:dabbler/features/classes/data/classes_datasource.dart';
 import 'package:dabbler/features/classes/domain/class_zone.dart';
+import 'package:dabbler/features/classes/presentation/providers/class_history_providers.dart';
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
 import 'package:dabbler/features/play/presentation/providers/play_scope.dart';
@@ -224,7 +225,12 @@ class FakeClassesDataSource implements ClassesDataSource {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> myClasses(String role, String when) async {
+  Future<List<Map<String, dynamic>>> myClasses(
+    String role,
+    String when, {
+    int limit = 50,
+    DateTime? before,
+  }) async {
     calls.add((
       SupabaseConfig.rpcMyClassesFn,
       {'p_role': role, 'p_when': when},
@@ -280,6 +286,7 @@ Future<void> pumpClasses(
   PersonaType? persona = PersonaType.player,
   GoRouter? router,
   Brightness brightness = Brightness.light,
+  ({double lat, double lng})? origin,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -295,6 +302,8 @@ Future<void> pumpClasses(
           () => const SizedBox.shrink(),
         ),
         classesNowProvider.overrideWithValue(() => now ?? kNow),
+        // KAN-1116: the point the Upcoming tiles measure from.
+        classesOriginProvider.overrideWithValue(origin),
         // KAN-1103: what the empty page's Join / Create button reads.
         playHasUpcomingProvider.overrideWith((ref, id) => playHasUpcoming),
         playScopeProvider.overrideWithValue(

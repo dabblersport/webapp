@@ -95,7 +95,7 @@ void main() {
 
   test('the course sheet keeps the course, in EN and AR', () {
     expect(AppLocalizationsEn().classes_keep_course, 'Keep course');
-    expect(AppLocalizationsAr().classes_keep_course, 'إبقاء الدورة');
+    expect(AppLocalizationsAr().classes_keep_course, 'إبقاء الكورس');
   });
 
   testWidgets('the cancel sheet shows the keep label it is given', (

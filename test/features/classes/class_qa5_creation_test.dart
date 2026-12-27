@@ -126,11 +126,11 @@ void main() {
     tester,
   ) async {
     await _pump(tester, ClassStep.price);
-    // "دورة أو حضور فردي" (15/21) over "الدورة كاملة أو حصة منها" (12/17).
-    final title = tester.getSize(find.text('دورة أو حضور فردي'));
+    // "كورس أو حضور فردي" (15/21) over "الكورس كامل أو حصة منه" (12/17).
+    final title = tester.getSize(find.text('كورس أو حضور فردي'));
     expect(title.height, 21);
     final card = find.ancestor(
-      of: find.text('دورة أو حضور فردي'),
+      of: find.text('كورس أو حضور فردي'),
       matching: find.byType(DabblerCreationRadioCard),
     );
     // Three rows of 7 + 21 + 17 + 7, two dividers and the card's border.

@@ -74,7 +74,7 @@ void main() {
       });
     }
 
-    testWidgets('1A-1C head: muted tabs, band below the rail ($tag)', (
+    testWidgets('1A-1C head: muted tabs, band ends at the rail ($tag)', (
       tester,
     ) async {
       await pumpFrame(
@@ -96,7 +96,8 @@ void main() {
       final page = tester.widget<DabblerListingPage>(
         find.byType(DabblerListingPage),
       );
-      expect(page.bandBottom, DabblerListingPage.headPaddingBottom);
+      // KAN-1116: the frames end the band at the tab line.
+      expect(page.bandBottom, 0);
       // 1C: the plain well and the one-line copy, with Clear filters.
       final empty = tester.widget<DabblerEmptyState>(
         find.byType(DabblerEmptyState),

@@ -13359,6 +13359,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_cancelled_by_coach => 'Cancelled by coach';
 
   @override
+  String get games_history => 'History';
+
+  @override
+  String get games_history_title => 'Games history';
+
+  @override
+  String get games_history_organised => 'Organised';
+
+  @override
+  String get games_history_played => 'Played';
+
+  @override
+  String get games_history_empty => 'No past games yet';
+
+  @override
+  String get games_history_failed => 'Couldn\'t load your past games';
+
+  @override
+  String get games_history_more_failed => 'Couldn\'t load more games';
+
+  @override
+  String get games_history_ended => 'Ended';
+
+  @override
+  String get games_history_per_player => 'per player';
+
+  @override
+  String games_history_players(int joined, int total) {
+    return '$joined of $total players';
+  }
+
+  @override
+  String get classes_history => 'History';
+
+  @override
+  String get classes_history_title => 'Classes history';
+
+  @override
+  String get classes_history_hosted => 'Hosted';
+
+  @override
+  String get classes_history_attended => 'Attended';
+
+  @override
+  String get classes_history_empty => 'No past classes yet';
+
+  @override
+  String get classes_history_ended => 'Ended';
+
+  @override
+  String get classes_history_booked => 'booked';
+
+  @override
+  String get classes_history_more_failed => 'Couldn\'t load more classes';
+
+  @override
+  String get classes_mine_hosting => 'Hosting';
+
+  @override
+  String get classes_mine_booked => 'Booked';
+
+  @override
+  String classes_unit_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_unit_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hours',
+      one: 'hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_unit_min => 'min';
+
+  @override
   String get classes_my_empty => 'Nothing here yet';
 
   @override

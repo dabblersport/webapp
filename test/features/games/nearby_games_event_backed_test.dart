@@ -158,12 +158,14 @@ void main() {
       ).allMatches(datasource);
       expect(
         fromCalls.length,
-        3,
-        reason: 'getAllGames + getMyUpcomingGames + the KAN-1092 place names',
+        4,
+        reason:
+            'getAllGames, getMyUpcomingGames, getMyPastGames and the '
+            'KAN-1092 place names',
       );
       expect(
         _clientFrom.allMatches(datasource).length,
-        3,
+        4,
         reason: 'no other table or view is touched',
       );
     });

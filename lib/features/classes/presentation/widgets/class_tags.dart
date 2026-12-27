@@ -120,11 +120,21 @@ Widget classKindTag(AppLocalizations l, {required bool isCourse}) => isCourse
         tone: DabblerListingTagTone.brandTint,
       );
 
-/// The level tag, or null for no level.
-Widget? classLevelTag(AppLocalizations l, String? level) {
+/// The level tag, or null for no level. [outlined] is the list and history
+/// cards' white pill with a hairline (frames 1A, 6A).
+Widget? classLevelTag(
+  AppLocalizations l,
+  String? level, {
+  bool outlined = false,
+}) {
   final text = classLevelLabel(l, level);
   if (text == null) return null;
-  return DabblerListingTag(label: text, tone: DabblerListingTagTone.neutral);
+  return DabblerListingTag(
+    label: text,
+    tone: outlined
+        ? DabblerListingTagTone.outline
+        : DabblerListingTagTone.neutral,
+  );
 }
 
 /// The viewer's status tag on a card: Waitlisted #n, Booked or Cancelled.

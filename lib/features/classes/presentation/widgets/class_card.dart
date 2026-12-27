@@ -102,7 +102,7 @@ class ClassCard extends StatelessWidget {
                       runSpacing: ClassCard.tagGap,
                       children: <Widget>[
                         classKindTag(l, isCourse: item.isCourse),
-                        ?classLevelTag(l, item.level),
+                        ?classLevelTag(l, item.level, outlined: true),
                         if (!cancelled &&
                             item.myStatus == ClassMyStatus.waitlisted)
                           ?classStatusTag(

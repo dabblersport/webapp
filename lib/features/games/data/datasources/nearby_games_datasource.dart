@@ -32,6 +32,18 @@ abstract class NearbyGamesDatasource {
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
   });
+
+  /// The viewer's ended games, newest first (Games history, KAN-1117): the
+  /// ones they organised, or the ones they played. A cancelled game is in
+  /// neither. At most [limit], starting before [before]; with an origin each
+  /// carries its distance from there.
+  Future<Result<List<NearbyGameModel>, Failure>> getMyPastGames({
+    required bool organised,
+    required int limit,
+    DateTime? before,
+    double? originLat,
+    double? originLng,
+  });
 }
 
 /// Reads only. KAN-743: `rpc_get_nearby_games` (KAN-723, B04) and
@@ -148,6 +160,29 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
 
     final rows = await query.order('start_at').limit(50) as List<dynamic>;
     return mapGameCardRows(rows);
+  }, mapError: (e) => Failure.from(e));
+
+  @override
+  Future<Result<List<NearbyGameModel>, Failure>> getMyPastGames({
+    required bool organised,
+    required int limit,
+    DateTime? before,
+    double? originLat,
+    double? originLng,
+  }) => guardWithTimeout(() async {
+    var query = _svc.client
+        .from(SupabaseConfig.vGameCardTable)
+        .select(_cardColumns)
+        .eq(organised ? 'is_creator' : 'is_joined', true)
+        .eq('is_cancelled', false)
+        .lt('end_at', DateTime.now().toUtc().toIso8601String());
+    if (before != null) {
+      query = query.lt('start_at', before.toUtc().toIso8601String());
+    }
+    final rows =
+        await query.order('start_at', ascending: false).limit(limit)
+            as List<dynamic>;
+    return mapGameCardRows(rows, originLat: originLat, originLng: originLng);
   }, mapError: (e) => Failure.from(e));
 }
 

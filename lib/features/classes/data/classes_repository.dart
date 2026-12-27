@@ -166,10 +166,18 @@ class ClassesRepository {
 
   Future<Result<List<MyClassRow>, Failure>> myClasses(
     String role,
-    String when,
-  ) => _g(
+    String when, {
+    int limit = 50,
+    DateTime? before,
+  }) => _g(
     () async => [
-      for (final r in await _ds.myClasses(role, when)) MyClassRow.fromJson(r),
+      for (final r in await _ds.myClasses(
+        role,
+        when,
+        limit: limit,
+        before: before,
+      ))
+        MyClassRow.fromJson(r),
     ],
   );
 }

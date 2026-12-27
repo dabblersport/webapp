@@ -14,7 +14,7 @@ String classCreateSport(BuildContext context, ClassSport? sport) =>
     sport?.name(classesArabic(context)) ?? '';
 
 /// The small label over each title from the Place step on: "Padel class",
-/// "دورة بادل".
+/// "كورس بادل".
 String classCreateLabel(BuildContext context, ClassDraft d) {
   final l = AppLocalizations.of(context);
   final sport = classCreateSport(context, d.sport);

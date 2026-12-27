@@ -16,7 +16,15 @@ abstract class ClassesDataSource {
   Future<Map<String, dynamic>> getCourse(String courseId);
   Future<String> create(String fn, Map<String, dynamic> params);
   Future<Map<String, dynamic>> call(String fn, Map<String, dynamic> params);
-  Future<List<Map<String, dynamic>>> myClasses(String role, String when);
+
+  /// `rpc_my_classes`: [limit] rows; [before] (a class-zone wall time) pages
+  /// the past, newest first, from the classes that started before it.
+  Future<List<Map<String, dynamic>>> myClasses(
+    String role,
+    String when, {
+    int limit = 50,
+    DateTime? before,
+  });
 
   /// The host profile's own `avatar_url` (KAN-1093 D5): the list and course
   /// RPCs send only `partner_profile_id`.
@@ -127,11 +135,19 @@ class SupabaseClassesDataSource implements ClassesDataSource {
   @override
   Future<List<Map<String, dynamic>>> myClasses(
     String role,
-    String when,
-  ) async => _rows(
+    String when, {
+    int limit = 50,
+    DateTime? before,
+  }) async => _rows(
     await _client.rpc(
       SupabaseConfig.rpcMyClassesFn,
-      params: {'p_role': role, 'p_when': when, 'p_limit': 50},
+      params: {
+        'p_role': role,
+        'p_when': when,
+        'p_limit': limit,
+        if (before != null)
+          'p_before': ClassZone.current.toUtc(before).toIso8601String(),
+      },
     ),
   );
 }

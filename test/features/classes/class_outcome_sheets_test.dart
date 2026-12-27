@@ -187,7 +187,7 @@ void main() {
       expect(find.text(ar ? 'عرض الشريك' : 'Partner view'), findsOneWidget);
       // The mode pill and the enrolment line (frame 5C).
       expect(
-        find.text(ar ? 'دورة أو حضور فردي' : 'Course or drop-in'),
+        find.text(ar ? 'كورس أو حضور فردي' : 'Course or drop-in'),
         findsOneWidget,
       );
       expect(
@@ -195,7 +195,7 @@ void main() {
         findsOneWidget,
       );
       // Each player's booking kind under the name; Paid beside the toggle.
-      expect(find.text(ar ? 'دورة' : 'Course'), findsOneWidget);
+      expect(find.text(ar ? 'كورس' : 'Course'), findsOneWidget);
       expect(find.text(ar ? 'حضور فردي' : 'drop-in'), findsOneWidget);
       expect(find.text(ar ? 'مدفوع' : 'Paid'), findsNWidgets(2));
     });

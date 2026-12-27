@@ -7465,7 +7465,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String messaging_course_kind_time(String time) {
-    return 'دورة · $time';
+    return 'كورس · $time';
   }
 
   @override
@@ -7476,13 +7476,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messaging_class_chat_details => 'تفاصيل الحصة';
 
   @override
-  String get messaging_course_chat_details => 'تفاصيل الدورة';
+  String get messaging_course_chat_details => 'تفاصيل الكورس';
 
   @override
   String get messaging_class_chat_empty => 'قول أهلاً لكل اللي في الحصة.';
 
   @override
-  String get messaging_course_chat_empty => 'قول أهلاً لكل اللي في الدورة.';
+  String get messaging_course_chat_empty => 'قول أهلاً لكل اللي في الكورس.';
 
   @override
   String get messaging_meetup_chat_open => 'محادثة اللقاء';
@@ -12905,7 +12905,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_tag_class => 'حصة';
 
   @override
-  String get classes_tag_course => 'دورة';
+  String get classes_tag_course => 'كورس';
 
   @override
   String get classes_level_beginner => 'مبتدئ';
@@ -13036,7 +13036,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_hosted_by => 'يقدّمها';
 
   @override
-  String get classes_view_course => 'عرض الدورة';
+  String get classes_view_course => 'عرض الكورس';
 
   @override
   String classes_duration_min(int minutes) {
@@ -13148,10 +13148,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_schedule => 'الجدول';
 
   @override
-  String get classes_course_or_dropin => 'دورة أو حضور فردي';
+  String get classes_course_or_dropin => 'كورس أو حضور فردي';
 
   @override
-  String get classes_course_only => 'دورة فقط';
+  String get classes_course_only => 'كورس فقط';
 
   @override
   String get classes_dropin_only => 'حضور فردي فقط';
@@ -13162,7 +13162,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get classes_full_course => 'الدورة كاملة';
+  String get classes_full_course => 'الكورس كامل';
 
   @override
   String get classes_drop_in => 'حضور فردي';
@@ -13196,19 +13196,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_session_next => 'التالية';
 
   @override
-  String get classes_book_course => 'احجز الدورة كاملة';
+  String get classes_book_course => 'احجز الكورس كامل';
 
   @override
   String get classes_drop_in_session => 'احضر حصة واحدة';
 
   @override
-  String get classes_leave_course => 'مغادرة الدورة';
+  String get classes_leave_course => 'مغادرة الكورس';
 
   @override
-  String get classes_course_booked => 'أنت مسجّل في هذه الدورة';
+  String get classes_course_booked => 'أنت مسجّل في هذا الكورس';
 
   @override
-  String get classes_course_cancelled => 'تم إلغاء هذه الدورة';
+  String get classes_course_cancelled => 'تم إلغاء هذا الكورس';
 
   @override
   String classes_schedule_line(
@@ -13304,7 +13304,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_price => 'سعر الحصة (درهم)';
 
   @override
-  String get classes_course_price => 'سعر الدورة (درهم)';
+  String get classes_course_price => 'سعر الكورس (درهم)';
 
   @override
   String get classes_dropin_price => 'سعر الحضور الفردي (درهم)';
@@ -13337,7 +13337,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_edit_class => 'تعديل الحصة';
 
   @override
-  String get classes_edit_course => 'تعديل الدورة';
+  String get classes_edit_course => 'تعديل الكورس';
 
   @override
   String get classes_save_changes => 'حفظ التغييرات';
@@ -13355,7 +13355,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_publish_class => 'نشر الحصة';
 
   @override
-  String get classes_publish_course => 'نشر الدورة';
+  String get classes_publish_course => 'نشر الكورس';
 
   @override
   String get classes_choose => 'اختر';
@@ -13394,7 +13394,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_manage_class => 'إدارة الحصة';
 
   @override
-  String get classes_manage_course => 'إدارة الدورة';
+  String get classes_manage_course => 'إدارة الكورس';
 
   @override
   String get classes_partner_view => 'عرض الشريك';
@@ -13429,13 +13429,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_cancel_class => 'إلغاء الحصة';
 
   @override
-  String get classes_cancel_course => 'إلغاء الدورة';
+  String get classes_cancel_course => 'إلغاء الكورس';
 
   @override
   String get classes_cancel_title => 'إلغاء هذه الحصة؟';
 
   @override
-  String get classes_cancel_course_title => 'إلغاء هذه الدورة؟';
+  String get classes_cancel_course_title => 'إلغاء هذا الكورس؟';
 
   @override
   String classes_cancel_body(int booked, int waiting) {
@@ -13453,7 +13453,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_keep_class => 'إبقاء الحصة';
 
   @override
-  String get classes_keep_course => 'إبقاء الدورة';
+  String get classes_keep_course => 'إبقاء الكورس';
 
   @override
   String get classes_sessions_roster => 'قائمة كل حصة';
@@ -13483,6 +13483,93 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_cancelled_by_coach => 'ألغاها المدرب';
+
+  @override
+  String get games_history => 'السجل';
+
+  @override
+  String get games_history_title => 'سجل الماتشات';
+
+  @override
+  String get games_history_organised => 'نظمتها';
+
+  @override
+  String get games_history_played => 'لعبتها';
+
+  @override
+  String get games_history_empty => 'لسه مفيش ماتشات سابقة';
+
+  @override
+  String get games_history_failed => 'معرفناش نحمّل ماتشاتك السابقة';
+
+  @override
+  String get games_history_more_failed => 'معرفناش نحمّل ماتشات تانية';
+
+  @override
+  String get games_history_ended => 'خلصت';
+
+  @override
+  String get games_history_per_player => 'للاعب';
+
+  @override
+  String games_history_players(int joined, int total) {
+    return '$joined من $total لاعبين';
+  }
+
+  @override
+  String get classes_history => 'السجل';
+
+  @override
+  String get classes_history_title => 'سجل الحصص';
+
+  @override
+  String get classes_history_hosted => 'نظمتها';
+
+  @override
+  String get classes_history_attended => 'حضرتها';
+
+  @override
+  String get classes_history_empty => 'لسه مفيش حصص سابقة';
+
+  @override
+  String get classes_history_ended => 'خلصت';
+
+  @override
+  String get classes_history_booked => 'محجوز';
+
+  @override
+  String get classes_history_more_failed => 'معرفناش نحمّل حصص أكتر';
+
+  @override
+  String get classes_mine_hosting => 'بتنظمها';
+
+  @override
+  String get classes_mine_booked => 'محجوزة';
+
+  @override
+  String classes_unit_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_unit_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ساعة',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_unit_min => 'دقيقة';
 
   @override
   String get classes_my_empty => 'لا شيء هنا بعد';
@@ -13597,7 +13684,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_err_start_in_past => 'يجب أن تكون البداية في المستقبل.';
 
   @override
-  String get classes_err_price_is_on_course => 'السعر محدد على الدورة.';
+  String get classes_err_price_is_on_course => 'السعر محدد على الكورس.';
 
   @override
   String get classes_err_reason_too_long =>
@@ -13617,10 +13704,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_err_own_class => 'لا يمكنك حجز حصتك.';
 
   @override
-  String get classes_err_course_only => 'هذه الدورة تُحجز كاملة.';
+  String get classes_err_course_only => 'هذا الكورس يُحجز كاملاً.';
 
   @override
-  String get classes_err_drop_in_only => 'هذه الدورة للحضور الفردي فقط.';
+  String get classes_err_drop_in_only => 'هذا الكورس للحضور الفردي فقط.';
 
   @override
   String get classes_err_no_future_sessions => 'لا حصص متبقية للحجز.';
@@ -13639,7 +13726,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_err_not_found => 'هذه الحصة غير متاحة.';
 
   @override
-  String get classes_err_course_not_found => 'هذه الدورة غير متاحة.';
+  String get classes_err_course_not_found => 'هذا الكورس غير متاح.';
 
   @override
   String get classes_err_class_full => 'الحصة مكتملة.';
@@ -13679,7 +13766,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_toast_class_cancelled => 'تم إلغاء الحصة · أُبلغ اللاعبون';
 
   @override
-  String get classes_price_full_course => 'الدورة كاملة';
+  String get classes_price_full_course => 'الكورس كامل';
 
   @override
   String get classes_price_drop_in => 'حضور فردي';
@@ -14098,7 +14185,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_price_short => 'السعر';
 
   @override
-  String get classes_course_price_short => 'سعر الدورة';
+  String get classes_course_price_short => 'سعر الكورس';
 
   @override
   String get classes_dropin_price_short => 'سعر الحضور الفردي';
@@ -14230,7 +14317,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tab_bookmarks => 'المحفوظات';
 
   @override
-  String get class_create_step0_label => 'أنشئ حصة أو دورة';
+  String get class_create_step0_label => 'أنشئ حصة أو كورس';
 
   @override
   String get class_create_choose_sport => 'اختار الرياضة';
@@ -14256,7 +14343,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get class_create_single_line => 'جلسة واحدة في تاريخ ووقت محددين.';
 
   @override
-  String get class_create_course_title => 'دورة';
+  String get class_create_course_title => 'كورس';
 
   @override
   String get class_create_course_line => 'سلسلة حصص في أيام ثابتة من الأسبوع.';
@@ -14271,7 +14358,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String class_create_label_course(String sport) {
-    return 'دورة $sport';
+    return 'كورس $sport';
   }
 
   @override
@@ -14431,7 +14518,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get class_create_how_book => 'طريقة الحجز';
 
   @override
-  String get class_create_mode_both_line => 'الدورة كاملة أو حصة منها';
+  String get class_create_mode_both_line => 'الكورس كامل أو حصة منه';
 
   @override
   String class_create_mode_course_line(int count) {
@@ -14462,7 +14549,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get class_create_paid_at_venue => 'الدفع في المكان';
 
   @override
-  String get class_create_full_course => 'الدورة كاملة';
+  String get class_create_full_course => 'الكورس كامل';
 
   @override
   String get class_create_one_session_label => 'الحصة الواحدة';
@@ -14473,7 +14560,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get class_create_session_from_course => 'يُحسب من سعر الدورة';
+  String get class_create_session_from_course => 'يُحسب من سعر الكورس';
 
   @override
   String class_create_session_was(String price) {
@@ -14526,7 +14613,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get class_create_publish_class => 'انشر الحصة';
 
   @override
-  String get class_create_publish_course => 'انشر الدورة';
+  String get class_create_publish_course => 'انشر الكورس';
 
   @override
   String get class_create_booking => 'الحجز';
@@ -14551,7 +14638,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String class_create_price_course_value(String price) {
-    return '$price درهم للدورة';
+    return '$price درهم للكورس';
   }
 
   @override
@@ -14575,7 +14662,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String class_create_name_level_course(String sport, String level) {
-    return 'دورة $sport $level';
+    return 'كورس $sport $level';
   }
 
   @override
@@ -14585,7 +14672,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String class_create_name_at_course(String sport, String place) {
-    return 'دورة $sport في $place';
+    return 'كورس $sport في $place';
   }
 
   @override
@@ -14595,7 +14682,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String class_create_name_with_course(String sport, String host) {
-    return 'دورة $sport مع $host';
+    return 'كورس $sport مع $host';
   }
 
   @override

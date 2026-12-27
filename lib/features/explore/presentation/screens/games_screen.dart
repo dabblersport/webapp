@@ -222,6 +222,7 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
           // (`gamesHead: 'tint'` with `sectionThemes`, `Listings.dc.html:2085-2088`);
           // under the sport theme that is the sport pastel green, dark-resolved by the DS.
           head: DabblerListingHead.tint,
+          mutedTabs: true,
           header: DabblerPageHeader(
             safeArea: false,
             contentPadding: DabblerPageHeader.listingPadding,
@@ -231,6 +232,12 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
                 ? showSetLocationDrawer(context)
                 : HomeLocationPickerSheet.show(context),
             actions: <DabblerPageHeaderAction>[
+              // KAN-1117: the viewer's past games.
+              DabblerPageHeaderAction(
+                icon: 'clock',
+                semanticLabel: l.games_history,
+                onPressed: () => context.push(RoutePaths.gamesHistory),
+              ),
               // The Favourites entry (`Listings.2026-10-08b.dc.html:96-98`).
               DabblerPageHeaderAction(
                 icon: 'heart',

@@ -23038,6 +23038,144 @@ abstract class AppLocalizations {
   /// **'Cancelled by coach'**
   String get classes_cancelled_by_coach;
 
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get games_history;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Games history'**
+  String get games_history_title;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Organised'**
+  String get games_history_organised;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get games_history_played;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'No past games yet'**
+  String get games_history_empty;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your past games'**
+  String get games_history_failed;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load more games'**
+  String get games_history_more_failed;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get games_history_ended;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'per player'**
+  String get games_history_per_player;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'{joined} of {total} players'**
+  String games_history_players(int joined, int total);
+
+  /// No description provided for @classes_history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get classes_history;
+
+  /// No description provided for @classes_history_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes history'**
+  String get classes_history_title;
+
+  /// No description provided for @classes_history_hosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted'**
+  String get classes_history_hosted;
+
+  /// No description provided for @classes_history_attended.
+  ///
+  /// In en, this message translates to:
+  /// **'Attended'**
+  String get classes_history_attended;
+
+  /// No description provided for @classes_history_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No past classes yet'**
+  String get classes_history_empty;
+
+  /// No description provided for @classes_history_ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get classes_history_ended;
+
+  /// No description provided for @classes_history_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'booked'**
+  String get classes_history_booked;
+
+  /// No description provided for @classes_history_more_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load more classes'**
+  String get classes_history_more_failed;
+
+  /// No description provided for @classes_mine_hosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get classes_mine_hosting;
+
+  /// No description provided for @classes_mine_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_mine_booked;
+
+  /// No description provided for @classes_unit_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{days}}'**
+  String classes_unit_days(int count);
+
+  /// No description provided for @classes_unit_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{hour} other{hours}}'**
+  String classes_unit_hours(int count);
+
+  /// No description provided for @classes_unit_min.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get classes_unit_min;
+
   /// No description provided for @classes_my_empty.
   ///
   /// In en, this message translates to:

@@ -9,11 +9,12 @@ import 'package:go_router/go_router.dart';
 import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
 import '../widgets/class_form_parts.dart';
-import '../widgets/my_class_card.dart';
+import '../widgets/my_class_tile.dart';
 
-/// Profile › My classes (design §6A, §6B): the back button and title, the
-/// Hosting and Booked tabs, then Upcoming and Past, each a list
-/// of class cards.
+/// My classes: the back button and title, the Hosting and Booked tabs, then
+/// Upcoming and Past, each a list of class cards. Nothing in the app opens it
+/// since KAN-1116 (the Classes page has the Upcoming row and Classes history);
+/// it stays for a kept `/my-classes` link.
 class MyClassesScreen extends ConsumerStatefulWidget {
   const MyClassesScreen({super.key});
 
@@ -65,7 +66,7 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
                     child: DabblerText(title, style: DabblerType.displayQuote),
                   ),
                   for (final r in list)
-                    _MyClassTile(
+                    MyClassTile(
                       row: r,
                       hosting: hosting,
                       hostName: host,
@@ -144,37 +145,6 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// One card; while `rpc_my_classes` lacks the level, price or host, they
-/// come from the class's own detail, and the card shows what it has.
-class _MyClassTile extends ConsumerWidget {
-  const _MyClassTile({
-    required this.row,
-    required this.hosting,
-    required this.hostName,
-    required this.onTap,
-  });
-
-  final MyClassRow row;
-  final bool hosting;
-  final String? hostName;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    var r = row;
-    if (r.needsDetail) {
-      final d = ref.watch(classDetailProvider(r.classId)).valueOrNull;
-      if (d != null) r = r.withDetail(d);
-    }
-    return MyClassCard(
-      row: r,
-      hosting: hosting,
-      hostName: hostName,
-      onTap: onTap,
     );
   }
 }

@@ -186,6 +186,7 @@ class _PlayTabs extends ConsumerWidget {
       child: DabblerPage(
         body: ListingScaffold(
           head: DabblerListingHead.tint,
+          mutedTabs: true,
           header: DabblerPageHeader(
             safeArea: false,
             contentPadding: DabblerPageHeader.listingPadding,
@@ -195,6 +196,12 @@ class _PlayTabs extends ConsumerWidget {
                 ? showSetLocationDrawer(context)
                 : HomeLocationPickerSheet.show(context),
             actions: <DabblerPageHeaderAction>[
+              // KAN-1117: the viewer's past games.
+              DabblerPageHeaderAction(
+                icon: 'clock',
+                semanticLabel: l.games_history,
+                onPressed: () => context.push(RoutePaths.gamesHistory),
+              ),
               DabblerPageHeaderAction(
                 icon: 'heart',
                 semanticLabel: l.fav_title,

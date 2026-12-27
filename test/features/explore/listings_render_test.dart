@@ -352,14 +352,14 @@ void main() {
     testWidgets('games listing - $dir', (tester) async {
       await _pump(tester, const GamesScreen(), locale);
       expect(tester.takeException(), isNull);
-      // Listings 2026-10-08b: the Favourites heart leads the header actions.
+      // Listings 2026-10-08b: History leads the header actions (KAN-1117).
       expect(
         tester
             .widget<DabblerPageHeader>(find.byType(DabblerPageHeader))
             .actions
             .first
             .icon,
-        'heart',
+        'clock',
       );
 
       expect(find.text(l.nav_games), findsOneWidget);

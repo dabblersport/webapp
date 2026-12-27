@@ -7,6 +7,7 @@ import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_edit_screen.dart';
+import 'package:dabbler/features/classes/presentation/screens/class_history_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_manage_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/course_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/my_classes_screen.dart';
@@ -20,6 +21,15 @@ Page<void> _page(GoRouterState state, Widget child) => SharedAxisTransitionPage(
   key: state.pageKey,
   child: ClassesThemed(child: BackOrTabScope(child: child)),
   type: SharedAxisType.horizontal,
+);
+
+// /classes/history — past classes (KAN-1116). Declared before
+// /classes/:classId, which would otherwise take "history" for an id.
+RouteBase get classHistoryRoute => GoRoute(
+  path: RoutePaths.classHistory,
+  name: RouteNames.classHistory,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => _page(state, const ClassHistoryScreen()),
 );
 
 // /classes/:classId — class detail (root-level, no bottom bar). Manage and
@@ -105,7 +115,8 @@ RouteBase get createClassRoute => GoRoute(
   ),
 );
 
-// /my-classes — Profile › My classes.
+// /my-classes — My classes: kept for old links, nothing in the app opens it
+// since the Classes page got its Upcoming row and history (KAN-1116).
 RouteBase get myClassesRoute => GoRoute(
   path: RoutePaths.myClasses,
   name: RouteNames.myClasses,

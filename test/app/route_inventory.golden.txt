@@ -37,6 +37,7 @@
 /meetup/:meetupId	-	GoRoute
 /meetups/:meetupId/manage	meetup-manage	GoRoute
 /meetups/:meetupId/edit	meetup-edit	GoRoute
+/classes/history	class-history	GoRoute
 /classes/:classId	class-detail	GoRoute
 /classes/:classId/manage	class-manage	GoRoute
 /classes/:classId/edit	class-edit	GoRoute
@@ -55,6 +56,7 @@
 /security/sign-ins	security-sign-ins	GoRoute
 /news/:newsId	news-detail	GoRoute
 /sports/venues/:venueId	venue-detail	GoRoute
+/games/history	games-history	GoRoute
 /favourites	favourites	GoRoute
 /game/:gameId	-	GoRoute
 /venue/:venueId	-	GoRoute

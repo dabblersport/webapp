@@ -30,7 +30,7 @@ void main() {
       expect(find.byKey(CourseDetailScreen.bookCourseKey), findsOneWidget);
       expect(find.byKey(CourseDetailScreen.dropInKey), findsOneWidget);
       expect(
-        find.text(ar ? 'احجز الدورة كاملة' : 'Book full course'),
+        find.text(ar ? 'احجز الكورس كامل' : 'Book full course'),
         findsOneWidget,
       );
       expect(
@@ -58,7 +58,7 @@ void main() {
       expect(find.byKey(CourseDetailScreen.dropInKey), findsOneWidget);
 
       await _pump(tester, courseRow(booked: true), locale: locale);
-      expect(find.text(ar ? 'مغادرة الدورة' : 'Leave course'), findsOneWidget);
+      expect(find.text(ar ? 'مغادرة الكورس' : 'Leave course'), findsOneWidget);
     });
   }
 

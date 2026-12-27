@@ -31,7 +31,12 @@ class _Ds extends FakeClassesDataSource {
   ];
 
   @override
-  Future<List<Map<String, dynamic>>> myClasses(String role, String when) async {
+  Future<List<Map<String, dynamic>>> myClasses(
+    String role,
+    String when, {
+    int limit = 50,
+    DateTime? before,
+  }) async {
     await super.myClasses(role, when);
     return when == 'past' ? past : upcoming;
   }

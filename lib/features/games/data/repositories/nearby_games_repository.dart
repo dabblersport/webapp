@@ -23,6 +23,15 @@ abstract class NearbyGamesRepository {
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
   });
+
+  /// See [NearbyGamesDatasource.getMyPastGames].
+  Future<Result<List<NearbyGameModel>, Failure>> getMyPastGames({
+    required bool organised,
+    required int limit,
+    DateTime? before,
+    double? originLat,
+    double? originLng,
+  });
 }
 
 class NearbyGamesRepositoryImpl implements NearbyGamesRepository {
@@ -62,4 +71,19 @@ class NearbyGamesRepositoryImpl implements NearbyGamesRepository {
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
   }) => _datasource.getMyUpcomingGames(sportId: sportId);
+
+  @override
+  Future<Result<List<NearbyGameModel>, Failure>> getMyPastGames({
+    required bool organised,
+    required int limit,
+    DateTime? before,
+    double? originLat,
+    double? originLng,
+  }) => _datasource.getMyPastGames(
+    organised: organised,
+    limit: limit,
+    before: before,
+    originLat: originLat,
+    originLng: originLng,
+  );
 }

@@ -113,9 +113,9 @@ void main() {
       );
     });
 
-    test('GoRoute count is 122', () {
+    test('GoRoute count is 124', () {
       final goRoutes = inventory.where((e) => e.type == 'GoRoute').length;
-      expect(goRoutes, 122);
+      expect(goRoutes, 124);
     });
 
     test(
