@@ -260,6 +260,8 @@ class SupabaseConfig {
   static const String rpcClassRosterFn = 'rpc_class_roster';
   static const String rpcClassPromoteWaitlistFn = 'rpc_class_promote_waitlist';
   static const String rpcMyClassesFn = 'rpc_my_classes';
+  // KAN-1115: the Partner profile page (counts, venues, classes, next sessions).
+  static const String rpcPartnerProfileFn = 'rpc_partner_profile';
   static const String rpcToggleClassFavouriteFn = 'rpc_toggle_class_favourite';
   static const String canCreateMeetupFn = 'can_create_meetup';
   static const String canCurrentUserRsvpMeetupFn =
