@@ -11,13 +11,13 @@ Future<void> showShowUpRateExplained(
   required ShowUpRate? rate,
 }) => showAppSheet<void>(
   context: context,
+  title: AppLocalizations.of(context).showup_rate_how_counted,
   detent: DabblerSheetDetent.content,
   builder: (BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return DabblerSheetBody(
       spacing: DabblerSpacing.space3,
       children: <Widget>[
-        DabblerText(l10n.showup_rate_how_counted, style: DabblerType.title3),
         if (rate != null)
           DabblerText(
             rate.enough
