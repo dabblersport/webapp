@@ -88,7 +88,7 @@ on:
         required: false
         default: "en-GB:header:28c00019-4168-824a-8030-edd9e3d452b4 en-GB:search:d4800019-4168-824a-802c-656731a07fb2 ar-SA:header:5b400019-4168-824a-8020-33b29a8d546b ar-SA:search:df800019-4168-824a-8002-c33a548951cb"
       screenshot_sets:
-        description: "mode=screenshots only. locale:displayType:dir (dir in the checkout), space-separated, e.g. en-GB:APP_IPAD_PRO_3GEN_129:store/ios/en-GB/ipad"
+        description: "mode=screenshots only. locale:displayType:dir (dir in the checkout), space-separated, e.g. en-GB:APP_IPAD_PRO_3GEN_129:store/ios/en-GB/ipad (iPhone: store/ios/en-GB/iphone)"
         type: string
         required: false
         default: ""
