@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { chooseRecipients, NEW_SIGN_IN_KIND, type SignInRow } from "./recipients.ts";
 
 // v14 (KAN-979, 2026-11-17): quiet-hours silent delivery, iOS interruption levels, Android
 // channels, thread/collapse ids, badge, device_platform, one notification_deliveries row per device.
@@ -9,6 +10,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // as data-only messages so the app draws them with their action buttons (KAN-992). Only to an
 // installation whose app build is at least PUSH_DATA_ONLY_MIN_BUILD (secret); unset = off, and every
 // push is the v14 notification message. iOS, the web and the other categories are unchanged.
+// KAN-1114 (2026-12-27): the new sign-in alert skips the device that is signing in (recipients.ts).
 //
 // NOTE: You need to set these secrets in Supabase Dashboard:
 // - FIREBASE_SERVICE_ACCOUNT: Your Firebase service account JSON (as string)
@@ -54,6 +56,8 @@ interface TokenRow {
   token: string;
   device_platform: string;
   app_version: string | null;
+  installation_id: string | null;
+  created_at: string;
 }
 
 /** v15: the categories whose Android push the app draws itself, with actions (push_contract.dart). */
@@ -163,7 +167,7 @@ Deno.serve(async (req: Request) => {
     // row (platform is the legacy slot and NULL on installation rows).
     let query = supabase
       .from("fcm_tokens")
-      .select("id, token, device_platform, app_version")
+      .select("id, token, device_platform, app_version, installation_id, created_at")
       .eq("user_id", user_id);
 
     // Filter by platforms if specified
@@ -181,7 +185,13 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    if (!tokens || tokens.length === 0) {
+    // KAN-1114: the new sign-in alert goes to the account's other devices only.
+    const signIn = data?.kind_key === NEW_SIGN_IN_KIND && tokens && tokens.length > 0
+      ? await getSignIn(supabase, user_id, data.entity_id)
+      : null;
+    const recipients = chooseRecipients((tokens ?? []) as TokenRow[], data?.kind_key, signIn, Date.now());
+
+    if (recipients.length === 0) {
       return new Response(
         JSON.stringify({ 
           message: "No FCM tokens found for user",
@@ -197,7 +207,7 @@ Deno.serve(async (req: Request) => {
     // Send notification to each token. Each send resolves to a per-token
     // outcome so we can prune tokens FCM reports as permanently invalid.
     const outcomes = await Promise.all(
-      (tokens as TokenRow[]).map(async (row) => {
+      recipients.map(async (row) => {
         const { id, token, device_platform } = row;
         try {
           const providerId = await sendFCMNotification(
@@ -275,7 +285,7 @@ Deno.serve(async (req: Request) => {
         message: "Notifications sent",
         sent: successful,
         failed: failed,
-        total: tokens.length,
+        total: recipients.length,
         ...(errorCodes.length > 0 ? { error_codes: errorCodes } : {}),
       }),
       { 
@@ -310,6 +320,35 @@ async function getTriggerSecret(supabase: any): Promise<string | null> {
   }
   cachedTriggerSecret = data as string;
   return cachedTriggerSecret;
+}
+
+/**
+ * KAN-1114: the sign-in a new sign-in alert is about (data.entity_id = security_sign_ins.id), or null
+ * when it cannot be read within two seconds. Null means "send to every device"; this never throws.
+ */
+async function getSignIn(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  userId: string,
+  signInId: string | undefined,
+): Promise<SignInRow | null> {
+  try {
+    const { data, error } = await supabase
+      .from("security_sign_ins")
+      .select("installation_id, platform, signed_in_at")
+      .eq("id", signInId)
+      .eq("user_id", userId)
+      .abortSignal(AbortSignal.timeout(2000))
+      .maybeSingle();
+    if (error || !data) {
+      console.error("Sign-in lookup failed, sending to all devices:", error?.message ?? "not found");
+      return null;
+    }
+    return data as SignInRow;
+  } catch (e) {
+    console.error("Sign-in lookup failed, sending to all devices:", String(e));
+    return null;
+  }
 }
 
 /** Constant-time string comparison to avoid leaking the secret via timing. */
