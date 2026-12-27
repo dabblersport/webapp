@@ -189,6 +189,8 @@ class ClassHostPlaceLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = compact ? DabblerType.tag : DabblerType.captionNotif;
+    final double nameCap =
+        MediaQuery.sizeOf(context).shortestSide / (placeLabel == null ? 2 : 3);
     return Row(
       spacing: ClassCard.tagGap,
       children: <Widget>[
@@ -198,20 +200,21 @@ class ClassHostPlaceLine extends StatelessWidget {
             avatarUrl: partnerAvatarUrl,
             profileId: partnerProfileId,
           ),
-          Flexible(
-            flex: DabblerText.flexOf(
-              context,
-              partnerName!,
-              style: style,
-              weight: DabblerTextWeight.medium,
-            ),
-            child: DabblerText(
-              partnerName!,
-              style: style,
-              weight: DabblerTextWeight.medium,
-              tone: DabblerTextTone.secondary,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          // The name keeps its own width and the place gives way (1A, 1B);
+          // the cap only holds a name that would leave the place no room.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: nameCap),
+            child: DabblerContentDirection(
+              text: partnerName!,
+              align: false,
+              child: DabblerText(
+                partnerName!,
+                style: style,
+                weight: DabblerTextWeight.medium,
+                tone: DabblerTextTone.secondary,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         ],
@@ -224,19 +227,17 @@ class ClassHostPlaceLine extends StatelessWidget {
               color: DabblerPalette.subtle,
             ),
           Flexible(
-            flex: DabblerText.flexOf(
-              context,
-              placeLabel!,
-              style: style,
-              weight: DabblerTextWeight.regular,
-            ),
-            child: DabblerText(
-              placeLabel!,
-              style: style,
-              weight: DabblerTextWeight.regular,
-              tone: DabblerTextTone.tertiary,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: DabblerContentDirection(
+              text: placeLabel!,
+              align: false,
+              child: DabblerText(
+                placeLabel!,
+                style: style,
+                weight: DabblerTextWeight.regular,
+                tone: DabblerTextTone.tertiary,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         ],
