@@ -1,4 +1,4 @@
--- KAN-1115 probes. Run as postgres AFTER supabase/migrations/20261227090000_kan1115_partner_profile.sql (or with its body
+-- KAN-1115 probes. Run as postgres AFTER supabase/migrations/20261227192708_kan1115_partner_profile.sql (or with its body
 -- pasted between BEGIN and the DO block). Before the migration the first call fails with 42883.
 -- Fixtures are picked at run time (no ids here) and written with session_replication_role = replica, so no trigger runs:
 -- no notification, no chat member, no reminder. The block always ends in an exception, so everything is undone:

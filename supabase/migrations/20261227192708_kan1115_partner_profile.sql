@@ -1,5 +1,5 @@
 -- KAN-1115: one read for the Partner profile page (owner and visitor): counts, venues, classes and courses, next sessions.
--- NOT APPLIED until the CEO approves. Rollback: supabase/rollbacks/20261227090000_kan1115_partner_profile_rollback.sql
+-- Applied 2026-12-27 on the CEO's approval. Rollback: supabase/rollbacks/20261227192708_kan1115_partner_profile_rollback.sql
 -- Probes: supabase/tests/kan1115_partner_profile/probes.sql
 -- Additive: one new function. No table, policy, index or data change.
 -- SECURITY DEFINER because class_bookings is not readable by a visitor and the kan1082_* helpers are not granted to
