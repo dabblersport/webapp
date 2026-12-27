@@ -31,6 +31,8 @@ abstract class NearbyGamesDatasource {
   /// the active roster. Location-independent (pinned "My games" section).
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
+    double? originLat,
+    double? originLng,
   });
 
   /// The viewer's ended games, newest first (Games history, KAN-1117): the
@@ -146,6 +148,8 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
   @override
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
+    double? originLat,
+    double? originLng,
   }) => guardWithTimeout(() async {
     var query = _svc.client
         .from(SupabaseConfig.vGameCardTable)
@@ -159,7 +163,7 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
     }
 
     final rows = await query.order('start_at').limit(50) as List<dynamic>;
-    return mapGameCardRows(rows);
+    return mapGameCardRows(rows, originLat: originLat, originLng: originLng);
   }, mapError: (e) => Failure.from(e));
 
   @override

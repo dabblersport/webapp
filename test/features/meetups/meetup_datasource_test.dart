@@ -155,6 +155,19 @@ void main() {
     }
   });
 
+  test('my upcoming meetups: going only, ahead, not cancelled', () async {
+    ds = build((r) => _ok(r, jsonEncode([])));
+    await ds.fetchMyUpcomingMeetupList(sportId: 's', limit: 50);
+    expect(path(), '/rest/v1/v_meetup_list');
+    final q = seen.single.url.queryParameters;
+    expect(q['my_rsvp_status'], 'eq.going');
+    expect(q['sport_id'], 'eq.s');
+    expect(q['is_cancelled'], 'eq.false');
+    expect(q['start_at'], startsWith('gte.'));
+    expect(q['order'], startsWith('start_at.asc'));
+    expect(q['limit'], '50');
+  });
+
   test('sports query filters can_solo; list reads v_meetup_list', () async {
     ds = build((r) => _ok(r, jsonEncode([])));
     await ds.soloSports();

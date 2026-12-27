@@ -3852,13 +3852,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listing_unit_day => 'يوم';
 
   @override
-  String get listing_unit_days => 'أيام';
+  String get listing_unit_days => 'يوم';
 
   @override
   String get listing_unit_hour => 'ساعة';
 
   @override
-  String get listing_unit_hours => 'ساعات';
+  String get listing_unit_hours => 'ساعة';
 
   @override
   String get listing_unit_min => 'د';

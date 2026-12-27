@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/social/domain/nearby_ranking.dart'
     show haversineMeters;
@@ -128,7 +129,7 @@ class _Tile extends ConsumerWidget {
           ? time
           : '${classWesternDigits(DateFormat.MMMd(locale).format(at))}'
                 ' · $time · ${l.classes_duration_min(minutes)}',
-      place: place,
+      place: single && place != null ? context.isolate(place) : place,
       distance: single || place == null ? null : _distance(l, ref),
       tag: DabblerListingTag(
         label: item.hosting ? l.classes_mine_hosting : l.classes_mine_booked,

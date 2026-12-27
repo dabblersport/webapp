@@ -19,6 +19,7 @@ import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chi
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
+import 'package:dabbler/features/explore/presentation/widgets/upcoming_rail.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/providers.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -26,7 +27,6 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 // =============================================================================
 // SCREEN — outer shell; waits for country-filtered sport list
@@ -573,15 +573,22 @@ class _GameTabBody extends ConsumerWidget {
             ),
             children: [
               if (pinned.isNotEmpty) ...[
-                Padding(
-                  padding: gutter,
-                  child: DabblerText(
-                    l.listing_upcoming,
-                    style: DabblerType.displayLabel,
-                  ),
+                UpcomingRow(
+                  now: now,
+                  items: <UpcomingEvent>[
+                    for (final (i, g) in pinned.indexed)
+                      UpcomingEvent(
+                        id: g.id,
+                        title: g.title,
+                        toneIndex: i,
+                        startAt: g.scheduledAt,
+                        endAt: g.endAt,
+                        place: g.venueName,
+                        distanceMeters: g.distanceMeters,
+                        onTap: () => context.push(RoutePaths.gameDetail(g.id)),
+                      ),
+                  ],
                 ),
-                const DabblerGap.v(ListingLayout.upcomingGap),
-                _UpcomingRail(games: pinned),
                 const DabblerGap.v(ListingLayout.cardGap),
               ],
               for (var i = 0; i < others.length; i++) ...[
@@ -598,103 +605,6 @@ class _GameTabBody extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-// =============================================================================
-// UPCOMING RAIL — the viewer's own games, counting down
-// =============================================================================
-
-class _UpcomingRail extends StatelessWidget {
-  const _UpcomingRail({required this.games});
-
-  final List<NearbyGameModel> games;
-
-  /// The design's gauge window: the three days before the start.
-  static const int _countdownWindowMinutes = 3 * 24 * 60;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final single = games.length == 1;
-    final tiles = <Widget>[
-      for (var i = 0; i < games.length; i++)
-        _tile(context, games[i], i, locale, single),
-    ];
-    if (single) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: ListingLayout.gutter,
-        ),
-        child: tiles.first,
-      );
-    }
-    // `Listings.dc.html:141`: the rail scrolls edge to edge, tiles 9 apart,
-    // each hugging its content.
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: ListingLayout.gutter,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: DabblerSpacing.space3,
-        children: tiles,
-      ),
-    );
-  }
-
-  Widget _tile(
-    BuildContext context,
-    NearbyGameModel g,
-    int i,
-    String locale,
-    bool single,
-  ) {
-    final l = AppLocalizations.of(context);
-    final at = g.scheduledAt;
-    final left = at?.difference(DateTime.now());
-    final remaining = left == null || left.isNegative ? Duration.zero : left;
-    final String value;
-    final String unit;
-    if (remaining.inDays > 0) {
-      value = '${remaining.inDays}';
-      unit = remaining.inDays == 1 ? l.listing_unit_day : l.listing_unit_days;
-    } else if (remaining.inHours > 0) {
-      value = '${remaining.inHours}';
-      unit = remaining.inHours == 1
-          ? l.listing_unit_hour
-          : l.listing_unit_hours;
-    } else {
-      value = '${remaining.inMinutes}';
-      unit = l.listing_unit_min;
-    }
-    // Single: the date-first tile (`Listings.dc.html:119-137`), "venue ·
-    // time" beside the date block. Several: the ring-first rail tile
-    // (`:143-167`), date and time over the venue and its distance.
-    return DabblerCardUpcoming(
-      rail: !single,
-      month: single && at != null
-          ? DateFormat.MMM(locale).format(at).toUpperCase()
-          : null,
-      day: single && at != null ? '${at.day}' : null,
-      tone: DabblerCardUpcomingTone
-          .values[i % DabblerCardUpcomingTone.values.length],
-      fraction: at == null
-          ? 0
-          : 1 - (remaining.inMinutes / _countdownWindowMinutes).clamp(0.0, 1.0),
-      countdownValue: value,
-      countdownUnit: unit,
-      title: g.title,
-      when: at == null
-          ? null
-          : single
-          ? DateFormat.jm(locale).format(at)
-          : '${DateFormat.MMMd(locale).format(at)} · ${DateFormat.jm(locale).format(at)}',
-      place: g.venueName,
-      distance: !single && g.distanceMeters > 0 ? g.distanceLabel : null,
-      onTap: () => context.push(RoutePaths.gameDetail(g.id)),
     );
   }
 }

@@ -70,6 +70,7 @@ export 'features/games/data/repositories/game_host_repository.dart';
 
 // News
 export 'features/meetups/presentation/providers/meetup_providers.dart';
+export 'features/play/presentation/providers/play_upcoming.dart';
 export 'features/news/providers/news_providers.dart';
 export 'features/news/providers/news_actions_provider.dart';
 export 'features/news/providers/news_comments_provider.dart';

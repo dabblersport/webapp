@@ -113,6 +113,13 @@ abstract class MeetupDataSource {
     required int limit,
     required int offset,
   });
+
+  /// The coming meetups the viewer is going to, soonest first. The host is
+  /// always one: creating a meetup writes his own `going` RSVP.
+  Future<List<Map<String, dynamic>>> fetchMyUpcomingMeetupList({
+    String? sportId,
+    required int limit,
+  });
   Future<List<Map<String, dynamic>>> nearby(
     double lat,
     double lng,

@@ -5,6 +5,7 @@ import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/fp/result.dart';
 
 import 'package:dabbler/features/location/domain/models/nearby_sort_order.dart';
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/core/data/supabase_remote_data_source.dart';
 import 'package:dabbler/features/games/data/datasources/nearby_games_datasource.dart';
@@ -238,12 +239,25 @@ final myPinnedGamesProvider = FutureProvider.autoDispose
         return Future.value(const <NearbyGameModel>[]);
       }
 
+      // The tiles say how far each game is, when there is a location.
+      final from = ref.watch(
+        activeLocationProvider.select((v) {
+          final at = v.valueOrNull;
+          return at is ActiveLocationReady
+              ? (lat: at.location.lat, lng: at.location.lng)
+              : null;
+        }),
+      );
       final repo = ref.read(nearbyGamesRepositoryProvider);
       return swrFetch<List<NearbyGameModel>>(
         ref,
-        key: 'games.mine.$sportId',
+        key: 'games.mine.$sportId.${_geo(from?.lat)}.${_geo(from?.lng)}',
         fetch: () async {
-          final result = await repo.getMyUpcomingGames(sportId: sportId);
+          final result = await repo.getMyUpcomingGames(
+            sportId: sportId,
+            originLat: from?.lat,
+            originLng: from?.lng,
+          );
           return result.fold((f) => throw Exception(f.message), (g) => g);
         },
         encode: (games) => [for (final g in games) g.toJson()],

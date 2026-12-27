@@ -20,7 +20,9 @@ import 'package:dabbler/features/meetups/presentation/widgets/meetup_listing_car
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_load_more.dart';
 import 'package:dabbler/features/play/presentation/providers/play_filters.dart';
 import 'package:dabbler/features/play/presentation/providers/play_scope.dart';
+import 'package:dabbler/features/play/presentation/providers/play_upcoming.dart';
 import 'package:dabbler/features/play/presentation/widgets/play_empty_state.dart';
+import 'package:dabbler/features/play/presentation/widgets/play_upcoming_row.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -111,7 +113,11 @@ class PlayListBody extends ConsumerWidget {
       () async {
         if (includeGames) ref.invalidate(nearbyGamesProvider);
         if (includeMeetups) ref.invalidate(meetupListProvider);
+        ref.invalidate(myPinnedGamesProvider);
+        ref.invalidate(myUpcomingMeetupsProvider);
         await Future.wait(<Future<void>>[
+          settle(ref.read(myPinnedGamesProvider(sportId).future)),
+          settle(ref.read(myUpcomingMeetupsProvider(sportId).future)),
           if (includeGames)
             settle(ref.read(nearbyGamesProvider(params).future)),
           if (includeMeetups)
@@ -132,6 +138,21 @@ class PlayListBody extends ConsumerWidget {
       if (city != null) ref.invalidate(listingCityAreaIdsProvider(city));
     }
 
+    // The viewer's own coming games and meetups stand over the list, whatever
+    // the filters; they are not listed again below (KAN-1117).
+    final own = ref.watch(playUpcomingProvider(sportId));
+    if (own == null) {
+      return const ListingSkeletons(kind: DabblerListingSkeletonKind.game);
+    }
+    final ownGames = <String>{
+      for (final o in own)
+        if (o is PlayGame) o.id,
+    };
+    final ownMeetups = <String>{
+      for (final o in own)
+        if (o is PlayMeetup) o.id,
+    };
+
     final games = gamesAsync.valueOrNull;
     final meetups = meetupsAsync.valueOrNull;
     if ((games == null && gamesAsync.isLoading) ||
@@ -151,7 +172,8 @@ class PlayListBody extends ConsumerWidget {
 
     final listedGames = watchGamesWithFollowing(ref, <NearbyGameModel>[
       for (final g in games ?? const <NearbyGameModel>[])
-        if (playGameInScope(g, gameScopeNames) &&
+        if (!ownGames.contains(g.id) &&
+            playGameInScope(g, gameScopeNames) &&
             playGamePasses(g, date: date, skill: skill, now: now))
           g,
     ]);
@@ -160,6 +182,7 @@ class PlayListBody extends ConsumerWidget {
       <MeetupListItem>[
         for (final m in meetups ?? const <MeetupListItem>[])
           if (!m.isCancelled &&
+              !ownMeetups.contains(m.id) &&
               (scopeIds == null || scopeIds.contains(m.sportId)))
             m,
       ],
@@ -211,6 +234,7 @@ class PlayListBody extends ConsumerWidget {
       );
       return PlayEmpty(
         kind: kind,
+        above: own.isEmpty ? null : PlayUpcomingRow(items: own, now: now),
         sport: emptySport,
         onCreate: playCreateAction(context, ref, emptySport?.id ?? sportId),
         onClearFilters: () => resetPlayFilters(ref),
@@ -234,6 +258,10 @@ class PlayListBody extends ConsumerWidget {
           bottom: ListingLayout.listBottom + ShellOverlayInset.of(context),
         ),
         children: <Widget>[
+          if (own.isNotEmpty) ...<Widget>[
+            PlayUpcomingRow(items: own, now: now),
+            const DabblerGap.v(ListingLayout.cardGap),
+          ],
           for (var i = 0; i < items.length; i++) ...<Widget>[
             if (i > 0) const DabblerGap.v(ListingLayout.cardGap),
             Padding(

@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/core/config/supabase_config.dart';
 
+import '../../domain/models/meetup_enums.dart';
 import '../../domain/models/meetup_inputs.dart';
 import 'meetup_datasource.dart';
 
@@ -32,6 +33,25 @@ class SupabaseMeetupDataSource implements MeetupDataSource {
         .order('start_at', ascending: true)
         .range(offset, offset + limit - 1);
     return _rows(data);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchMyUpcomingMeetupList({
+    String? sportId,
+    required int limit,
+  }) async {
+    var q = _client
+        .from(SupabaseConfig.vMeetupListView)
+        .select()
+        .eq('my_rsvp_status', RsvpStatus.going.name);
+    if (sportId != null) q = q.eq('sport_id', sportId);
+    return _rows(
+      await q
+          .eq('is_cancelled', false)
+          .gte('start_at', _now().toUtc().toIso8601String())
+          .order('start_at', ascending: true)
+          .limit(limit),
+    );
   }
 
   @override

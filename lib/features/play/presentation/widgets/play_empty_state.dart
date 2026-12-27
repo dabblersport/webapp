@@ -88,6 +88,7 @@ class PlayEmpty extends StatelessWidget {
   const PlayEmpty({
     super.key,
     required this.kind,
+    this.above,
     this.sport,
     required this.onClearFilters,
     this.onRefresh,
@@ -95,6 +96,9 @@ class PlayEmpty extends StatelessWidget {
   });
 
   final PlayEmptyKind kind;
+
+  /// What stands over the answer: the viewer's own Upcoming row.
+  final Widget? above;
 
   /// The tab's sport; null on the All tab.
   final PlayEmptySport? sport;
@@ -116,48 +120,60 @@ class PlayEmpty extends StatelessWidget {
         : (label: playCreateLabel(context, s), onPressed: create);
     if (kind == PlayEmptyKind.filtered) {
       return ListingEmptyPage(
-        top: ListingLayout.filteredTop,
+        top: above == null ? ListingLayout.filteredTop : ListingLayout.listTop,
         onRefresh: onRefresh,
-        child: ListingFilteredEmpty(
-          title: s == null
-              ? l.play_filtered_all_title
-              : s.games
-              ? l.play_filtered_games_title(name)
-              : l.play_filtered_meetups_title(name),
-          text: s != null && s.games
-              ? l.play_filtered_games_text
-              : l.play_filtered_text,
-          clear: (label: l.play_clear_filters, onPressed: onClearFilters),
-          action: action,
+        child: _under(
+          ListingFilteredEmpty(
+            title: s == null
+                ? l.play_filtered_all_title
+                : s.games
+                ? l.play_filtered_games_title(name)
+                : l.play_filtered_meetups_title(name),
+            text: s != null && s.games
+                ? l.play_filtered_games_text
+                : l.play_filtered_text,
+            clear: (label: l.play_clear_filters, onPressed: onClearFilters),
+            action: action,
+          ),
         ),
       );
     }
     final tips = listingTipsFor(l, s?.sportKey);
     return ListingEmptyPage(
       onRefresh: onRefresh,
-      child: s == null
-          ? ListingGetReady.all(
-              title: l.play_empty_all_title,
-              tips: tips,
-              action: action,
-            )
-          : ListingGetReady.sport(
-              hero: ListingEmptyHero(
-                sportKey: s.sportKey,
-                badge: s.games ? l.play_badge_team_game : l.play_badge_meetup,
-                badgeIcon: s.games ? 'people' : 'routing-2',
-                title: s.games
-                    ? l.play_empty_games_title(name)
-                    : l.play_empty_meetups_title(name),
-                text: s.games
-                    ? l.play_empty_games_text(name)
-                    : designSportKey(s.sportKey) == 'swimming'
-                    ? l.play_empty_swim_text
-                    : l.play_empty_meetups_text(name),
+      child: _under(
+        s == null
+            ? ListingGetReady.all(
+                title: l.play_empty_all_title,
+                tips: tips,
+                action: action,
+              )
+            : ListingGetReady.sport(
+                hero: ListingEmptyHero(
+                  sportKey: s.sportKey,
+                  badge: s.games ? l.play_badge_team_game : l.play_badge_meetup,
+                  badgeIcon: s.games ? 'people' : 'routing-2',
+                  title: s.games
+                      ? l.play_empty_games_title(name)
+                      : l.play_empty_meetups_title(name),
+                  text: s.games
+                      ? l.play_empty_games_text(name)
+                      : designSportKey(s.sportKey) == 'swimming'
+                      ? l.play_empty_swim_text
+                      : l.play_empty_meetups_text(name),
+                ),
+                tips: tips,
+                action: action,
               ),
-              tips: tips,
-              action: action,
-            ),
+      ),
     );
   }
+
+  Widget _under(Widget answer) => above == null
+      ? answer
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: ListingLayout.cardGap,
+          children: <Widget>[above!, answer],
+        );
 }

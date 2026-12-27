@@ -197,6 +197,8 @@ class _Repo implements NearbyGamesRepository {
   @override
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
+    double? originLat,
+    double? originLng,
   }) async => Ok(upcoming);
 
   @override

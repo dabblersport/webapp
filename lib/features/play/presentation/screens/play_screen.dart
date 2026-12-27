@@ -163,6 +163,8 @@ class _PlayTabs extends ConsumerWidget {
         ListingChangeSignalArgs('play', () async {
           ref.invalidate(nearbyGamesProvider);
           ref.invalidate(meetupListProvider);
+          ref.invalidate(myPinnedGamesProvider);
+          ref.invalidate(myUpcomingMeetupsProvider);
         }),
       ),
     );
