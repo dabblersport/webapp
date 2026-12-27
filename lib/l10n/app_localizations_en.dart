@@ -2537,6 +2537,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notif_section_today => 'Today';
 
   @override
+  String notif_time_min(int n) {
+    return '$n min';
+  }
+
+  @override
+  String notif_time_h(int n) {
+    return '$n h';
+  }
+
+  @override
   String get notif_section_yesterday => 'Yesterday';
 
   @override

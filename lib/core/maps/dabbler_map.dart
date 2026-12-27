@@ -36,6 +36,8 @@ class DabblerMap extends ConsumerStatefulWidget {
     this.initialCenter = kMapDefaultCentre,
     this.initialZoom = 12,
     this.controller,
+    this.markerSize = DabblerSizing.iconLg,
+    this.markerLift = 0,
   });
 
   final List<DabblerMapMarker> markers;
@@ -46,6 +48,12 @@ class DabblerMap extends ConsumerStatefulWidget {
   final LatLng initialCenter;
   final double initialZoom;
   final MapController? controller;
+
+  /// The side of a [markers] pin.
+  final double markerSize;
+
+  /// How far above its point a pin is centred; 0 centres it on the point.
+  final double markerLift;
 
   @override
   ConsumerState<DabblerMap> createState() => _DabblerMapState();
@@ -102,8 +110,12 @@ class _DabblerMapState extends ConsumerState<DabblerMap> {
             for (final DabblerMapMarker m in widget.markers)
               Marker(
                 point: m.point,
-                width: DabblerSizing.iconLg,
-                height: DabblerSizing.iconLg,
+                width: widget.markerSize,
+                height: widget.markerSize,
+                alignment: Alignment(
+                  0,
+                  -widget.markerLift / (widget.markerSize / 2),
+                ),
                 child: GestureDetector(
                   key: ValueKey('map-marker-${m.id}'),
                   behavior: HitTestBehavior.opaque,
@@ -112,7 +124,7 @@ class _DabblerMapState extends ConsumerState<DabblerMap> {
                     m.icon,
                     weight: DabblerIconWeight.bold,
                     color: colors.brandPrimary,
-                    size: DabblerSizing.iconLg,
+                    size: widget.markerSize,
                   ),
                 ),
               ),

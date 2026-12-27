@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,7 @@ import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
 import 'class_form_parts.dart';
 import 'class_formatters.dart';
+import 'class_frame_metrics.dart';
 
 /// The manage lists of one class (or one course session): the roster card
 /// with a Paid toggle per player and the waitlist card with Promote (design
@@ -84,7 +86,7 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
                 ? null
                 : DabblerText(
                     l.classes_paid_of(r.paidCount, r.bookedCount),
-                    style: DabblerType.caption1,
+                    style: DabblerType.captionNotif,
                     weight: DabblerTextWeight.semibold,
                     tone: DabblerTextTone.success,
                   ),
@@ -97,7 +99,7 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
                 ),
                 child: DabblerText(
                   l.classes_roster_empty,
-                  style: DabblerType.small,
+                  style: DabblerType.smallTight,
                   tone: DabblerTextTone.tertiary,
                 ),
               ),
@@ -111,11 +113,11 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
                     ? null
                     : Row(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: DabblerSpacing.space4,
+                        spacing: ClassFrame.gapRow,
                         children: <Widget>[
                           DabblerText(
                             l.classes_paid,
-                            style: DabblerType.caption2,
+                            style: DabblerType.tag,
                             weight: DabblerTextWeight.semibold,
                             tone: DabblerTextTone.tertiary,
                           ),
@@ -180,7 +182,7 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
                           : null,
                       child: DabblerText(
                         l.classes_promote,
-                        style: DabblerType.caption1,
+                        style: DabblerType.captionNotif,
                         weight: DabblerTextWeight.semibold,
                         tone: canPromote
                             ? DabblerTextTone.brand
@@ -221,18 +223,19 @@ class _PersonRow extends StatelessWidget {
       vertical: DabblerSpacing.space3,
     ),
     child: Row(
-      spacing: DabblerSpacing.space3,
+      spacing: ClassFrame.gapRow,
       children: <Widget>[
         if (rank != null)
           DabblerText(
             rank!,
-            style: DabblerType.caption1,
+            style: DabblerType.captionNotif,
             weight: DabblerTextWeight.bold,
             tone: DabblerTextTone.tertiary,
           ),
         DabblerAvatar(
-          seed: seed,
-          imageUrl: avatarUrl,
+          // A `ds:` avatar carries its own seed, as on the host's row.
+          seed: extractDsAvatarSeed(avatarUrl) ?? seed,
+          imageUrl: avatarImageUrl(avatarUrl),
           size: DabblerAvatarSize.sm,
         ),
         Expanded(
@@ -241,7 +244,7 @@ class _PersonRow extends StatelessWidget {
             children: <Widget>[
               DabblerText(
                 name,
-                style: DabblerType.small,
+                style: DabblerType.smallTight,
                 weight: DabblerTextWeight.semibold,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -249,7 +252,8 @@ class _PersonRow extends StatelessWidget {
               if (sub != null)
                 DabblerText(
                   sub!,
-                  style: DabblerType.caption2,
+                  style: DabblerType.tag,
+                  weight: DabblerTextWeight.regular,
                   tone: DabblerTextTone.tertiary,
                 ),
             ],

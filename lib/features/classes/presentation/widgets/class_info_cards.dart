@@ -6,6 +6,7 @@ import '../../domain/class_models.dart';
 import 'class_detail_parts.dart';
 import 'class_form_parts.dart';
 import 'class_formatters.dart';
+import 'class_frame_metrics.dart';
 import 'class_tags.dart';
 
 /// "Pay at venue · You pay the coach…" on the amber tile, with the money
@@ -25,16 +26,16 @@ class PayAtVenueNote extends StatelessWidget {
       borderWidth: 0,
       radius: DabblerRadius.md,
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: DabblerSpacing.space4,
+        horizontal: ClassFrame.gapTile,
         vertical: DabblerSpacing.space3,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: DabblerSpacing.space3,
+        spacing: ClassFrame.gapLine,
         children: <Widget>[
           DabblerIcon(
             'money',
-            size: DabblerSizing.iconInline,
+            size: ClassFrame.glyphNote,
             color: colors.tileAmberTone.ink,
           ),
           Expanded(
@@ -50,7 +51,8 @@ class PayAtVenueNote extends StatelessWidget {
                   ),
                   DabblerTextSpan(' · ${l.classes_pay_at_venue_note}'),
                 ],
-                style: DabblerType.caption2,
+                style: DabblerType.tag,
+                weight: DabblerTextWeight.regular,
                 tone: DabblerTextTone.inherit,
               ),
             ),
@@ -80,16 +82,17 @@ class ClassPriceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClassInfoCard(
     child: Row(
-      spacing: DabblerSpacing.space4,
+      spacing: ClassFrame.gapTile,
       children: <Widget>[
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            DabblerText(price, style: DabblerType.figureXl),
+            DabblerText(price, style: DabblerType.figureXlRelaxed),
             if (caption != null)
               DabblerText(
                 caption!,
-                style: DabblerType.caption2,
+                style: DabblerType.tag,
+                weight: DabblerTextWeight.regular,
                 tone: DabblerTextTone.tertiary,
               ),
           ],
@@ -134,13 +137,13 @@ class ClassPlayersCard extends StatelessWidget {
               Expanded(
                 child: DabblerText(
                   l.classes_players,
-                  style: DabblerType.small,
+                  style: DabblerType.smallTight,
                   weight: DabblerTextWeight.semibold,
                 ),
               ),
               DabblerText(
                 l.classes_booked_of(booked, capacity),
-                style: DabblerType.caption1,
+                style: DabblerType.captionNotif,
                 weight: DabblerTextWeight.semibold,
                 tone: DabblerTextTone.tertiary,
               ),
@@ -164,7 +167,7 @@ class ClassPlayersCard extends StatelessWidget {
                   DabblerText(
                     key: moreKey,
                     '+${classWesternDigits('$more')}',
-                    style: DabblerType.caption1,
+                    style: DabblerType.captionNotif,
                     weight: DabblerTextWeight.semibold,
                     tone: DabblerTextTone.tertiary,
                   ),
@@ -185,7 +188,7 @@ class ClassAboutBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: DabblerSpacing.space1,
+    spacing: ClassFrame.gapAbout,
     children: <Widget>[
       DabblerText(
         AppLocalizations.of(context).classes_about,
@@ -221,31 +224,33 @@ class ClassCancelledBanner extends StatelessWidget {
       borderWidth: 0,
       radius: DabblerRadius.lg,
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: DabblerSpacing.space5,
+        horizontal: ClassFrame.inset,
         vertical: DabblerSpacing.space4,
       ),
       child: Row(
-        spacing: DabblerSpacing.space4,
+        spacing: ClassFrame.gapRow,
         children: <Widget>[
           DabblerIcon(
             'close-circle',
+            size: ClassFrame.glyphStrip,
             weight: DabblerIconWeight.bold,
             color: colors.error.strong,
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: ClassFrame.gapLabel,
               children: <Widget>[
                 DabblerText(
                   title,
-                  style: DabblerType.small,
+                  style: DabblerType.smallTight,
                   weight: DabblerTextWeight.semibold,
                   tone: DabblerTextTone.error,
                 ),
                 if (reason != null && reason!.isNotEmpty)
                   DabblerText(
                     reason!,
-                    style: DabblerType.caption1,
+                    style: DabblerType.captionNotif,
                     tone: DabblerTextTone.secondary,
                   ),
               ],
@@ -255,4 +260,51 @@ class ClassCancelledBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The white pill of a class or course head (2A, 3A): the level in
+/// `--ink-soft`, the sport in the brand.
+class ClassBandTag extends StatelessWidget {
+  const ClassBandTag({super.key, required this.label, this.brand = false});
+
+  final String label;
+  final bool brand;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DabblerColors.of(context);
+    return ClassPill(
+      label: label,
+      fill: colors.surfaceCard,
+      ink: brand ? colors.brandPrimary : colors.textSecondary,
+    );
+  }
+}
+
+/// The tags of a class or course head: the brand Course (or Class) pill, the
+/// level, the sport, and Cancelled in the strong error fill (2A, 2F, 3A).
+List<Widget> classBandTags(
+  BuildContext context, {
+  required bool isCourse,
+  required ClassSport sport,
+  String? level,
+  bool cancelled = false,
+}) {
+  final l = AppLocalizations.of(context);
+  final colors = DabblerColors.of(context);
+  final levelLabel = classLevelLabel(l, level);
+  return <Widget>[
+    DabblerListingTag(
+      label: isCourse ? l.classes_tag_course : l.classes_tag_class,
+      tone: DabblerListingTagTone.solid,
+    ),
+    if (levelLabel != null) ClassBandTag(label: levelLabel),
+    ClassBandTag(label: sport.name(classesArabic(context)), brand: true),
+    if (cancelled)
+      ClassPill(
+        label: l.classes_status_cancelled,
+        fill: colors.error.strong,
+        ink: colors.surfaceCard,
+      ),
+  ];
 }

@@ -16,7 +16,6 @@ import '../widgets/class_formatters.dart';
 import '../widgets/class_info_cards.dart';
 import '../widgets/class_outcome_screens.dart';
 import '../widgets/class_outcome_sheets.dart';
-import '../widgets/class_tags.dart';
 
 /// One class, for the player (design §2): the accent band with the tags,
 /// title and host; the course strip, the date, the place, the price with Pay
@@ -204,7 +203,6 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
         ? null
         : ref.watch(courseDetailProvider(c.courseId!)).valueOrNull;
     _maybeShowCancelled(c);
-    final ar = classesArabic(context);
     final sessionLabel = c.courseId != null && course != null
         ? l.classes_session_of(c.sessionIndex ?? 1, course.sessionCount)
         : null;
@@ -213,110 +211,109 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final place = classPlaceLabel(l, c.placeLabel);
     final kind = classActionFor(c, now, mode: course?.bookingMode);
     final chat = classChatTapFor(c, kind);
-    return DabblerDetailPage(
-      header: ClassDetailBand(
-        title: c.title,
-        tags: <Widget>[
-          classKindTag(l, isCourse: c.courseId != null),
-          ?classLevelTag(l, c.level),
-          DabblerListingTag(
-            label: c.sport.name(ar),
-            tone: DabblerListingTagTone.brandTint,
+    return DabblerDrawnType(
+      child: DabblerDetailPage(
+        sectionSpacing: DabblerSpacing.space4,
+        topSpacing: DabblerSpacing.space4,
+        header: ClassDetailBand(
+          title: c.title,
+          tags: classBandTags(
+            context,
+            isCourse: c.courseId != null,
+            sport: c.sport,
+            level: c.level,
+            cancelled: c.isCancelled,
           ),
+          hostName: c.partnerName,
+          hostAvatarUrl: c.partnerAvatarUrl,
+          hostProfileId: c.partnerProfileId,
+          hostedByLabel: l.classes_hosted_by,
+          verified: c.partnerVerified,
+          onBack: () => backOrTab(context),
+          onShare: () =>
+              shareClassLink(ref, classSharePath(c.classId), c.title),
+          showFavourite: true,
+          favourite: _favourite ?? c.isFavourite,
+          onFavourite: () => _toggleFavourite(c),
+        ),
+        bottomBar: KeyedSubtree(
+          key: ClassDetailScreen.actionKey,
+          child: ClassBottomBar(
+            key: _barKey,
+            status: _status(l, c, now, kind),
+            // 2F: a cancelled class has no chat button. A booked player is
+            // never told to book to chat.
+            showChat: chat != ClassChatTap.hidden,
+            onChat: switch (chat) {
+              ClassChatTap.open => () => openClassChat(
+                context,
+                c.conversationId!,
+              ),
+              ClassChatTap.bookFirst => () => classToast(
+                context,
+                l.classes_chat_after_booking,
+                above: _barKey,
+              ),
+              ClassChatTap.hidden || ClassChatTap.unavailable => null,
+            },
+            action: _action(context, c, kind, sessionLabel),
+          ),
+        ),
+        children: <Widget>[
           if (c.isCancelled)
-            DabblerListingTag(
-              label: l.classes_status_cancelled,
-              tone: DabblerListingTagTone.error,
-            ),
-        ],
-        hostName: c.partnerName,
-        hostAvatarUrl: c.partnerAvatarUrl,
-        hostProfileId: c.partnerProfileId,
-        hostedByLabel: l.classes_hosted_by,
-        verified: c.partnerVerified,
-        onBack: () => backOrTab(context),
-        onShare: () => shareClassLink(ref, classSharePath(c.classId), c.title),
-        showFavourite: true,
-        favourite: _favourite ?? c.isFavourite,
-        onFavourite: () => _toggleFavourite(c),
-      ),
-      bottomBar: KeyedSubtree(
-        key: ClassDetailScreen.actionKey,
-        child: ClassBottomBar(
-          key: _barKey,
-          status: _status(l, c, now, kind),
-          // 2F: a cancelled class has no chat button. A booked player is
-          // never told to book to chat.
-          showChat: chat != ClassChatTap.hidden,
-          onChat: switch (chat) {
-            ClassChatTap.open => () => openClassChat(
-              context,
-              c.conversationId!,
-            ),
-            ClassChatTap.bookFirst => () => classToast(
-              context,
-              l.classes_chat_after_booking,
-              above: _barKey,
-            ),
-            ClassChatTap.hidden || ClassChatTap.unavailable => null,
-          },
-          action: _action(context, c, kind, sessionLabel),
-        ),
-      ),
-      children: <Widget>[
-        if (c.isCancelled)
-          ClassCancelledBanner(
-            title: l.classes_cancelled_title,
-            reason: c.cancelReason,
-          )
-        else if (c.courseId != null && sessionLabel != null)
-          ClassCourseStrip(
-            title: sessionLabel,
-            schedule: course == null
-                ? null
-                : l.classes_schedule_line(
-                    classWeekdays(context, course.daysOfWeek),
-                    classTime(context, c.startAt),
-                    course.durationMinutes,
-                    l.classes_sessions_count(course.sessionCount),
-                    classShortDay(
-                      context,
-                      course.sessions.isEmpty
-                          ? c.startAt
-                          : course.sessions.first.startAt,
+            ClassCancelledBanner(
+              title: l.classes_cancelled_title,
+              reason: c.cancelReason,
+            )
+          else if (c.courseId != null && sessionLabel != null)
+            ClassCourseStrip(
+              title: sessionLabel,
+              schedule: course == null
+                  ? null
+                  : l.classes_schedule_line(
+                      classWeekdays(context, course.daysOfWeek),
+                      classTime(context, c.startAt),
+                      course.durationMinutes,
+                      l.classes_sessions_count(course.sessionCount),
+                      classShortDay(
+                        context,
+                        course.sessions.isEmpty
+                            ? c.startAt
+                            : course.sessions.first.startAt,
+                      ),
                     ),
-                  ),
-            onViewCourse: () =>
-                context.push(RoutePaths.courseDetail(c.courseId!)),
+              onViewCourse: () =>
+                  context.push(RoutePaths.courseDetail(c.courseId!)),
+            ),
+          ClassWhenRow(
+            when:
+                '${classDay(context, c.startAt)} · '
+                '${classTime(context, c.startAt)}',
+            length: l.classes_duration_min(minutes),
           ),
-        ClassWhenRow(
-          when:
-              '${classDay(context, c.startAt)} · '
-              '${classTime(context, c.startAt)}',
-          length: l.classes_duration_min(minutes),
-        ),
-        if (place != null)
-          ClassPlaceCard(
-            place: place,
-            lat: c.mapPoint?.lat,
-            lng: c.mapPoint?.lng,
-          ),
-        if (!c.isCancelled && price != null)
-          ClassPriceCard(
-            price: classPrice(l, price),
-            caption: price == 0 ? null : l.classes_per_session,
-            payAtVenue: price > 0,
-          ),
-        if (!c.isCancelled)
-          ClassPlayersCard(
-            booked: c.bookedCount,
-            capacity: c.capacity,
-            players: c.players,
-            more: c.morePlayers,
-          ),
-        if (!c.isCancelled && c.description != null)
-          ClassAboutBlock(text: c.description!),
-      ],
+          if (place != null)
+            ClassPlaceCard(
+              place: place,
+              lat: c.mapPoint?.lat,
+              lng: c.mapPoint?.lng,
+            ),
+          if (!c.isCancelled && price != null)
+            ClassPriceCard(
+              price: classPrice(l, price),
+              caption: price == 0 ? null : l.classes_per_session,
+              payAtVenue: price > 0,
+            ),
+          if (!c.isCancelled)
+            ClassPlayersCard(
+              booked: c.bookedCount,
+              capacity: c.capacity,
+              players: c.players,
+              more: c.morePlayers,
+            ),
+          if (!c.isCancelled && c.description != null)
+            ClassAboutBlock(text: c.description!),
+        ],
+      ),
     );
   }
 
@@ -330,7 +327,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     // `font-size:12px;line-height:17px;font-weight:600` (frame 2B).
     ClassActionKind.joinWaitlist => DabblerText(
       l.classes_full_waitlist,
-      style: DabblerType.caption1,
+      style: DabblerType.captionNotif,
       weight: DabblerTextWeight.semibold,
       tone: DabblerTextTone.error,
     ),

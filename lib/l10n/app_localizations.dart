@@ -4580,6 +4580,18 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get notif_section_today;
 
+  /// KAN-1118 frame 5D: the age of a Partner class notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String notif_time_min(int n);
+
+  /// KAN-1118 frame 5D: the age of a Partner class notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String notif_time_h(int n);
+
   /// No description provided for @notif_section_yesterday.
   ///
   /// In en, this message translates to:

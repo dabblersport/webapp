@@ -10,10 +10,11 @@ import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
 import '../widgets/class_bottom_bar.dart';
 import '../widgets/class_detail_parts.dart';
+import '../widgets/class_form_parts.dart';
 import '../widgets/class_formatters.dart';
+import '../widgets/class_frame_metrics.dart';
 import '../widgets/class_info_cards.dart';
 import '../widgets/class_outcome_sheets.dart';
-import '../widgets/class_tags.dart';
 import '../widgets/course_parts.dart';
 
 /// A course (design §3): the accent band; the booking mode and Pay at venue;
@@ -138,7 +139,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
   Widget _page(BuildContext context, CourseDetail c) {
     final l = AppLocalizations.of(context);
     final now = ref.watch(classesNowProvider)();
-    final ar = classesArabic(context);
+    final colors = DabblerColors.of(context);
     final next = c.nextSession(now);
     final first = c.sessions.isEmpty ? null : c.sessions.first;
     final enrolled = next == null ? 0 : next.bookedCount;
@@ -157,94 +158,100 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         (c.bookingMode.allowsCourse && (c.coursePriceAed ?? 0) > 0) ||
         (c.bookingMode.allowsDropIn && (c.dropInPriceAed ?? 0) > 0);
     final actions = _actions(context, c, next);
-    return DabblerDetailPage(
-      header: ClassDetailBand(
-        title: c.title,
-        tags: <Widget>[
-          classKindTag(l, isCourse: true),
-          ?classLevelTag(l, c.level),
-          DabblerListingTag(
-            label: c.sport.name(ar),
-            tone: DabblerListingTagTone.brandTint,
+    return DabblerDrawnType(
+      child: DabblerDetailPage(
+        sectionSpacing: DabblerSpacing.space4,
+        topSpacing: DabblerSpacing.space4,
+        header: ClassDetailBand(
+          title: c.title,
+          tags: classBandTags(
+            context,
+            isCourse: true,
+            sport: c.sport,
+            level: c.level,
           ),
-        ],
-        hostName: c.partnerName,
-        hostAvatarUrl: c.partnerAvatarUrl,
-        hostProfileId: c.partnerProfileId,
-        onBack: () => backOrTab(context),
-        onShare: () =>
-            shareClassLink(ref, RoutePaths.courseDetail(c.courseId), c.title),
-      ),
-      bottomBar: actions.isEmpty
-          ? null
-          : ClassBottomBar(
-              key: _barKey,
-              action: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: DabblerSpacing.space3,
-                children: actions,
-              ),
-            ),
-      children: <Widget>[
-        Row(
-          spacing: DabblerSpacing.space3,
-          children: <Widget>[
-            DabblerListingTag(
-              label: classModeLabel(l, c.bookingMode),
-              tone: DabblerListingTagTone.info,
-            ),
-            if (paid)
-              DabblerText(
-                l.classes_pay_at_venue,
-                key: PayAtVenueNote.noteKey,
-                style: DabblerType.caption2,
-                tone: DabblerTextTone.tertiary,
-              ),
-          ],
+          hostName: c.partnerName,
+          hostAvatarUrl: c.partnerAvatarUrl,
+          hostProfileId: c.partnerProfileId,
+          onBack: () => backOrTab(context),
+          onShare: () =>
+              shareClassLink(ref, RoutePaths.courseDetail(c.courseId), c.title),
         ),
-        if (c.isCancelled)
-          ClassCancelledBanner(
-            title: l.classes_course_cancelled,
-            reason: c.cancelReason,
-          ),
-        CourseScheduleCard(
-          schedule: schedule,
-          place: classPlaceLabel(l, c.placeLabel),
-          enrolled: l.classes_enrolled_left(enrolled, left),
-        ),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DabblerSpacing.space3,
-            children: <Widget>[
-              if (c.bookingMode.allowsCourse && c.coursePriceAed != null)
-                Expanded(
-                  child: CoursePriceTile(
-                    label: l.classes_price_full_course,
-                    price: classPrice(l, c.coursePriceAed!),
-                    note: saving == null
-                        ? null
-                        : l.classes_save_vs_dropin(classAmount(saving)),
-                  ),
+        bottomBar: actions.isEmpty
+            ? null
+            : ClassBottomBar(
+                key: _barKey,
+                action: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: ClassFrame.gapLine,
+                  children: actions,
                 ),
-              if (c.bookingMode.allowsDropIn && c.dropInPriceAed != null)
-                Expanded(
-                  child: CoursePriceTile(
-                    label: l.classes_price_drop_in,
-                    price: classPrice(l, c.dropInPriceAed!),
+              ),
+        children: <Widget>[
+          Row(
+            spacing: ClassFrame.gapLine,
+            children: <Widget>[
+              ClassPill(
+                label: classModeLabel(l, c.bookingMode),
+                fill: colors.tileInfoTone.surface,
+                ink: colors.tileInfoTone.ink,
+              ),
+              if (paid)
+                Flexible(
+                  child: DabblerText(
+                    l.classes_pay_at_venue,
+                    key: PayAtVenueNote.noteKey,
+                    style: DabblerType.tag,
+                    weight: DabblerTextWeight.regular,
+                    tone: DabblerTextTone.tertiary,
                   ),
                 ),
             ],
           ),
-        ),
-        CourseSessionsCard(
-          sessions: c.sessions,
-          next: next,
-          now: now,
-          onOpen: (s) => context.push(RoutePaths.classDetail(s.classId)),
-        ),
-        if (c.description != null) ClassAboutBlock(text: c.description!),
-      ],
+          if (c.isCancelled)
+            ClassCancelledBanner(
+              title: l.classes_course_cancelled,
+              reason: c.cancelReason,
+            ),
+          CourseScheduleCard(
+            schedule: schedule,
+            place: classPlaceLabel(l, c.placeLabel),
+            enrolled: l.classes_enrolled_left(enrolled, left),
+          ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DabblerSpacing.space3,
+              children: <Widget>[
+                if (c.bookingMode.allowsCourse && c.coursePriceAed != null)
+                  Expanded(
+                    child: CoursePriceTile(
+                      label: l.classes_price_full_course,
+                      price: classPrice(l, c.coursePriceAed!),
+                      note: saving == null
+                          ? null
+                          : l.classes_save_vs_dropin(classAmount(saving)),
+                    ),
+                  ),
+                if (c.bookingMode.allowsDropIn && c.dropInPriceAed != null)
+                  Expanded(
+                    child: CoursePriceTile(
+                      label: l.classes_price_drop_in,
+                      price: classPrice(l, c.dropInPriceAed!),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          CourseSessionsCard(
+            sessions: c.sessions,
+            next: next,
+            now: now,
+            onOpen: (s) => context.push(RoutePaths.classDetail(s.classId)),
+          ),
+          if (c.description != null) ClassAboutBlock(text: c.description!),
+        ],
+      ),
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../domain/class_models.dart';
 import 'class_formatters.dart';
+import 'class_frame_metrics.dart';
 import 'classes_theme.dart';
 
 /// The class a confirmation is about: the summary card of design §7A/§7B.
@@ -94,7 +95,9 @@ Future<bool> showClassLeaveSheet({
       hairlineOutside: true,
       compactHandle: true,
       builder: (_) => ClassesThemed(
-        child: ClassLeaveSheet(classTitle: classTitle, title: title),
+        child: DabblerDrawnType(
+          child: ClassLeaveSheet(classTitle: classTitle, title: title),
+        ),
       ),
     ) ==
     true;
@@ -128,7 +131,7 @@ class ClassLeaveSheet extends StatelessWidget {
         ),
         DabblerText(
           l.classes_leave_confirm_body,
-          style: DabblerType.small,
+          style: DabblerType.smallTight,
           tone: DabblerTextTone.secondary,
         ),
         Row(
@@ -163,10 +166,18 @@ class ClassLeaveSheet extends StatelessWidget {
 
 /// The 52 status tile that opens a 7C/7E sheet.
 class ClassSheetTile extends StatelessWidget {
-  const ClassSheetTile({super.key, required this.icon, required this.tone});
+  const ClassSheetTile({
+    super.key,
+    required this.icon,
+    required this.tone,
+    this.large = false,
+  });
 
   final String icon;
   final DabblerIconTileTone tone;
+
+  /// The 56 tile and 28 glyph of 7E; 52 and 26 otherwise.
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -177,8 +188,8 @@ class ClassSheetTile extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: DabblerSurface(
-        width: DabblerSpacing.space11 + DabblerSpacing.space1,
-        height: DabblerSpacing.space11 + DabblerSpacing.space1,
+        width: large ? ClassFrame.sheetTileLarge : ClassFrame.sheetTile,
+        height: large ? ClassFrame.sheetTileLarge : ClassFrame.sheetTile,
         radius: DabblerRadius.lg,
         borderWidth: 0,
         fill: status.surface,
@@ -186,7 +197,7 @@ class ClassSheetTile extends StatelessWidget {
         child: DabblerIcon(
           icon,
           weight: DabblerIconWeight.bold,
-          size: DabblerSizing.iconMd,
+          size: large ? ClassFrame.glyphSheetLarge : ClassFrame.glyphSheet,
           color: status.strong,
         ),
       ),
@@ -211,10 +222,12 @@ Future<ClassOutcomeChoice?> showClassCancelledSheet({
   hairlineOutside: true,
   compactHandle: true,
   builder: (_) => ClassesThemed(
-    child: ClassCancelledSheet(
-      classTitle: classTitle,
-      partnerName: partnerName,
-      reason: reason,
+    child: DabblerDrawnType(
+      child: ClassCancelledSheet(
+        classTitle: classTitle,
+        partnerName: partnerName,
+        reason: reason,
+      ),
     ),
   ),
 );
@@ -244,13 +257,14 @@ class ClassCancelledSheet extends StatelessWidget {
         const ClassSheetTile(
           icon: 'close-circle',
           tone: DabblerIconTileTone.accent,
+          large: true,
         ),
         DabblerText(l.classes_cancelled_title, style: DabblerType.title2),
         DabblerText(
           who == null || who.isEmpty
               ? l.classes_cancelled_nothing_to_pay
               : l.classes_cancelled_by_partner(who),
-          style: DabblerType.small,
+          style: DabblerType.smallTight,
           tone: DabblerTextTone.secondary,
         ),
         if (reason != null && reason!.isNotEmpty)
@@ -262,10 +276,17 @@ class ClassCancelledSheet extends StatelessWidget {
                 // the sheet is drawn on).
                 child: DabblerCard(
                   radius: DabblerRadius.md,
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: DabblerSpacing.space4,
-                    vertical:
-                        DabblerSpacing.space3 + DabblerSizing.borderDefault,
+                  // The frame's words sit low in a taller line box: 1 more
+                  // over them, 4 in Arabic.
+                  padding: EdgeInsetsDirectional.only(
+                    start: DabblerSpacing.space4,
+                    end: DabblerSpacing.space4,
+                    top:
+                        ClassFrame.gapRow +
+                        (classesArabic(context)
+                            ? ClassFrame.gapAbout
+                            : ClassFrame.gapHair),
+                    bottom: ClassFrame.gapRow,
                   ),
                   child: DabblerText(
                     reason!,

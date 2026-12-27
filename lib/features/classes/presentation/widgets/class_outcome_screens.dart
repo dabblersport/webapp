@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/class_models.dart';
 import 'class_formatters.dart';
+import 'class_frame_metrics.dart';
 import 'class_outcome_sheets.dart';
 import 'class_tags.dart';
 import 'classes_theme.dart';
@@ -17,7 +18,8 @@ Future<ClassOutcomeChoice?> _pushOutcome(
   WidgetBuilder builder,
 ) => Navigator.of(context).push<ClassOutcomeChoice>(
   PageRouteBuilder<ClassOutcomeChoice>(
-    pageBuilder: (c, _, __) => ClassesThemed(child: builder(c)),
+    pageBuilder: (c, _, __) =>
+        ClassesThemed(child: DabblerDrawnType(child: builder(c))),
     transitionsBuilder: (_, animation, __, child) =>
         FadeTransition(opacity: animation, child: child),
   ),
@@ -85,6 +87,7 @@ class ClassOutcomeFrame extends StatelessWidget {
     return DabblerArtworkHeroPage(
       artwork: asset == null ? null : AssetImage(asset),
       leading: DabblerRoundIconButton(
+        borderOutside: true,
         key: closeKey,
         icon: 'close-circle',
         semanticLabel: l.nav_close_menu,
@@ -92,6 +95,7 @@ class ClassOutcomeFrame extends StatelessWidget {
       ),
       actions: <Widget>[
         DabblerRoundIconButton(
+          borderOutside: true,
           icon: 'share',
           semanticLabel: l.classes_share,
           onPressed: onShare,
@@ -124,12 +128,12 @@ class _OutcomeHead extends StatelessWidget {
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: DabblerSpacing.space1,
+          spacing: ClassFrame.gapLabel,
           children: <Widget>[
             if (overline != null)
               DabblerText(
                 overline!,
-                style: DabblerType.caption1,
+                style: DabblerType.captionNotif,
                 weight: DabblerTextWeight.semibold,
                 tone: DabblerTextTone.tertiary,
               ),
@@ -159,22 +163,22 @@ class ClassSummaryCard extends StatelessWidget {
     final place = classPlaceLabel(l, summary.placeLabel);
     Widget glyph(String name) => DabblerIcon(
       name,
-      size: DabblerSizing.iconInline,
+      size: ClassFrame.glyphLine,
       color: DabblerPalette.subtle,
     );
     return DabblerCard(
       variant: DabblerCardVariant.white,
       radius: DabblerRadius.xl,
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: DabblerSpacing.space4,
-        vertical: DabblerSpacing.space4,
+        horizontal: ClassFrame.cardInset,
+        vertical: ClassFrame.cardInsetTight,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DabblerSpacing.space2,
+        spacing: ClassFrame.gapSummary,
         children: <Widget>[
           Row(
-            spacing: DabblerSpacing.space3,
+            spacing: ClassFrame.gapLine,
             children: <Widget>[
               ClassSportGlyph(sport: sport, size: DabblerSizing.iconSm),
               Expanded(
@@ -184,17 +188,17 @@ class ClassSummaryCard extends StatelessWidget {
                   weight: DabblerTextWeight.semibold,
                 ),
               ),
-              ?classLevelTag(l, summary.level),
+              ?classLevelTag(l, summary.level, outlined: true),
             ],
           ),
           Row(
-            spacing: DabblerSpacing.space2,
+            spacing: ClassFrame.gapTag,
             children: <Widget>[
               glyph('calendar-1'),
               DabblerText(
                 '${classDay(context, summary.startAt)} · '
                 '${classTime(context, summary.startAt)}',
-                style: DabblerType.caption1,
+                style: DabblerType.captionNotif,
                 weight: DabblerTextWeight.medium,
                 tone: DabblerTextTone.secondary,
               ),
@@ -204,7 +208,7 @@ class ClassSummaryCard extends StatelessWidget {
                 Flexible(
                   child: DabblerText(
                     place,
-                    style: DabblerType.caption1,
+                    style: DabblerType.captionNotif,
                     weight: DabblerTextWeight.medium,
                     tone: DabblerTextTone.secondary,
                     maxLines: 1,
@@ -285,7 +289,7 @@ class ClassBookedScreen extends StatelessWidget {
             child: DabblerIcon(
               'tick-circle',
               weight: DabblerIconWeight.bold,
-              size: DabblerSpacing.space11 - DabblerSpacing.space1,
+              size: ClassFrame.glyphOutcome,
               color: colors.success.strong,
             ),
           ),
@@ -298,7 +302,7 @@ class ClassBookedScreen extends StatelessWidget {
           summary.free
               ? l.classes_booked_body_free(until)
               : l.classes_booked_body(until),
-          style: DabblerType.small,
+          style: DabblerType.smallTight,
           tone: DabblerTextTone.secondary,
         ),
         ClassSummaryCard(summary: summary, sport: sport),
@@ -367,7 +371,7 @@ class ClassWaitlistScreen extends StatelessWidget {
             child: DabblerText(
               classWesternDigits(position.toString().padLeft(2, '0')),
               key: positionKey,
-              style: DabblerType.displayStat,
+              style: DabblerType.displayPosition,
               tone: DabblerTextTone.warning,
             ),
           ),
@@ -376,7 +380,7 @@ class ClassWaitlistScreen extends StatelessWidget {
         ),
         DabblerText(
           l.classes_waitlist_body,
-          style: DabblerType.small,
+          style: DabblerType.smallTight,
           tone: DabblerTextTone.secondary,
         ),
         ClassSummaryCard(summary: summary, sport: sport),
@@ -384,8 +388,8 @@ class ClassWaitlistScreen extends StatelessWidget {
           variant: DabblerCardVariant.white,
           radius: DabblerRadius.xl,
           padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: DabblerSpacing.space4,
-            vertical: DabblerSpacing.space1,
+            horizontal: ClassFrame.cardInset,
+            vertical: ClassFrame.gapTag,
           ),
           child: Column(
             children: <Widget>[
@@ -397,20 +401,23 @@ class ClassWaitlistScreen extends StatelessWidget {
                     vertical: DabblerSpacing.space3,
                   ),
                   child: Row(
-                    spacing: DabblerSpacing.space4,
+                    spacing: ClassFrame.gapRow,
                     children: <Widget>[
                       DabblerSurface(
-                        width: DabblerSpacing.space8 + DabblerSpacing.space1,
-                        height: DabblerSpacing.space8 + DabblerSpacing.space1,
+                        width: ClassFrame.stepDot,
+                        height: ClassFrame.stepDot,
                         radius: DabblerRadius.pill,
                         borderWidth: 0,
-                        variant: i == steps.length - 1
-                            ? DabblerSurfaceVariant.brandTint
-                            : DabblerSurfaceVariant.sunken,
+                        fill: DabblerListingTag.fillOf(
+                          colors,
+                          i == steps.length - 1
+                              ? DabblerListingTagTone.brandTint
+                              : DabblerListingTagTone.neutral,
+                        ),
                         center: true,
                         child: DabblerText(
                           '${i + 1}',
-                          style: DabblerType.caption1,
+                          style: DabblerType.captionNotif,
                           weight: DabblerTextWeight.bold,
                           tone: i == steps.length - 1
                               ? DabblerTextTone.brand

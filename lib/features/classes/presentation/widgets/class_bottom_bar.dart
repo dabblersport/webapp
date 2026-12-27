@@ -2,6 +2,8 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
+import 'class_frame_metrics.dart';
+
 /// The detail's bottom bar (§2A-2F): a hairline, an optional status line,
 /// then the round chat button (when [onChat] is given or [showChat]) beside
 /// the primary action.
@@ -29,7 +31,7 @@ class ClassBottomBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const DabblerDivider(),
+        const DabblerDivider(strong: true),
         Padding(
           padding: EdgeInsetsDirectional.only(
             start: DabblerSpacing.space6,
@@ -41,7 +43,7 @@ class ClassBottomBar extends StatelessWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DabblerSpacing.space3,
+            spacing: ClassFrame.gapLine,
             children: <Widget>[
               ?status,
               Row(
@@ -49,6 +51,7 @@ class ClassBottomBar extends StatelessWidget {
                 children: <Widget>[
                   if (showChat || onChat != null)
                     DabblerRoundIconButton(
+                      borderOutside: true,
                       key: chatKey,
                       icon: 'messages-2',
                       size: DabblerRoundIconButtonSize.large,
@@ -94,11 +97,11 @@ class ClassStatusLine extends StatelessWidget {
       _ => colors.textTertiary,
     };
     return Row(
-      spacing: DabblerSpacing.space2,
+      spacing: ClassFrame.gapTag,
       children: <Widget>[
         DabblerIcon(
           icon,
-          size: DabblerSizing.iconInline,
+          size: ClassFrame.glyphLine,
           weight: bold ? DabblerIconWeight.bold : DabblerIconWeight.linear,
           color: color,
         ),
@@ -106,10 +109,10 @@ class ClassStatusLine extends StatelessWidget {
           child: DabblerText(
             text,
             style: tone == DabblerTextTone.tertiary
-                ? DabblerType.caption2
-                : DabblerType.caption1,
+                ? DabblerType.tag
+                : DabblerType.captionNotif,
             weight: tone == DabblerTextTone.tertiary
-                ? null
+                ? DabblerTextWeight.regular
                 : DabblerTextWeight.semibold,
             tone: tone,
           ),
@@ -118,7 +121,7 @@ class ClassStatusLine extends StatelessWidget {
           const _Dot(),
           DabblerText(
             extra!,
-            style: DabblerType.caption1,
+            style: DabblerType.captionNotif,
             tone: DabblerTextTone.tertiary,
           ),
         ],

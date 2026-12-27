@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../domain/class_models.dart';
 import 'class_detail_parts.dart';
 import 'class_formatters.dart';
+import 'class_frame_metrics.dart';
 import 'class_tags.dart';
 
 /// §3A schedule card: the repeat glyph and "Schedule", the schedule line,
@@ -28,10 +29,10 @@ class CourseScheduleCard extends StatelessWidget {
     return ClassInfoCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DabblerSpacing.space2,
+        spacing: ClassFrame.gapLine,
         children: <Widget>[
           Row(
-            spacing: DabblerSpacing.space3,
+            spacing: ClassFrame.gapLine,
             children: <Widget>[
               DabblerIcon(
                 'repeat',
@@ -40,7 +41,7 @@ class CourseScheduleCard extends StatelessWidget {
               ),
               DabblerText(
                 l.classes_schedule,
-                style: DabblerType.small,
+                style: DabblerType.smallTight,
                 weight: DabblerTextWeight.semibold,
               ),
             ],
@@ -48,22 +49,22 @@ class CourseScheduleCard extends StatelessWidget {
           if (schedule != null)
             DabblerText(
               schedule!,
-              style: DabblerType.small,
+              style: DabblerType.smallTight,
               weight: DabblerTextWeight.medium,
             ),
           Row(
-            spacing: DabblerSpacing.space2,
+            spacing: ClassFrame.gapTag,
             children: <Widget>[
               if (place != null) ...<Widget>[
                 const DabblerIcon(
                   'location',
-                  size: DabblerSizing.iconInline,
+                  size: ClassFrame.glyphLine,
                   color: DabblerPalette.subtle,
                 ),
                 Flexible(
                   child: DabblerText(
                     place!,
-                    style: DabblerType.caption1,
+                    style: DabblerType.captionNotif,
                     tone: DabblerTextTone.tertiary,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -73,7 +74,7 @@ class CourseScheduleCard extends StatelessWidget {
               ],
               DabblerText(
                 enrolled,
-                style: DabblerType.caption1,
+                style: DabblerType.captionNotif,
                 weight: DabblerTextWeight.semibold,
                 tone: DabblerTextTone.warning,
               ),
@@ -100,10 +101,11 @@ class CoursePriceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClassInfoCard(
-    // `gap:2px`; the 11/15 label and note.
+    // `padding:12px;gap:2px`; the 11/15 label and note.
+    padding: const EdgeInsetsDirectional.all(ClassFrame.cardInsetTight),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: DabblerSpacing.space1,
+      spacing: ClassFrame.gapLabel,
       children: <Widget>[
         DabblerText(
           label,
@@ -111,7 +113,7 @@ class CoursePriceTile extends StatelessWidget {
           weight: DabblerTextWeight.medium,
           tone: DabblerTextTone.tertiary,
         ),
-        DabblerText(price, style: DabblerType.figureLarge),
+        DabblerText(price, style: DabblerType.figureLargeRelaxed),
         if (note != null)
           DabblerText(
             note!,
@@ -145,28 +147,28 @@ class CourseSessionsCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return ClassInfoCard(
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: DabblerSpacing.space4,
-        vertical: DabblerSpacing.space2,
+        horizontal: ClassFrame.cardInset,
+        vertical: ClassFrame.gapSummary,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(
-              vertical: DabblerSpacing.space2,
+              vertical: ClassFrame.gapLine,
             ),
             child: Row(
               children: <Widget>[
                 Expanded(
                   child: DabblerText(
                     l.classes_sessions,
-                    style: DabblerType.small,
+                    style: DabblerType.smallTight,
                     weight: DabblerTextWeight.semibold,
                   ),
                 ),
                 DabblerText(
                   l.classes_sessions_count(sessions.length),
-                  style: DabblerType.caption1,
+                  style: DabblerType.captionNotif,
                   tone: DabblerTextTone.tertiary,
                 ),
               ],
@@ -237,26 +239,24 @@ class _SessionRow extends StatelessWidget {
               vertical: DabblerSpacing.space3,
             ),
             child: Row(
-              spacing: DabblerSpacing.space3,
+              spacing: ClassFrame.gapRow,
               children: <Widget>[
                 DabblerSurface(
-                  width:
-                      DabblerSizing.touchTargetMin -
-                      DabblerSpacing.space5 -
-                      DabblerSpacing.space1,
-                  height:
-                      DabblerSizing.touchTargetMin -
-                      DabblerSpacing.space5 -
-                      DabblerSpacing.space1,
+                  width: ClassFrame.sessionDot,
+                  height: ClassFrame.sessionDot,
                   radius: DabblerRadius.pill,
                   borderWidth: 0,
-                  variant: past
-                      ? DabblerSurfaceVariant.sunken
-                      : DabblerSurfaceVariant.brandTint,
+                  // The dots take the tags' fills: sunken, or the brand at 12%.
+                  fill: DabblerListingTag.fillOf(
+                    DabblerColors.of(context),
+                    past
+                        ? DabblerListingTagTone.neutral
+                        : DabblerListingTagTone.brandTint,
+                  ),
                   center: true,
                   child: DabblerText(
                     classWesternDigits('$index'),
-                    style: DabblerType.caption1,
+                    style: DabblerType.captionNotif,
                     weight: DabblerTextWeight.bold,
                     tone: past
                         ? DabblerTextTone.tertiary
@@ -277,7 +277,7 @@ class _SessionRow extends StatelessWidget {
                 ),
                 DabblerText(
                   classTime(context, session.startAt),
-                  style: DabblerType.caption1,
+                  style: DabblerType.captionNotif,
                   tone: DabblerTextTone.tertiary,
                 ),
                 ?tag,

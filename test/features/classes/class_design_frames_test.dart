@@ -46,7 +46,9 @@ void main() {
         size: wide,
       );
       expect(find.byType(ClassDetailBand), findsOneWidget);
-      expect(find.byType(ClassCourseTag), findsOneWidget);
+      // The brand pill of the head, not the cards' accent tag.
+      expect(find.byType(ClassCourseTag), findsNothing);
+      expect(find.text(ar ? 'كورس' : 'Course'), findsOneWidget);
       expect(find.byType(CourseScheduleCard), findsOneWidget);
       expect(find.byType(CoursePriceTile), findsNWidgets(2));
       expect(find.byType(CourseSessionsCard), findsOneWidget);

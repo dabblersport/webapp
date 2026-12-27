@@ -12,6 +12,7 @@ import '../widgets/class_cancel_sheet.dart';
 import '../widgets/class_detail_parts.dart';
 import '../widgets/class_form_parts.dart';
 import '../widgets/class_formatters.dart';
+import '../widgets/class_frame_metrics.dart';
 import '../widgets/class_manage_parts.dart';
 import '../widgets/class_roster_view.dart';
 
@@ -73,61 +74,63 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
         : ref.watch(courseDetailProvider(courseId)).valueOrNull?.isFree ??
               false;
     final live = roster != null && !roster.isCancelled;
-    return DabblerPage(
-      topBar: ClassManageBand(
-        title: l.classes_manage_class,
-        heading: roster?.title,
-        sub: roster == null
-            ? null
-            : '${classDay(context, roster.startAt)} · '
-                  '${classTime(context, roster.startAt)}',
-        stats: roster == null
-            ? null
-            : <(String, String)>[
-                (
-                  '${roster.bookedCount}/${roster.capacity}',
-                  l.classes_stat_booked,
-                ),
-                if (!free)
+    return DabblerDrawnType(
+      child: DabblerPage(
+        topBar: ClassManageBand(
+          title: l.classes_manage_class,
+          heading: roster?.title,
+          sub: roster == null
+              ? null
+              : '${classDay(context, roster.startAt)} · '
+                    '${classTime(context, roster.startAt)}',
+          stats: roster == null
+              ? null
+              : <(String, String)>[
                   (
-                    '${roster.paidCount}/${roster.bookedCount}',
-                    l.classes_stat_paid,
+                    '${roster.bookedCount}/${roster.capacity}',
+                    l.classes_stat_booked,
                   ),
-                ('${roster.waitlistCount}', l.classes_stat_waitlist),
-              ],
-      ),
-      bottomBar: ClassManageActions(
-        key: _barKey,
-        editKey: ClassManageScreen.editKey,
-        cancelKey: ClassManageScreen.cancelKey,
-        busy: _busy,
-        onEdit: live
-            ? () => context.go(RoutePaths.classEdit(widget.classId))
-            : null,
-        onChat: detail?.conversationId == null
-            ? null
-            : () => openClassChat(context, detail!.conversationId!),
-        cancelLabel: l.classes_cancel_class,
-        onCancel: live ? () => _cancel(roster) : null,
-      ),
-      body: ListView(
-        padding: const EdgeInsetsDirectional.only(
-          start: DabblerSpacing.space6,
-          end: DabblerSpacing.space6,
-          top: DabblerSpacing.space4,
-          bottom: DabblerSpacing.space8,
+                  if (!free)
+                    (
+                      '${roster.paidCount}/${roster.bookedCount}',
+                      l.classes_stat_paid,
+                    ),
+                  ('${roster.waitlistCount}', l.classes_stat_waitlist),
+                ],
         ),
-        children: <Widget>[
-          if (roster != null && roster.isCancelled) ...<Widget>[
-            DabblerBanner(
-              tone: DabblerBannerTone.error,
-              title: l.classes_cancelled_title,
-              message: roster.cancelReason,
-            ),
-            const DabblerGap.v(DabblerSpacing.space4),
+        bottomBar: ClassManageActions(
+          key: _barKey,
+          editKey: ClassManageScreen.editKey,
+          cancelKey: ClassManageScreen.cancelKey,
+          busy: _busy,
+          onEdit: live
+              ? () => context.go(RoutePaths.classEdit(widget.classId))
+              : null,
+          onChat: detail?.conversationId == null
+              ? null
+              : () => openClassChat(context, detail!.conversationId!),
+          cancelLabel: l.classes_cancel_class,
+          onCancel: live ? () => _cancel(roster) : null,
+        ),
+        body: ListView(
+          padding: const EdgeInsetsDirectional.only(
+            start: DabblerSpacing.space6,
+            end: DabblerSpacing.space6,
+            top: DabblerSpacing.space4,
+            bottom: DabblerSpacing.space8,
+          ),
+          children: <Widget>[
+            if (roster != null && roster.isCancelled) ...<Widget>[
+              DabblerBanner(
+                tone: DabblerBannerTone.error,
+                title: l.classes_cancelled_title,
+                message: roster.cancelReason,
+              ),
+              const DabblerGap.v(DabblerSpacing.space4),
+            ],
+            ClassRosterView(classId: widget.classId, free: free),
           ],
-          ClassRosterView(classId: widget.classId, free: free),
-        ],
+        ),
       ),
     );
   }
@@ -160,134 +163,137 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
     final now = ref.watch(classesNowProvider)();
     final c = async.valueOrNull;
     final live = c != null && !c.isCancelled;
-    return DabblerPage(
-      bottomBar: c == null
-          ? null
-          : ClassManageActions(
-              editKey: CourseManageScreen.editKey,
-              busy: false,
-              onEdit: live
-                  ? () => context.go(RoutePaths.courseEdit(c.courseId))
-                  : null,
-              onChat: c.conversationId == null
-                  ? null
-                  : () => openClassChat(context, c.conversationId!),
+    return DabblerDrawnType(
+      child: DabblerPage(
+        bottomBar: c == null
+            ? null
+            : ClassManageActions(
+                editKey: CourseManageScreen.editKey,
+                busy: false,
+                onEdit: live
+                    ? () => context.go(RoutePaths.courseEdit(c.courseId))
+                    : null,
+                onChat: c.conversationId == null
+                    ? null
+                    : () => openClassChat(context, c.conversationId!),
+              ),
+        body: async.when(
+          loading: () => const Center(child: DabblerSpinner()),
+          error: (_, __) => Center(
+            child: DabblerEmptyState.error(
+              title: l.classes_err_generic,
+              retryLabel: l.classes_retry,
+              onRetry: () =>
+                  ref.invalidate(courseDetailProvider(widget.courseId)),
             ),
-      body: async.when(
-        loading: () => const Center(child: DabblerSpinner()),
-        error: (_, __) => Center(
-          child: DabblerEmptyState.error(
-            title: l.classes_err_generic,
-            retryLabel: l.classes_retry,
-            onRetry: () =>
-                ref.invalidate(courseDetailProvider(widget.courseId)),
           ),
-        ),
-        data: (c) {
-          final colors = DabblerColors.of(context);
-          final picked =
-              _picked ??
-              c.nextSession(now)?.classId ??
-              (c.sessions.isEmpty ? null : c.sessions.first.classId);
-          ClassDetail? session;
-          for (final s in c.sessions) {
-            if (s.classId == picked) session = s;
-          }
-          return ListView(
-            padding: const EdgeInsetsDirectional.only(
-              top: DabblerSpacing.space1,
-              bottom: DabblerSpacing.space8,
-            ),
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: DabblerSpacing.space6,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: DabblerSpacing.space4,
-                  children: <Widget>[
-                    ClassTopRow(
-                      title: l.classes_manage_course,
-                      backLabel: l.auth_back,
-                      onBack: () => backOrTab(context),
-                      large: false,
-                      trailing: ClassPartnerPill(label: l.classes_partner_view),
-                    ),
-                    DabblerText(c.title, style: DabblerType.title2),
-                    Row(
-                      spacing: DabblerSpacing.space3,
-                      children: <Widget>[
-                        ClassPill(
-                          label: classModeLabel(l, c.bookingMode),
-                          fill: colors.tileInfoTone.surface,
-                          ink: colors.tileInfoTone.ink,
-                        ),
-                        Flexible(
-                          child: DabblerText(
-                            l.classes_enrolled_left(
-                              _enrolled(c, now),
-                              _left(c, now),
-                            ),
-                            style: DabblerType.caption1,
-                            weight: DabblerTextWeight.semibold,
-                            tone: DabblerTextTone.tertiary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (c.isCancelled)
-                      DabblerBanner(
-                        tone: DabblerBannerTone.error,
-                        title: l.classes_course_cancelled,
-                        message: c.cancelReason,
-                      ),
-                    ClassFieldLabel(l.classes_sessions_roster),
-                  ],
-                ),
+          data: (c) {
+            final colors = DabblerColors.of(context);
+            final picked =
+                _picked ??
+                c.nextSession(now)?.classId ??
+                (c.sessions.isEmpty ? null : c.sessions.first.classId);
+            ClassDetail? session;
+            for (final s in c.sessions) {
+              if (s.classId == picked) session = s;
+            }
+            return ListView(
+              padding: const EdgeInsetsDirectional.only(
+                top: DabblerSpacing.space6,
+                bottom: DabblerSpacing.space8,
               ),
-              const DabblerGap.v(DabblerSpacing.space2),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: DabblerSpacing.space6,
-                ),
-                child: Row(
-                  spacing: DabblerSpacing.space2,
-                  children: <Widget>[
-                    for (final s in c.sessions)
-                      DabblerChip(
-                        key: CourseManageScreen.sessionKey(s.classId),
-                        size: DabblerChipSize.small,
-                        label:
-                            '${s.sessionIndex ?? ''} · '
-                            '${classShortDay(context, s.startAt)}',
-                        selected: s.classId == picked,
-                        onTap: () => setState(() => _picked = s.classId),
-                      ),
-                  ],
-                ),
-              ),
-              if (session != null) ...<Widget>[
-                const DabblerGap.v(DabblerSpacing.space4),
+              children: <Widget>[
                 Padding(
                   padding: const EdgeInsetsDirectional.symmetric(
                     horizontal: DabblerSpacing.space6,
                   ),
-                  child: ClassRosterView(
-                    key: ValueKey<String>(session.classId),
-                    classId: session.classId,
-                    free: c.isFree,
-                    title: l.classes_session_label(
-                      session.sessionIndex ?? 0,
-                      classDay(context, session.startAt),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: DabblerSpacing.space4,
+                    children: <Widget>[
+                      ClassTopRow(
+                        title: l.classes_manage_course,
+                        backLabel: l.auth_back,
+                        onBack: () => backOrTab(context),
+                        large: false,
+                        trailing: ClassPartnerPill(
+                          label: l.classes_partner_view,
+                        ),
+                      ),
+                      DabblerText(c.title, style: DabblerType.title2),
+                      Row(
+                        spacing: ClassFrame.gapLine,
+                        children: <Widget>[
+                          ClassPill(
+                            label: classModeLabel(l, c.bookingMode),
+                            fill: colors.tileInfoTone.surface,
+                            ink: colors.tileInfoTone.ink,
+                          ),
+                          Flexible(
+                            child: DabblerText(
+                              l.classes_enrolled_left(
+                                _enrolled(c, now),
+                                _left(c, now),
+                              ),
+                              style: DabblerType.captionNotif,
+                              weight: DabblerTextWeight.semibold,
+                              tone: DabblerTextTone.tertiary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (c.isCancelled)
+                        DabblerBanner(
+                          tone: DabblerBannerTone.error,
+                          title: l.classes_course_cancelled,
+                          message: c.cancelReason,
+                        ),
+                      ClassFieldLabel(l.classes_sessions_roster),
+                    ],
                   ),
                 ),
+                const DabblerGap.v(DabblerSpacing.space2),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: DabblerSpacing.space6,
+                  ),
+                  child: Row(
+                    spacing: DabblerSpacing.space2,
+                    children: <Widget>[
+                      for (final s in c.sessions)
+                        ClassSessionChip(
+                          key: CourseManageScreen.sessionKey(s.classId),
+                          label:
+                              '${s.sessionIndex ?? ''} · '
+                              '${classShortDay(context, s.startAt)}',
+                          selected: s.classId == picked,
+                          onTap: () => setState(() => _picked = s.classId),
+                        ),
+                    ],
+                  ),
+                ),
+                if (session != null) ...<Widget>[
+                  const DabblerGap.v(DabblerSpacing.space4),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: DabblerSpacing.space6,
+                    ),
+                    child: ClassRosterView(
+                      key: ValueKey<String>(session.classId),
+                      classId: session.classId,
+                      free: c.isFree,
+                      title: l.classes_session_label(
+                        session.sessionIndex ?? 0,
+                        classDay(context, session.startAt),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

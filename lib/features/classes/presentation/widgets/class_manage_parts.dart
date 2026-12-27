@@ -4,19 +4,26 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
 import 'class_form_parts.dart';
+import 'class_frame_metrics.dart';
 
 /// The "Partner view" pill of a manage screen: the brand at a low mix.
 class ClassPartnerPill extends StatelessWidget {
-  const ClassPartnerPill({super.key, required this.label});
+  const ClassPartnerPill({super.key, required this.label, this.onBand = false});
 
   final String label;
+
+  /// On the accent band (5A) the pill is white; on the page (5C) it is the
+  /// brand's tint.
+  final bool onBand;
 
   @override
   Widget build(BuildContext context) {
     final colors = DabblerColors.of(context);
     return ClassPill(
       label: label,
-      fill: DabblerSurface.tintedFillOf(colors, colors.brandPrimary),
+      fill: onBand
+          ? colors.surfaceCard
+          : DabblerListingTag.fillOf(colors, DabblerListingTagTone.brandTint),
       ink: colors.brandPrimary,
     );
   }
@@ -55,18 +62,21 @@ class ClassManageBand extends StatelessWidget {
         end: DabblerSpacing.space6,
         top: top + DabblerSpacing.space2,
         // `padding:6px 18px 16px; gap:10px`.
-        bottom: DabblerSpacing.space5 + DabblerSizing.borderDefault,
+        bottom: DabblerSpacing.space5 + ClassFrame.gapHair,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DabblerSpacing.space3 + DabblerSizing.borderDefault,
+        spacing: ClassFrame.gapRow,
         children: <Widget>[
           ClassTopRow(
             title: title,
             backLabel: l.auth_back,
             onBack: () => backOrTab(context),
             large: false,
-            trailing: ClassPartnerPill(label: l.classes_partner_view),
+            trailing: ClassPartnerPill(
+              label: l.classes_partner_view,
+              onBand: true,
+            ),
           ),
           if (heading != null) DabblerText(heading!, style: DabblerType.title2),
           if (sub != null)
@@ -78,7 +88,7 @@ class ClassManageBand extends StatelessWidget {
             ),
           if (stats != null)
             Row(
-              spacing: DabblerSpacing.space3,
+              spacing: ClassFrame.gapLine,
               children: <Widget>[
                 for (final (value, label) in stats!)
                   Expanded(
@@ -86,15 +96,14 @@ class ClassManageBand extends StatelessWidget {
                       radius: DabblerRadius.xl,
                       // `padding:10px 12px; gap:2px`, the 11/15 label.
                       padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: DabblerSpacing.space4,
-                        vertical:
-                            DabblerSpacing.space3 + DabblerSizing.borderDefault,
+                        horizontal: ClassFrame.cardInsetTight,
+                        vertical: ClassFrame.cardInsetSmall,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: DabblerSpacing.space1,
+                        spacing: ClassFrame.gapLabel,
                         children: <Widget>[
-                          DabblerText(value, style: DabblerType.figure),
+                          DabblerText(value, style: DabblerType.figureRelaxed),
                           DabblerText(
                             label,
                             style: DabblerType.tag,
@@ -172,8 +181,8 @@ class ClassManageActions extends StatelessWidget {
             Row(spacing: DabblerSpacing.space3, children: buttons),
           if (onCancel != null && cancelLabel != null)
             Padding(
-              padding: const EdgeInsetsDirectional.only(
-                top: DabblerSpacing.space3,
+              padding: EdgeInsetsDirectional.only(
+                top: ClassFrame.cancelLinkTop(Directionality.of(context)),
               ),
               child: Center(
                 child: Semantics(
@@ -184,7 +193,7 @@ class ClassManageActions extends StatelessWidget {
                     onTap: busy ? null : onCancel,
                     child: DabblerText(
                       cancelLabel!,
-                      style: DabblerType.small,
+                      style: DabblerType.smallTight,
                       weight: DabblerTextWeight.semibold,
                       tone: DabblerTextTone.error,
                     ),
@@ -193,6 +202,70 @@ class ClassManageActions extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A session of a course's manage screen (frame 5C): the picked one is the
+/// brand pill without a hairline, so it is a hairline narrower on each side
+/// and its words sit a hairline higher, as drawn. The 45 target is hit-test
+/// only.
+class ClassSessionChip extends StatelessWidget {
+  const ClassSessionChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DabblerColors.of(context);
+    final arabic = Directionality.of(context) == TextDirection.rtl;
+    return DabblerExpandedHitArea(
+      minimum: const Size.square(DabblerSizing.touchTargetMin),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: DabblerFocusRing(
+          borderRadius: DabblerRadius.pillAll,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: DabblerSurface(
+              fill: selected ? colors.brandPrimary : colors.surfaceCard,
+              borderWidth: selected ? 0 : DabblerSizing.borderDefault,
+              radius: DabblerRadius.pill,
+              height: arabic
+                  ? ClassFrame.chipHeightArabic
+                  : ClassFrame.chipHeight,
+              padding: selected
+                  ? ClassFrame.chipInsetSelected
+                  : ClassFrame.chipInset,
+              child: Center(
+                widthFactor: 1,
+                child: ClassInk(
+                  color: selected ? colors.onBrand : colors.textSecondary,
+                  child: DabblerText(
+                    label,
+                    style: DabblerType.caption1,
+                    weight: DabblerTextWeight.semibold,
+                    tone: DabblerTextTone.inherit,
+                    maxLines: 1,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

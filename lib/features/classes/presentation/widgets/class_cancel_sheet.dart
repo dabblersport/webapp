@@ -2,6 +2,8 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
+import 'class_outcome_sheets.dart';
+
 /// What the partner confirmed: cancel, with an optional reason.
 class ClassCancelChoice {
   const ClassCancelChoice(this.reason);
@@ -21,11 +23,16 @@ Future<ClassCancelChoice?> showClassCancelSheet({
   detent: DabblerSheetDetent.content,
   pageBackground: true,
   showCloseButton: false,
-  builder: (_) => ClassCancelSheet(
-    title: title,
-    description: description,
-    confirmLabel: confirmLabel,
-    keepLabel: keepLabel,
+  // 5B: the bar 9 under the hairline, the content 15 under the bar.
+  hairlineOutside: true,
+  compactHandle: true,
+  builder: (_) => DabblerDrawnType(
+    child: ClassCancelSheet(
+      title: title,
+      description: description,
+      confirmLabel: confirmLabel,
+      keepLabel: keepLabel,
+    ),
   ),
 );
 
@@ -64,31 +71,17 @@ class _ClassCancelSheetState extends State<ClassCancelSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final colors = DabblerColors.of(context);
     return DabblerSheetBody(
       spacing: DabblerSpacing.space5,
       children: <Widget>[
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: DabblerSurface(
-            fill: colors.error.surface,
-            borderWidth: 0,
-            radius: DabblerRadius.lg,
-            width: DabblerSizing.tileLg + DabblerSpacing.space1,
-            height: DabblerSizing.tileLg + DabblerSpacing.space1,
-            center: true,
-            child: DabblerIcon(
-              'warning-2',
-              weight: DabblerIconWeight.bold,
-              size: DabblerSizing.iconMd,
-              color: colors.error.strong,
-            ),
-          ),
+        const ClassSheetTile(
+          icon: 'warning-2',
+          tone: DabblerIconTileTone.accent,
         ),
         DabblerText(widget.title, style: DabblerType.title2),
         DabblerText(
           widget.description,
-          style: DabblerType.small,
+          style: DabblerType.smallTight,
           tone: DabblerTextTone.secondary,
         ),
         DabblerTextField(

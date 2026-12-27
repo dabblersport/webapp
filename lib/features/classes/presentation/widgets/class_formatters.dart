@@ -193,6 +193,8 @@ DabblerToastSpec _classSpec(
     action: action,
     gutter: at.gutter,
     bottom: at.bottom,
+    // 7D writes one size for both scripts.
+    drawnSize: true,
   );
 }
 

@@ -10,6 +10,8 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'class_formatters.dart';
+import 'class_frame_metrics.dart';
 import 'class_tags.dart';
 
 /// The chat of a class or course: the shared chat screen by conversation id.
@@ -47,7 +49,7 @@ class ClassLinkLabel extends StatelessWidget {
       onTap: onTap,
       child: DabblerText(
         label,
-        style: DabblerType.caption1,
+        style: DabblerType.captionNotif,
         weight: DabblerTextWeight.semibold,
         tone: DabblerTextTone.brand,
       ),
@@ -119,13 +121,14 @@ class ClassDetailBand extends StatelessWidget {
         bottom: DabblerSpacing.space6,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: DabblerSpacing.space4,
         children: <Widget>[
           Row(
             spacing: DabblerSpacing.space2,
             children: <Widget>[
               DabblerRoundIconButton(
+                borderOutside: true,
                 icon: 'arrow-circle-left',
                 semanticLabel: l.auth_back,
                 mirrorInRtl: true,
@@ -133,6 +136,7 @@ class ClassDetailBand extends StatelessWidget {
               ),
               const Spacer(),
               DabblerRoundIconButton(
+                borderOutside: true,
                 key: shareKey,
                 icon: 'share',
                 semanticLabel: l.classes_share,
@@ -140,6 +144,7 @@ class ClassDetailBand extends StatelessWidget {
               ),
               if (showFavourite)
                 DabblerRoundIconButton(
+                  borderOutside: true,
                   key: favouriteKey,
                   icon: 'heart',
                   weight: favourite
@@ -153,8 +158,8 @@ class ClassDetailBand extends StatelessWidget {
           ),
           if (tags.isNotEmpty)
             Wrap(
-              spacing: DabblerSpacing.space2,
-              runSpacing: DabblerSpacing.space2,
+              spacing: ClassFrame.gapTag,
+              runSpacing: ClassFrame.gapTag,
               children: tags,
             ),
           ClassDisplayTitle(title),
@@ -175,12 +180,13 @@ class ClassDetailBand extends StatelessWidget {
                       if (hostedByLabel != null)
                         DabblerText(
                           hostedByLabel!,
-                          style: DabblerType.caption2,
+                          style: DabblerType.tag,
+                          weight: DabblerTextWeight.regular,
                           tone: DabblerTextTone.tertiary,
                         ),
                       DabblerText(
                         hostName!,
-                        style: DabblerType.small,
+                        style: DabblerType.smallTight,
                         weight: DabblerTextWeight.semibold,
                       ),
                     ],
@@ -201,7 +207,7 @@ class ClassDetailBand extends StatelessWidget {
   }
 }
 
-/// A white card with the detail's 14 padding.
+/// A white card with the detail's 14 padding inside its hairline.
 class ClassInfoCard extends StatelessWidget {
   const ClassInfoCard({super.key, required this.child, this.padding});
 
@@ -212,7 +218,7 @@ class ClassInfoCard extends StatelessWidget {
   Widget build(BuildContext context) => DabblerCard(
     variant: DabblerCardVariant.white,
     radius: DabblerRadius.xl,
-    padding: padding ?? const EdgeInsetsDirectional.all(DabblerSpacing.space4),
+    padding: padding ?? const EdgeInsetsDirectional.all(ClassFrame.cardInset),
     child: child,
   );
 }
@@ -236,30 +242,32 @@ class ClassCourseStrip extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return ClassInfoCard(
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: DabblerSpacing.space4,
-        vertical: DabblerSpacing.space4,
+        horizontal: ClassFrame.cardInset,
+        vertical: ClassFrame.cardInsetTight,
       ),
       child: Row(
-        spacing: DabblerSpacing.space3,
+        spacing: ClassFrame.gapRow,
         children: <Widget>[
           DabblerIcon(
             'repeat',
-            size: DabblerPageHeader.actionIconSize,
+            size: ClassFrame.glyphStrip,
             color: DabblerColors.of(context).brandPrimary,
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: ClassFrame.gapHair,
               children: <Widget>[
                 DabblerText(
                   title,
-                  style: DabblerType.small,
+                  style: DabblerType.smallTight,
                   weight: DabblerTextWeight.semibold,
                 ),
                 if (schedule != null)
                   DabblerText(
                     schedule!,
-                    style: DabblerType.caption2,
+                    style: DabblerType.tag,
+                    weight: DabblerTextWeight.regular,
                     tone: DabblerTextTone.tertiary,
                   ),
               ],
@@ -281,11 +289,11 @@ class ClassWhenRow extends StatelessWidget {
   final String length;
 
   /// `width:38px;height:38px`.
-  static const double tileSide = DabblerSpacing.space10 + DabblerSpacing.space1;
+  static const double tileSide = ClassFrame.dateTile;
 
   @override
   Widget build(BuildContext context) => Row(
-    spacing: DabblerSpacing.space4,
+    spacing: ClassFrame.gapTile,
     children: <Widget>[
       DabblerSurface(
         fill: DabblerColors.of(context).surfaceSunken,
@@ -303,15 +311,16 @@ class ClassWhenRow extends StatelessWidget {
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: ClassFrame.gapHair,
           children: <Widget>[
             DabblerText(
               when,
-              style: DabblerType.small,
+              style: DabblerType.smallTight,
               weight: DabblerTextWeight.semibold,
             ),
             DabblerText(
               length,
-              style: DabblerType.caption1,
+              style: DabblerType.captionNotif,
               tone: DabblerTextTone.tertiary,
             ),
           ],
@@ -329,6 +338,11 @@ class ClassPlaceCard extends StatelessWidget {
   /// The live map, shown when the place has coordinates.
   static const mapKey = ValueKey<String>('class-place-map');
 
+  /// How far over the middle of the map the frame draws the pin (`top:44%`).
+  static const double mapPinLift =
+      DabblerMapPlaceholder.defaultHeight *
+      (0.5 - DabblerMapPlaceholder.iconTop);
+
   final String place;
   final double? lat;
   final double? lng;
@@ -339,6 +353,8 @@ class ClassPlaceCard extends StatelessWidget {
     return DabblerCard(
       variant: DabblerCardVariant.white,
       radius: DabblerRadius.xl,
+      // The map sits inside the hairline, not over it.
+      borderOutside: true,
       padding: EdgeInsetsDirectional.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -355,6 +371,14 @@ class ClassPlaceCard extends StatelessWidget {
                   showUserLocation: false,
                   initialCenter: LatLng(lat!, lng!),
                   initialZoom: 15,
+                  // The frame's 34 pin, its box centred at 44% of the map; the
+                  // glyph sits higher in the box by the line under it.
+                  markerSize: DabblerMapPlaceholder.defaultIconSize,
+                  markerLift:
+                      mapPinLift +
+                      (classesArabic(context)
+                          ? ClassFrame.gapAbout
+                          : ClassFrame.gapLabel),
                   markers: <DabblerMapMarker>[
                     DabblerMapMarker(id: 'class', point: LatLng(lat!, lng!)),
                   ],
@@ -365,8 +389,8 @@ class ClassPlaceCard extends StatelessWidget {
             const DabblerMapPlaceholder(),
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: DabblerSpacing.space4,
-              vertical: DabblerSpacing.space3,
+              horizontal: ClassFrame.inset,
+              vertical: ClassFrame.gapRow,
             ),
             child: Row(
               spacing: DabblerSpacing.space2,
@@ -377,12 +401,13 @@ class ClassPlaceCard extends StatelessWidget {
                     children: <Widget>[
                       DabblerText(
                         place,
-                        style: DabblerType.small,
+                        style: DabblerType.smallTight,
                         weight: DabblerTextWeight.semibold,
                       ),
                       DabblerText(
                         l.classes_venue,
-                        style: DabblerType.caption2,
+                        style: DabblerType.tag,
+                        weight: DabblerTextWeight.regular,
                         tone: DabblerTextTone.tertiary,
                       ),
                     ],

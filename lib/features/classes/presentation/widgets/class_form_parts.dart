@@ -1,6 +1,8 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
+import 'class_frame_metrics.dart';
+
 /// The parts of the partner screens of Classes & Courses (design §4, §5,
 /// §6): the step header, the field label and box, the stepper and toggle
 /// cards, the tinted notes, the round top bar and the sticky bottom bar.
@@ -14,6 +16,7 @@ class ClassRoundButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.mirror = false,
+    this.borderOutside = false,
   });
 
   final String icon;
@@ -21,12 +24,16 @@ class ClassRoundButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool mirror;
 
+  /// See [DabblerRoundIconButton.borderOutside].
+  final bool borderOutside;
+
   @override
   Widget build(BuildContext context) => DabblerRoundIconButton(
     icon: icon,
     semanticLabel: label,
     onPressed: onPressed,
     mirrorInRtl: mirror,
+    borderOutside: borderOutside,
   );
 }
 
@@ -59,11 +66,12 @@ class ClassTopRow extends StatelessWidget {
         label: backLabel,
         onPressed: onBack,
         mirror: true,
+        borderOutside: !large,
       ),
       Expanded(
         child: DabblerText(
           title,
-          style: large ? DabblerType.headline : DabblerType.subheadline,
+          style: large ? DabblerType.headline : DabblerType.copy,
           weight: DabblerTextWeight.semibold,
           textAlign: TextAlign.center,
           maxLines: 1,
@@ -200,8 +208,8 @@ class ClassListCard extends StatelessWidget {
   Widget build(BuildContext context) => DabblerSurface(
     radius: DabblerRadius.xl,
     padding: const EdgeInsetsDirectional.symmetric(
-      horizontal: DabblerSpacing.space5,
-      vertical: DabblerSpacing.space1,
+      horizontal: ClassFrame.cardInset,
+      vertical: ClassFrame.gapTag,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,7 +242,7 @@ class ClassListHeader extends StatelessWidget {
       Expanded(
         child: DabblerText(
           title,
-          style: DabblerType.small,
+          style: DabblerType.smallTight,
           weight: DabblerTextWeight.semibold,
         ),
       ),

@@ -4,7 +4,6 @@
 //
 // Renders: --dart-define=CLASSES_SHOTS_DIR=<dir> (see classes_render_support).
 
-import 'package:dabbler/features/classes/presentation/widgets/class_form_parts.dart';
 import 'package:dabbler/features/notifications/data/models/notification_model.dart';
 import 'package:dabbler/features/notifications/presentation/widgets/notif_actions.dart';
 import 'package:dabbler/features/notifications/presentation/widgets/notif_row.dart';
@@ -18,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/render_mode.dart';
 import '../notifications/notif_row_support.dart' show FakeNotifActions;
+import 'class_detail_frames_support.dart';
 import 'classes_harness.dart';
 import 'classes_render_support.dart';
 
@@ -84,18 +84,18 @@ class _Page extends StatelessWidget {
     return DabblerPage(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: DabblerSpacing.space6,
-            vertical: DabblerSpacing.space2,
-          ),
+          padding: const EdgeInsetsDirectional.only(top: 6),
           children: <Widget>[
-            ClassTopRow(
-              title: l.notif_title_notifications,
-              backLabel: l.auth_back,
-              onBack: () {},
-              large: false,
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 18),
+              child: DabblerRoundIconButton(
+                icon: 'arrow-circle-left',
+                semanticLabel: l.auth_back,
+                onPressed: () {},
+                borderOutside: true,
+              ),
             ),
-            const DabblerGap.v(DabblerSpacing.space4),
+            const SizedBox(height: 12 + 18 - 6),
             for (final n in rows)
               NotificationRow(
                 key: ValueKey<String>('row-${n.id}'),
@@ -117,7 +117,7 @@ void main() {
     final tag = ar ? 'AR' : 'EN';
 
     testWidgets('5D partner notifications ($tag)', (tester) async {
-      await pumpFrame(
+      await pumpDetailFrame(
         tester,
         ProviderScope(
           overrides: [
@@ -126,9 +126,8 @@ void main() {
           ],
           child: _Page(_rows(ar)),
         ),
-        FakeClassesDataSource(),
+        FrameDs(),
         locale,
-        partner: true,
       );
       final l = lookupAppLocalizations(locale);
       final jfs = ar ? 'مهارات كرة القدم للناشئين' : 'Junior Football Skills';
@@ -148,6 +147,7 @@ void main() {
       expect(find.byType(DabblerNotificationIconTile), findsNWidgets(4));
       expect(find.byType(DabblerAvatar), findsNothing);
       await shootClasses(tester, '5D_$tag');
+      await shootFrame(tester, '5D_$tag');
     });
   }
 }

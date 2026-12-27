@@ -2528,6 +2528,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notif_section_today => 'اليوم';
 
   @override
+  String notif_time_min(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n دقيقة',
+      few: '$n دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notif_time_h(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ساعة',
+      few: '$n ساعات',
+      two: 'ساعتان',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notif_section_yesterday => 'أمس';
 
   @override
@@ -13049,7 +13075,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get classes_venue => 'المكان';
+  String get classes_venue => 'ملعب';
 
   @override
   String get classes_open_maps => 'افتح في الخرائط';
