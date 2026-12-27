@@ -15,6 +15,7 @@ class HistoryPage extends StatelessWidget {
     this.tabs = const <DabblerTabItem>[],
     this.tab,
     this.onTab,
+    this.naturalTabs = false,
     required this.child,
   });
 
@@ -26,13 +27,11 @@ class HistoryPage extends StatelessWidget {
   final List<DabblerTabItem> tabs;
   final String? tab;
   final ValueChanged<String>? onTab;
-  final Widget child;
 
-  /// What the back button's touch target adds around its drawn disc, less the
-  /// frame's 1px border (`40px` plus the line).
-  static const double _discSlack =
-      (DabblerSizing.touchTargetMin - DabblerRoundIconButton.regularSide) / 2 -
-      DabblerSizing.borderDefault;
+  /// See [DabblerTabs.naturalLine]: Classes history's tabs carry no line
+  /// height (frame 6A), Games history's are `15/20`.
+  final bool naturalTabs;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) => DabblerPage(
@@ -42,18 +41,18 @@ class HistoryPage extends StatelessWidget {
         // `padding:0 18px`, and `6px 0 12px` around the top row.
         Padding(
           padding: const EdgeInsetsDirectional.only(
-            start: DabblerSpacing.space6 - _discSlack,
+            start: DabblerSpacing.space6,
             end: DabblerSpacing.space6,
-            top: DabblerSpacing.space2 - _discSlack,
+            top: DabblerSpacing.space2,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DabblerSpacing.space4 - _discSlack,
+            spacing: DabblerSpacing.space4,
             children: <Widget>[
               Row(
-                spacing: DabblerSpacing.space4 - _discSlack,
+                spacing: DabblerSpacing.space4,
                 children: <Widget>[
-                  DabblerRoundIconButton(
+                  DabblerPageHeaderButton(
                     icon: 'arrow-circle-left',
                     semanticLabel: backLabel,
                     onPressed: onBack,
@@ -78,16 +77,14 @@ class HistoryPage extends StatelessWidget {
               if (tabs.isEmpty)
                 const SizedBox.shrink()
               else
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: _discSlack),
-                  child: DabblerTabs(
-                    variant: DabblerTabsVariant.listing,
-                    value: tab ?? tabs.first.id,
-                    fullWidth: true,
-                    mutedInactive: true,
-                    onChanged: (v) => onTab?.call(v),
-                    items: tabs,
-                  ),
+                DabblerTabs(
+                  variant: DabblerTabsVariant.listing,
+                  value: tab ?? tabs.first.id,
+                  fullWidth: true,
+                  naturalLine: naturalTabs,
+                  mutedInactive: true,
+                  onChanged: (v) => onTab?.call(v),
+                  items: tabs,
                 ),
             ],
           ),

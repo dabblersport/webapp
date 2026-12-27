@@ -13017,11 +13017,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_legend_sports => 'رياضات اليوم';
 
   @override
-  String get classes_empty_title => 'لا حصص بعد';
+  String get classes_day_empty_title => 'مفيش حصص في اليوم ده';
 
   @override
-  String get classes_empty_body =>
-      'لا شيء بالقرب منك هذا الأسبوع. جرّب رياضة أو أسبوعًا آخر.';
+  String get classes_day_empty_body => 'اختار يوم تاني وشوف المتاح.';
+
+  @override
+  String get classes_month_empty_title => 'مفيش حصص في الشهر ده';
+
+  @override
+  String get classes_month_empty_body => 'جرّب شهر تاني.';
 
   @override
   String get classes_clear_filters => 'مسح الفلاتر';

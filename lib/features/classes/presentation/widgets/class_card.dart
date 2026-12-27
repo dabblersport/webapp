@@ -51,13 +51,13 @@ class ClassCard extends StatelessWidget {
   final int? waitlistPosition;
 
   /// `padding:15px` (frame 1A).
-  static const double padding = DabblerSpacing.space5;
+  static const double padding = DabblerClassFrame.cardPadding;
 
   /// `gap:11px` between the card's rows and beside the tile.
-  static const double gap = DabblerSpacing.space4;
+  static const double gap = DabblerClassFrame.cardGap;
 
   /// `gap:5px` between the tags and under them.
-  static const double tagGap = DabblerSpacing.space2;
+  static const double tagGap = DabblerClassFrame.inlineGap;
 
   @override
   Widget build(BuildContext context) {
@@ -123,16 +123,13 @@ class ClassCard extends StatelessWidget {
                     // the fallback's decoration would draw the strike as a
                     // yellow double line.
                     DefaultTextStyle(
-                      style: DabblerType.body.resolveForDirection(
-                        Directionality.of(context),
-                      ),
+                      style: DabblerType.itemTitle.resolveIn(context),
                       // KAN-1102: the title reads in its own direction.
                       child: DabblerContentDirection(
                         text: item.title,
                         child: DabblerText(
                           item.title,
-                          style: DabblerType.body,
-                          weight: DabblerTextWeight.semibold,
+                          style: DabblerType.itemTitle,
                           strikethrough: cancelled,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -144,7 +141,7 @@ class ClassCard extends StatelessWidget {
               ),
               DabblerText(
                 classTime(context, item.startAt),
-                style: DabblerType.figure,
+                style: DabblerType.figureRelaxed,
               ),
             ],
           ),
@@ -160,7 +157,7 @@ class ClassCard extends StatelessWidget {
               Expanded(
                 child: DabblerText(
                   status.text,
-                  style: DabblerType.caption1,
+                  style: DabblerType.captionNotif,
                   weight: DabblerTextWeight.semibold,
                   tone: status.tone,
                 ),
@@ -168,7 +165,7 @@ class ClassCard extends StatelessWidget {
               if (price != null)
                 DabblerText(
                   classPrice(l, price),
-                  style: DabblerType.headline,
+                  style: DabblerType.rowTitle,
                   weight: DabblerTextWeight.bold,
                 ),
             ],

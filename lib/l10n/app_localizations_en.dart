@@ -12899,11 +12899,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_legend_sports => 'Sports that day';
 
   @override
-  String get classes_empty_title => 'No classes yet';
+  String get classes_day_empty_title => 'No classes on this day';
 
   @override
-  String get classes_empty_body =>
-      'Nothing near you this week. Try another sport or week.';
+  String get classes_day_empty_body => 'Pick another day to see what\'s on.';
+
+  @override
+  String get classes_month_empty_title => 'No classes this month';
+
+  @override
+  String get classes_month_empty_body => 'Try another month.';
 
   @override
   String get classes_clear_filters => 'Clear filters';

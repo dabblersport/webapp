@@ -425,7 +425,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('History'));
     await _settle(tester);
     expect(find.text('Games history'), findsOneWidget);
-    await tester.tap(find.byType(DabblerRoundIconButton));
+    await tester.tap(find.byType(DabblerPageHeaderButton));
     await _settle(tester);
     expect(find.byType(PlayScreen), findsOneWidget);
     expect(fallbackTabFor(RoutePaths.gamesHistory), RoutePaths.play);

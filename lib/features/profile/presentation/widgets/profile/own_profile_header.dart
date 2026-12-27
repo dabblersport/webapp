@@ -1,5 +1,6 @@
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -257,7 +258,10 @@ class OwnProfileHeader extends StatelessWidget {
                         size: DabblerSizing.iconXs,
                       ),
                     ),
-                  if (hasCity) DabblerProfilePill.place(label: city),
+                  if (hasCity)
+                    DabblerProfilePill.place(
+                      label: localizedCityName(l10n, city),
+                    ),
                 ],
               ),
             ],

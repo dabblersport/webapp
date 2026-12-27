@@ -22234,17 +22234,29 @@ abstract class AppLocalizations {
   /// **'Sports that day'**
   String get classes_legend_sports;
 
-  /// No description provided for @classes_empty_title.
+  /// No description provided for @classes_day_empty_title.
   ///
   /// In en, this message translates to:
-  /// **'No classes yet'**
-  String get classes_empty_title;
+  /// **'No classes on this day'**
+  String get classes_day_empty_title;
 
-  /// No description provided for @classes_empty_body.
+  /// No description provided for @classes_day_empty_body.
   ///
   /// In en, this message translates to:
-  /// **'Nothing near you this week. Try another sport or week.'**
-  String get classes_empty_body;
+  /// **'Pick another day to see what\'s on.'**
+  String get classes_day_empty_body;
+
+  /// No description provided for @classes_month_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes this month'**
+  String get classes_month_empty_title;
+
+  /// No description provided for @classes_month_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another month.'**
+  String get classes_month_empty_body;
 
   /// No description provided for @classes_clear_filters.
   ///

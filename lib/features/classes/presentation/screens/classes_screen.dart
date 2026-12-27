@@ -1,5 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
+import 'package:dabbler/features/location/presentation/active_location_label.dart';
+import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
+import 'package:dabbler/features/location/presentation/widgets/home_location_picker_sheet.dart';
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -48,59 +54,68 @@ class ClassesScreen extends ConsumerWidget {
         onOpen ??
         (ClassListing c) => context.go(RoutePaths.classDetail(c.classId));
     final calendar = view == ClassesView.calendar;
-    return DabblerPage(
-      body: ListingScaffold(
-        head: DabblerListingHead.accent,
-        // Frames 1A–1C: inactive tabs in `--muted`; the band ends at the tab
-        // line (`padding: 6px 18px 0`).
-        mutedTabs: true,
-        header: DabblerPageHeader(
-          safeArea: false,
-          // `padding:6px 18px 0`; the tab rail brings the 12 under it.
-          contentPadding: const EdgeInsetsDirectional.only(
-            start: DabblerSpacing.space6,
-            end: DabblerSpacing.space6,
-            top: DabblerSpacing.space2,
+    final loc = ref.watch(activeLocationProvider).valueOrNull;
+    return SetLocationWhenDenied(
+      // The frames write one size for both scripts.
+      child: DabblerDrawnType(
+        child: DabblerPage(
+          body: ListingScaffold(
+            head: DabblerListingHead.accent,
+            // Frames 1A–1C: inactive tabs in `--muted`; the band ends at the tab
+            // line (`padding: 6px 18px 0`).
+            mutedTabs: true,
+            header: DabblerPageHeader(
+              safeArea: false,
+              contentPadding: DabblerPageHeader.classesPadding,
+              title: l.classes_title,
+              titleStyle: DabblerType.displayPage,
+              locationLabel: activeLocationLabel(l, loc),
+              onLocationPressed: () => activeLocationNeedsManualChange(loc)
+                  ? showSetLocationDrawer(context)
+                  : HomeLocationPickerSheet.show(context),
+              actions: <DabblerPageHeaderAction>[
+                // KAN-1116: past classes.
+                DabblerPageHeaderAction(
+                  icon: 'clock',
+                  semanticLabel: l.classes_history,
+                  onPressed: () => context.go(RoutePaths.classHistory),
+                ),
+                DabblerPageHeaderAction(
+                  icon: calendar ? 'row-vertical' : 'calendar-1',
+                  semanticLabel: calendar
+                      ? l.classes_view_list
+                      : l.classes_view_calendar,
+                  onPressed: () =>
+                      ref.read(classesViewProvider.notifier).state = calendar
+                      ? ClassesView.list
+                      : ClassesView.calendar,
+                ),
+                DabblerPageHeaderAction(
+                  icon: 'search-normal',
+                  semanticLabel: l.listing_search,
+                  onPressed: () => context.push(RoutePaths.socialSearch),
+                ),
+                DabblerPageHeaderAction(
+                  icon: 'filter',
+                  semanticLabel: l.listing_filters,
+                  onPressed: () => showClassFilterSheet(context, ref),
+                ),
+              ],
+            ),
+            tabs: <DabblerTabItem>[
+              DabblerTabItem(id: 'all', label: l.classes_all_sports),
+              for (final s in sports)
+                DabblerTabItem(id: s.id, label: s.name(ar)),
+            ],
+            filters: classFilterRail(context, ref, sports),
+            clearAllLabel: l.listing_clear_all,
+            onClearAll: () => resetClassFilters(ref),
+            pages: <Widget>[
+              _ClassesPage(sport: null, open: open),
+              for (final s in sports) _ClassesPage(sport: s, open: open),
+            ],
           ),
-          title: l.classes_title,
-          actions: <DabblerPageHeaderAction>[
-            // KAN-1116: past classes.
-            DabblerPageHeaderAction(
-              icon: 'clock',
-              semanticLabel: l.classes_history,
-              onPressed: () => context.go(RoutePaths.classHistory),
-            ),
-            DabblerPageHeaderAction(
-              icon: calendar ? 'row-vertical' : 'calendar-1',
-              semanticLabel: calendar
-                  ? l.classes_view_list
-                  : l.classes_view_calendar,
-              onPressed: () => ref.read(classesViewProvider.notifier).state =
-                  calendar ? ClassesView.list : ClassesView.calendar,
-            ),
-            DabblerPageHeaderAction(
-              icon: 'search-normal',
-              semanticLabel: l.listing_search,
-              onPressed: () => context.push(RoutePaths.socialSearch),
-            ),
-            DabblerPageHeaderAction(
-              icon: 'filter',
-              semanticLabel: l.listing_filters,
-              onPressed: () => showClassFilterSheet(context, ref),
-            ),
-          ],
         ),
-        tabs: <DabblerTabItem>[
-          DabblerTabItem(id: 'all', label: l.classes_all_sports),
-          for (final s in sports) DabblerTabItem(id: s.id, label: s.name(ar)),
-        ],
-        filters: classFilterRail(context, ref, sports),
-        clearAllLabel: l.listing_clear_all,
-        onClearAll: () => resetClassFilters(ref),
-        pages: <Widget>[
-          _ClassesPage(sport: null, open: open),
-          for (final s in sports) _ClassesPage(sport: s, open: open),
-        ],
       ),
     );
   }
@@ -126,8 +141,12 @@ class _ClassesPage extends ConsumerWidget {
       start: DabblerSpacing.space6,
       end: DabblerSpacing.space6,
       // `padding:18px 18px 150px` (1A, 1B).
-      top: DabblerSpacing.space6,
-      bottom: DabblerSpacing.space8 + bottom,
+      top: DabblerClassFrame.contentTop,
+      // The last card brings its own 12; a taller bar still clears.
+      bottom: math.max(
+        DabblerClassFrame.contentBottom - DabblerSpacing.space4,
+        DabblerSpacing.space8 + bottom,
+      ),
     );
     return async.when(
       loading: () => const Center(child: DabblerSpinner()),
@@ -246,7 +265,7 @@ class _ClassesPage extends ConsumerWidget {
           // heading sits 12 + 4 under the card above it, whose own bottom
           // padding is the 12.
           padding: const EdgeInsetsDirectional.only(
-            top: DabblerSpacing.space1 + DabblerSizing.borderDefault,
+            top: DabblerClassFrame.dayHeadingTop,
             bottom: DabblerSpacing.space4,
           ),
           child: DabblerText(
@@ -301,10 +320,11 @@ class _ClassesPage extends ConsumerWidget {
           ref.read(classesCalendarDayProvider.notifier).state = null;
         },
       ),
-      const DabblerGap.v(DabblerSpacing.space6),
+      // `gap:12px`.
+      const DabblerGap.v(DabblerSpacing.space4),
       if (empty == ClassEmptyKind.day) ...<Widget>[
         if (day != null) _dayHeader(context, l, day, const [], picked: true),
-        const _Empty(),
+        _Empty(day: day != null),
       ] else if (empty != null)
         ClassesEmpty(kind: empty, sport: sport)
       else
@@ -335,8 +355,6 @@ class _ClassesPage extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space4),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
         children: <Widget>[
           Expanded(
             child: DabblerText(
@@ -352,7 +370,7 @@ class _ClassesPage extends ConsumerWidget {
               l.classes_day_count(dayRows.length),
               if (bookedOn > 0) l.classes_day_booked(bookedOn),
             ].join(' · '),
-            style: DabblerType.caption1,
+            style: DabblerType.captionNotif,
             weight: DabblerTextWeight.semibold,
             tone: DabblerTextTone.tertiary,
           ),
@@ -365,12 +383,15 @@ class _ClassesPage extends ConsumerWidget {
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
-/// 1C, the calendar's day or month without classes while the sport has some
-/// on other dates: a plain well, the copy on one line in `--muted`, and Clear
-/// filters, which the frame always shows. A sport with no classes at all gets
-/// [ClassesEmpty] instead (KAN-1103).
+/// The calendar's day, or month with no day picked, without classes while the
+/// sport has some on other dates. The frames draw no such day: a plain well,
+/// the words for that day or month, and Clear filters only when a filter is
+/// on. A sport with no classes at all gets [ClassesEmpty] instead (KAN-1103).
 class _Empty extends ConsumerWidget {
-  const _Empty();
+  const _Empty({required this.day});
+
+  /// A picked day; false for a whole month.
+  final bool day;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -379,16 +400,15 @@ class _Empty extends ConsumerWidget {
       size: DabblerEmptyStateSize.listing,
       plainWell: true,
       icon: 'calendar-tick',
-      title: l.classes_empty_title,
-      text: l.classes_empty_body,
-      action: DabblerButton(
-        label: l.classes_clear_filters,
-        size: DabblerButtonSize.medium,
-        onPressed: () {
-          resetClassFilters(ref);
-          ref.read(classesCalendarDayProvider.notifier).state = null;
-        },
-      ),
+      title: day ? l.classes_day_empty_title : l.classes_month_empty_title,
+      text: day ? l.classes_day_empty_body : l.classes_month_empty_body,
+      action: classFiltersActive(ref)
+          ? DabblerButton(
+              label: l.classes_clear_filters,
+              size: DabblerButtonSize.medium,
+              onPressed: () => resetClassFilters(ref),
+            )
+          : null,
     );
   }
 }

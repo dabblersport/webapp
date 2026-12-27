@@ -86,13 +86,23 @@ void main() {
         expect(find.byKey(ClassUpcomingRow.rowKey), findsOneWidget);
       });
 
-      testWidgets('1A no upcoming, 1B calendar ($tag)', (tester) async {
+      testWidgets('1A no upcoming ($tag)', (tester) async {
         await frame(tester, const ClassesScreen(), listDs(ar));
         await shootClasses(tester, 'list-none-$tag');
         expect(find.byKey(ClassUpcomingRow.rowKey), findsNothing);
-        ProviderScope.containerOf(
+      });
+
+      testWidgets('1B calendar ($tag)', (tester) async {
+        await frame(tester, const ClassesScreen(), calendarDs(ar));
+        final scope = ProviderScope.containerOf(
           tester.element(find.byType(ClassesScreen)),
-        ).read(classesViewProvider.notifier).state = ClassesView.calendar;
+        );
+        scope.read(classesViewProvider.notifier).state = ClassesView.calendar;
+        scope.read(classesCalendarDayProvider.notifier).state = DateTime(
+          2026,
+          1,
+          7,
+        );
         await settle(tester);
         await shootClasses(tester, 'calendar-$tag');
       });

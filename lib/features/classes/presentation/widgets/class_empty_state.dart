@@ -5,7 +5,6 @@
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_empty_answer.dart';
-import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_tips.dart';
 import 'package:dabbler/features/play/presentation/providers/play_scope.dart';
 import 'package:dabbler/features/play/presentation/utils/open_play.dart';
@@ -64,8 +63,8 @@ class ClassesEmptyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListingEmptyPage(
     top: kind == ClassEmptyKind.noClasses
-        ? ListingLayout.listTop
-        : ListingLayout.filteredTop,
+        ? DabblerClassFrame.contentTop
+        : DabblerClassFrame.contentTop + DabblerClassFrame.filteredTop,
     child: ClassesEmpty(kind: kind, sport: sport),
   );
 }

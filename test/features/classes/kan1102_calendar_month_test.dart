@@ -52,8 +52,8 @@ void main() {
       await tester.tap(
         find
             .descendant(
-              of: find.byKey(ClassesScreen.calendarKey),
-              matching: find.byType(DabblerRoundIconButton),
+              of: find.byType(ClassMonthCard),
+              matching: find.byType(DabblerPageHeaderButton),
             )
             .last,
       );

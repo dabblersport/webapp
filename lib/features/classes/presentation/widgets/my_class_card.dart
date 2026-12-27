@@ -128,13 +128,10 @@ class MyClassCard extends StatelessWidget {
                     // the fallback's decoration would draw the strike as a
                     // yellow double line.
                     DefaultTextStyle(
-                      style: DabblerType.body.resolveForDirection(
-                        Directionality.of(context),
-                      ),
+                      style: DabblerType.itemTitle.resolveIn(context),
                       child: DabblerText(
                         row.title,
-                        style: DabblerType.body,
-                        weight: DabblerTextWeight.semibold,
+                        style: DabblerType.itemTitle,
                         strikethrough: cancelled,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -145,7 +142,7 @@ class MyClassCard extends StatelessWidget {
               ),
               DabblerText(
                 classTime(context, row.startAt),
-                style: DabblerType.figure,
+                style: DabblerType.figureRelaxed,
               ),
             ],
           ),
@@ -161,7 +158,7 @@ class MyClassCard extends StatelessWidget {
               Expanded(
                 child: DabblerText(
                   status.text,
-                  style: DabblerType.caption1,
+                  style: DabblerType.captionNotif,
                   weight: DabblerTextWeight.semibold,
                   tone: status.tone,
                 ),
@@ -175,7 +172,7 @@ class MyClassCard extends StatelessWidget {
                 ),
                 DabblerText(
                   '${row.bookedCount}/${row.capacity}',
-                  style: DabblerType.headline,
+                  style: DabblerType.rowTitle,
                   weight: DabblerTextWeight.bold,
                 ),
               ] else if (counts) ...<Widget>[
@@ -189,13 +186,13 @@ class MyClassCard extends StatelessWidget {
                   ),
                 DabblerText(
                   '${row.bookedCount}/${row.capacity}',
-                  style: DabblerType.headline,
+                  style: DabblerType.rowTitle,
                   weight: DabblerTextWeight.bold,
                 ),
               ] else if (price != null)
                 DabblerText(
                   classPrice(l, price),
-                  style: DabblerType.headline,
+                  style: DabblerType.rowTitle,
                   weight: DabblerTextWeight.bold,
                 ),
             ],

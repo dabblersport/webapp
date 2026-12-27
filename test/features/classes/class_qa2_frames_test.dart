@@ -98,17 +98,17 @@ void main() {
       );
       // KAN-1116: the frames end the band at the tab line.
       expect(page.bandBottom, 0);
-      // 1C: the plain well and the one-line copy, with Clear filters.
+      // 1C: the plain well and the one-line copy, no Clear filters with none on.
       final empty = tester.widget<DabblerEmptyState>(
         find.byType(DabblerEmptyState),
       );
       expect(empty.plainWell, isTrue);
-      expect(find.text(ar ? 'مسح الفلاتر' : 'Clear filters'), findsOneWidget);
+      expect(find.text(ar ? 'مسح الفلاتر' : 'Clear filters'), findsNothing);
       final copy = tester.renderObject<RenderParagraph>(
         find.text(
           ar
-              ? 'لا شيء بالقرب منك هذا الأسبوع. جرّب رياضة أو أسبوعًا آخر.'
-              : 'Nothing near you this week. Try another sport or week.',
+              ? 'اختار يوم تاني وشوف المتاح.'
+              : "Pick another day to see what's on.",
         ),
       );
       expect(

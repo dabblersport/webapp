@@ -46,17 +46,17 @@ class ClassSportTile extends StatelessWidget {
   final ClassSport sport;
 
   /// `width:44px;height:44px`.
-  static const double side =
-      DabblerSizing.touchTargetMin - DabblerSizing.borderDefault;
+  static const double side = DabblerClassFrame.sportTile;
 
   @override
   Widget build(BuildContext context) {
+    final colors = DabblerColors.of(context);
     return DabblerSurface(
       width: side,
       height: side,
       radius: DabblerRadius.md,
       borderWidth: 0,
-      variant: DabblerSurfaceVariant.brandTint,
+      fill: DabblerSurface.tintedFillOf(colors, colors.brandPrimary),
       center: true,
       child: ClassSportGlyph(sport: sport),
     );
@@ -174,6 +174,7 @@ class ClassHostPlaceLine extends StatelessWidget {
     this.partnerAvatarUrl,
     this.partnerProfileId,
     this.placeLabel,
+    this.compact = false,
   });
 
   final String? partnerName;
@@ -181,8 +182,13 @@ class ClassHostPlaceLine extends StatelessWidget {
   final String? partnerProfileId;
   final String? placeLabel;
 
+  /// The calendar timeline's line (frame 1B): `11/15` and no pin. False is
+  /// the list card's `12/17`.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
+    final style = compact ? DabblerType.tag : DabblerType.captionNotif;
     return Row(
       spacing: ClassCard.tagGap,
       children: <Widget>[
@@ -193,9 +199,15 @@ class ClassHostPlaceLine extends StatelessWidget {
             profileId: partnerProfileId,
           ),
           Flexible(
+            flex: DabblerText.flexOf(
+              context,
+              partnerName!,
+              style: style,
+              weight: DabblerTextWeight.medium,
+            ),
             child: DabblerText(
               partnerName!,
-              style: DabblerType.caption1,
+              style: style,
               weight: DabblerTextWeight.medium,
               tone: DabblerTextTone.secondary,
               maxLines: 1,
@@ -205,15 +217,23 @@ class ClassHostPlaceLine extends StatelessWidget {
         ],
         if (partnerName != null && placeLabel != null) const ClassDot(),
         if (placeLabel != null) ...<Widget>[
-          DabblerIcon(
-            'location',
-            size: DabblerSizing.iconInline,
-            color: DabblerPalette.subtle,
-          ),
+          if (!compact)
+            DabblerIcon(
+              'location',
+              size: DabblerClassFrame.placeIcon,
+              color: DabblerPalette.subtle,
+            ),
           Flexible(
+            flex: DabblerText.flexOf(
+              context,
+              placeLabel!,
+              style: style,
+              weight: DabblerTextWeight.regular,
+            ),
             child: DabblerText(
               placeLabel!,
-              style: DabblerType.caption1,
+              style: style,
+              weight: DabblerTextWeight.regular,
               tone: DabblerTextTone.tertiary,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

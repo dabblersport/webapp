@@ -35,21 +35,25 @@ class _ClassHistoryScreenState extends ConsumerState<ClassHistoryScreen> {
     final pending = ref.watch(classesPersonaPendingProvider);
     final partner = ref.watch(isPartnerProvider);
     final role = partner ? _tab : 'booked';
-    return HistoryPage(
-      title: l.classes_history_title,
-      backLabel: l.auth_back,
-      onBack: () => backOrTab(context),
-      tabs: <DabblerTabItem>[
-        if (partner && !pending) ...<DabblerTabItem>[
-          DabblerTabItem(id: 'hosting', label: l.classes_history_hosted),
-          DabblerTabItem(id: 'booked', label: l.classes_history_attended),
+    // The frames write one size for both scripts.
+    return DabblerDrawnType(
+      child: HistoryPage(
+        title: l.classes_history_title,
+        backLabel: l.auth_back,
+        onBack: () => backOrTab(context),
+        naturalTabs: true,
+        tabs: <DabblerTabItem>[
+          if (partner && !pending) ...<DabblerTabItem>[
+            DabblerTabItem(id: 'hosting', label: l.classes_history_hosted),
+            DabblerTabItem(id: 'booked', label: l.classes_history_attended),
+          ],
         ],
-      ],
-      tab: role,
-      onTab: (v) => setState(() => _tab = v),
-      child: pending
-          ? const Center(child: DabblerSpinner())
-          : _History(key: ValueKey<String>(role), role: role),
+        tab: role,
+        onTab: (v) => setState(() => _tab = v),
+        child: pending
+            ? const Center(child: DabblerSpinner())
+            : _History(key: ValueKey<String>(role), role: role),
+      ),
     );
   }
 }
@@ -82,7 +86,7 @@ class _History extends ConsumerWidget {
             Padding(
               // `margin-top:4px` on a day heading.
               padding: const EdgeInsetsDirectional.only(
-                top: DabblerSpacing.space1 + DabblerSizing.borderDefault,
+                top: DabblerClassFrame.dayHeadingTop,
               ),
               child: DabblerText(
                 classDay(context, r.startAt),

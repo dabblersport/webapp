@@ -196,7 +196,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('History'));
       await settle(tester);
       expect(find.text('Classes history'), findsOneWidget);
-      await tester.tap(find.byType(DabblerRoundIconButton));
+      await tester.tap(find.byType(DabblerPageHeaderButton));
       await settle(tester);
       expect(
         router.routerDelegate.currentConfiguration.uri.path,

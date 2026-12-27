@@ -1,12 +1,15 @@
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/maps/map_config.dart';
+import 'package:dabbler/data/models/active_location.dart';
+import 'package:dabbler/data/models/area.dart';
 import 'package:dabbler/features/classes/data/class_cancel_seen.dart';
 import 'package:dabbler/features/classes/data/classes_datasource.dart';
 import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/classes/presentation/providers/class_history_providers.dart';
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/play/presentation/providers/play_scope.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
@@ -161,6 +164,34 @@ Map<String, dynamic> rosterRow({bool full = false}) => <String, dynamic>{
   ],
 };
 
+/// A chosen place called [name].
+ActiveLocationReady readyLocation(String name) => ActiveLocationReady(
+  ActiveLocation(
+    lat: 25.1,
+    lng: 55.2,
+    source: ActiveLocationSource.manual,
+    area: Area(
+      id: 'a1',
+      name: name,
+      district: '',
+      city: 'Dubai',
+      country: 'AE',
+      centerLat: 25.1,
+      centerLng: 55.2,
+    ),
+  ),
+);
+
+/// A settled active location: no device, no permission prompt.
+class FakeActiveLocation extends ActiveLocationNotifier {
+  FakeActiveLocation(this.initial);
+
+  final ActiveLocationState initial;
+
+  @override
+  Future<ActiveLocationState> build() async => initial;
+}
+
 /// An in-memory [ClassesDataSource] that records every call.
 class FakeClassesDataSource implements ClassesDataSource {
   List<Map<String, dynamic>> listRows = <Map<String, dynamic>>[];
@@ -287,6 +318,7 @@ Future<void> pumpClasses(
   GoRouter? router,
   Brightness brightness = Brightness.light,
   ({double lat, double lng})? origin,
+  ActiveLocationState? location,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -302,6 +334,17 @@ Future<void> pumpClasses(
           () => const SizedBox.shrink(),
         ),
         classesNowProvider.overrideWithValue(() => now ?? kNow),
+        // KAN-1118: the header's location line, as the frames write it.
+        activeLocationProvider.overrideWith(
+          () => FakeActiveLocation(
+            location ??
+                readyLocation(
+                  locale.languageCode == 'ar'
+                      ? 'شارع الشيخة فاطمة بنت مبارك'
+                      : 'Sheikha Fatima Bint Mubarak Street',
+                ),
+          ),
+        ),
         // KAN-1116: the point the Upcoming tiles measure from.
         classesOriginProvider.overrideWithValue(origin),
         // KAN-1103: what the empty page's Join / Create button reads.

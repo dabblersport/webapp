@@ -66,6 +66,17 @@ void main() {
     expect(find.text('Dubai'), findsOneWidget);
   });
 
+  testWidgets('the city pill names the city in Arabic', (tester) async {
+    await pumpProfileFrame(
+      tester,
+      ProfileFrame.own,
+      withPosts: false,
+      locale: const Locale('ar'),
+    );
+    expect(find.text('دبي'), findsOneWidget);
+    expect(find.text('Dubai'), findsNothing);
+  });
+
   testWidgets('copy link writes the link and confirms', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

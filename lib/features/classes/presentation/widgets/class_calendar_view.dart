@@ -67,14 +67,15 @@ class ClassMonthCard extends StatelessWidget {
       key: gridKey,
       variant: DabblerCardVariant.white,
       radius: DabblerRadius.xl,
-      padding: const EdgeInsetsDirectional.all(DabblerSpacing.space4),
+      padding: const EdgeInsetsDirectional.all(DabblerClassFrame.monthPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DabblerSpacing.space3,
+        spacing: DabblerClassFrame.monthGap,
         children: <Widget>[
           Row(
+            spacing: DabblerSpacing.space2,
             children: <Widget>[
-              DabblerRoundIconButton(
+              DabblerPageHeaderButton(
                 icon: 'arrow-circle-left',
                 mirrorInRtl: true,
                 semanticLabel: l.calendar_previous_month,
@@ -84,12 +85,11 @@ class ClassMonthCard extends StatelessWidget {
               Expanded(
                 child: DabblerText(
                   classWesternDigits(DateFormat.yMMMM(locale).format(first)),
-                  style: DabblerType.body,
-                  weight: DabblerTextWeight.semibold,
+                  style: DabblerType.itemTitle,
                   textAlign: TextAlign.center,
                 ),
               ),
-              DabblerRoundIconButton(
+              DabblerPageHeaderButton(
                 icon: 'arrow-circle-right',
                 mirrorInRtl: true,
                 semanticLabel: l.calendar_next_month,
@@ -98,25 +98,12 @@ class ClassMonthCard extends StatelessWidget {
               ),
             ],
           ),
-          Row(
-            children: <Widget>[
-              for (final w in weekdays)
-                Expanded(
-                  child: DabblerText(
-                    w,
-                    style: DabblerType.caption2,
-                    weight: DabblerTextWeight.semibold,
-                    tone: DabblerTextTone.tertiary,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-            ],
-          ),
-          // The grid: `gap:3px` between the weeks and the days.
+          // The grid: `gap:3px` between the heads, the weeks and the days.
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: DabblerSpacing.space1,
             children: <Widget>[
+              DabblerCalendarWeekdays(labels: weekdays),
               for (var r = 0; r < cells.length; r += DateTime.daysPerWeek)
                 Row(
                   spacing: DabblerSpacing.space1,
@@ -161,8 +148,15 @@ class ClassMonthCard extends StatelessWidget {
                 ),
             ],
           ),
-          const DabblerDivider(),
-          _Legend(key: legendKey, l: l),
+          // `border-top:1px solid var(--faint); padding-top:8px`.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: DabblerClassFrame.monthGap,
+            children: <Widget>[
+              const DabblerDivider(),
+              _Legend(key: legendKey, l: l),
+            ],
+          ),
         ],
       ),
     );
@@ -178,7 +172,7 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget label(String t) => DabblerText(
       t,
-      style: DabblerType.caption2,
+      style: DabblerType.tag,
       weight: DabblerTextWeight.medium,
       tone: DabblerTextTone.tertiary,
     );
@@ -191,7 +185,10 @@ class _Legend extends StatelessWidget {
         label(l.classes_legend_booked),
         const DabblerCalendarTodayMark(),
         label(l.classes_legend_today),
-        const SportArtwork(sportKey: 'football', size: DabblerSizing.iconXs),
+        const SportArtwork(
+          sportKey: 'football',
+          size: DabblerClassFrame.legendMark,
+        ),
         label(l.classes_legend_sports),
       ],
     );
@@ -228,10 +225,10 @@ class ClassTimelineRow extends StatelessWidget {
           );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: DabblerSpacing.space3,
+      spacing: DabblerClassFrame.monthGap,
       children: <Widget>[
         SizedBox(
-          width: DabblerSpacing.space11 + DabblerSpacing.space4,
+          width: DabblerClassFrame.timeColumn,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -242,7 +239,8 @@ class ClassTimelineRow extends StatelessWidget {
               ),
               DabblerText(
                 classTime(context, item.endAt),
-                style: DabblerType.caption2,
+                style: DabblerType.tag,
+                weight: DabblerTextWeight.regular,
                 tone: DabblerTextTone.tertiary,
               ),
             ],
@@ -257,14 +255,16 @@ class ClassTimelineRow extends StatelessWidget {
               fill: booked ? colors.success.surface : colors.surfaceCard,
               borderColor: colors.borderDefault,
               borderWidth: DabblerSizing.borderDefault,
-              padding: const EdgeInsetsDirectional.all(DabblerSpacing.space4),
+              padding: const EdgeInsetsDirectional.all(
+                DabblerClassFrame.monthPadding,
+              ),
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: DabblerSpacing.space3,
+                  spacing: DabblerClassFrame.timelineGap,
                   children: <Widget>[
                     DabblerSurface(
-                      width: DabblerSpacing.space1,
+                      width: DabblerClassFrame.timelineRule,
                       radius: DabblerRadius.pill,
                       borderWidth: 0,
                       fill: colors.brandPrimary,
@@ -272,16 +272,16 @@ class ClassTimelineRow extends StatelessWidget {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: DabblerSpacing.space2,
+                        spacing: DabblerClassFrame.inlineGap,
                         children: <Widget>[
                           Wrap(
-                            spacing: DabblerSpacing.space2,
-                            runSpacing: DabblerSpacing.space2,
+                            spacing: DabblerClassFrame.inlineGap,
+                            runSpacing: DabblerClassFrame.inlineGap,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
                               ClassSportGlyph(
                                 sport: item.sport,
-                                size: DabblerSizing.iconInline,
+                                size: DabblerClassFrame.timelineMark,
                               ),
                               classKindTag(l, isCourse: item.isCourse),
                               if (booked)
@@ -302,6 +302,7 @@ class ClassTimelineRow extends StatelessWidget {
                             ),
                           ),
                           ClassHostPlaceLine(
+                            compact: true,
                             partnerName: item.partnerName,
                             partnerAvatarUrl: item.partnerAvatarUrl,
                             partnerProfileId: item.partnerProfileId,

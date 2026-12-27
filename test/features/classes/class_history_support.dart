@@ -103,7 +103,7 @@ Map<String, dynamic> padel(
   start: at,
   level: 'intermediate',
   host: ('Dubai Padel Academy', 'أكاديمية دبي للبادل'),
-  avatar: 'padelacad',
+  avatar: 'dpa',
   place: ('Padel Pro JLT', 'بادل برو أبراج بحيرات جميرا'),
   price: 120,
   my: my,
@@ -126,7 +126,7 @@ Map<String, dynamic> swim(
   start: at,
   level: 'beginner',
   host: ('AquaFit Club', 'نادي أكوا فِت'),
-  avatar: 'aquafit',
+  avatar: 'aqua',
   place: ('Hamdan Sports Complex', 'مجمع حمدان الرياضي'),
   price: 90,
   my: my,
@@ -160,7 +160,7 @@ Map<String, dynamic> tennis(bool ar, DateTime at) => frameClass(
   'tennis',
   ar,
   sport: 'tennis',
-  title: ('Tennis: Match Play', 'تنس: لعب المباريات'),
+  title: ('Tennis Match Play', 'تنس: لعب المباريات'),
   start: at,
   level: 'advanced',
   host: ('Ace Tennis', 'إيس تنس'),
@@ -240,6 +240,60 @@ HistoryDs listDs(bool ar) => HistoryDs(ar)
     padel(ar, DateTime(2026, 1, 5, 19, 30), my: 'waitlisted', position: 2),
     tennis(ar, DateTime(2026, 1, 6, 21)),
   ];
+
+/// The month of 1B: each day's sports, the booked days, and the three classes
+/// of the picked day, Wed 7 Jan.
+HistoryDs calendarDs(bool ar) {
+  const days = <int, List<String>>{
+    1: <String>['football'],
+    3: <String>['padel'],
+    5: <String>['football', 'padel'],
+    6: <String>['swimming'],
+    8: <String>['tennis'],
+    10: <String>['padel', 'swimming'],
+    12: <String>['football'],
+    13: <String>['padel'],
+    14: <String>['football', 'basketball'],
+    15: <String>['tennis'],
+    17: <String>['swimming', 'padel'],
+    19: <String>['football'],
+    20: <String>['padel'],
+    21: <String>['football'],
+    24: <String>['padel', 'tennis'],
+    26: <String>['football'],
+    27: <String>['swimming'],
+    28: <String>['football', 'padel'],
+    31: <String>['basketball'],
+  };
+  const booked = <int>{5, 12, 14, 19, 21, 26, 28};
+  final seven = <Map<String, dynamic>>[
+    junior(ar, DateTime(2026, 1, 7, 18), my: 'booked'),
+    hoops(ar, DateTime(2026, 1, 7, 19, 30))
+      ..['spots_left'] = 1
+      ..['booked_count'] = 11,
+    padel(ar, DateTime(2026, 1, 7, 21), status: 'open')
+      ..['end_at'] = iso(DateTime(2026, 1, 7, 22, 30))
+      ..['spots_left'] = 3
+      ..['booked_count'] = 9,
+  ];
+  return HistoryDs(ar)
+    ..listRows = <Map<String, dynamic>>[
+      ...seven,
+      for (final e in days.entries)
+        for (final (i, sport) in e.value.indexed)
+          frameClass(
+            'd${e.key}-$sport',
+            ar,
+            sport: sport,
+            title: ('A class', 'حصة'),
+            start: DateTime(2026, 1, e.key, 18 + i),
+            host: ('Coach Karim', 'الكابتن كريم'),
+            avatar: 'karim',
+            place: ('Al Quoz Pitch 3', 'ملعب القوز 3'),
+            my: i == 0 && booked.contains(e.key) ? 'booked' : null,
+          ),
+    ];
+}
 
 /// The histories of 6A-6C.
 HistoryDs historyDs(bool ar) => HistoryDs(ar)

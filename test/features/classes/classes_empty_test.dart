@@ -232,12 +232,23 @@ void main() {
       final l = _l(t);
       // All tab: a class on the 20th, today has none: 1C.
       expect(find.byKey(ClassesScreen.calendarKey), findsOneWidget);
-      expect(find.text(l.classes_empty_title), findsOneWidget);
+      expect(find.text(l.classes_day_empty_title), findsOneWidget);
       expect(find.byType(ListingGetReady), findsNothing);
+      // KAN-1116: Clear filters only with a filter on.
+      expect(find.text(l.classes_day_empty_body), findsOneWidget);
+      expect(find.text(l.classes_clear_filters), findsNothing);
+      // 20 January 2030 is a Sunday: the class passes, today has none.
+      _c(t).read(classesDayFilterProvider.notifier).state = <int>{7};
+      await settle(t);
+      expect(find.text(l.classes_day_empty_title), findsOneWidget);
+      expect(find.text(l.classes_clear_filters), findsOneWidget);
+      await t.tap(find.text(l.classes_clear_filters));
+      await settle(t);
+      expect(find.text(l.classes_clear_filters), findsNothing);
       // Football has none at all: the month card, then the tips.
       await _tab(t, ar);
       expect(find.byKey(ClassesScreen.calendarKey), findsOneWidget);
-      expect(find.text(l.classes_empty_title), findsNothing);
+      expect(find.text(l.classes_day_empty_title), findsNothing);
       expect(
         t.getTopLeft(find.byType(ListingGetReady)).dy,
         greaterThan(t.getBottomLeft(find.byKey(ClassesScreen.calendarKey)).dy),
