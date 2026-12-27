@@ -11000,6 +11000,168 @@ abstract class AppLocalizations {
   /// **'Create {persona} profile'**
   String profile_create_persona_profile(String persona);
 
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Sport profile sections'**
+  String get sport_trk_tabs;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'MIN PLAYED'**
+  String get sport_trk_min_played;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{across 1 booked game} other{across {count} booked games}}'**
+  String sport_trk_across(int count);
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'efficiency'**
+  String get sport_trk_efficiency;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Complete game stats'**
+  String get sport_trk_game_stats;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Player points'**
+  String get sport_trk_player_points;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Open match history'**
+  String get sport_trk_open_history;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed matches'**
+  String get sport_trk_completed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Recent matches'**
+  String get sport_trk_recent;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'VS'**
+  String get sport_trk_vs;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get sport_trk_won;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get sport_trk_lost;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get sport_trk_draw;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get sport_trk_preferences;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Organiser level'**
+  String get sport_trk_organiser_level;
+
+  /// KAN-1113 sport profile preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get sport_trk_save_failed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this sport profile.'**
+  String get sport_trk_load_failed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No games for this sport yet.'**
+  String get sport_trk_no_games;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load game history.'**
+  String get sport_trk_history_failed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No sport achievements yet.'**
+  String get sport_trk_no_achievements;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Sport milestone'**
+  String get sport_trk_milestone;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Recent progress in this sport.'**
+  String get sport_trk_progress;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Sport activity'**
+  String get sport_trk_activity;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No sport-related posts yet.'**
+  String get sport_trk_no_posts;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Authored'**
+  String get sport_trk_authored;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Commented'**
+  String get sport_trk_commented;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Reacted'**
+  String get sport_trk_reacted;
+
   /// No description provided for @sport_profile_overall_level.
   ///
   /// In en, this message translates to:

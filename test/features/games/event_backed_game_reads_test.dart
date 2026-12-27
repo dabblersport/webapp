@@ -1,13 +1,11 @@
 // KAN-715: the composer "Link a game" search (PostRepositoryImpl.searchGames)
-// and the organiser sport-profile hosted metrics read v_game_card, never
-// public.games, with their filters server-side.
+// reads v_game_card, never public.games, with its filters server-side. The
+// sport profile's reads are in profile/sport_tracker_repository_test.dart.
 import 'dart:convert';
 
 import 'package:dabbler/core/data/supabase_error_mapper.dart';
 import 'package:dabbler/core/data/supabase_remote_data_source.dart';
 import 'package:dabbler/data/repositories/post_repository_impl.dart';
-import 'package:dabbler/features/profile/presentation/models/sport_profile_route_args.dart';
-import 'package:dabbler/features/profile/presentation/providers/sport_profile_view_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -68,34 +66,4 @@ void main() {
       expect(rows.single['end_at'], isNull);
     },
   );
-
-  test('organiser hosted rows read v_game_card by profile and sport', () async {
-    final client = buildTestSupabaseClient((r) async {
-      seen.add(r);
-      if (r.url.path == '/rest/v1/v_game_card') {
-        return json(r, [
-          {'id': 'g1', 'is_cancelled': false, 'start_at': null},
-        ]);
-      }
-      return json(r, <dynamic>[]);
-    });
-    const args = SportProfileRouteArgs(
-      profileId: 'prof-org',
-      userId: 'user-1',
-      displayName: 'Org',
-      personaType: 'organiser',
-      sportId: 'sport-1',
-      sportKey: 'padel',
-      sportName: 'Padel',
-    );
-
-    final rows = await fetchHostedGameRows(supabase: client, args: args);
-
-    expect(at('/rest/v1/games'), isEmpty);
-    final q = at('/rest/v1/v_game_card').single.url.queryParametersAll;
-    expect(q['select'], ['id,is_cancelled,start_at']);
-    expect(q['creator_profile_id'], ['eq.prof-org']);
-    expect(q['sport_id'], ['eq.sport-1']);
-    expect(rows.single['id'], 'g1');
-  });
 }

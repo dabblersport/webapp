@@ -6172,6 +6172,97 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get sport_trk_tabs => 'أقسام بروفايل الرياضة';
+
+  @override
+  String get sport_trk_min_played => 'دقيقة لعب';
+
+  @override
+  String sport_trk_across(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في $count ماتش محجوز',
+      few: 'في $count ماتشات محجوزة',
+      two: 'في ماتشين محجوزين',
+      one: 'في ماتش واحد محجوز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sport_trk_efficiency => 'الكفاءة';
+
+  @override
+  String get sport_trk_game_stats => 'كل إحصائيات اللعب';
+
+  @override
+  String get sport_trk_player_points => 'نقط اللاعب';
+
+  @override
+  String get sport_trk_open_history => 'افتح سجل الماتشات';
+
+  @override
+  String get sport_trk_completed => 'ماتشات خلصت';
+
+  @override
+  String get sport_trk_recent => 'آخر الماتشات';
+
+  @override
+  String get sport_trk_vs => 'ضد';
+
+  @override
+  String get sport_trk_won => 'كسبت';
+
+  @override
+  String get sport_trk_lost => 'خسرت';
+
+  @override
+  String get sport_trk_draw => 'تعادل';
+
+  @override
+  String get sport_trk_preferences => 'تفضيلاتك';
+
+  @override
+  String get sport_trk_organiser_level => 'مستواك كمنظم';
+
+  @override
+  String get sport_trk_save_failed => 'معرفناش نحفظ. جرّب تاني.';
+
+  @override
+  String get sport_trk_load_failed => 'معرفناش نحمّل بروفايل الرياضة دي.';
+
+  @override
+  String get sport_trk_no_games => 'لسه مفيش ماتشات في الرياضة دي.';
+
+  @override
+  String get sport_trk_history_failed => 'معرفناش نحمّل سجل الماتشات.';
+
+  @override
+  String get sport_trk_no_achievements => 'لسه مفيش إنجازات في الرياضة دي.';
+
+  @override
+  String get sport_trk_milestone => 'إنجاز رياضي';
+
+  @override
+  String get sport_trk_progress => 'تقدّم جديد في الرياضة دي.';
+
+  @override
+  String get sport_trk_activity => 'النشاط في الرياضة دي';
+
+  @override
+  String get sport_trk_no_posts => 'لسه مفيش بوستات عن الرياضة دي.';
+
+  @override
+  String get sport_trk_authored => 'كتبه';
+
+  @override
+  String get sport_trk_commented => 'علّق عليه';
+
+  @override
+  String get sport_trk_reacted => 'اتفاعل معاه';
+
+  @override
   String sport_profile_overall_level(String sport, String level) {
     return '$sport · المستوى العام $level';
   }
