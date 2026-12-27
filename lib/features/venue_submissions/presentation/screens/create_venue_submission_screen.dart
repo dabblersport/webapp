@@ -126,11 +126,12 @@ class _CreateVenueSubmissionScreenState
     VenueSubmissionController notifier,
   ) async {
     final organiserIdRes = await ref.read(organiserProfileIdProvider.future);
-    final organiserId = organiserIdRes.fold((_) => null, (id) => id);
-    if (organiserId == null) {
+    if (organiserIdRes.isFailure) {
       _toast(organiserIdRes.requireError.message);
       return;
     }
+    // Null for a Partner, who has no organiser record (KAN-1115).
+    final organiserId = organiserIdRes.requireValue;
 
     final draft = _buildDraft(initialId: initial?.id);
     final saveRes = await notifier.saveDraft(

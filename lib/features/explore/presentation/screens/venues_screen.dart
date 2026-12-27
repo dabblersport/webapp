@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
@@ -123,6 +124,8 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
               activeProfile?.personaType,
             )?.hasOrganiserCapabilities ==
             true;
+    // KAN-1115: a Partner submits venues too.
+    final isPartner = isPartnerPersona(activeProfile?.personaType);
     final sports = widget.sports;
 
     final active = <DabblerFilterRailItem>[
@@ -176,10 +179,12 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
                       ? showSetLocationDrawer(context)
                       : HomeLocationPickerSheet.show(context),
                   actions: <DabblerPageHeaderAction>[
-                    if (isOrganiser)
+                    if (isOrganiser || isPartner)
                       DabblerPageHeaderAction(
                         icon: 'add',
-                        semanticLabel: l.listing_add_venue,
+                        semanticLabel: isPartner
+                            ? l.profile_partner_add_venue
+                            : l.listing_add_venue,
                         onPressed: () =>
                             context.push(RoutePaths.createVenueSubmission),
                       ),

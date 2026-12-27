@@ -16,7 +16,7 @@ class VenueSubmissionRepositoryImpl extends BaseRepository
 
   @override
   Future<Result<VenueSubmissionModel, Failure>> upsertDraft({
-    required String organiserProfileId,
+    required String? organiserProfileId,
     required VenueSubmissionDraft draft,
   }) async {
     final uid = svc.authUserId();
@@ -80,7 +80,7 @@ class VenueSubmissionRepositoryImpl extends BaseRepository
 
   @override
   Future<Result<List<VenueSubmissionModel>, Failure>> listMine({
-    required String organiserProfileId,
+    required String? organiserProfileId,
     int limit = 200,
   }) async {
     final uid = svc.authUserId();
@@ -89,12 +89,13 @@ class VenueSubmissionRepositoryImpl extends BaseRepository
     }
 
     return guard<List<VenueSubmissionModel>>(() async {
-      final rows = await svc
-          .from(SupabaseConfig.venueSubmissionsTable)
-          .select()
-          .eq('organiser_profile_id', organiserProfileId)
-          .order('created_at', ascending: false)
-          .limit(limit);
+      final mine = svc.from(SupabaseConfig.venueSubmissionsTable).select();
+      final rows =
+          await (organiserProfileId == null
+                  ? mine.eq('submitted_by_user_id', uid)
+                  : mine.eq('organiser_profile_id', organiserProfileId))
+              .order('created_at', ascending: false)
+              .limit(limit);
 
       return (rows as List)
           .map((r) => VenueSubmissionModel.fromMap(asMap(r)))
@@ -110,7 +111,11 @@ class VenueSubmissionRepositoryImpl extends BaseRepository
     }
 
     return guard<VenueSubmissionModel>(() async {
-      final row = await svc.from(SupabaseConfig.venueSubmissionsTable).select().eq('id', id).single();
+      final row = await svc
+          .from(SupabaseConfig.venueSubmissionsTable)
+          .select()
+          .eq('id', id)
+          .single();
       return VenueSubmissionModel.fromMap(asMap(row));
     });
   }

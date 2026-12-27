@@ -36,7 +36,12 @@ class OwnProfileHeader extends StatelessWidget {
     this.onRetryCounts,
     this.onCopyLink,
     this.linkCopied = false,
+    this.partner = false,
   });
+
+  /// The Partner frames' counter labels (KAN-1115), which differ from the
+  /// other personas' in Arabic.
+  final bool partner;
 
   final UserProfile? profile;
   final int posts;
@@ -111,6 +116,14 @@ class OwnProfileHeader extends StatelessWidget {
       onTap: onRetryCounts,
     ),
   };
+
+  String _followersLabel(AppLocalizations l10n) => partner
+      ? l10n.profile_partner_followers(followers)
+      : l10n.profile_follower_count(followers);
+
+  String _postsLabel(AppLocalizations l10n) => partner
+      ? l10n.profile_partner_posts(posts)
+      : l10n.profile_post_count(posts);
 
   static String personaIcon(String? persona) =>
       switch (persona?.toLowerCase()) {
@@ -269,14 +282,16 @@ class OwnProfileHeader extends StatelessWidget {
                 _counter(
                   state: followersState,
                   value: '$followers',
-                  label: l10n.profile_follower_count(followers),
+                  label: _followersLabel(l10n),
                   retryLabel: l10n.feed_retry,
                   onTap: onFollowers,
                 ),
                 _counter(
                   state: followingState,
                   value: '$following',
-                  label: l10n.profile_following_label,
+                  label: partner
+                      ? l10n.profile_partner_following
+                      : l10n.profile_following_label,
                   retryLabel: l10n.feed_retry,
                   onTap: onFollowing,
                 ),
@@ -290,7 +305,7 @@ class OwnProfileHeader extends StatelessWidget {
                   _counter(
                     state: postsState,
                     value: '$posts',
-                    label: l10n.profile_post_count(posts),
+                    label: _postsLabel(l10n),
                     retryLabel: l10n.feed_retry,
                   )
                 else if (postsFailed)
@@ -304,7 +319,7 @@ class OwnProfileHeader extends StatelessWidget {
                   DabblerCounterLink(
                     metrics: DabblerFeedMetrics.drawn,
                     value: '$posts',
-                    label: l10n.profile_post_count(posts),
+                    label: _postsLabel(l10n),
                     onTap: onPosts,
                   ),
               ],

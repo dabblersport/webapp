@@ -18,12 +18,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// (`Profiles.dc.html` FEED_EMPTY). [own] adds the empty states' second line,
 /// which speaks to the owner.
 class OwnProfileFeed extends ConsumerStatefulWidget {
-  const OwnProfileFeed({super.key, required this.profileId, this.own = false});
+  const OwnProfileFeed({
+    super.key,
+    required this.profileId,
+    this.own = false,
+    this.partner = false,
+  });
 
   final String profileId;
 
   /// The signed-in user's own profile.
   final bool own;
+
+  /// The Partner frames' tab and empty-state wording (KAN-1115), which
+  /// differs from the other personas' in Arabic.
+  final bool partner;
 
   @override
   ConsumerState<OwnProfileFeed> createState() => _OwnProfileFeedState();
@@ -50,10 +59,30 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
           value: '$_tab',
           onChanged: (String id) => setState(() => _tab = int.parse(id)),
           items: <DabblerTabItem>[
-            DabblerTabItem(id: '0', label: l10n.profile_tab_posts),
-            DabblerTabItem(id: '1', label: l10n.profile_tab_replies),
-            DabblerTabItem(id: '2', label: l10n.profile_tab_liked),
-            DabblerTabItem(id: '3', label: l10n.profile_tab_reposts),
+            DabblerTabItem(
+              id: '0',
+              label: widget.partner
+                  ? l10n.profile_partner_tab_posts
+                  : l10n.profile_tab_posts,
+            ),
+            DabblerTabItem(
+              id: '1',
+              label: widget.partner
+                  ? l10n.profile_partner_tab_replies
+                  : l10n.profile_tab_replies,
+            ),
+            DabblerTabItem(
+              id: '2',
+              label: widget.partner
+                  ? l10n.profile_partner_tab_liked
+                  : l10n.profile_tab_liked,
+            ),
+            DabblerTabItem(
+              id: '3',
+              label: widget.partner
+                  ? l10n.profile_partner_tab_reposts
+                  : l10n.profile_tab_reposts,
+            ),
             DabblerTabItem(id: '4', label: l10n.profile_tab_activity),
           ],
         ),
@@ -89,8 +118,12 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
       default:
         return _posts(
           ref.watch(userPostsProvider(key)),
-          l10n.profile_empty_no_posts,
-          l10n.profile_empty_posts_sub,
+          widget.partner
+              ? l10n.profile_partner_no_posts
+              : l10n.profile_empty_no_posts,
+          widget.partner
+              ? l10n.profile_partner_no_posts_sub
+              : l10n.profile_empty_posts_sub,
         );
     }
   }

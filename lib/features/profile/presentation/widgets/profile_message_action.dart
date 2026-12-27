@@ -35,7 +35,14 @@ final profileMessageViewerIdProvider = Provider<String?>(
 /// two users are blocked (either direction) the action is disabled and says
 /// why.
 class ProfileMessageAction extends ConsumerStatefulWidget {
-  const ProfileMessageAction({super.key, required this.targetAuthUserId});
+  const ProfileMessageAction({
+    super.key,
+    required this.targetAuthUserId,
+    this.label,
+  });
+
+  /// Replaces "Message" (the Partner frames' Arabic, KAN-1115).
+  final String? label;
 
   /// The genuine `auth.users` id of the profile on screen (never the route's
   /// `userId`, which may be a profile id). Null while the profile loads.
@@ -93,7 +100,7 @@ class _ProfileMessageActionState extends ConsumerState<ProfileMessageAction> {
 
     final button = DabblerButton(
       key: ProfileMessageAction.buttonKey,
-      label: l10n.messaging_dm_action_label,
+      label: widget.label ?? l10n.messaging_dm_action_label,
       icon: 'sms',
       metrics: DabblerFeedMetrics.drawn,
       semanticLabel: blocked

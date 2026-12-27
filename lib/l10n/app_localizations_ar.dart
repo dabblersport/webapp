@@ -14790,4 +14790,212 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'بيتابعه $a و$b و$_temp0';
   }
+
+  @override
+  String profile_partner_followers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متابعين',
+      many: 'متابعين',
+      few: 'متابعين',
+      one: 'متابع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_following => 'بيتابع';
+
+  @override
+  String profile_partner_posts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بوستات',
+      many: 'بوستات',
+      few: 'بوستات',
+      one: 'بوست',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_tab_posts => 'بوستات';
+
+  @override
+  String get profile_partner_tab_replies => 'ردود';
+
+  @override
+  String get profile_partner_tab_liked => 'إعجابات';
+
+  @override
+  String get profile_partner_tab_reposts => 'إعادة نشر';
+
+  @override
+  String get profile_partner_no_posts => 'لسه مفيش بوستات';
+
+  @override
+  String get profile_partner_no_posts_sub => 'أول بوست ليك هيظهر هنا.';
+
+  @override
+  String get profile_partner_sports_he_plays => 'الرياضات اللي بيلعبها';
+
+  @override
+  String get profile_partner_follows_note =>
+      'بيتابع: أخبار ونتايج من غير إحصائيات';
+
+  @override
+  String get profile_partner_message => 'رسالة';
+
+  @override
+  String profile_partner_mutual_many(String a, String b, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تانيين تعرفهم',
+      many: '$count تانيين تعرفهم',
+      few: '$count تانيين تعرفهم',
+      two: 'اتنين تانيين تعرفهم',
+      one: 'واحد تاني تعرفه',
+    );
+    return 'بيتابعه $a و$b و$_temp0';
+  }
+
+  @override
+  String get profile_partner_venues_own => 'ملاعب بديرها';
+
+  @override
+  String get profile_partner_venues_visitor => 'ملاعب بيديرها';
+
+  @override
+  String get profile_partner_add_venue => 'ضيف ملعب';
+
+  @override
+  String get profile_partner_classes => 'الحصص والكورسات';
+
+  @override
+  String profile_partner_class_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      many: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتين',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_partner_course_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كورس',
+      many: '$count كورس',
+      few: '$count كورسات',
+      two: 'كورسين',
+      one: 'كورس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_people_booked => 'ناس حجزت';
+
+  @override
+  String get profile_partner_games_own => 'ماتشات نظمتها';
+
+  @override
+  String get profile_partner_games_visitor => 'ماتشات نظمها';
+
+  @override
+  String get profile_partner_upcoming_note => 'حصصك وكورساتك وماتشاتك';
+
+  @override
+  String get profile_partner_classes_created => 'الحصص اللي عملتها';
+
+  @override
+  String get profile_partner_classes_created_note => 'حصص وكورسات';
+
+  @override
+  String get profile_partner_create_class => 'اعمل حصة';
+
+  @override
+  String get profile_partner_games_organise => 'الماتشات اللي بنظمها';
+
+  @override
+  String get profile_partner_games_note => 'متكررة ومرة واحدة';
+
+  @override
+  String get profile_partner_hosting_own => 'بتنظمها';
+
+  @override
+  String get profile_partner_hosting_visitor => 'بينظمها';
+
+  @override
+  String get profile_partner_organising_own => 'بتنظمه';
+
+  @override
+  String get profile_partner_organising_visitor => 'بينظمه';
+
+  @override
+  String get profile_partner_open => 'مفتوحة';
+
+  @override
+  String get profile_partner_full => 'كاملة';
+
+  @override
+  String get profile_partner_ended => 'خلصت';
+
+  @override
+  String get profile_partner_course => 'كورس';
+
+  @override
+  String get profile_partner_booked => 'محجوز';
+
+  @override
+  String get profile_partner_filled => 'انضموا';
+
+  @override
+  String get profile_partner_rating => 'تقييم';
+
+  @override
+  String get profile_partner_unrated => 'جديد';
+
+  @override
+  String get profile_partner_in_review => 'بيتراجع';
+
+  @override
+  String get profile_partner_empty =>
+      'لسه مفيش حاجة هنا. اعمل أول حصة أو ضيف ملعبك.';
+
+  @override
+  String get profile_partner_load_failed => 'معرفناش نحمّل البروفايل';
+
+  @override
+  String profile_partner_weekly(String days, String time) {
+    return 'كل $days $time';
+  }
+
+  @override
+  String profile_partner_on_date(String weekday, String day, String time) {
+    return '$weekday $day، $time';
+  }
+
+  @override
+  String profile_partner_weekday(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'إثنين',
+      'd2': 'ثلاثاء',
+      'd3': 'أربع',
+      'd4': 'خميس',
+      'd5': 'جمعة',
+      'd6': 'سبت',
+      'other': 'حد',
+    });
+    return '$_temp0';
+  }
 }

@@ -218,7 +218,7 @@ UserProfile _moataz(bool isNew, {String? city = 'Dubai'}) => UserProfile(
   updatedAt: DateTime(2026),
 );
 
-Post _post(
+Post framePost(
   String id,
   String body,
   Duration ago,
@@ -269,6 +269,12 @@ Future<List<String>> pumpProfileFrame(
     enough: true,
   ),
   Future<ContributorProfileData> Function()? data,
+  // KAN-1115: the Partner frames bring their own profile, posts and reads.
+  UserProfile? profile,
+  List<Post>? framePosts,
+  List<String> played = const <String>['padel', 'football'],
+  List<Override> extra = const <Override>[],
+  DateTime? now,
 }) async {
   final bool isNew = frame == ProfileFrame.newUser;
   final bool visitor = frame == ProfileFrame.visitor;
@@ -285,7 +291,7 @@ Future<List<String>> pumpProfileFrame(
             ? const UserProfileScreen(userId: 'user-1')
             // Tuesday morning, two days and some hours before Thursday's game.
             : ProfileScreen(
-                now: tue.add(const Duration(hours: 9, minutes: 41)),
+                now: now ?? tue.add(const Duration(hours: 9, minutes: 41)),
               ),
       ),
       GoRoute(
@@ -300,10 +306,12 @@ Future<List<String>> pumpProfileFrame(
   addTearDown(router.dispose);
   Future<List<Post>> none(Ref ref, ({String profileId, int page}) p) async =>
       <Post>[];
-  final List<Post> posts = isNew || !withPosts
+  final List<Post> posts = framePosts != null
+      ? framePosts
+      : isNew || !withPosts
       ? <Post>[]
       : <Post>[
-          _post(
+          framePost(
             'post-1',
             'Thursday football at Al Quoz still needs two. I am playing too, '
                 'so it will not be one-sided.',
@@ -312,7 +320,7 @@ Future<List<String>> pumpProfileFrame(
             14,
             1100,
           ),
-          _post(
+          framePost(
             'post-2',
             'Lost 4-6 in the second set at Reform. Good game, better company.',
             const Duration(days: 2),
@@ -326,11 +334,14 @@ Future<List<String>> pumpProfileFrame(
       key: ValueKey<String>('$frame$locale'),
       overrides: <Override>[
         profileControllerProvider.overrideWith(
-          (ref) => _Profile(ProfileState(profile: _moataz(isNew, city: city))),
+          (ref) => _Profile(
+            ProfileState(profile: profile ?? _moataz(isNew, city: city)),
+          ),
         ),
         visitedProfileControllerProvider.overrideWith(
-          (ref, key) =>
-              _Profile(ProfileState(profile: _moataz(false, city: city))),
+          (ref, key) => _Profile(
+            ProfileState(profile: profile ?? _moataz(false, city: city)),
+          ),
         ),
         visitedSportsProfileControllerProvider.overrideWith(
           (ref, key) => _Sports(<SportProfile>[]),
@@ -338,7 +349,7 @@ Future<List<String>> pumpProfileFrame(
         sportsProfileControllerProvider.overrideWith(
           (ref) => _Sports(<SportProfile>[
             if (!isNew)
-              for (final String key in <String>['padel', 'football'])
+              for (final String key in played)
                 SportProfile(
                   sportId: key,
                   sportName: key,
@@ -398,6 +409,7 @@ Future<List<String>> pumpProfileFrame(
             _person('other', 'Other'),
           ],
         ),
+        ...extra,
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,

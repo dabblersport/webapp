@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -766,6 +767,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               profileState.profile?.personaType,
             )?.hasOrganiserCapabilities ==
             true;
+    // KAN-1115: a Partner submits venues too.
+    final isPartner = isPartnerPersona(profileState.profile?.personaType);
     final isVenuesTab = _mainTabIndex == 1;
 
     // Prefer GPS-reverse-geocoded area; fall back to the nearest area from the
@@ -828,10 +831,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
           ),
           const DabblerGap.h(DabblerSpacing.space3),
-          if (isOrganiser && isVenuesTab) ...[
+          if ((isOrganiser || isPartner) && isVenuesTab) ...[
             DabblerButton.icon(
               icon: 'add',
-              semanticLabel: AppLocalizations.of(context).listing_add_venue,
+              semanticLabel: isPartner
+                  ? AppLocalizations.of(context).profile_partner_add_venue
+                  : AppLocalizations.of(context).listing_add_venue,
               onPressed: () => context.push(RoutePaths.createVenueSubmission),
             ),
             const DabblerGap.h(DabblerSpacing.space2),

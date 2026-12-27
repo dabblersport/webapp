@@ -25092,6 +25092,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Followed by {a}, {b} and {count, plural, =1{1 other} other{{count} others}} you know'**
   String profile_mutual_many(String a, String b, int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Follower} other{Followers}}'**
+  String profile_partner_followers(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get profile_partner_following;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Post} other{Posts}}'**
+  String profile_partner_posts(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get profile_partner_tab_posts;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get profile_partner_tab_replies;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Liked'**
+  String get profile_partner_tab_liked;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Reposts'**
+  String get profile_partner_tab_reposts;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet'**
+  String get profile_partner_no_posts;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Your first post shows up here.'**
+  String get profile_partner_no_posts_sub;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Sports they play'**
+  String get profile_partner_sports_he_plays;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Follows — news and results, no stats'**
+  String get profile_partner_follows_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get profile_partner_message;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by {a}, {b} and {count, plural, one{{count} other you know} other{{count} others you know}}'**
+  String profile_partner_mutual_many(String a, String b, int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Venues I manage'**
+  String get profile_partner_venues_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Venues managed'**
+  String get profile_partner_venues_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Add venue'**
+  String get profile_partner_add_venue;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes & courses'**
+  String get profile_partner_classes;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} class} other{{count} classes}}'**
+  String profile_partner_class_count(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} course} other{{count} courses}}'**
+  String profile_partner_course_count(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'People booked'**
+  String get profile_partner_people_booked;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games organised'**
+  String get profile_partner_games_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games organised'**
+  String get profile_partner_games_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Your classes, courses and games'**
+  String get profile_partner_upcoming_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes I created'**
+  String get profile_partner_classes_created;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes and courses'**
+  String get profile_partner_classes_created_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Create class'**
+  String get profile_partner_create_class;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I organise'**
+  String get profile_partner_games_organise;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring and one-off'**
+  String get profile_partner_games_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get profile_partner_hosting_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get profile_partner_hosting_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Organising'**
+  String get profile_partner_organising_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Organising'**
+  String get profile_partner_organising_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get profile_partner_open;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get profile_partner_full;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get profile_partner_ended;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get profile_partner_course;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'booked'**
+  String get profile_partner_booked;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'filled'**
+  String get profile_partner_filled;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'rating'**
+  String get profile_partner_rating;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get profile_partner_unrated;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get profile_partner_in_review;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Create your first class or add your venue.'**
+  String get profile_partner_empty;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the profile'**
+  String get profile_partner_load_failed;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly, {days} {time}'**
+  String profile_partner_weekly(String days, String time);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday} {day}, {time}'**
+  String profile_partner_on_date(String weekday, String day, String time);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} other{Sun}}'**
+  String profile_partner_weekday(String day);
 }
 
 class _AppLocalizationsDelegate

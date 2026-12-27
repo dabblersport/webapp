@@ -16,6 +16,7 @@ import 'package:dabbler/features/profile/presentation/widgets/profile/own_profil
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_stats.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/partner/partner_profile_body.dart';
 import 'package:dabbler/features/ratings/presentation/widgets/rating_summary.dart';
 import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_section.dart';
 import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
@@ -23,9 +24,8 @@ import '../../../../../app/app_router.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/my_posts_count_provider.dart';
 import '../../providers/profile_takedown_provider.dart';
-import 'package:dabbler/data/models/profile/user_profile.dart';
 import '../../../../../utils/constants/route_constants.dart';
-import '../../models/sport_profile_route_args.dart';
+import 'open_sport_profile.dart';
 
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
@@ -108,6 +108,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       ref.invalidate(
         sportProfileHeaderProvider((userId: user.id, profileId: null)),
       );
+      final shown = ref.read(profileControllerProvider).profile;
+      if (shown != null && isPartnerPersona(shown.personaType)) {
+        invalidatePartnerProfile(ref, userId: user.id, profileId: shown.id);
+      }
     }
     // Load fresh profile data
     await _loadProfileData();
@@ -161,41 +165,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         if (effectiveType != 'organiser') await loadCards(profileId);
       }
     }
-  }
-
-  void _openSportProfile(UserProfile? profile, dynamic sport) {
-    final profileId = profile?.id;
-    final userId = profile?.userId;
-    final personaType =
-        profile?.personaType ?? profile?.profileType ?? 'player';
-    if (profileId == null ||
-        userId == null ||
-        (personaType != 'player' &&
-            personaType != 'organiser' &&
-            personaType != 'contributor')) {
-      return;
-    }
-    final args = SportProfileRouteArgs(
-      profileId: profileId,
-      userId: userId,
-      displayName: profile?.displayName ?? '',
-      personaType: personaType,
-      sportId: sport.id,
-      sportKey:
-          sport.sportKey ?? sport.nameEn.toLowerCase().replaceAll(' ', '_'),
-      sportName: sport.nameEn,
-      avatarUrl: profile?.avatarUrl,
-      sportEmoji: sport.emoji,
-    );
-    // Query params keep the route alive across web refresh; extra stays as
-    // the fast path.
-    context.push(
-      Uri(
-        path: RoutePaths.sportProfile,
-        queryParameters: args.toQueryParameters(),
-      ).toString(),
-      extra: args,
-    );
   }
 
   @override
@@ -300,6 +269,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     final allSub = profileAllSportsSub(context, sportProfiles, byId, mySports);
     final isContributor =
         personaTypeOrNull(personaType) == PersonaType.contributor;
+    final isPartner = isPartnerPersona(personaType);
     final canOpen =
         profile?.userId != null &&
         (personaType == 'player' ||
@@ -349,7 +319,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                 sportsCount: personaType == 'socialiser'
                     ? mySports.length
                     : null,
-                showPersonaBadge: !isContributor,
+                partner: isPartner,
+                showPersonaBadge: !isContributor && !isPartner,
                 onCopyLink: profileId == null
                     ? null
                     : () => copyOwnProfileLink(profileId),
@@ -373,7 +344,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             // KAN-706: On bench badge + line; nothing when not benched.
             const BenchProfileIndicator(),
             const DabblerGap.v(DabblerSpacing.space8),
-            if (personaType != 'socialiser') ...<Widget>[
+            if (personaType != 'socialiser' && !isPartner) ...<Widget>[
               sportsLoading
                   ? const ProfileSportsSkeleton()
                   : OwnProfileSportPicker(
@@ -400,7 +371,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                 now: widget.now,
                 onOpenSport: selected == null
                     ? null
-                    : () => _openSportProfile(profile, selected),
+                    : () => openSportProfile(
+                        context,
+                        profile,
+                        selected,
+                        fallbackPersona: 'player',
+                      ),
+              )
+            else if (isPartner && profileId != null && profile != null)
+              PartnerProfileBody(
+                userId: profile.userId,
+                profileId: profileId,
+                own: true,
+                sports: sportsLoading ? null : mySports,
+                primarySportId: profile.primarySport,
+                interests: followedSports,
+                onManageSports: () => ManageSportsSheet.show(context),
+                now: widget.now,
               )
             else
               OwnProfileStats(
@@ -450,20 +437,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         : OwnProfileSportPicker.sportKeyOf(selected),
                   ),
                 },
-                heroTone: isPartnerPersona(personaType)
-                    ? DabblerStatTileTone.amber
-                    : DabblerStatTileTone.brand,
                 // Selected sport: its personal Sport Profile. All sports: no
                 // entry — KAN-852 moved the owner's All Activities (KAN-688) into
                 // Home bell → Activity log.
                 onOpenSport: selected != null && canOpen
-                    ? () => _openSportProfile(profile, selected)
+                    ? () => openSportProfile(
+                        context,
+                        profile,
+                        selected,
+                        fallbackPersona: 'player',
+                      )
                     : null,
               ),
-            const DabblerGap.v(DabblerSpacing.space8),
-            if (!isContributor)
-              ShowUpRateSection(userId: profile?.userId, own: true),
-            RatingSummary(userId: profile?.userId),
+            if (!isPartner) ...<Widget>[
+              const DabblerGap.v(DabblerSpacing.space8),
+              if (!isContributor)
+                ShowUpRateSection(userId: profile?.userId, own: true),
+              RatingSummary(userId: profile?.userId),
+            ],
             if (personaType == 'socialiser') ...<Widget>[
               OwnProfileFollowedSports(sports: followedSports),
               const DabblerGap.v(DabblerSpacing.space8),
@@ -485,7 +476,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                 child: Center(child: DabblerSpinner()),
               )
             else
-              OwnProfileFeed(profileId: profileId, own: true),
+              OwnProfileFeed(
+                profileId: profileId,
+                own: true,
+                partner: isPartner,
+              ),
           ],
         ),
       ),

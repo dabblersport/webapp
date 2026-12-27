@@ -4,8 +4,9 @@ import 'package:dabbler/data/models/venue_submission_model.dart';
 
 abstract class VenueSubmissionRepository {
   /// Creates a new submission in `draft` state, or updates an existing draft/returned.
+  /// [organiserProfileId] is null for a Partner (KAN-1115), who has none.
   Future<Result<VenueSubmissionModel, Failure>> upsertDraft({
-    required String organiserProfileId,
+    required String? organiserProfileId,
     required VenueSubmissionDraft draft,
   });
 
@@ -14,9 +15,10 @@ abstract class VenueSubmissionRepository {
     required String submissionId,
   });
 
-  /// Lists the current organiser's submissions.
+  /// Lists the current organiser's submissions, or, with a null
+  /// [organiserProfileId], every submission the signed-in user made.
   Future<Result<List<VenueSubmissionModel>, Failure>> listMine({
-    required String organiserProfileId,
+    required String? organiserProfileId,
     int limit = 200,
   });
 

@@ -39,7 +39,6 @@ class OwnProfileStats extends StatelessWidget {
     this.heroSub,
     this.onOpenSport,
     this.accent = DabblerSportAccent.all,
-    this.heroTone = DabblerStatTileTone.brand,
     this.sportsLabel,
     this.sportsTone = DabblerStatTileTone.card,
     this.scoped = false,
@@ -80,10 +79,6 @@ class OwnProfileStats extends StatelessWidget {
   /// The hero's sport colour (the "All sports" accent when none is chosen).
   final DabblerSportAccent accent;
 
-  /// The hero's fill: the brand (re-tinted by [accent]) for a player,
-  /// organiser or socialiser, amber for a host.
-  final DabblerStatTileTone heroTone;
-
   /// The sports tile's caption; defaults to "Sports played".
   final String? sportsLabel;
 
@@ -106,7 +101,7 @@ class OwnProfileStats extends StatelessWidget {
         children: <DabblerStatTile>[
           DabblerStatTile(
             size: DabblerStatTileSize.hero,
-            tone: heroTone,
+            tone: DabblerStatTileTone.brand,
             accent: accent,
             value: sportsLoading
                 ? '\u2014'

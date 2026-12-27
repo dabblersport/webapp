@@ -14648,4 +14648,199 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Followed by $a, $b and $_temp0 you know';
   }
+
+  @override
+  String profile_partner_followers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Followers',
+      one: 'Follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_following => 'Following';
+
+  @override
+  String profile_partner_posts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Posts',
+      one: 'Post',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_tab_posts => 'Posts';
+
+  @override
+  String get profile_partner_tab_replies => 'Replies';
+
+  @override
+  String get profile_partner_tab_liked => 'Liked';
+
+  @override
+  String get profile_partner_tab_reposts => 'Reposts';
+
+  @override
+  String get profile_partner_no_posts => 'No posts yet';
+
+  @override
+  String get profile_partner_no_posts_sub => 'Your first post shows up here.';
+
+  @override
+  String get profile_partner_sports_he_plays => 'Sports they play';
+
+  @override
+  String get profile_partner_follows_note =>
+      'Follows — news and results, no stats';
+
+  @override
+  String get profile_partner_message => 'Message';
+
+  @override
+  String profile_partner_mutual_many(String a, String b, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others you know',
+      one: '$count other you know',
+    );
+    return 'Followed by $a, $b and $_temp0';
+  }
+
+  @override
+  String get profile_partner_venues_own => 'Venues I manage';
+
+  @override
+  String get profile_partner_venues_visitor => 'Venues managed';
+
+  @override
+  String get profile_partner_add_venue => 'Add venue';
+
+  @override
+  String get profile_partner_classes => 'Classes & courses';
+
+  @override
+  String profile_partner_class_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '$count class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_partner_course_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '$count course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_people_booked => 'People booked';
+
+  @override
+  String get profile_partner_games_own => 'Games organised';
+
+  @override
+  String get profile_partner_games_visitor => 'Games organised';
+
+  @override
+  String get profile_partner_upcoming_note => 'Your classes, courses and games';
+
+  @override
+  String get profile_partner_classes_created => 'Classes I created';
+
+  @override
+  String get profile_partner_classes_created_note => 'Classes and courses';
+
+  @override
+  String get profile_partner_create_class => 'Create class';
+
+  @override
+  String get profile_partner_games_organise => 'Games I organise';
+
+  @override
+  String get profile_partner_games_note => 'Recurring and one-off';
+
+  @override
+  String get profile_partner_hosting_own => 'Hosting';
+
+  @override
+  String get profile_partner_hosting_visitor => 'Hosting';
+
+  @override
+  String get profile_partner_organising_own => 'Organising';
+
+  @override
+  String get profile_partner_organising_visitor => 'Organising';
+
+  @override
+  String get profile_partner_open => 'Open';
+
+  @override
+  String get profile_partner_full => 'Full';
+
+  @override
+  String get profile_partner_ended => 'Ended';
+
+  @override
+  String get profile_partner_course => 'Course';
+
+  @override
+  String get profile_partner_booked => 'booked';
+
+  @override
+  String get profile_partner_filled => 'filled';
+
+  @override
+  String get profile_partner_rating => 'rating';
+
+  @override
+  String get profile_partner_unrated => 'New';
+
+  @override
+  String get profile_partner_in_review => 'In review';
+
+  @override
+  String get profile_partner_empty =>
+      'Nothing here yet. Create your first class or add your venue.';
+
+  @override
+  String get profile_partner_load_failed => 'Couldn\'t load the profile';
+
+  @override
+  String profile_partner_weekly(String days, String time) {
+    return 'Weekly, $days $time';
+  }
+
+  @override
+  String profile_partner_on_date(String weekday, String day, String time) {
+    return '$weekday $day, $time';
+  }
+
+  @override
+  String profile_partner_weekday(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'Mon',
+      'd2': 'Tue',
+      'd3': 'Wed',
+      'd4': 'Thu',
+      'd5': 'Fri',
+      'd6': 'Sat',
+      'other': 'Sun',
+    });
+    return '$_temp0';
+  }
 }
