@@ -18,8 +18,9 @@ class SportTrackerRepository {
   /// How many recent matches the rail shows.
   static const int recentLimit = 5;
 
+  // The live view has no `event_id`: a game and its event share one id.
   static const String _columns =
-      'id, event_id, start_at, end_at, is_cancelled, venue_name, area_name';
+      'id, start_at, end_at, is_cancelled, venue_name, area_name';
 
   /// The tracker of [userId] in [sportId]. Counts only what the signed-in
   /// viewer may see: `game_roster` and `v_game_card` both gate their rows.
@@ -93,7 +94,7 @@ class SportTrackerRepository {
     if (start == null || end == null) return null;
     return TrackedGame(
       id: r['id'] as String,
-      eventId: r['event_id'] as String?,
+      eventId: r['id'] as String,
       startAt: start,
       endAt: end,
       isCancelled: r['is_cancelled'] == true,

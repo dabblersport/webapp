@@ -141,12 +141,15 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
         l10n.profile_empty_activity_sub,
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (final activity in state.activities)
-          PublicActivityCard(activity: activity),
-      ],
+    return Padding(
+      padding: DabblerInsets.feedScreen,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          for (final activity in state.activities)
+            PublicActivityCard(activity: activity),
+        ],
+      ),
     );
   }
 

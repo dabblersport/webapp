@@ -20,7 +20,6 @@ class _NoResults implements PostActivityRepository {
 
 Map<String, dynamic> _card(String id, int day, {bool cancelled = false}) => {
   'id': id,
-  'event_id': 'e-$id',
   'start_at': '2026-09-${day}T18:00:00Z',
   'end_at': '2026-09-${day}T19:30:00Z',
   'is_cancelled': cancelled,
@@ -90,6 +89,11 @@ void main() {
         .firstWhere((r) => r.url.path == '/rest/v1/v_game_card')
         .url
         .queryParameters;
+    // Only columns the live view has; an unknown one fails the whole read.
+    expect(
+      q['select']!.replaceAll(' ', ''),
+      'id,start_at,end_at,is_cancelled,venue_name,area_name',
+    );
     expect(q['sport_id'], 'eq.s1');
     expect(q['end_at'], startsWith('lt.'));
     expect(q['id'], contains('a'));
