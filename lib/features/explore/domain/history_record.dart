@@ -27,6 +27,7 @@ class HistoryEvent<T> {
   const HistoryEvent({
     required this.id,
     required this.at,
+    this.sportId,
     required this.item,
     required this.filters,
   });
@@ -35,6 +36,9 @@ class HistoryEvent<T> {
 
   /// The start.
   final DateTime at;
+
+  /// `sports.id`.
+  final String? sportId;
   final T item;
 
   /// Every box this event is in, [HistoryFilter.all] left out.
@@ -52,6 +56,32 @@ List<HistoryEvent<T>> historyEventsIn<T>(
   for (final e in events)
     if (filter == HistoryFilter.all || e.filters.contains(filter)) e,
 ]..sort((a, b) => b.at.compareTo(a.at));
+
+/// The events of the sport [sportId], or all of them when it is null. The boxes'
+/// numbers and the list both start from these.
+List<HistoryEvent<T>> historyEventsOf<T>(
+  List<HistoryEvent<T>> events,
+  String? sportId,
+) => sportId == null
+    ? events
+    : <HistoryEvent<T>>[
+        for (final e in events)
+          if (e.sportId == sportId) e,
+      ];
+
+/// Which of the viewer's sports, [mine], can narrow [events]: the ones with an
+/// event, in the order of [mine]. None when every event is of one sport.
+List<String> historySportsIn<T>(
+  List<HistoryEvent<T>> events,
+  Iterable<String> mine,
+) {
+  final held = <String?>{for (final e in events) e.sportId};
+  if (held.length < 2) return const <String>[];
+  return <String>[
+    for (final id in mine)
+      if (held.contains(id)) id,
+  ];
+}
 
 /// A heading over [events]: the coming ones ([day] null), or one day's.
 typedef HistoryGroup<T> = ({DateTime? day, List<HistoryEvent<T>> events});

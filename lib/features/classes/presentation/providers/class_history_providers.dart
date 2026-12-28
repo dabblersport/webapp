@@ -87,6 +87,7 @@ final classHistoryProvider =
             HistoryEvent<MyClassRow>(
               id: r.classId,
               at: r.startAt,
+              sportId: r.sport.id,
               item: r,
               filters: classHistoryFilters(r, now: now, partner: partner),
             ),

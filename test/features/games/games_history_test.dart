@@ -41,6 +41,7 @@ import 'package:dabbler/features/showup_rate/data/showup_rate_repository.dart';
 import 'package:dabbler/features/showup_rate/domain/showup_rate.dart';
 import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -65,13 +66,21 @@ const _sports = <Sport>[
     nameEn: 'Football',
     nameAr: 'كرة القدم',
     sportKey: 'football',
+    isChallengeSport: true,
   ),
-  Sport(id: 's2', nameEn: 'Padel', nameAr: 'بادل', sportKey: 'padel'),
+  Sport(
+    id: 's2',
+    nameEn: 'Padel',
+    nameAr: 'بادل',
+    sportKey: 'padel',
+    isChallengeSport: true,
+  ),
   Sport(
     id: 's3',
     nameEn: 'Basketball',
     nameAr: 'كرة السلة',
     sportKey: 'basketball',
+    isChallengeSport: true,
   ),
 ];
 
@@ -284,6 +293,7 @@ Future<GoRouter> _pump(
   _Attendance? attendance,
   bool partner = false,
   bool pending = false,
+  List<Sport> mine = _sports,
   double height = 852,
 }) async {
   final record = attendance ?? _Attendance(const <String>{});
@@ -319,6 +329,7 @@ Future<GoRouter> _pump(
         nearbyGamesRepositoryProvider.overrideWithValue(repo),
         gamesHistoryNowProvider.overrideWithValue(() => kGamesFrameNow),
         isPartnerProvider.overrideWithValue(partner),
+        mySportsNowProvider.overrideWithValue(MySports(mine)),
         classesPersonaPendingProvider.overrideWithValue(pending),
         currentUserIdProvider.overrideWithValue('me'),
         showUpRateRepositoryProvider.overrideWithValue(record),
@@ -421,7 +432,7 @@ void main() {
         );
         expect(_boxes(tester), <(String, String)>[
           ('89', ar ? 'كل الماتشات' : 'All games'),
-          ('38', ar ? 'نظمتها' : 'Organised'),
+          ('37', ar ? 'نظمتها' : 'Organised'),
           ('64', ar ? 'لعبتها' : 'Played'),
           ('3', ar ? 'القادمة' : 'Upcoming'),
           ('3', ar ? 'فاتتني' : 'Missed'),
@@ -442,6 +453,10 @@ void main() {
           findsOneWidget,
         );
         await _shoot(tester, 'games-organised-$tag');
+        await _tapSport(tester, ar ? 'بادل' : 'Padel');
+        await _shoot(tester, 'games-organised-padel-$tag');
+        await _tapBox(tester, HistoryFilter.all);
+        await _shoot(tester, 'games-padel-$tag');
       });
 
       testWidgets('partner frame ($tag)', (tester) async {
@@ -569,6 +584,131 @@ void main() {
         isTrue,
       );
     }
+  });
+
+  group('sport chips', () {
+    testWidgets('one per own sport with games, none active, also from a link', (
+      tester,
+    ) async {
+      for (final at in ['', '?filter=organised']) {
+        await _pump(
+          tester,
+          _Repo(contributorGames(false).games),
+          at: '${RoutePaths.gamesHistory}$at',
+        );
+        // Basketball has no games here.
+        expect(_chips(tester), [('Football', false), ('Padel', false)]);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('another sport of the record gets no chip', (tester) async {
+      await _pump(
+        tester,
+        _Repo(contributorGames(false).games),
+        mine: [_sports[1]],
+      );
+      expect(_chips(tester), [('Padel', false)]);
+    });
+
+    testWidgets('no row for one sport, or for a viewer with none', (
+      tester,
+    ) async {
+      final all = contributorGames(false).games;
+      final padel = all.where((g) => g.sportName == 'Padel').toList();
+      await _pump(tester, _Repo(padel));
+      expect(find.byType(DabblerChipRail), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, _Repo(all), mine: const []);
+      expect(find.byType(DabblerChipRail), findsNothing);
+    });
+
+    testWidgets('tap, switch, tap again; every number is its cards', (
+      tester,
+    ) async {
+      final (:games, :missed) = contributorGames(false);
+      final repo = _Repo(games);
+      final attendance = _Attendance(missed);
+      await _pump(tester, repo, attendance: attendance, height: 30000);
+      final asked = attendance.asked.length;
+      final whole = _boxes(tester);
+      for (final name in ['Football', 'Padel']) {
+        await _tapSport(tester, name);
+        expect(_chips(tester).where((c) => c.$2).map((c) => c.$1), [name]);
+        for (final f in HistoryFilter.values) {
+          final box = find.byKey(HistoryBoxes.keyOf(f));
+          if (box.evaluate().isEmpty) continue;
+          if (f != HistoryFilter.all) await _tapBox(tester, f);
+          final cards = tester
+              .widgetList<GameHistoryCard>(find.byType(GameHistoryCard))
+              .toList();
+          expect('${cards.length}', _box(tester, f).value, reason: f.name);
+          expect(cards.every((c) => c.event.item.sportName == name), isTrue);
+        }
+        await _tapBox(tester, HistoryFilter.all);
+      }
+      await _tapSport(tester, 'Padel');
+      expect(_chips(tester).any((c) => c.$2), isFalse);
+      expect(_boxes(tester), whole);
+      // Nothing was read again.
+      expect(repo.reads, hasLength(1));
+      expect(attendance.asked, hasLength(asked));
+    });
+
+    testWidgets('a box at zero for the sport falls back to All, for good', (
+      tester,
+    ) async {
+      // The partner's one cancelled game is football.
+      await _pump(tester, _Repo(partnerGames(false)), partner: true);
+      await _tapBox(tester, HistoryFilter.cancelled);
+      await _tapSport(tester, 'Padel');
+      expect(find.text('Cancelled games'), findsNothing);
+      expect(_box(tester, HistoryFilter.all).selected, isTrue);
+      expect(_box(tester, HistoryFilter.all).value, '1');
+      await _tapSport(tester, 'Padel');
+      expect(_box(tester, HistoryFilter.all).selected, isTrue);
+      expect(find.byType(GameHistoryCard), findsWidgets);
+    });
+
+    testWidgets('the X clears the box, not the sport', (tester) async {
+      await _pump(tester, _Repo(partnerGames(false)), partner: true);
+      await _tapSport(tester, 'Football');
+      await _tapBox(tester, HistoryFilter.completed);
+      await tester.tap(find.bySemanticsLabel('Clear filter'));
+      await _settle(tester);
+      expect(_box(tester, HistoryFilter.all).selected, isTrue);
+      expect(_box(tester, HistoryFilter.all).value, '11');
+      expect(_chips(tester), [('Football', true), ('Padel', false)]);
+    });
+
+    testWidgets('12 over and under the pills, a 45 target, a toggle button', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _Repo(partnerGames(false)), partner: true);
+      final chip = find.widgetWithText(DabblerChip, 'Football');
+      Rect pill() => tester.getRect(
+        find.descendant(of: chip, matching: find.byType(DabblerSurface)).first,
+      );
+      double closeTop() =>
+          tester.getRect(find.bySemanticsLabel('Clear filter')).center.dy - 20;
+      final grid = tester.getRect(find.byType(DabblerStatGrid));
+      expect(tester.getSize(chip).height, greaterThanOrEqualTo(44));
+      expect(pill().top - grid.bottom, moreOrLessEquals(12, epsilon: 0.01));
+      await _tapBox(tester, HistoryFilter.cancelled);
+      expect(closeTop() - pill().bottom, moreOrLessEquals(12, epsilon: 0.01));
+      await _tapSport(tester, 'Football');
+      expect(
+        tester.getSemantics(chip),
+        isSemantics(
+          label: 'Football',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+        ),
+      );
+      handle.dispose();
+    });
   });
 
   testWidgets('a filter is cleared by the X, the box again, or All', (
@@ -763,5 +903,21 @@ List<(String, String)> _boxes(WidgetTester tester) => <(String, String)>[
 
 Future<void> _tapBox(WidgetTester tester, HistoryFilter f) async {
   await tester.tap(find.byKey(HistoryBoxes.keyOf(f)));
+  await _settle(tester);
+}
+
+/// The sport chips and which one is active.
+List<(String, bool)> _chips(WidgetTester tester) => <(String, bool)>[
+  for (final c in tester.widgetList<DabblerChip>(
+    find.descendant(
+      of: find.byType(DabblerChipRail),
+      matching: find.byType(DabblerChip),
+    ),
+  ))
+    (c.label, c.selected),
+];
+
+Future<void> _tapSport(WidgetTester tester, String name) async {
+  await tester.tap(find.widgetWithText(DabblerChip, name));
   await _settle(tester);
 }

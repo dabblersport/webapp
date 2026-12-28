@@ -4,7 +4,8 @@ import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 /// The boxes of Games history that count [game] at [now] (KAN-1119).
 ///
 /// A Partner's history holds the games they organised, so it knows nothing of
-/// playing. [missed]: the viewer's confirmed outcome is a no-show.
+/// playing. A cancelled game is in Cancelled alone. [missed]: the viewer's
+/// confirmed outcome is a no-show.
 Set<HistoryFilter> gameHistoryFilters(
   NearbyGameModel game, {
   required DateTime now,
@@ -18,7 +19,7 @@ Set<HistoryFilter> gameHistoryFilters(
   final started = start != null && !start.isAfter(now);
   final took = !partner && game.isJoined && !cancelled;
   return <HistoryFilter>{
-    if (!partner && game.isCreated) HistoryFilter.organised,
+    if (!partner && game.isCreated && !cancelled) HistoryFilter.organised,
     if (cancelled) HistoryFilter.cancelled,
     if (!cancelled && !ended) HistoryFilter.upcoming,
     if (!cancelled && ended) HistoryFilter.completed,

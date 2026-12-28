@@ -2,6 +2,7 @@ import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
 import 'package:dabbler/features/explore/presentation/widgets/history_page.dart';
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -46,6 +47,7 @@ class ClassHistoryScreen extends ConsumerWidget {
           ? const AsyncLoading<List<HistoryEvent<MyClassRow>>>()
           : ref.watch(classHistoryProvider),
       boxes: classHistoryBoxes(l, partner: partner),
+      sports: ref.watch(mySportsNowProvider).sportsIn(SportSection.classes),
       dayOf: (day) => classDay(context, day),
       cardOf: (e, {required showDay}) => ClassHistoryCard(
         event: e,

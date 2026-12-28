@@ -1,6 +1,9 @@
 // KAN-1116: the data of the Upcoming row frames (1A, 1B), shared by the
 // behaviour and the render tests of the row and of Classes history.
 
+import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
+
 import 'classes_harness.dart';
 
 /// Mon 5 Jan 2026, 10:00: 8 hours before the first class, as the frames count.
@@ -15,6 +18,17 @@ const Map<String, (String, String, String)> kSports =
       'volleyball': ('s6', 'Volleyball', 'كرة الطائرة'),
       'tennis': ('s3', 'Tennis', 'تنس'),
     };
+
+/// A viewer who has every sport of [kSports].
+final MySports kMySports = MySports(<Sport>[
+  for (final e in kSports.entries)
+    Sport(
+      id: e.value.$1,
+      nameEn: e.value.$2,
+      nameAr: e.value.$3,
+      sportKey: e.key,
+    ),
+]);
 
 /// One frame class, `(en, ar)` texts resolved by [ar]; as every class RPC
 /// sends it.

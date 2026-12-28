@@ -8,6 +8,7 @@ import 'package:dabbler/features/classes/presentation/screens/classes_screen.dar
 import 'package:dabbler/features/classes/presentation/widgets/class_upcoming_row.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,7 @@ void main() {
           ds,
           locale: locale,
           partner: partner,
+          mySports: kMySports,
           hostName: ar ? 'معتز' : 'Moataz',
           size: Size(393, height),
           sectionTheme: true,
@@ -133,6 +135,14 @@ void main() {
           );
           await settle(tester);
           await shootClasses(tester, 'history-$who-filter-$tag');
+          await tester.tap(
+            find.widgetWithText(DabblerChip, ar ? 'بادل' : 'Padel'),
+          );
+          await settle(tester);
+          await shootClasses(tester, 'history-$who-filter-padel-$tag');
+          await tester.tap(find.byKey(HistoryBoxes.keyOf(HistoryFilter.all)));
+          await settle(tester);
+          await shootClasses(tester, 'history-$who-padel-$tag');
           expect(tester.takeException(), isNull);
         });
 

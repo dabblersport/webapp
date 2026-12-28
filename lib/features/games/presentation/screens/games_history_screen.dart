@@ -12,6 +12,7 @@ import 'package:dabbler/features/games/providers/games_history_provider.dart';
 import 'package:dabbler/features/play/presentation/utils/open_play.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show activeChallengeSportsByProfileCountryProvider;
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -54,6 +55,7 @@ class GamesHistoryScreen extends ConsumerWidget {
           ? const AsyncLoading<List<HistoryEvent<NearbyGameModel>>>()
           : ref.watch(gamesHistoryProvider),
       boxes: gamesHistoryBoxes(l, partner: partner),
+      sports: ref.watch(mySportsNowProvider).sportsIn(SportSection.games),
       dayOf: (day) => classDay(context, day),
       cardOf: (e, {required showDay}) => GameHistoryCard(
         event: e,

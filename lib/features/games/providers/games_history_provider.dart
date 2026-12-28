@@ -70,6 +70,7 @@ final gamesHistoryProvider =
           HistoryEvent<NearbyGameModel>(
             id: g.id,
             at: _startOf(g),
+            sportId: g.sportId,
             item: g,
             filters: gameHistoryFilters(
               g,

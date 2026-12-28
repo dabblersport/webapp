@@ -70,6 +70,7 @@ NearbyGameModel frameGame(
     id: id,
     title: t(b.title),
     sportName: b.sport,
+    sportId: const {'Football': 's1', 'Padel': 's2'}[b.sport],
     scheduledAt: at,
     endAt: at.add(const Duration(minutes: 90)),
     status: cancelled ? 'cancelled' : 'ended',

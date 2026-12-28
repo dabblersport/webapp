@@ -10,6 +10,7 @@ import 'package:dabbler/features/classes/presentation/screens/my_classes_screen.
 import 'package:dabbler/features/classes/presentation/widgets/class_upcoming_row.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_history_card.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
+import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -62,6 +63,7 @@ Future<GoRouter> _pump(
   String at = RoutePaths.classes,
   bool partner = false,
   bool personaPending = false,
+  Locale locale = const Locale('en'),
   Size size = const Size(393, 1400),
 }) async {
   final router = _router(at);
@@ -73,6 +75,8 @@ Future<GoRouter> _pump(
     router: router,
     partner: partner,
     personaPending: personaPending,
+    mySports: kMySports,
+    locale: locale,
     now: kFrameNow,
     size: size,
   );
@@ -306,6 +310,96 @@ void main() {
       });
     }
 
+    testWidgets('sport chips: numbers and cards of one sport at a time', (
+      tester,
+    ) async {
+      final ds = classHistoryDs();
+      await _open(tester, ds, height: 16000);
+      List<(String, bool)> chips() => <(String, bool)>[
+        for (final c in tester.widgetList<DabblerChip>(
+          find.byType(DabblerChip),
+        ))
+          (c.label, c.selected),
+      ];
+      Future<void> tap(String name) async {
+        await tester.tap(find.widgetWithText(DabblerChip, name));
+        await settle(tester);
+      }
+
+      final whole = _boxes(tester);
+      final reads = ds.reads.length;
+      expect(chips(), [
+        ('Padel', false),
+        ('Basketball', false),
+        ('Swimming', false),
+      ]);
+      for (final name in ['Padel', 'Basketball', 'Swimming']) {
+        await tap(name);
+        expect(chips().where((c) => c.$2).map((c) => c.$1), [name]);
+        for (final box
+            in tester
+                .widget<DabblerStatGrid>(find.byType(DabblerStatGrid))
+                .children) {
+          if (box.key != HistoryBoxes.keyOf(HistoryFilter.all)) {
+            await tester.tap(find.byKey(box.key!));
+            await settle(tester);
+          }
+          final cards = tester
+              .widgetList<ClassHistoryCard>(find.byType(ClassHistoryCard))
+              .toList();
+          expect('${cards.length}', box.value, reason: '$name ${box.label}');
+          expect(cards.every((c) => c.event.item.sport.nameEn == name), isTrue);
+        }
+        await tester.tap(find.byKey(HistoryBoxes.keyOf(HistoryFilter.all)));
+        await settle(tester);
+      }
+      await tap('Swimming');
+      expect(chips().any((c) => c.$2), isFalse);
+      expect(_boxes(tester), whole);
+      expect(ds.reads, hasLength(reads));
+    });
+
+    for (final locale in locales) {
+      testWidgets('a card names its sport, at 360 with a long name '
+          '(${locale.languageCode})', (tester) async {
+        final ar = locale.languageCode == 'ar';
+        final ds = HistoryDs(ar)
+          ..my['booked:past'] = <Map<String, dynamic>>[
+            hoops(ar, DateTime(2026, 1, 2, 19), my: 'booked'),
+            swim(ar, DateTime(2026, 1, 1, 8), my: 'booked')
+              ..['sport_name_en'] = 'Synchronised open-water swimming'
+              ..['sport_name_ar'] = 'السباحة التوقيعية في المياه المفتوحة',
+          ];
+        await _pump(
+          tester,
+          ds,
+          at: '${RoutePaths.classHistory}?filter=completed',
+          locale: locale,
+          size: const Size(360, 1400),
+        );
+        final name = ar ? 'كرة السلة' : 'Basketball';
+        expect(find.widgetWithText(DabblerListingTag, name), findsOneWidget);
+        expect(
+          find.widgetWithText(
+            DabblerListingTag,
+            ar
+                ? 'السباحة التوقيعية في المياه المفتوحة'
+                : 'Synchronised open-water swimming',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widgetList<DabblerCard>(find.byType(DabblerCard))
+              .map((c) => c.semanticLabel)
+              .whereType<String>()
+              .where((s) => s.contains(', $name, ')),
+          hasLength(1),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('tags: paid or not, how many paid, none for a free class', (
       tester,
     ) async {
@@ -321,7 +415,7 @@ void main() {
                         matching: find.byType(DabblerListingTag),
                       )
                       .evaluate()
-                      .skip(2))
+                      .skip(3))
                 (t.widget as DabblerListingTag).label,
             ],
         };

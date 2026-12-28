@@ -92,13 +92,13 @@ void main() {
       expect(gameHistoryStatus(f), isNull);
     });
 
-    test('cancelled wins over all but organised, before and after', () {
+    test('cancelled is in Cancelled alone, organised or not', () {
       for (final at in [past, ahead]) {
         final f = of(
           _game(at: at, created: true, joined: true, cancelled: true),
           missed: true,
         );
-        expect(f, {HistoryFilter.organised, HistoryFilter.cancelled});
+        expect(f, {HistoryFilter.cancelled});
         expect(gameHistoryStatus(f), HistoryFilter.cancelled);
       }
     });
@@ -182,6 +182,23 @@ void main() {
       [4, 5],
     );
     expect(historyEventsIn(events, HistoryFilter.all), hasLength(5));
+  });
+
+  test('a sport is offered when the viewer has it, it has events and it is '
+      'not the only one', () {
+    HistoryEvent<int> of(int i, String? sport) => HistoryEvent<int>(
+      id: '$i',
+      at: DateTime(2026, 1, i),
+      sportId: sport,
+      item: i,
+      filters: const {},
+    );
+    final events = [of(1, 'a'), of(2, 'b'), of(3, 'a'), of(4, 'x')];
+    expect(historySportsIn(events, ['c', 'b', 'a']), ['b', 'a']);
+    expect(historySportsIn(events, const []), isEmpty);
+    expect(historySportsIn([of(1, 'a'), of(2, 'a')], ['a', 'b']), isEmpty);
+    expect(historyEventsOf(events, 'a').map((e) => e.item), [1, 3]);
+    expect(historyEventsOf(events, null), events);
   });
 
   test('a link names a box; anything else is All', () {

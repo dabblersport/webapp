@@ -1,5 +1,7 @@
+import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
+import 'package:dabbler/features/explore/presentation/widgets/history_sport_chips.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_empty_answer.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_tips.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -16,8 +18,8 @@ typedef HistoryCopy = ({
 });
 
 /// Games history and Classes history (KAN-1119): the header, a dashboard whose
-/// boxes are the filters, and the cards, in one scroll. Every number is the
-/// length of the list its box opens.
+/// boxes are the filters, a chip per sport, and the cards, in one scroll. Every
+/// number is the length of the list its box opens, for the chosen sport.
 class HistoryPage<T> extends StatefulWidget {
   const HistoryPage({
     super.key,
@@ -25,6 +27,7 @@ class HistoryPage<T> extends StatefulWidget {
     required this.onBack,
     required this.record,
     required this.boxes,
+    required this.sports,
     required this.cardOf,
     required this.dayOf,
     required this.onRetry,
@@ -40,6 +43,9 @@ class HistoryPage<T> extends StatefulWidget {
 
   /// The All box, then the small ones.
   final List<HistoryBox> boxes;
+
+  /// The viewer's own sports; the ones with an event here get a chip.
+  final List<Sport> sports;
 
   /// An event's card; [showDay] where no date heading stands over it.
   final Widget Function(HistoryEvent<T> event, {required bool showDay}) cardOf;
@@ -61,10 +67,16 @@ class HistoryPage<T> extends StatefulWidget {
 class _HistoryPageState<T> extends State<HistoryPage<T>> {
   late HistoryFilter _filter = widget.filter;
 
+  /// The active chip's sport; null is every sport.
+  String? _sport;
+
   @override
   void didUpdateWidget(HistoryPage<T> old) {
     super.didUpdateWidget(old);
-    if (widget.filter != old.filter) _filter = widget.filter;
+    if (widget.filter != old.filter) {
+      _filter = widget.filter;
+      _sport = null;
+    }
   }
 
   void _select(HistoryFilter f) => setState(() => _filter = f);
@@ -134,13 +146,18 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
     action: widget.emptyAction,
   );
 
-  List<Widget> _record(BuildContext context, List<HistoryEvent<T>> events) {
+  List<Widget> _record(BuildContext context, List<HistoryEvent<T>> record) {
     final l = AppLocalizations.of(context);
+    final ids = historySportsIn(record, widget.sports.map((s) => s.id));
+    final sport = ids.contains(_sport) ? _sport : null;
+    final events = historyEventsOf(record, sport);
+    // What the chips' touch targets already leave under their pills.
+    final under = ids.isEmpty ? 0.0 : HistorySportChips.overhang;
     final counts = <HistoryFilter, int>{
       for (final b in widget.boxes)
         b.filter: historyEventsIn(events, b.filter).length,
     };
-    // A link to a box this account does not have, or at zero, opens All.
+    // A box this account does not have, or at zero for the sport, opens All.
     final box = widget.boxes.firstWhere(
       (b) => b.filter == _filter && counts[b.filter]! > 0,
       orElse: () => widget.boxes.first,
@@ -175,11 +192,31 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
         ),
       ),
       // `margin-bottom:6px`, then the gap each row opens with.
-      const SliverToBoxAdapter(child: DabblerGap.v(DabblerSpacing.space2)),
+      if (ids.isEmpty)
+        const SliverToBoxAdapter(child: DabblerGap.v(DabblerSpacing.space2))
+      else
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: _gap - under),
+            child: HistorySportChips(
+              sports: <Sport>[
+                for (final s in widget.sports)
+                  if (ids.contains(s.id)) s,
+              ],
+              selected: sport,
+              // The box shown is kept: one that fell back to All stays there.
+              onSelect: (id) => setState(() {
+                _filter = box.filter;
+                _sport = id;
+              }),
+            ),
+          ),
+        ),
       if (!all)
         SliverToBoxAdapter(
           child: _FilterTitle(
             title: box.title,
+            top: _gap - under,
             clearLabel: l.history_clear_filter,
             onClear: () => _select(HistoryFilter.all),
           ),
@@ -190,11 +227,13 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
           itemCount: rows.length,
           itemBuilder: (_, i) {
             final e = rows[i].event;
+            final first = i == 0;
+            final gap = e == null ? _headingGap : _gap;
             return Padding(
               // The filter's title closes with its own gap.
-              padding: !all && i == 0
+              padding: !all && first
                   ? EdgeInsets.zero
-                  : EdgeInsets.only(top: e == null ? _headingGap : _gap),
+                  : EdgeInsets.only(top: first ? gap - under : gap),
               child: e == null
                   ? Semantics(
                       header: true,
@@ -273,11 +312,15 @@ class _Header extends StatelessWidget {
 class _FilterTitle extends StatelessWidget {
   const _FilterTitle({
     required this.title,
+    required this.top,
     required this.clearLabel,
     required this.onClear,
   });
 
   final String title;
+
+  /// The gap over the button.
+  final double top;
   final String clearLabel;
   final VoidCallback onClear;
 
@@ -296,10 +339,10 @@ class _FilterTitle extends StatelessWidget {
         ),
       ),
       Padding(
-        padding: const EdgeInsetsDirectional.only(
+        padding: EdgeInsetsDirectional.only(
           start: DabblerSpacing.space4,
           end: DabblerSpacing.space6,
-          top: DabblerSpacing.space4,
+          top: top,
           bottom: DabblerSpacing.space4,
         ),
         child: DabblerPageHeaderButton(

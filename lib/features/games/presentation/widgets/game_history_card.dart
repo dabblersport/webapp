@@ -82,7 +82,13 @@ class GameHistoryCard extends StatelessWidget {
         free: price.free,
       ),
       onTap: () => context.push(RoutePaths.gameDetail(game.id)),
-      semanticLabel: <String>[game.title, day, time, ?tag?.label].join(', '),
+      semanticLabel: <String>[
+        game.title,
+        ?(sportLabel ?? game.sportName),
+        day,
+        time,
+        ?tag?.label,
+      ].join(', '),
     );
   }
 

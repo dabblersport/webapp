@@ -228,6 +228,7 @@ List<NearbyGameModel> mapGameCardRows(
       id: row['id'] as String,
       title: row['title'] as String? ?? 'Untitled Game',
       sportName: row['sport_name_en'] as String?,
+      sportId: row['sport_id'] as String?,
       scheduledAt: startAt,
       status: status,
       venueName: placeNameOf(row),

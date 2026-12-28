@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/explore/presentation/widgets/history_tags.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -10,8 +11,8 @@ import 'class_card.dart';
 import 'class_formatters.dart';
 import 'class_tags.dart';
 
-/// A class of Classes history (KAN-1119): the sport tile; the kind and level
-/// tags over the title; the time, under its day where no heading says it; the
+/// A class of Classes history (KAN-1119): the sport tile; the kind, sport and
+/// level tags over the title; the time, under its day where no heading says it; the
 /// coach and place; then the status and payment tags, a note, and the places
 /// taken (the viewer hosts it) or the price.
 class ClassHistoryCard extends StatelessWidget {
@@ -38,6 +39,12 @@ class ClassHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final row = event.item;
+    final sport = localizedSportName(
+      l,
+      languageCode: classesLocale(context),
+      nameEn: row.sport.nameEn,
+      nameAr: row.sport.nameAr,
+    );
     final day = classDay(context, row.startAt);
     final time = classTime(context, row.startAt);
     final tags = <DabblerListingTag>[?_status(l), ?_payment(l)];
@@ -47,6 +54,7 @@ class ClassHistoryCard extends StatelessWidget {
       onTap: onTap,
       semanticLabel: <String>[
         row.title,
+        sport,
         day,
         time,
         for (final t in tags) t.label,
@@ -61,7 +69,7 @@ class ClassHistoryCard extends StatelessWidget {
             spacing: ClassCard.gap,
             children: <Widget>[
               ClassSportTile(sport: row.sport),
-              Expanded(child: _titled(l, row)),
+              Expanded(child: _titled(l, row, sport)),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
@@ -126,7 +134,7 @@ class ClassHistoryCard extends StatelessWidget {
     );
   }
 
-  Widget _titled(AppLocalizations l, MyClassRow row) => Column(
+  Widget _titled(AppLocalizations l, MyClassRow row, String sport) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: ClassCard.tagGap,
     children: <Widget>[
@@ -135,6 +143,7 @@ class ClassHistoryCard extends StatelessWidget {
         runSpacing: ClassCard.tagGap,
         children: <Widget>[
           classKindTag(l, isCourse: row.isCourse),
+          DabblerListingTag(label: sport, tone: DabblerListingTagTone.outline),
           classLevelTag(l, row.level, outlined: true) ??
               DabblerListingTag(
                 label: l.classes_level_all,

@@ -69,16 +69,20 @@ class MySports {
   /// Null when unscoped (no narrowing).
   Set<String>? idsFor(SportSection section) {
     if (!isScoped) return null;
-    return {
-      for (final s in sports)
-        if (switch (section) {
-          SportSection.games => s.isChallengeSport,
-          SportSection.meetups => s.canSolo,
-          SportSection.venues || SportSection.classes => true,
-        })
-          s.id,
-    };
+    return {for (final s in sportsIn(section)) s.id};
   }
+
+  /// The viewer's sports that belong in [section], in the catalogue's order;
+  /// empty when unscoped.
+  List<Sport> sportsIn(SportSection section) => [
+    for (final s in sports)
+      if (switch (section) {
+        SportSection.games => s.isChallengeSport,
+        SportSection.meetups => s.canSolo,
+        SportSection.venues || SportSection.classes => true,
+      })
+        s,
+  ];
 
   /// [catalogue] narrowed to the viewer's sports for [section]. The whole
   /// [catalogue] when unscoped, or when nothing in it is the viewer's (never
