@@ -98,4 +98,53 @@ void main() {
     expect(find.text('HOME'), findsOneWidget);
     expect(find.text('GAMES'), findsNothing);
   });
+
+  testWidgets('cold start: a screen pushed over it leaves its state, and '
+      'system back still lands on its tab', (t) async {
+    final router = GoRouter(
+      initialLocation: '/classes/history',
+      routes: [
+        GoRoute(
+          path: RoutePaths.classes,
+          builder: (_, __) => const Text('CLASSES'),
+        ),
+        GoRoute(
+          path: '/classes/history',
+          builder: (_, __) => const BackOrTabScope(child: _Tapped()),
+        ),
+        GoRoute(path: '/classes/:id', builder: (_, __) => _screen('class')),
+      ],
+    );
+    await t.pumpWidget(MaterialApp.router(routerConfig: router));
+    await t.pumpAndSettle();
+    await t.tap(find.text('off'));
+    await t.pump();
+    router.push('/classes/c1');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('back')));
+    await t.pumpAndSettle();
+    expect(find.text('on'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('CLASSES'), findsOneWidget);
+  });
+}
+
+class _Tapped extends StatefulWidget {
+  const _Tapped();
+
+  @override
+  State<_Tapped> createState() => _TappedState();
+}
+
+class _TappedState extends State<_Tapped> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: TextButton(
+      onPressed: () => setState(() => _on = true),
+      child: Text(_on ? 'on' : 'off'),
+    ),
+  );
 }

@@ -53,9 +53,10 @@ class BackOrTabScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = GoRouter.maybeOf(context);
-    if (router == null || router.canPop()) return child;
+    // Always the same tree: wrapping only the lone route rebuilt the screen,
+    // and lost its state, as soon as another was pushed over it (KAN-1119).
     return PopScope(
-      canPop: false,
+      canPop: router == null || router.canPop(),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) backOrTab(context);
       },

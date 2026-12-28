@@ -53,7 +53,7 @@ class GameHistoryCard extends StatelessWidget {
       dayLabel: showDay ? day : null,
       timeLabel: time,
       meta: <String>[
-        if (game.venueName?.isNotEmpty == true) game.venueName!,
+        if (game.venueName?.isNotEmpty == true) context.isolate(game.venueName),
         if (game.distanceMeters > 0) gamesDistanceLabel(l, game.distanceMeters),
         if (minutes != null) l.listing_duration_min(minutes),
       ],
