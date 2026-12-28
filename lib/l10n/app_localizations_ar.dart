@@ -13528,23 +13528,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get games_history_played => 'لعبتها';
 
   @override
-  String get games_history_empty => 'لسه مفيش ماتشات سابقة';
-
-  @override
   String get games_history_failed => 'معرفناش نحمّل ماتشاتك السابقة';
-
-  @override
-  String get games_history_more_failed => 'معرفناش نحمّل ماتشات تانية';
-
-  @override
-  String get games_history_ended => 'خلصت';
 
   @override
   String get games_history_per_player => 'للاعب';
 
   @override
   String games_history_players(int joined, int total) {
-    return '$joined من $total لاعبين';
+    return '$joined من $total لاعيبة';
   }
 
   @override
@@ -13554,22 +13545,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_history_title => 'سجل الحصص';
 
   @override
-  String get classes_history_hosted => 'نظمتها';
-
-  @override
-  String get classes_history_attended => 'حضرتها';
-
-  @override
-  String get classes_history_empty => 'لسه مفيش حصص سابقة';
-
-  @override
-  String get classes_history_ended => 'خلصت';
-
-  @override
   String get classes_history_booked => 'محجوز';
-
-  @override
-  String get classes_history_more_failed => 'معرفناش نحمّل حصص أكتر';
 
   @override
   String get classes_mine_hosting => 'بتنظمها';
@@ -15116,4 +15092,123 @@ class AppLocalizationsAr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get history_upcoming => 'القادمة';
+
+  @override
+  String get history_completed => 'خلصت';
+
+  @override
+  String get history_cancelled => 'اتلغت';
+
+  @override
+  String get history_clear_filter => 'امسح الفلتر';
+
+  @override
+  String history_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count مكان',
+      few: 'فاضل $count أماكن',
+      two: 'فاضل مكانين',
+      one: 'فاضل مكان واحد',
+      zero: 'كامل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get games_history_all => 'كل الماتشات';
+
+  @override
+  String get games_history_missed => 'فاتتني';
+
+  @override
+  String get games_history_tag_missed => 'فاتتك';
+
+  @override
+  String get games_history_list_organised => 'ماتشات نظمتها';
+
+  @override
+  String get games_history_list_played => 'ماتشات لعبتها';
+
+  @override
+  String get games_history_list_upcoming => 'الماتشات القادمة';
+
+  @override
+  String get games_history_list_missed => 'ماتشات فاتتني';
+
+  @override
+  String get games_history_list_completed => 'ماتشات خلصت';
+
+  @override
+  String get games_history_list_cancelled => 'ماتشات اتلغت';
+
+  @override
+  String get games_history_none => 'لسه مفيش ماتشات';
+
+  @override
+  String get games_history_find => 'شوف الماتشات';
+
+  @override
+  String get games_history_create => 'اعمل ماتش';
+
+  @override
+  String get classes_history_all => 'كل الحصص';
+
+  @override
+  String get classes_history_paid => 'مدفوعة';
+
+  @override
+  String get classes_history_not_paid => 'مش مدفوعة';
+
+  @override
+  String get classes_history_everyone_paid => 'الكل دفع';
+
+  @override
+  String get classes_history_payment_missing => 'ناقص دفع';
+
+  @override
+  String get classes_history_list_upcoming => 'الحصص القادمة';
+
+  @override
+  String get classes_history_list_completed => 'حصص خلصت';
+
+  @override
+  String get classes_history_list_paid => 'حصص مدفوعة';
+
+  @override
+  String get classes_history_list_not_paid => 'حصص مش مدفوعة';
+
+  @override
+  String get classes_history_list_cancelled => 'حصص اتلغت';
+
+  @override
+  String classes_history_sessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتين',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_history_price(String amount) {
+    return '$amount درهم';
+  }
+
+  @override
+  String get classes_history_none => 'لسه مفيش حصص';
+
+  @override
+  String get classes_history_browse => 'شوف الحصص';
+
+  @override
+  String get classes_history_create => 'اعمل كلاس';
 }

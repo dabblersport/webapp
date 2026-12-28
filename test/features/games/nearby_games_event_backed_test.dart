@@ -160,7 +160,7 @@ void main() {
         fromCalls.length,
         4,
         reason:
-            'getAllGames, getMyUpcomingGames, getMyPastGames and the '
+            'getAllGames, getMyUpcomingGames, getMyRecord and the '
             'KAN-1092 place names',
       );
       expect(

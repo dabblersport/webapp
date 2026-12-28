@@ -1,243 +1,313 @@
-import 'package:dabbler/features/explore/providers/history_list.dart';
+import 'package:dabbler/features/explore/domain/history_record.dart';
+import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_empty_answer.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_tips.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// A history screen (Classes history, KAN-1116; Games history, KAN-1117): the
-/// round back button and the centred title, the two tabs when it has any, then
-/// [child].
-class HistoryPage extends StatelessWidget {
-  const HistoryPage({
-    super.key,
-    required this.title,
-    required this.backLabel,
-    required this.onBack,
-    this.tabs = const <DabblerTabItem>[],
-    this.tab,
-    this.onTab,
-    this.naturalTabs = false,
-    required this.child,
-  });
-
-  final String title;
-  final String backLabel;
-  final VoidCallback onBack;
-
-  /// Empty for a viewer with a single list.
-  final List<DabblerTabItem> tabs;
-  final String? tab;
-  final ValueChanged<String>? onTab;
-
-  /// See [DabblerTabs.naturalLine]: Classes history's tabs carry no line
-  /// height (frame 6A), Games history's are `15/20`.
-  final bool naturalTabs;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DabblerPage(
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // `padding:0 18px`, and `6px 0 12px` around the top row.
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: DabblerSpacing.space6,
-            end: DabblerSpacing.space6,
-            top: DabblerSpacing.space2,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DabblerSpacing.space4,
-            children: <Widget>[
-              Row(
-                spacing: DabblerSpacing.space4,
-                children: <Widget>[
-                  DabblerPageHeaderButton(
-                    icon: 'arrow-circle-left',
-                    semanticLabel: backLabel,
-                    onPressed: onBack,
-                    mirrorInRtl: true,
-                  ),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: DabblerText(
-                        title,
-                        style: DabblerType.headline,
-                        weight: DabblerTextWeight.semibold,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: DabblerSizing.resultTile),
-                ],
-              ),
-              if (tabs.isEmpty)
-                const SizedBox.shrink()
-              else
-                DabblerTabs(
-                  variant: DabblerTabsVariant.listing,
-                  value: tab ?? tabs.first.id,
-                  fullWidth: true,
-                  naturalLine: naturalTabs,
-                  mutedInactive: true,
-                  onChanged: (v) => onTab?.call(v),
-                  items: tabs,
-                ),
-            ],
-          ),
-        ),
-        Expanded(child: child),
-      ],
-    ),
-  );
-}
-
-/// The words of a [HistoryBody].
+/// The words of a [HistoryPage].
 typedef HistoryCopy = ({
+  String title,
   String empty,
   String failed,
-  String moreFailed,
   String retry,
 });
 
-/// One tab's list: loading, failed, empty, or the rows [rowsOf] draws, 12
-/// apart, reading the next page as its end comes into view.
-class HistoryBody<T> extends StatelessWidget {
-  const HistoryBody({
+/// Games history and Classes history (KAN-1119): the header, a dashboard whose
+/// boxes are the filters, and the cards, in one scroll. Every number is the
+/// length of the list its box opens.
+class HistoryPage<T> extends StatefulWidget {
+  const HistoryPage({
     super.key,
-    required this.list,
-    required this.rowsOf,
     required this.copy,
+    required this.onBack,
+    required this.record,
+    required this.boxes,
+    required this.cardOf,
+    required this.dayOf,
     required this.onRetry,
-    required this.onMore,
-    this.plainEmptyWell = false,
+    required this.emptyAction,
+    this.filter = HistoryFilter.all,
   });
 
-  final AsyncValue<HistoryList<T>> list;
-  final List<Widget> Function(List<T> items) rowsOf;
   final HistoryCopy copy;
+  final VoidCallback onBack;
 
-  /// Reads the first page again.
+  /// Everything the viewer has, read up front.
+  final AsyncValue<List<HistoryEvent<T>>> record;
+
+  /// The All box, then the small ones.
+  final List<HistoryBox> boxes;
+
+  /// An event's card; [showDay] where no date heading stands over it.
+  final Widget Function(HistoryEvent<T> event, {required bool showDay}) cardOf;
+
+  /// A date heading's words.
+  final String Function(DateTime day) dayOf;
   final VoidCallback onRetry;
 
-  /// Reads the next page.
-  final VoidCallback onMore;
+  /// The one button of a history with nothing in it.
+  final ListingEmptyAction emptyAction;
 
-  /// The empty card's glyph well without its hairline (Classes, frame 6D).
-  final bool plainEmptyWell;
-
-  /// The empty card's `margin-top:50px`.
-  static const double emptyTop =
-      DabblerSpacing.space11 + 2 * DabblerSizing.borderDefault;
-
-  /// `padding:18px 18px 40px`.
-  static const EdgeInsetsDirectional padding = EdgeInsetsDirectional.only(
-    start: DabblerSpacing.space6,
-    end: DabblerSpacing.space6,
-    top: DabblerSpacing.space6,
-    bottom: DabblerSpacing.space9 + DabblerSpacing.space3,
-  );
+  /// The box to open on, from the link.
+  final HistoryFilter filter;
 
   @override
-  Widget build(BuildContext context) => list.when(
-    skipLoadingOnReload: true,
-    loading: () => const Center(child: DabblerSpinner()),
-    error: (_, __) => ListView(
-      padding: padding,
-      children: <Widget>[
-        DabblerEmptyState.error(
-          title: copy.failed,
-          retryLabel: copy.retry,
-          onRetry: onRetry,
-        ),
-      ],
-    ),
-    data: (data) {
-      if (data.items.isEmpty) {
-        return ListView(
-          padding: padding,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: emptyTop),
-              child: DabblerEmptyState(
-                size: DabblerEmptyStateSize.listing,
-                plainWell: plainEmptyWell,
-                icon: 'clock',
-                title: copy.empty,
-              ),
-            ),
-          ],
-        );
-      }
-      final rows = <Widget>[
-        ...rowsOf(data.items),
-        if (data.hasMore)
-          _More(
-            loading: data.loadingMore,
-            failed: data.moreFailed,
-            copy: copy,
-            onMore: onMore,
+  State<HistoryPage<T>> createState() => _HistoryPageState<T>();
+}
+
+class _HistoryPageState<T> extends State<HistoryPage<T>> {
+  late HistoryFilter _filter = widget.filter;
+
+  @override
+  void didUpdateWidget(HistoryPage<T> old) {
+    super.didUpdateWidget(old);
+    if (widget.filter != old.filter) _filter = widget.filter;
+  }
+
+  void _select(HistoryFilter f) => setState(() => _filter = f);
+
+  /// `padding:0 18px`.
+  static const EdgeInsetsDirectional _gutter = EdgeInsetsDirectional.symmetric(
+    horizontal: DabblerSpacing.space6,
+  );
+
+  /// The column's `gap:12px`.
+  static const double _gap = DabblerSpacing.space4;
+
+  /// The gap over a heading, with its `margin-top:4px`.
+  static const double _headingGap = _gap + DabblerClassFrame.dayHeadingTop;
+
+  /// `padding-bottom:40px`, on the spacing scale.
+  static const double _bottom = DabblerSpacing.space9 + DabblerSpacing.space3;
+
+  @override
+  Widget build(BuildContext context) => DabblerDrawnType(
+    // The frames write one size for both scripts.
+    child: DabblerPage(
+      body: CustomScrollView(
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: _Header(title: widget.copy.title, onBack: widget.onBack),
           ),
-      ];
-      return ListView.separated(
-        padding: padding,
-        itemCount: rows.length,
-        separatorBuilder: (_, __) => const DabblerGap.v(DabblerSpacing.space4),
-        itemBuilder: (_, i) => rows[i],
-      );
-    },
+          const SliverToBoxAdapter(child: DabblerGap.v(_gap)),
+          ...widget.record.when(
+            skipLoadingOnReload: true,
+            loading: () => const <Widget>[
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: DabblerSpinner()),
+              ),
+            ],
+            error: (_, __) => <Widget>[
+              SliverPadding(
+                padding: _gutter,
+                sliver: SliverToBoxAdapter(
+                  child: DabblerEmptyState.error(
+                    title: widget.copy.failed,
+                    retryLabel: widget.copy.retry,
+                    onRetry: widget.onRetry,
+                  ),
+                ),
+              ),
+            ],
+            data: (events) => events.isEmpty
+                ? <Widget>[SliverToBoxAdapter(child: _empty(context))]
+                : _record(context, events),
+          ),
+          const SliverPadding(padding: EdgeInsets.only(bottom: _bottom)),
+        ],
+      ),
+    ),
+  );
+
+  Widget _empty(BuildContext context) => ListingGetReady.titled(
+    title: widget.copy.empty,
+    tips: listingTipsFor(
+      AppLocalizations.of(context),
+      null,
+      startSomething: false,
+    ),
+    action: widget.emptyAction,
+  );
+
+  List<Widget> _record(BuildContext context, List<HistoryEvent<T>> events) {
+    final l = AppLocalizations.of(context);
+    final counts = <HistoryFilter, int>{
+      for (final b in widget.boxes)
+        b.filter: historyEventsIn(events, b.filter).length,
+    };
+    // A link to a box this account does not have, or at zero, opens All.
+    final box = widget.boxes.firstWhere(
+      (b) => b.filter == _filter && counts[b.filter]! > 0,
+      orElse: () => widget.boxes.first,
+    );
+    final all = box.filter == HistoryFilter.all;
+    final rows = all
+        ? <_Row<T>>[
+            for (final g in historyGroups(events)) ...<_Row<T>>[
+              (
+                heading: g.day == null
+                    ? l.history_upcoming
+                    : widget.dayOf(g.day!),
+                event: null,
+              ),
+              for (final e in g.events) (heading: null, event: e),
+            ],
+          ]
+        : <_Row<T>>[
+            for (final e in historyEventsIn(events, box.filter))
+              (heading: null, event: e),
+          ];
+    return <Widget>[
+      SliverPadding(
+        padding: _gutter,
+        sliver: SliverToBoxAdapter(
+          child: HistoryBoxes(
+            boxes: widget.boxes,
+            countOf: (f) => counts[f]!,
+            selected: box.filter,
+            onSelect: (f) => _select(f == box.filter ? HistoryFilter.all : f),
+          ),
+        ),
+      ),
+      // `margin-bottom:6px`, then the gap each row opens with.
+      const SliverToBoxAdapter(child: DabblerGap.v(DabblerSpacing.space2)),
+      if (!all)
+        SliverToBoxAdapter(
+          child: _FilterTitle(
+            title: box.title,
+            clearLabel: l.history_clear_filter,
+            onClear: () => _select(HistoryFilter.all),
+          ),
+        ),
+      SliverPadding(
+        padding: _gutter,
+        sliver: SliverList.builder(
+          itemCount: rows.length,
+          itemBuilder: (_, i) {
+            final e = rows[i].event;
+            return Padding(
+              // The filter's title closes with its own gap.
+              padding: !all && i == 0
+                  ? EdgeInsets.zero
+                  : EdgeInsets.only(top: e == null ? _headingGap : _gap),
+              child: e == null
+                  ? Semantics(
+                      header: true,
+                      child: DabblerText(
+                        rows[i].heading!,
+                        style: DabblerType.displayLabel,
+                      ),
+                    )
+                  : KeyedSubtree(
+                      key: ValueKey<String>(e.id),
+                      child: widget.cardOf(e, showDay: !all || e.upcoming),
+                    ),
+            );
+          },
+        ),
+      ),
+    ];
+  }
+}
+
+/// A heading or a card of the list.
+typedef _Row<T> = ({String? heading, HistoryEvent<T>? event});
+
+/// The round back button and the centred title, `padding:6px 0 12px`. The
+/// paddings are inside the row: they are where the button's 45 target reaches
+/// past its circle.
+class _Header extends StatelessWidget {
+  const _Header({required this.title, required this.onBack});
+
+  final String title;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: DabblerSpacing.space4,
+    children: <Widget>[
+      Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: DabblerSpacing.space6,
+          top: DabblerSpacing.space2,
+          bottom: DabblerSpacing.space4,
+        ),
+        child: DabblerPageHeaderButton(
+          icon: 'arrow-circle-left',
+          semanticLabel: AppLocalizations.of(context).auth_back,
+          onPressed: onBack,
+          mirrorInRtl: true,
+        ),
+      ),
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: DabblerSpacing.space2,
+            bottom: DabblerSpacing.space4,
+          ),
+          child: Semantics(
+            header: true,
+            child: DabblerText(
+              title,
+              style: DabblerType.headline,
+              weight: DabblerTextWeight.semibold,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: DabblerSizing.resultTile + DabblerSpacing.space6),
+    ],
   );
 }
 
-/// The end of a list with more to read: asks for it when it is built, and
-/// offers to try again when that read failed.
-class _More extends StatefulWidget {
-  const _More({
-    required this.loading,
-    required this.failed,
-    required this.copy,
-    required this.onMore,
+/// The selected box's title, and the X that clears it at the far end. As in
+/// [_Header], the gaps around the button are inside the row.
+class _FilterTitle extends StatelessWidget {
+  const _FilterTitle({
+    required this.title,
+    required this.clearLabel,
+    required this.onClear,
   });
 
-  final bool loading;
-  final bool failed;
-  final HistoryCopy copy;
-  final VoidCallback onMore;
+  final String title;
+  final String clearLabel;
+  final VoidCallback onClear;
 
   @override
-  State<_More> createState() => _MoreState();
-}
-
-class _MoreState extends State<_More> {
-  void _ask() {
-    if (widget.loading || widget.failed) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onMore();
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _ask();
-  }
-
-  @override
-  void didUpdateWidget(_More old) {
-    super.didUpdateWidget(old);
-    _ask();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.failed
-      ? DabblerEmptyState.error(
-          size: DabblerEmptyStateSize.inline,
-          title: widget.copy.moreFailed,
-          retryLabel: widget.copy.retry,
-          onRetry: widget.onMore,
-        )
-      : const Center(child: DabblerSpinner());
+  Widget build(BuildContext context) => Row(
+    children: <Widget>[
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: DabblerSpacing.space6,
+          ),
+          child: Semantics(
+            header: true,
+            child: DabblerText(title, style: DabblerType.title3),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: DabblerSpacing.space4,
+          end: DabblerSpacing.space6,
+          top: DabblerSpacing.space4,
+          bottom: DabblerSpacing.space4,
+        ),
+        child: DabblerPageHeaderButton(
+          icon: 'close-circle',
+          semanticLabel: clearLabel,
+          diameter: DabblerPageHeaderButton.borderBoxDiameter,
+          onPressed: onClear,
+        ),
+      ),
+    ],
+  );
 }

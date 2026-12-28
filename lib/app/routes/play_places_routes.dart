@@ -1,6 +1,7 @@
 import 'package:dabbler/core/layout/readable_page.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/helpers/deep_links.dart';
+import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_create_guard.dart';
 import 'package:dabbler/features/favourites/presentation/screens/favourites_screen.dart';
 import 'package:dabbler/features/games/presentation/utils/favourite_toast.dart';
@@ -68,15 +69,20 @@ RouteBase get sportsGamesGameIdRoute => GoRoute(
   },
 );
 
-// /games/history — the viewer's past games (KAN-1117, root-level)
+// /games/history — the viewer's games (KAN-1117, root-level); `?filter=` opens
+// it on a box (KAN-1119, HistoryFilter's names)
 RouteBase get gamesHistoryRoute => GoRoute(
   path: RoutePaths.gamesHistory,
   name: RouteNames.gamesHistory,
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
-    child: const BackOrTabScope(
-      child: ReadablePage(child: GamesHistoryScreen()),
+    child: BackOrTabScope(
+      child: ReadablePage(
+        child: GamesHistoryScreen(
+          filter: HistoryFilter.parse(state.uri.queryParameters['filter']),
+        ),
+      ),
     ),
     type: SharedAxisType.horizontal,
   ),

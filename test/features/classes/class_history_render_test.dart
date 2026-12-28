@@ -1,16 +1,19 @@
-// KAN-1116: renders frames 1A (several, one and no upcoming), 1B and 6A-6D at
-// 393x852, EN, AR and dark, for a side-by-side check against the design. PNGs
+// KAN-1116, KAN-1119: renders frames 1A (several, one and no upcoming), 1B and
+// the Classes history ones at 393 wide, EN, AR and dark, for a side-by-side check against the design. PNGs
 // are written only with `--dart-define=CLASSES_SHOTS_DIR=<dir>`.
 
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_history_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/classes_screen.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_upcoming_row.dart';
+import 'package:dabbler/features/explore/domain/history_record.dart';
+import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/render_mode.dart';
+import 'class_history_frames.dart';
 import 'class_history_support.dart';
 import 'classes_harness.dart';
 import 'classes_render_support.dart';
@@ -29,6 +32,7 @@ void main() {
         Widget home,
         HistoryDs ds, {
         bool partner = false,
+        double height = 852,
       }) async {
         tester.view.padding = const FakeViewPadding(top: 50, bottom: 34);
         await pumpClasses(
@@ -37,7 +41,8 @@ void main() {
           ds,
           locale: locale,
           partner: partner,
-          size: const Size(393, 852),
+          hostName: ar ? 'معتز' : 'Moataz',
+          size: Size(393, height),
           sectionTheme: true,
           now: kFrameNow,
           brightness: brightness,
@@ -107,28 +112,41 @@ void main() {
         await shootClasses(tester, 'calendar-$tag');
       });
 
-      testWidgets('6A, 6B partner ($tag)', (tester) async {
-        await frame(
-          tester,
-          const ClassHistoryScreen(),
-          historyDs(ar),
-          partner: true,
-        );
-        await shootClasses(tester, 'history-hosted-$tag');
-        await tester.tap(find.text(ar ? 'حضرتها' : 'Attended'));
-        await settle(tester);
-        await shootClasses(tester, 'history-attended-$tag');
-      });
+      for (final partner in <bool>[false, true]) {
+        final who = partner ? 'partner' : 'contributor';
 
-      testWidgets('6C contributor ($tag)', (tester) async {
-        await frame(tester, const ClassHistoryScreen(), historyDs(ar));
-        await shootClasses(tester, 'history-contributor-$tag');
-      });
+        testWidgets('6 history, $who ($tag)', (tester) async {
+          await frame(
+            tester,
+            const ClassHistoryScreen(),
+            classHistoryDs(ar: ar),
+            partner: partner,
+            height: 1476,
+          );
+          await shootClasses(tester, 'history-$who-$tag');
+          await tester.tap(
+            find.byKey(
+              HistoryBoxes.keyOf(
+                partner ? HistoryFilter.paymentMissing : HistoryFilter.notPaid,
+              ),
+            ),
+          );
+          await settle(tester);
+          await shootClasses(tester, 'history-$who-filter-$tag');
+          expect(tester.takeException(), isNull);
+        });
 
-      testWidgets('6D empty ($tag)', (tester) async {
-        await frame(tester, const ClassHistoryScreen(), HistoryDs(ar));
-        await shootClasses(tester, 'history-empty-$tag');
-      });
+        testWidgets('6 empty history, $who ($tag)', (tester) async {
+          await frame(
+            tester,
+            const ClassHistoryScreen(),
+            HistoryDs(ar),
+            partner: partner,
+          );
+          await shootClasses(tester, 'history-empty-$who-$tag');
+          expect(tester.takeException(), isNull);
+        });
+      }
     }
   }
 }

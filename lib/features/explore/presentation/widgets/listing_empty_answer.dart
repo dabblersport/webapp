@@ -60,7 +60,8 @@ class ListingGetReady extends StatelessWidget {
     required ListingEmptyHero this.hero,
     required this.tips,
     this.action,
-  }) : allTitle = null;
+  }) : allTitle = null,
+       bare = false;
 
   const ListingGetReady.all({
     super.key,
@@ -68,10 +69,25 @@ class ListingGetReady extends StatelessWidget {
     required this.tips,
     this.action,
   }) : allTitle = title,
-       hero = null;
+       hero = null,
+       bare = false;
+
+  /// An empty history (KAN-1119): the title right over the cards, with no
+  /// sports and no "Get ready to play".
+  const ListingGetReady.titled({
+    super.key,
+    required String title,
+    required this.tips,
+    this.action,
+  }) : allTitle = title,
+       hero = null,
+       bare = true;
 
   final ListingEmptyHero? hero;
   final String? allTitle;
+
+  /// See [ListingGetReady.titled].
+  final bool bare;
   final List<ListingTip> tips;
 
   /// Null shows no button.
@@ -123,20 +139,21 @@ class ListingGetReady extends StatelessWidget {
               ),
             ),
           ] else ...<Widget>[
-            _Gutter(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: DabblerIconStack(
-                  children: <Widget>[
-                    for (final key in _allSports)
-                      SportArtwork(
-                        sportKey: key,
-                        size: DabblerIconStack.pictureSize,
-                      ),
-                  ],
+            if (!bare)
+              _Gutter(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: DabblerIconStack(
+                    children: <Widget>[
+                      for (final key in _allSports)
+                        SportArtwork(
+                          sportKey: key,
+                          size: DabblerIconStack.pictureSize,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             _Gutter(
               child: DabblerText(
                 allTitle!,
@@ -145,20 +162,21 @@ class ListingGetReady extends StatelessWidget {
               ),
             ),
           ],
-          _Gutter(
-            child: h == null
-                ? DabblerText(
-                    l.play_tips_title,
-                    style: DabblerType.displayNote,
-                    tone: DabblerTextTone.secondary,
-                    drawnSize: true,
-                  )
-                : DabblerText(
-                    l.play_tips_title,
-                    style: DabblerType.title3,
-                    drawnSize: true,
-                  ),
-          ),
+          if (!bare)
+            _Gutter(
+              child: h == null
+                  ? DabblerText(
+                      l.play_tips_title,
+                      style: DabblerType.displayNote,
+                      tone: DabblerTextTone.secondary,
+                      drawnSize: true,
+                    )
+                  : DabblerText(
+                      l.play_tips_title,
+                      style: DabblerType.title3,
+                      drawnSize: true,
+                    ),
+            ),
           DabblerTipRail(
             gutter: ListingLayout.gutter,
             tips: <DabblerTip>[

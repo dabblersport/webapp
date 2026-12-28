@@ -12,11 +12,13 @@ typedef ListingTip = ({String icon, String title, String text});
 /// generic set for the All tab (null) and a sport outside the active 11.
 ///
 /// [startText] replaces the generic "Start something" line where nothing on
-/// the page itself can be created by the viewer (Classes).
+/// the page itself can be created by the viewer (Classes); without
+/// [startSomething] the generic set leaves that card out (a history, KAN-1119).
 List<ListingTip> listingTipsFor(
   AppLocalizations l,
   String? sportKey, {
   String? startText,
+  bool startSomething = true,
 }) {
   final ListingTip first = (
     icon: 'people',
@@ -127,11 +129,12 @@ List<ListingTip> listingTipsFor(
         title: l.play_tip_warmup_title,
         text: l.play_tip_warmup_text,
       ),
-      (
-        icon: 'add-circle',
-        title: l.play_tip_start_title,
-        text: startText ?? l.play_tip_start_text,
-      ),
+      if (startSomething)
+        (
+          icon: 'add-circle',
+          title: l.play_tip_start_title,
+          text: startText ?? l.play_tip_start_text,
+        ),
       first,
     ],
   };

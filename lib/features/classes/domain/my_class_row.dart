@@ -14,6 +14,7 @@ class MyClassRow {
     required this.capacity,
     required this.bookedCount,
     this.paidCount,
+    this.myPaid,
     this.myStatus = ClassMyStatus.none,
     this.myWaitlistPosition,
     required this.status,
@@ -39,6 +40,9 @@ class MyClassRow {
   final int capacity;
   final int bookedCount;
   final int? paidCount;
+
+  /// `my_paid`: whether the viewer's own booking is paid; null without one.
+  final bool? myPaid;
   final ClassMyStatus myStatus;
   final int? myWaitlistPosition;
 
@@ -85,6 +89,7 @@ class MyClassRow {
     capacity: capacity,
     bookedCount: bookedCount,
     paidCount: paidCount,
+    myPaid: myPaid,
     myStatus: myStatus,
     myWaitlistPosition: myWaitlistPosition ?? d.myWaitlistPosition,
     status: status,
@@ -111,6 +116,7 @@ class MyClassRow {
     capacity: _int(j['capacity']),
     bookedCount: _int(j['booked_count']),
     paidCount: (j['paid_count'] as num?)?.toInt(),
+    myPaid: j['my_paid'] as bool?,
     myStatus: ClassMyStatus.parse(j['my_status']),
     myWaitlistPosition: (j['my_waitlist_position'] as num?)?.toInt(),
     status: j['status'] as String? ?? 'open',

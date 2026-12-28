@@ -13386,16 +13386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get games_history_played => 'Played';
 
   @override
-  String get games_history_empty => 'No past games yet';
-
-  @override
   String get games_history_failed => 'Couldn\'t load your past games';
-
-  @override
-  String get games_history_more_failed => 'Couldn\'t load more games';
-
-  @override
-  String get games_history_ended => 'Ended';
 
   @override
   String get games_history_per_player => 'per player';
@@ -13412,22 +13403,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_history_title => 'Classes history';
 
   @override
-  String get classes_history_hosted => 'Hosted';
-
-  @override
-  String get classes_history_attended => 'Attended';
-
-  @override
-  String get classes_history_empty => 'No past classes yet';
-
-  @override
-  String get classes_history_ended => 'Ended';
-
-  @override
   String get classes_history_booked => 'booked';
-
-  @override
-  String get classes_history_more_failed => 'Couldn\'t load more classes';
 
   @override
   String get classes_mine_hosting => 'Hosting';
@@ -14945,4 +14921,119 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get history_upcoming => 'Upcoming';
+
+  @override
+  String get history_completed => 'Completed';
+
+  @override
+  String get history_cancelled => 'Cancelled';
+
+  @override
+  String get history_clear_filter => 'Clear filter';
+
+  @override
+  String history_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left',
+      one: '1 spot left',
+      zero: 'Full',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get games_history_all => 'All games';
+
+  @override
+  String get games_history_missed => 'Missed';
+
+  @override
+  String get games_history_tag_missed => 'Missed';
+
+  @override
+  String get games_history_list_organised => 'Games I organised';
+
+  @override
+  String get games_history_list_played => 'Games I played';
+
+  @override
+  String get games_history_list_upcoming => 'Upcoming games';
+
+  @override
+  String get games_history_list_missed => 'Games I missed';
+
+  @override
+  String get games_history_list_completed => 'Completed games';
+
+  @override
+  String get games_history_list_cancelled => 'Cancelled games';
+
+  @override
+  String get games_history_none => 'No games yet';
+
+  @override
+  String get games_history_find => 'Find a game';
+
+  @override
+  String get games_history_create => 'Create game';
+
+  @override
+  String get classes_history_all => 'All classes';
+
+  @override
+  String get classes_history_paid => 'Paid';
+
+  @override
+  String get classes_history_not_paid => 'Not paid';
+
+  @override
+  String get classes_history_everyone_paid => 'Everyone paid';
+
+  @override
+  String get classes_history_payment_missing => 'Payment missing';
+
+  @override
+  String get classes_history_list_upcoming => 'Upcoming classes';
+
+  @override
+  String get classes_history_list_completed => 'Completed classes';
+
+  @override
+  String get classes_history_list_paid => 'Paid classes';
+
+  @override
+  String get classes_history_list_not_paid => 'Classes not paid';
+
+  @override
+  String get classes_history_list_cancelled => 'Cancelled classes';
+
+  @override
+  String classes_history_sessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_history_price(String amount) {
+    return 'AED $amount';
+  }
+
+  @override
+  String get classes_history_none => 'No classes yet';
+
+  @override
+  String get classes_history_browse => 'Browse classes';
+
+  @override
+  String get classes_history_create => 'Create class';
 }

@@ -12,6 +12,7 @@ import 'package:dabbler/features/classes/presentation/screens/class_manage_scree
 import 'package:dabbler/features/classes/presentation/screens/course_detail_screen.dart';
 import 'package:dabbler/features/classes/presentation/screens/my_classes_screen.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
+import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart';
 import 'package:flutter/widgets.dart';
@@ -23,13 +24,19 @@ Page<void> _page(GoRouterState state, Widget child) => SharedAxisTransitionPage(
   type: SharedAxisType.horizontal,
 );
 
-// /classes/history — past classes (KAN-1116). Declared before
-// /classes/:classId, which would otherwise take "history" for an id.
+// /classes/history — the viewer's classes (KAN-1116); `?filter=` opens it on a
+// box (KAN-1119, HistoryFilter's names). Declared before /classes/:classId,
+// which would otherwise take "history" for an id.
 RouteBase get classHistoryRoute => GoRoute(
   path: RoutePaths.classHistory,
   name: RouteNames.classHistory,
   parentNavigatorKey: rootNavigatorKey,
-  pageBuilder: (context, state) => _page(state, const ClassHistoryScreen()),
+  pageBuilder: (context, state) => _page(
+    state,
+    ClassHistoryScreen(
+      filter: HistoryFilter.parse(state.uri.queryParameters['filter']),
+    ),
+  ),
 );
 
 // /classes/:classId — class detail (root-level, no bottom bar). Manage and

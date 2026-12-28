@@ -64,7 +64,7 @@ export 'features/explore/providers/feed_providers.dart';
 
 // Games
 export 'features/games/providers/game_history_providers.dart';
-export 'features/games/providers/games_history_list_provider.dart';
+export 'features/games/providers/games_history_provider.dart';
 export 'features/games/data/repositories/game_series_repository.dart';
 export 'features/games/data/repositories/game_host_repository.dart';
 

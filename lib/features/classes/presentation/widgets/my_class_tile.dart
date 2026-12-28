@@ -14,16 +14,12 @@ class MyClassTile extends ConsumerWidget {
     required this.hosting,
     required this.hostName,
     required this.onTap,
-    this.history = false,
   });
 
   final MyClassRow row;
   final bool hosting;
   final String? hostName;
   final VoidCallback onTap;
-
-  /// See [MyClassCard.history].
-  final bool history;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +32,6 @@ class MyClassTile extends ConsumerWidget {
       row: r,
       hosting: hosting,
       hostName: hostName,
-      history: history,
       onTap: onTap,
     );
   }

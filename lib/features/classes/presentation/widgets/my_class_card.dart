@@ -7,11 +7,11 @@ import 'class_card.dart';
 import 'class_formatters.dart';
 import 'class_tags.dart';
 
-/// One row of My classes or, with [history], of Classes history, drawn as the Classes
-/// list card: the sport tile; the kind, level and status tags over the title
-/// (struck through when cancelled); the time; the coach and place; the status
-/// line, then the paid and booked counts (an open class the partner hosts)
-/// or the price. A past row of My classes is the card dimmed to 62%.
+/// One row of My classes, drawn as the Classes list card: the sport tile; the
+/// kind, level and status tags over the title (struck through when cancelled);
+/// the time; the coach and place; the status line, then the paid and booked
+/// counts (an open class the partner hosts) or the price. A past row is the
+/// card dimmed to 62%.
 class MyClassCard extends StatelessWidget {
   const MyClassCard({
     super.key,
@@ -19,7 +19,6 @@ class MyClassCard extends StatelessWidget {
     required this.hosting,
     this.hostName,
     this.onTap,
-    this.history = false,
   });
 
   final MyClassRow row;
@@ -30,11 +29,6 @@ class MyClassCard extends StatelessWidget {
   final String? hostName;
   final VoidCallback? onTap;
 
-  /// The Classes history card (KAN-1116, frames 6A-6C): a past class is not
-  /// dimmed and its status is muted ("Ended", or the course session); a hosted
-  /// one closes with "booked 10/12". Only a cancelled one is dimmed.
-  final bool history;
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -42,14 +36,7 @@ class MyClassCard extends StatelessWidget {
     final past = cancelled || row.status == 'ended';
     final full = row.status == 'full' || row.bookedCount >= row.capacity;
     final ({String text, DabblerTextTone tone}) status;
-    if (history && !cancelled) {
-      status = (
-        text: row.sessionIndex != null && row.sessionCount != null
-            ? l.classes_session_of(row.sessionIndex!, row.sessionCount!)
-            : l.classes_history_ended,
-        tone: DabblerTextTone.tertiary,
-      );
-    } else if (past) {
+    if (past) {
       status = (
         text: cancelled && hosting
             ? l.classes_cancelled_by_coach
@@ -84,7 +71,7 @@ class MyClassCard extends StatelessWidget {
     return DabblerCard(
       variant: DabblerCardVariant.white,
       radius: DabblerRadius.xl,
-      dimmed: history ? cancelled : past,
+      dimmed: past,
       onTap: onTap,
       semanticLabel: row.title,
       padding: const EdgeInsetsDirectional.all(ClassCard.padding),
@@ -163,19 +150,7 @@ class MyClassCard extends StatelessWidget {
                   tone: status.tone,
                 ),
               ),
-              if (history && hosting && !cancelled) ...<Widget>[
-                DabblerText(
-                  l.classes_history_booked,
-                  style: DabblerType.tag,
-                  weight: DabblerTextWeight.regular,
-                  tone: DabblerTextTone.tertiary,
-                ),
-                DabblerText(
-                  '${row.bookedCount}/${row.capacity}',
-                  style: DabblerType.rowTitle,
-                  weight: DabblerTextWeight.bold,
-                ),
-              ] else if (counts) ...<Widget>[
+              if (counts) ...<Widget>[
                 // A course session's price is its drop-in price: the course
                 // itself may still be paid.
                 if (row.isCourse || price != 0)

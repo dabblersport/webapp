@@ -35,12 +35,12 @@ abstract class NearbyGamesDatasource {
     double? originLng,
   });
 
-  /// The viewer's ended games, newest first (Games history, KAN-1117): the
-  /// ones they organised, or the ones they played. A cancelled game is in
-  /// neither. At most [limit], starting before [before]; with an origin each
-  /// carries its distance from there.
-  Future<Result<List<NearbyGameModel>, Failure>> getMyPastGames({
-    required bool organised,
+  /// The viewer's games, coming, past and cancelled, newest first (Games
+  /// history, KAN-1119): the ones they organised or took a place in, or with
+  /// [organisedOnly] the first. At most [limit], starting before [before];
+  /// with an origin each carries its distance from there.
+  Future<Result<List<NearbyGameModel>, Failure>> getMyRecord({
+    required bool organisedOnly,
     required int limit,
     DateTime? before,
     double? originLat,
@@ -167,8 +167,8 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
   }, mapError: (e) => Failure.from(e));
 
   @override
-  Future<Result<List<NearbyGameModel>, Failure>> getMyPastGames({
-    required bool organised,
+  Future<Result<List<NearbyGameModel>, Failure>> getMyRecord({
+    required bool organisedOnly,
     required int limit,
     DateTime? before,
     double? originLat,
@@ -177,9 +177,11 @@ class SupabaseNearbyGamesDatasource implements NearbyGamesDatasource {
     var query = _svc.client
         .from(SupabaseConfig.vGameCardTable)
         .select(_cardColumns)
-        .eq(organised ? 'is_creator' : 'is_joined', true)
-        .eq('is_cancelled', false)
-        .lt('end_at', DateTime.now().toUtc().toIso8601String());
+        .or(
+          organisedOnly
+              ? 'is_creator.eq.true'
+              : 'is_creator.eq.true,is_joined.eq.true',
+        );
     if (before != null) {
       query = query.lt('start_at', before.toUtc().toIso8601String());
     }

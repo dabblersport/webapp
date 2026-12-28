@@ -1,20 +1,34 @@
-// KAN-1117: Games history (Organised, Played, empty) and the History button
-// of Play. Renders at 393x852, EN, AR and dark; PNGs are written only with
+// KAN-1119: Games history (the dashboard, its filters, empty, failed, links)
+// and KAN-1117's History button of Play. Renders at 393x852, EN, AR and dark; PNGs are written only with
 // `--dart-define=HISTORY_SHOTS_DIR=<dir>`.
 
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:collection/collection.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/data/models/active_location.dart';
 import 'package:dabbler/data/models/area.dart';
 import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/features/attendance/data/attendance_repository.dart';
+import 'package:dabbler/features/attendance/domain/check_in_models.dart';
+import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_profile_providers.dart'
+    show currentUserIdProvider;
+import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart'
+    show classesPersonaPendingProvider, isPartnerProvider;
+import 'package:dabbler/features/explore/domain/history_record.dart';
+import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 import 'package:dabbler/features/games/data/repositories/nearby_games_repository.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
 import 'package:dabbler/features/games/presentation/screens/games_history_screen.dart';
+import 'package:dabbler/features/games/presentation/widgets/game_history_card.dart';
+import 'package:dabbler/features/games/presentation/widgets/games_listing_card.dart'
+    show GameCardCounts;
+import 'package:dabbler/features/games/providers/games_history_provider.dart';
 import 'package:dabbler/features/location/domain/models/nearby_sort_order.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
@@ -23,6 +37,9 @@ import 'package:dabbler/features/meetups/presentation/providers/meetup_create_en
 import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
 import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/showup_rate/data/showup_rate_repository.dart';
+import 'package:dabbler/features/showup_rate/domain/showup_rate.dart';
+import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
@@ -38,6 +55,7 @@ import 'package:go_router/go_router.dart';
 import '../../support/render_mode.dart';
 import '../home/home_test_harness.dart' show initHomeTestSupabase;
 import '../meetups/meetup_screens_harness.dart';
+import 'games_history_frames.dart';
 
 const _dir = String.fromEnvironment('HISTORY_SHOTS_DIR');
 
@@ -103,27 +121,6 @@ NearbyGameModel _pickup(String id, DateTime at, int joined, int likes) =>
       priceAed: 0,
     );
 
-final _doubles = NearbyGameModel(
-  id: 'hp1',
-  title: 'دوري البادل الزوجي',
-  sportName: 'Padel',
-  scheduledAt: DateTime(2026, 1, 3, 21),
-  endAt: DateTime(2026, 1, 3, 22),
-  status: 'ended',
-  venueName: 'Reform Athletica',
-  distanceMeters: 4800,
-  playerCount: 4,
-  spotsRemaining: 0,
-  isPublic: true,
-  isJoined: true,
-  minSkill: 7,
-  maxSkill: 10,
-  variantNameEn: 'Doubles',
-  variantNameAr: 'زوجي',
-  favoriteCount: 5,
-  priceAed: 65,
-);
-
 /// A game open to the viewer, [joined] in and [spots] left.
 NearbyGameModel _open(int joined, int spots, Duration starts) {
   final at = DateTime.now().add(starts);
@@ -149,46 +146,39 @@ NearbyGameModel _open(int joined, int spots, Duration starts) {
   );
 }
 
-final _organised = <NearbyGameModel>[
-  _tuesday('ho1', DateTime(2025, 12, 30, 19, 30), 10, 14),
-  _pickup('ho2', DateTime(2025, 12, 27, 18), 8, 22),
-  _tuesday('ho3', DateTime(2025, 12, 23, 19, 30), 9, 9),
-];
-final _played = <NearbyGameModel>[
-  _doubles,
-  _tuesday('hp2', DateTime(2025, 12, 30, 19, 30), 10, 14),
-  _pickup('hp3', DateTime(2025, 12, 20, 18), 10, 12),
-];
-
-/// Answers the past games by tab, paged as the server does.
+/// Answers the viewer's games, paged as the server does.
 class _Repo implements NearbyGamesRepository {
-  _Repo({this.organised = const [], this.played = const []});
+  _Repo([this.games = const []]);
 
-  final List<NearbyGameModel> organised;
-  final List<NearbyGameModel> played;
-  bool Function(DateTime? before) fails = (_) => false;
+  final List<NearbyGameModel> games;
+  bool fails = false;
 
   /// The viewer's coming games, for the Play tab.
   List<NearbyGameModel> upcoming = const [];
-  final reads = <({bool organised, DateTime? before, double? lat})>[];
+  final reads = <({bool organisedOnly, DateTime? before, double? lat})>[];
 
   @override
-  Future<Result<List<NearbyGameModel>, Failure>> getMyPastGames({
-    required bool organised,
+  Future<Result<List<NearbyGameModel>, Failure>> getMyRecord({
+    required bool organisedOnly,
     required int limit,
     DateTime? before,
     double? originLat,
     double? originLng,
   }) async {
-    reads.add((organised: organised, before: before, lat: originLat));
-    if (fails(before)) {
+    reads.add((organisedOnly: organisedOnly, before: before, lat: originLat));
+    if (fails) {
       return const Err(
         Failure(category: FailureCode.network, message: 'offline'),
       );
     }
     return Ok(
-      (organised ? this.organised : played)
-          .where((g) => before == null || g.scheduledAt!.isBefore(before))
+      <NearbyGameModel>[
+            for (final g in games)
+              if ((g.isCreated || !organisedOnly) &&
+                  (before == null || g.scheduledAt!.isBefore(before)))
+                g,
+          ]
+          .sorted((a, b) => b.scheduledAt!.compareTo(a.scheduledAt!))
           .take(limit)
           .toList(),
     );
@@ -219,6 +209,51 @@ class _Repo implements NearbyGamesRepository {
   }) async => const Ok([]);
 }
 
+/// Counts the no-shows and answers each game's outcome.
+class _Attendance implements ShowUpRateRepository, AttendanceRepository {
+  _Attendance(this.missed);
+
+  final Set<String> missed;
+  bool fails = false;
+  final asked = <String>[];
+
+  /// The most answers waited for at once.
+  int most = 0;
+  int _open = 0;
+
+  @override
+  Future<Result<ShowUpRate, Failure>> rateFor(String userId) async => Ok(
+    ShowUpRate(
+      confirmed: 9,
+      attended: 9 - missed.length,
+      noShows: missed.length,
+      rate: null,
+      enough: false,
+    ),
+  );
+
+  @override
+  Future<Result<MyAttendance, Failure>> my(String eventId) async {
+    asked.add(eventId);
+    most = math.max(most, ++_open);
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+    _open--;
+    if (fails) return const Err(Failure(message: 'offline'));
+    return Ok(
+      MyAttendance.fromJson(<String, dynamic>{
+        'state': 'closed',
+        'opens_at': '2026-01-01T00:00:00Z',
+        'closes_at': '2026-01-01T00:45:00Z',
+        'outcome': missed.contains(eventId) ? 'no_show_confirmed' : 'attended',
+      }),
+    );
+  }
+
+  @override
+  Future<Result<DateTime?, Failure>> checkIn(String eventId) =>
+      throw UnimplementedError();
+}
+
 class _Location extends ActiveLocationNotifier {
   @override
   Future<ActiveLocationState> build() async => ActiveLocationReady(
@@ -246,9 +281,14 @@ Future<GoRouter> _pump(
   String at = RoutePaths.gamesHistory,
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
+  _Attendance? attendance,
+  bool partner = false,
+  bool pending = false,
+  double height = 852,
 }) async {
+  final record = attendance ?? _Attendance(const <String>{});
   tester.view
-    ..physicalSize = const Size(393, 852)
+    ..physicalSize = Size(393, height)
     ..devicePixelRatio = 1
     ..padding = const FakeViewPadding(top: 50, bottom: 34);
   addTearDown(tester.view.reset);
@@ -258,7 +298,13 @@ Future<GoRouter> _pump(
       GoRoute(path: RoutePaths.play, builder: (_, __) => const PlayScreen()),
       GoRoute(
         path: RoutePaths.gamesHistory,
-        builder: (_, __) => const GamesHistoryScreen(),
+        builder: (_, s) => GamesHistoryScreen(
+          filter: HistoryFilter.parse(s.uri.queryParameters['filter']),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.createPlay,
+        builder: (_, __) => const Text('CREATE'),
       ),
       GoRoute(
         path: '/sports/games/:id',
@@ -271,6 +317,12 @@ Future<GoRouter> _pump(
     ProviderScope(
       overrides: [
         nearbyGamesRepositoryProvider.overrideWithValue(repo),
+        gamesHistoryNowProvider.overrideWithValue(() => kGamesFrameNow),
+        isPartnerProvider.overrideWithValue(partner),
+        classesPersonaPendingProvider.overrideWithValue(pending),
+        currentUserIdProvider.overrideWithValue('me'),
+        showUpRateRepositoryProvider.overrideWithValue(record),
+        attendanceRepositoryProvider.overrideWithValue(record),
         activeLocationProvider.overrideWith(_Location.new),
         activeChallengeSportsByProfileCountryProvider.overrideWith(
           (ref) async => _sports,
@@ -355,40 +407,93 @@ void main() {
       final tag =
           '${ar ? 'ar' : 'en'}${brightness == Brightness.dark ? '-dark' : ''}';
 
-      testWidgets('Organised and Played frames ($tag)', (tester) async {
+      final height = brightness == Brightness.dark ? 1200.0 : 2160.0;
+
+      testWidgets('contributor frame ($tag)', (tester) async {
+        final (:games, :missed) = contributorGames(ar);
         await _pump(
           tester,
-          _Repo(organised: _organised, played: _played),
+          _Repo(games),
+          attendance: _Attendance(missed),
           locale: locale,
           brightness: brightness,
+          height: height,
         );
-        expect(find.byType(DabblerCardGame), findsNWidgets(3));
+        expect(_boxes(tester), <(String, String)>[
+          ('89', ar ? 'كل الماتشات' : 'All games'),
+          ('38', ar ? 'نظمتها' : 'Organised'),
+          ('64', ar ? 'لعبتها' : 'Played'),
+          ('3', ar ? 'القادمة' : 'Upcoming'),
+          ('3', ar ? 'فاتتني' : 'Missed'),
+          ('4', ar ? 'اتلغت' : 'Cancelled'),
+        ]);
         expect(
-          find.text(ar ? '10 من 10 لاعبين' : '10 of 10 players'),
+          find.text(ar ? '3 من 4 لاعيبة' : '3 of 4 players'),
           findsOneWidget,
         );
-        expect(find.text(ar ? 'خلصت' : 'Ended'), findsNWidgets(3));
-        expect(
-          find.text(ar ? 'الثلاثاء 30 ديسمبر' : 'Tue 30 Dec'),
-          findsOneWidget,
-        );
-        // Nothing to join.
+        expect(find.text(ar ? 'فاضل مكانين' : '2 spots left'), findsOneWidget);
+        // Nothing to join, nothing to like.
         expect(find.byType(DabblerButton), findsNothing);
+        expect(find.byType(GameCardCounts), findsNothing);
+        await _shoot(tester, 'games-contributor-$tag');
+        await _tapBox(tester, HistoryFilter.organised);
+        expect(
+          find.text(ar ? 'ماتشات نظمتها' : 'Games I organised'),
+          findsOneWidget,
+        );
         await _shoot(tester, 'games-organised-$tag');
-        await tester.tap(find.text(ar ? 'لعبتها' : 'Played'));
-        await _settle(tester);
-        expect(find.text(ar ? 'السبت 3 يناير' : 'Sat 3 Jan'), findsOneWidget);
-        await _shoot(tester, 'games-played-$tag');
       });
 
-      testWidgets('empty frame ($tag)', (tester) async {
-        await _pump(tester, _Repo(), locale: locale, brightness: brightness);
-        expect(
-          find.text(ar ? 'لسه مفيش ماتشات سابقة' : 'No past games yet'),
-          findsOneWidget,
+      testWidgets('partner frame ($tag)', (tester) async {
+        final repo = _Repo(partnerGames(ar));
+        await _pump(
+          tester,
+          repo,
+          partner: true,
+          locale: locale,
+          brightness: brightness,
+          height: height,
         );
-        expect(find.byType(DabblerTabs), findsOneWidget);
-        await _shoot(tester, 'games-empty-$tag');
+        expect(_boxes(tester), <(String, String)>[
+          ('12', ar ? 'كل الماتشات' : 'All games'),
+          ('2', ar ? 'القادمة' : 'Upcoming'),
+          ('9', ar ? 'خلصت' : 'Completed'),
+          ('1', ar ? 'اتلغت' : 'Cancelled'),
+        ]);
+        expect(repo.reads.single.organisedOnly, isTrue);
+        await _shoot(tester, 'games-partner-$tag');
+      });
+
+      testWidgets('empty frames ($tag)', (tester) async {
+        for (final partner in [false, true]) {
+          await _pump(
+            tester,
+            _Repo(),
+            partner: partner,
+            locale: locale,
+            brightness: brightness,
+          );
+          expect(
+            find.text(ar ? 'لسه مفيش ماتشات' : 'No games yet'),
+            findsOneWidget,
+          );
+          expect(find.byType(HistoryBoxes), findsNothing);
+          expect(
+            tester.widget<DabblerTipRail>(find.byType(DabblerTipRail)).tips,
+            hasLength(4),
+          );
+          expect(
+            tester.widget<DabblerButton>(find.byType(DabblerButton)).label,
+            partner
+                ? (ar ? 'اعمل ماتش' : 'Create game')
+                : (ar ? 'شوف الماتشات' : 'Find a game'),
+          );
+          await _shoot(
+            tester,
+            'games-empty-${partner ? 'partner' : 'contributor'}-$tag',
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
       });
 
       testWidgets('Play header: History first ($tag)', (tester) async {
@@ -421,7 +526,7 @@ void main() {
   testWidgets('Play opens the history, and back returns to Play', (
     tester,
   ) async {
-    await _pump(tester, _Repo(organised: _organised), at: RoutePaths.play);
+    await _pump(tester, _Repo(partnerGames(false)), at: RoutePaths.play);
     await tester.tap(find.bySemanticsLabel('History'));
     await _settle(tester);
     expect(find.text('Games history'), findsOneWidget);
@@ -431,72 +536,232 @@ void main() {
     expect(fallbackTabFor(RoutePaths.gamesHistory), RoutePaths.play);
   });
 
-  testWidgets('a card opens the game page; each tab reads its own games', (
+  testWidgets('every box opens as many cards as it says', (tester) async {
+    final (:games, :missed) = contributorGames(false);
+    // Tall enough that the list builds every card.
+    await _pump(
+      tester,
+      _Repo(games),
+      attendance: _Attendance(missed),
+      height: 30000,
+    );
+    int cards() => find.byType(GameHistoryCard).evaluate().length;
+    expect(cards(), 89);
+    for (final f in <HistoryFilter>[
+      HistoryFilter.organised,
+      HistoryFilter.played,
+      HistoryFilter.upcoming,
+      HistoryFilter.missed,
+      HistoryFilter.cancelled,
+    ]) {
+      await _tapBox(tester, f);
+      expect('${cards()}', _box(tester, f).value, reason: f.name);
+      expect(_box(tester, f).selected, isTrue);
+      expect(_box(tester, HistoryFilter.all).selected, isFalse);
+      // Every card carries its date, newest first.
+      expect(find.text('Upcoming'), findsOneWidget);
+      final days = tester
+          .widgetList<GameHistoryCard>(find.byType(GameHistoryCard))
+          .toList();
+      expect(days.every((c) => c.showDay), isTrue);
+      expect(
+        days.map((c) => c.event.at).isSorted((a, b) => b.compareTo(a)),
+        isTrue,
+      );
+    }
+  });
+
+  testWidgets('a filter is cleared by the X, the box again, or All', (
     tester,
   ) async {
-    final repo = _Repo(organised: _organised, played: _played);
-    final router = await _pump(tester, repo);
-    expect(repo.reads.map((r) => r.organised), [true]);
-    await tester.tap(find.text('Half court pickup'));
+    await _pump(tester, _Repo(partnerGames(false)), partner: true);
+    Future<void> on() async {
+      await _tapBox(tester, HistoryFilter.cancelled);
+      expect(find.text('Cancelled games'), findsOneWidget);
+      expect(find.byType(GameHistoryCard), findsOneWidget);
+    }
+
+    void off() {
+      expect(find.text('Cancelled games'), findsNothing);
+      expect(_box(tester, HistoryFilter.all).selected, isTrue);
+    }
+
+    await on();
+    final clear = find.bySemanticsLabel('Clear filter');
+    // The 40 circle answers to a 44 target.
+    await tester.tapAt(tester.getCenter(clear) + const Offset(21.9, -21.9));
     await _settle(tester);
-    expect(find.text('GAME ho2'), findsOneWidget);
-    router.pop();
+    off();
+    await on();
+    await _tapBox(tester, HistoryFilter.cancelled);
+    off();
+    await on();
+    await _tapBox(tester, HistoryFilter.all);
+    off();
+    // Another box switches.
+    await on();
+    await _tapBox(tester, HistoryFilter.upcoming);
+    expect(find.text('Upcoming games'), findsOneWidget);
+    expect(find.byType(GameHistoryCard), findsNWidgets(2));
+  });
+
+  testWidgets('a link opens its box; a wrong or empty one opens All', (
+    tester,
+  ) async {
+    const at = '${RoutePaths.gamesHistory}?filter=';
+    final (:games, missed: _) = contributorGames(false);
+    for (final (name, partner, title) in <(String, bool, String?)>[
+      ('organised', false, 'Games I organised'),
+      ('cancelled', true, 'Cancelled games'),
+      ('organised', true, null),
+      ('missed', false, null),
+      ('nope', false, null),
+    ]) {
+      await _pump(tester, _Repo(games), at: '$at$name', partner: partner);
+      expect(
+        _box(tester, HistoryFilter.all).selected,
+        title == null,
+        reason: name,
+      );
+      if (title != null) expect(find.text(title), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('boxes at zero are left out and the grid closes up', (
+    tester,
+  ) async {
+    NearbyGameModel past(String id, {bool cancelled = false}) => frameGame(
+      id,
+      'foot6',
+      DateTime(2026, 1, 1, 20),
+      joined: 12,
+      mine: true,
+      cancelled: cancelled,
+    );
+    await _pump(tester, _Repo([past('a')]), partner: true);
+    expect(_boxes(tester).map((b) => b.$2), ['All games', 'Completed']);
+    final grid = tester.getRect(find.byType(DabblerStatGrid));
+    final all = tester.getRect(
+      find.byKey(HistoryBoxes.keyOf(HistoryFilter.all)),
+    );
+    final one = tester.getRect(
+      find.byKey(HistoryBoxes.keyOf(HistoryFilter.completed)),
+    );
+    // One small box is as tall as the big one.
+    expect((one.top, one.bottom), (all.top, all.bottom));
+    expect(one.right, moreOrLessEquals(grid.right, epsilon: 0.01));
+    expect(grid.height, all.height);
+  });
+
+  testWidgets('a box is a button that says its number and its state', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _Repo(partnerGames(false)), partner: true);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('12, All games')),
+      isSemantics(isButton: true, hasSelectedState: true, isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('1, Cancelled')),
+      isSemantics(isButton: true, hasSelectedState: true, isSelected: false),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('a long list builds only the cards in view', (tester) async {
+    await _pump(tester, _Repo(contributorGames(false).games));
+    expect(find.byType(GameHistoryCard).evaluate().length, lessThan(10));
+  });
+
+  group('missed', () {
+    testWidgets('asks only for played games, four at a time', (tester) async {
+      final (:games, :missed) = contributorGames(false);
+      final attendance = _Attendance(missed);
+      await _pump(tester, _Repo(games), attendance: attendance);
+      expect(attendance.most, 4);
+      // Played and missed: 64 and 3.
+      expect(attendance.asked.toSet(), hasLength(67));
+      expect(attendance.asked, hasLength(67));
+    });
+
+    testWidgets('no no-shows on record: asks nothing', (tester) async {
+      final attendance = _Attendance(const <String>{});
+      final games = contributorGames(false).games;
+      await _pump(tester, _Repo(games), attendance: attendance);
+      expect(attendance.asked, isEmpty);
+      expect(_box(tester, HistoryFilter.played).value, '67');
+    });
+
+    testWidgets('a failed answer leaves the game as played', (tester) async {
+      final (:games, :missed) = contributorGames(false);
+      await _pump(
+        tester,
+        _Repo(games),
+        attendance: _Attendance(missed)..fails = true,
+      );
+      expect(_box(tester, HistoryFilter.played).value, '67');
+      expect(_boxes(tester).map((b) => b.$2), isNot(contains('Missed')));
+    });
+  });
+
+  testWidgets('a card opens the game page', (tester) async {
+    await _pump(tester, _Repo(partnerGames(false)), partner: true);
+    await tester.tap(find.text('6-a-side football').first);
     await _settle(tester);
-    await tester.tap(find.text('Played'));
-    await _settle(tester);
-    expect(repo.reads.map((r) => r.organised), [true, false]);
+    expect(find.text('GAME u0'), findsOneWidget);
+  });
+
+  testWidgets('waits for the account type before it draws or reads', (
+    tester,
+  ) async {
+    final repo = _Repo(partnerGames(false));
+    await _pump(tester, repo, pending: true);
+    expect(find.byType(HistoryBoxes), findsNothing);
+    expect(find.byType(DabblerSpinner), findsOneWidget);
+    expect(repo.reads, isEmpty);
   });
 
   testWidgets('a failed read is an error with a retry, not empty', (
     tester,
   ) async {
-    final repo = _Repo(organised: _organised)..fails = (_) => true;
-    await _pump(tester, repo);
-    expect(find.text('No past games yet'), findsNothing);
+    final repo = _Repo(partnerGames(false))..fails = true;
+    await _pump(tester, repo, partner: true);
+    expect(find.text('No games yet'), findsNothing);
     expect(find.text("Couldn't load your past games"), findsOneWidget);
-    repo.fails = (_) => false;
+    repo.fails = false;
     await tester.tap(find.byType(DabblerButton));
     await _settle(tester);
-    expect(find.text('Tue 30 Dec'), findsOneWidget);
+    expect(_box(tester, HistoryFilter.all).value, '12');
   });
 
-  testWidgets('pages back in time, and retries a page that failed', (
+  testWidgets('empty: Find a game opens Play, Create game the composer', (
     tester,
   ) async {
-    final repo = _Repo(
-      organised: <NearbyGameModel>[
-        for (var i = 0; i < 40; i++)
-          _tuesday(
-            'g$i',
-            DateTime(2025, 12, 30, 19, 30).subtract(Duration(days: i)),
-            10,
-            0,
-          ),
-      ],
-    )..fails = (before) => before != null;
-    await _pump(tester, repo);
-    expect(repo.reads, hasLength(1));
-    final list = find.byType(Scrollable).last;
-    final failed = find.text("Couldn't load more games");
-    await tester.scrollUntilVisible(
-      failed,
-      600,
-      scrollable: list,
-      maxScrolls: 60,
-    );
-    await _settle(tester);
-    expect(repo.reads, hasLength(2));
-    repo.fails = (_) => false;
-    await tester.ensureVisible(find.byType(DabblerButton));
+    await _pump(tester, _Repo());
     await tester.tap(find.byType(DabblerButton));
     await _settle(tester);
-    // The 40th game, 39 days before Tue 30 Dec.
-    await tester.scrollUntilVisible(
-      find.text('Fri 21 Nov'),
-      600,
-      scrollable: list,
-      maxScrolls: 60,
-    );
-    expect(repo.reads, hasLength(3));
+    expect(find.byType(PlayScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(tester, _Repo(), partner: true);
+    await tester.tap(find.byType(DabblerButton));
+    await _settle(tester);
+    expect(find.text('CREATE'), findsOneWidget);
   });
+}
+
+DabblerStatTile _box(WidgetTester tester, HistoryFilter f) =>
+    tester.widget<DabblerStatTile>(find.byKey(HistoryBoxes.keyOf(f)));
+
+/// The dashboard's numbers and words, in order.
+List<(String, String)> _boxes(WidgetTester tester) => <(String, String)>[
+  for (final t
+      in tester.widget<DabblerStatGrid>(find.byType(DabblerStatGrid)).children)
+    (t.value, t.label),
+];
+
+Future<void> _tapBox(WidgetTester tester, HistoryFilter f) async {
+  await tester.tap(find.byKey(HistoryBoxes.keyOf(f)));
+  await _settle(tester);
 }

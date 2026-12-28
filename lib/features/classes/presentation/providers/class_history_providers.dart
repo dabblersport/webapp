@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:dabbler/features/explore/providers/history_list.dart';
+import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 
+import '../../domain/class_history_filters.dart';
 import '../../domain/class_models.dart';
 import 'classes_providers.dart';
 
@@ -47,38 +48,47 @@ final classesOriginProvider = Provider<({double lat, double lng})?>((ref) {
       : null;
 });
 
-/// The past classes of one tab, `hosting` or `booked`, newest first (frames
-/// 6A-6C). `booked` is the classes the viewer attended, so a waitlist place
-/// that never came up and a class that was cancelled are left out of it.
-class ClassHistoryNotifier extends HistoryNotifier<MyClassRow, String> {
-  static const int pageSize = 30;
+/// Rows of one read, `rpc_my_classes`' own maximum.
+const int kClassHistoryPage = 100;
 
-  @override
-  String idOf(MyClassRow item) => item.classId;
-
-  @override
-  Future<HistoryChunk<MyClassRow>> fetch(String arg, DateTime? before) async {
-    final read = await ref
-        .read(classesRepositoryProvider)
-        .myClasses(arg, 'past', limit: pageSize, before: before);
-    final rows = read.fold((e) => throw e, (rows) => rows);
-    return (
-      items: <MyClassRow>[
-        for (final r in rows)
-          if (arg == 'hosting' ||
-              (r.myStatus == ClassMyStatus.booked && r.status != 'cancelled'))
-            r,
-      ],
-      next: historyCursor(
-        <DateTime>[for (final r in rows) r.startAt],
-        pageSize,
-        before,
-      ),
-    );
-  }
-}
-
-final classHistoryProvider = AsyncNotifierProvider.autoDispose
-    .family<ClassHistoryNotifier, HistoryList<MyClassRow>, String>(
-      ClassHistoryNotifier.new,
-    );
+/// The viewer's classes, all of them, each with the boxes that count it
+/// (KAN-1119): a Partner's hosted ones, a Contributor's booked ones. A place on
+/// a waitlist that never came up is not history. Watch it only once the
+/// account type is known.
+final classHistoryProvider =
+    FutureProvider.autoDispose<List<HistoryEvent<MyClassRow>>>((ref) async {
+      final partner = ref.watch(isPartnerProvider);
+      final repo = ref.read(classesRepositoryProvider);
+      final role = partner ? 'hosting' : 'booked';
+      Future<List<MyClassRow>> all(String when) => readWholeHistory<MyClassRow>(
+        read: (before) async {
+          final page = await repo.myClasses(
+            role,
+            when,
+            limit: kClassHistoryPage,
+            before: before,
+          );
+          return page.fold((e) => throw e, (rows) => rows);
+        },
+        idOf: (r) => r.classId,
+        startOf: (r) => r.startAt,
+        limit: kClassHistoryPage,
+        ascending: when == 'upcoming',
+      );
+      // One after the other. A class that ends between the reads is in both.
+      final rows = <String, MyClassRow>{
+        for (final when in const <String>['upcoming', 'past'])
+          for (final r in await all(when)) r.classId: r,
+      };
+      final now = ref.read(classesNowProvider)();
+      return <HistoryEvent<MyClassRow>>[
+        for (final r in rows.values)
+          if (partner || r.myStatus == ClassMyStatus.booked)
+            HistoryEvent<MyClassRow>(
+              id: r.classId,
+              at: r.startAt,
+              item: r,
+              filters: classHistoryFilters(r, now: now, partner: partner),
+            ),
+      ];
+    });

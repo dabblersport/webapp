@@ -1,5 +1,5 @@
-// KAN-1116: the data of the Upcoming row and Classes history frames
-// (1A, 1B, 6A-6D), shared by the behaviour and the render tests.
+// KAN-1116: the data of the Upcoming row frames (1A, 1B), shared by the
+// behaviour and the render tests of the row and of Classes history.
 
 import 'classes_harness.dart';
 
@@ -223,7 +223,10 @@ class HistoryDs extends FakeClassesDataSource {
     return <Map<String, dynamic>>[
       for (final r in my['$role:$when'] ?? const <Map<String, dynamic>>[])
         if (before == null ||
-            (r['start_at'] as String).compareTo(iso(before)) < 0)
+            // The coming ones are read soonest first.
+            (r['start_at'] as String).compareTo(iso(before)) *
+                    (when == 'upcoming' ? -1 : 1) <
+                0)
           r,
     ].take(limit).toList();
   }
@@ -294,22 +297,3 @@ HistoryDs calendarDs(bool ar) {
           ),
     ];
 }
-
-/// The histories of 6A-6C.
-HistoryDs historyDs(bool ar) => HistoryDs(ar)
-  ..my['hosting:past'] = <Map<String, dynamic>>[
-    kids(ar, DateTime(2026, 1, 3, 17), id: 'k1'),
-    junior(
-      ar,
-      DateTime(2026, 1, 1, 18),
-      status: 'ended',
-      session: (2, 8),
-      booked: 12,
-    ),
-    kids(ar, DateTime(2025, 12, 29, 17), id: 'k2', status: 'cancelled'),
-  ]
-  ..my['booked:past'] = <Map<String, dynamic>>[
-    swim(ar, DateTime(2026, 1, 3, 8), my: 'booked', status: 'ended'),
-    padel(ar, DateTime(2026, 1, 1, 19, 30), my: 'booked', status: 'ended'),
-    hoops(ar, DateTime(2025, 12, 29, 19, 30), my: 'booked', status: 'ended'),
-  ];

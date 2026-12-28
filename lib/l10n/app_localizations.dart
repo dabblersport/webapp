@@ -23089,26 +23089,8 @@ abstract class AppLocalizations {
   /// KAN-1117 Games history (Listings design).
   ///
   /// In en, this message translates to:
-  /// **'No past games yet'**
-  String get games_history_empty;
-
-  /// KAN-1117 Games history (Listings design).
-  ///
-  /// In en, this message translates to:
   /// **'Couldn\'t load your past games'**
   String get games_history_failed;
-
-  /// KAN-1117 Games history (Listings design).
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load more games'**
-  String get games_history_more_failed;
-
-  /// KAN-1117 Games history (Listings design).
-  ///
-  /// In en, this message translates to:
-  /// **'Ended'**
-  String get games_history_ended;
 
   /// KAN-1117 Games history (Listings design).
   ///
@@ -23134,41 +23116,11 @@ abstract class AppLocalizations {
   /// **'Classes history'**
   String get classes_history_title;
 
-  /// No description provided for @classes_history_hosted.
-  ///
-  /// In en, this message translates to:
-  /// **'Hosted'**
-  String get classes_history_hosted;
-
-  /// No description provided for @classes_history_attended.
-  ///
-  /// In en, this message translates to:
-  /// **'Attended'**
-  String get classes_history_attended;
-
-  /// No description provided for @classes_history_empty.
-  ///
-  /// In en, this message translates to:
-  /// **'No past classes yet'**
-  String get classes_history_empty;
-
-  /// No description provided for @classes_history_ended.
-  ///
-  /// In en, this message translates to:
-  /// **'Ended'**
-  String get classes_history_ended;
-
   /// No description provided for @classes_history_booked.
   ///
   /// In en, this message translates to:
   /// **'booked'**
   String get classes_history_booked;
-
-  /// No description provided for @classes_history_more_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load more classes'**
-  String get classes_history_more_failed;
 
   /// No description provided for @classes_mine_hosting.
   ///
@@ -25530,6 +25482,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} other{Sun}}'**
   String profile_partner_weekday(String day);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get history_upcoming;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get history_completed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get history_cancelled;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filter'**
+  String get history_clear_filter;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Full} =1{1 spot left} other{{count} spots left}}'**
+  String history_spots_left(int count);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'All games'**
+  String get games_history_all;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get games_history_missed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get games_history_tag_missed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I organised'**
+  String get games_history_list_organised;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I played'**
+  String get games_history_list_played;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming games'**
+  String get games_history_list_upcoming;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I missed'**
+  String get games_history_list_missed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed games'**
+  String get games_history_list_completed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled games'**
+  String get games_history_list_cancelled;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'No games yet'**
+  String get games_history_none;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Find a game'**
+  String get games_history_find;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Create game'**
+  String get games_history_create;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get classes_history_all;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get classes_history_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get classes_history_not_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone paid'**
+  String get classes_history_everyone_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment missing'**
+  String get classes_history_payment_missing;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming classes'**
+  String get classes_history_list_upcoming;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed classes'**
+  String get classes_history_list_completed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid classes'**
+  String get classes_history_list_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes not paid'**
+  String get classes_history_list_not_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled classes'**
+  String get classes_history_list_cancelled;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String classes_history_sessions(int count);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {amount}'**
+  String classes_history_price(String amount);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'No classes yet'**
+  String get classes_history_none;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Browse classes'**
+  String get classes_history_browse;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Create class'**
+  String get classes_history_create;
 }
 
 class _AppLocalizationsDelegate
