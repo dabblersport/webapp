@@ -5,6 +5,7 @@
 """
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -148,6 +149,33 @@ def _png(path, w, h):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as fh:
         fh.write(pp.PNG_MAGIC + st.pack(">I", 13) + b"IHDR" + st.pack(">II", w, h) + b"\x08\x06\0\0\0")
+
+
+class ReleaseNotes(unittest.TestCase):
+    def notes(self, files, code=200):
+        with tempfile.TemporaryDirectory() as d:
+            for rel, text in files.items():
+                path = os.path.join(d, rel)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            return pp.release_notes(d, code)
+
+    def test_each_language_note_for_this_version_is_read(self):
+        self.assertEqual(
+            self.notes({"ar/changelogs/200.txt": "جديد\n", "en-US/changelogs/200.txt": "New",
+                        "en-US/changelogs/199.txt": "Old"}),
+            [{"language": "ar", "text": "جديد"}, {"language": "en-US", "text": "New"}])
+
+    def test_empty_or_too_long_is_refused(self):
+        for text in ("  ", "x" * 501):
+            with self.assertRaises(ValueError):
+                self.notes({"ar/changelogs/200.txt": text})
+
+    def test_production_without_notes_is_refused_before_any_api_call(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(pp.main(["upload", "--package", "p", "--version-code", "1", "--credentials", "x",
+                                      "--aab", "a", "--track", "production", "--notes-dir", d]), 1)
 
 
 class ListingImages(unittest.TestCase):

@@ -424,6 +424,27 @@ def cmd_wait(args, client):
     return 0 if rep["ok"] else 1
 
 
+def whats_new_plan(locs, text_dir):
+    """({locale: text to fill in, for the empty ones}, {locale: same|differs|empty|no-file}).
+    Text already in App Store Connect is never overwritten, only reported when it differs."""
+    fill, report = {}, {}
+    for loc in sorted(locs):
+        live = ((locs[loc].get("attributes") or {}).get("whatsNew") or "").strip()
+        path = os.path.join(text_dir, loc, "text", "whats_new.txt")
+        ours = ""
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as fh:
+                ours = fh.read().strip()
+        if not live:
+            fill[loc] = ours
+            report[loc] = "empty"
+        elif not ours:
+            report[loc] = "no-file"
+        else:
+            report[loc] = "same" if live == ours else "differs"
+    return fill, report
+
+
 def cmd_submit(args, client):
     rep = read_report(client, args)
     plan = {"command": "submit", "dryRun": not args.confirm, "ok": False}
@@ -441,11 +462,27 @@ def cmd_submit(args, client):
         plan["reason"] = "App Store version %s is in state %s, not PREPARE_FOR_SUBMISSION" % (args.version_name, version_state(versions[0]))
         print(json.dumps(plan))
         return 1
+    vid = versions[0]["id"]
+    empty_notes, plan["whatsNew"] = whats_new_plan(version_localizations(client, vid), args.text_dir)
+    current_type = (versions[0].get("attributes") or {}).get("releaseType")
+    plan["releaseType"] = {"current": current_type, "wanted": args.release_type or current_type}
+    unfilled = [loc for loc, text in empty_notes.items() if not text]
+    if unfilled:
+        plan["reason"] = "What's New is empty for %s and there is no text for it under %s" % (", ".join(unfilled), args.text_dir)
+        print(json.dumps(plan))
+        return 1
     plan.update({"ok": True, "wouldAttachBuild": args.build_number, "wouldSubmitVersion": args.version_name})
     if not args.confirm:
         plan["note"] = "dry run: nothing was changed"
         print(json.dumps(plan))
         return 0
+    locs = version_localizations(client, vid)
+    for loc, text in empty_notes.items():
+        client.request("PATCH", "/v1/appStoreVersionLocalizations/%s" % locs[loc]["id"], body={"data": {
+            "type": "appStoreVersionLocalizations", "id": locs[loc]["id"], "attributes": {"whatsNew": text}}})
+    if args.release_type and args.release_type != current_type:
+        client.request("PATCH", "/v1/appStoreVersions/%s" % vid, body={"data": {
+            "type": "appStoreVersions", "id": vid, "attributes": {"releaseType": args.release_type}}})
     builds = list_builds(client, app_id)
     build = find_build(builds, args.build_number, args.version_name)
     client.request("PATCH", "/v1/appStoreVersions/%s/relationships/build" % versions[0]["id"],
@@ -845,6 +882,10 @@ def main(argv=None, client=None):
             p.add_argument("--timeout-minutes", default="45")
         if name in ("submit", "availability", "assets", "screenshots"):
             p.add_argument("--confirm", action="store_true")
+        if name == "submit":
+            p.add_argument("--release-type", choices=("MANUAL", "AFTER_APPROVAL"),
+                           help="when Apple's approval releases the version; omit to keep the current setting")
+            p.add_argument("--text-dir", default="store/ios", help="<dir>/<locale>/text/whats_new.txt")
         if name == "availability":
             p.add_argument("--exclude", required=True, help="space- or comma-separated territory codes to keep unavailable")
         if name == "assets":

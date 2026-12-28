@@ -92,6 +92,11 @@ on:
         type: string
         required: false
         default: ""
+      release_type:
+        description: "mode=submit only. keep = leave the version's setting; AFTER_APPROVAL = public as soon as Apple approves; MANUAL = held until released by hand"
+        type: choice
+        options: [keep, AFTER_APPROVAL, MANUAL]
+        default: keep
       production_approval:
         description: "mode=submit with dry_run=false only. Must be exactly: APPROVE <40-character commit> <versionName>+<buildNumber>"
         type: string
@@ -752,9 +757,11 @@ jobs:
           VNAME: ${{ needs.prepare.outputs.version_name }}
           BUILD: ${{ needs.prepare.outputs.build_number }}
           CONFIRM: ${{ needs.prepare.outputs.confirm_submit }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
         run: |
           set -euo pipefail
           ARGS=(--bundle-id "$BUNDLE_ID" --version-name "$VNAME" --build-number "$BUILD" --key-file "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID")
+          [[ -z "$RELEASE_TYPE" || "$RELEASE_TYPE" == "keep" ]] || ARGS+=(--release-type "$RELEASE_TYPE")
           [[ "$CONFIRM" != "true" ]] || ARGS+=(--confirm)
           python3 scripts/ios/asc_release.py submit "${ARGS[@]}" | tee "$RUNNER_TEMP/submit.json"
           {

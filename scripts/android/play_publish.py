@@ -80,7 +80,9 @@ def stage_report(version_code, bundle_codes, tracks, store_page_has_version=None
     uploaded = int(version_code) in {int(c) for c in bundle_codes}
     on = releases_for(tracks, version_code)
     on_track = [{"track": t, "status": r.get("status"), "userFraction": r.get("userFraction"),
-                 "name": r.get("name")} for t, r in on]
+                 "name": r.get("name"),
+                 "notesLanguages": [n.get("language") for n in r.get("releaseNotes") or []]}
+                for t, r in on]
     available, why = "unconfirmed", "no independent availability signal yet"
     for t, r in on:
         if t == "internal" and r.get("status") == "completed":
@@ -109,6 +111,25 @@ def stage_report(version_code, bundle_codes, tracks, store_page_has_version=None
         "available": available,
         "availableReason": why,
     }
+
+
+NOTES_MAX = 500  # Play's limit per language
+
+
+def release_notes(root, version_code):
+    """Play `releaseNotes` from <root>/<lang>/changelogs/<versionCode>.txt; ValueError if a note
+    is empty or too long. No files means no notes ([])."""
+    notes = []
+    for lang in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        path = os.path.join(root, lang, "changelogs", "%s.txt" % version_code)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read().strip()
+        if not 0 < len(text) <= NOTES_MAX:
+            raise ValueError("%s: %d characters, need 1-%d" % (path, len(text), NOTES_MAX))
+        notes.append({"language": lang, "text": text})
+    return notes
 
 
 # ---- listing images (validation is pure and unit-tested offline) ---------------------
@@ -389,8 +410,13 @@ def cmd_check(args):
 
 
 def cmd_upload(args):
-    from googleapiclient.http import MediaFileUpload
     code = int(args.version_code)
+    notes = release_notes(args.notes_dir, code)
+    if args.track == "production" and not notes:
+        print(json.dumps({"command": "upload", "ok": False, "reason":
+                          "no release notes for versionCode %d under %s" % (code, args.notes_dir)}))
+        return 1
+    from googleapiclient.http import MediaFileUpload
     api = service(args.credentials)
     edit = api.edits().insert(packageName=args.package, body={}).execute()
     edit_id = edit["id"]
@@ -412,6 +438,8 @@ def cmd_upload(args):
         release = {"versionCodes": [str(code)], "status": args.status}
         if args.release_name:
             release["name"] = args.release_name
+        if notes:
+            release["releaseNotes"] = notes
         if args.user_fraction:
             release["status"] = "inProgress"
             release["userFraction"] = float(args.user_fraction)
@@ -469,6 +497,8 @@ def main(argv=None):
             p.add_argument("--status", default="completed", choices=("completed", "draft"))
             p.add_argument("--user-fraction", default="")
             p.add_argument("--release-name", default="")
+            p.add_argument("--notes-dir", default="store/play",
+                           help="release notes: <dir>/<lang>/changelogs/<versionCode>.txt")
         if name == "status":
             p.add_argument("--track", choices=TRACKS)
     p = sub.add_parser("listing-images")

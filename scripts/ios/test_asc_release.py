@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import tempfile
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -18,8 +19,9 @@ PBXPROJ = os.path.join(os.path.dirname(__file__), "..", "..", "ios", "Runner.xco
 class FakeClient:
     """Answers the few GETs the commands make; records every write."""
 
-    def __init__(self, builds, versions, beta=None):
+    def __init__(self, builds, versions, beta=None, locs=()):
         self.builds, self.versions, self.beta, self.writes = builds, versions, beta, []
+        self.locs, self.bodies = list(locs), []
 
     def get(self, path, params=None):
         if path == "/v1/apps":
@@ -30,10 +32,13 @@ class FakeClient:
             return {"data": {"attributes": self.beta}} if self.beta else {"data": None}
         if path.endswith("/appStoreVersions"):
             return {"data": self.versions}
+        if path.endswith("/appStoreVersionLocalizations"):
+            return {"data": self.locs}
         raise AssertionError("unexpected GET " + path)
 
     def request(self, method, path, params=None, body=None):
         self.writes.append((method, path))
+        self.bodies.append(body)
         return {"data": {"id": "SUB1"}}
 
 
@@ -164,6 +169,49 @@ class Commands(unittest.TestCase):
         code, _ = self.run_cmd(["submit", "--bundle-id", "b", "--version-name", "1.7.9", "--build-number", "176", "--confirm"], c)
         self.assertEqual(code, 0)
         self.assertEqual([w[0] for w in c.writes], ["PATCH", "POST", "POST", "PATCH"])
+
+
+class SubmitTextAndReleaseType(unittest.TestCase):
+    run_cmd = Commands.run_cmd
+
+    ARGS = ["submit", "--bundle-id", "b", "--version-name", "1.7.9", "--build-number", "176"]
+
+    def client(self, **notes):
+        versions = [{"id": "V1", "attributes": {"versionString": "1.7.9", "releaseType": "MANUAL",
+                                                "appVersionState": "PREPARE_FOR_SUBMISSION"}}]
+        return FakeClient(builds_payload((176, "VALID", "1.7.9")), versions, locs=[
+            {"id": "L-" + k, "attributes": {"locale": k.replace("_", "-"), "whatsNew": v}} for k, v in notes.items()])
+
+    def text_dir(self, d, **notes):
+        for k, v in notes.items():
+            path = os.path.join(d, k.replace("_", "-"), "text")
+            os.makedirs(path)
+            with open(os.path.join(path, "whats_new.txt"), "w", encoding="utf-8") as fh:
+                fh.write(v)
+        return ["--text-dir", d]
+
+    def test_empty_notes_are_filled_and_existing_ones_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            extra = self.text_dir(d, en_GB="Ours", ar_SA="نص")
+            c = self.client(en_GB="Typed by hand", ar_SA=None)
+            code, rep = self.run_cmd(self.ARGS + extra + ["--confirm", "--release-type", "AFTER_APPROVAL"], c)
+        self.assertEqual((code, rep["whatsNew"]), (0, {"ar-SA": "empty", "en-GB": "differs"}))
+        self.assertEqual(c.writes[:2], [("PATCH", "/v1/appStoreVersionLocalizations/L-ar_SA"),
+                                        ("PATCH", "/v1/appStoreVersions/V1")])
+        self.assertEqual(c.bodies[0]["data"]["attributes"], {"whatsNew": "نص"})
+        self.assertEqual(c.bodies[1]["data"]["attributes"], {"releaseType": "AFTER_APPROVAL"})
+
+    def test_empty_notes_without_a_text_file_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = self.client(ar_SA=None)
+            code, _ = self.run_cmd(self.ARGS + ["--text-dir", d, "--confirm"], c)
+        self.assertEqual((code, c.writes), (1, []))
+
+    def test_a_dry_run_writes_nothing(self):
+        c = self.client(ar_SA=None, en_GB=None)
+        code, rep = self.run_cmd(self.ARGS + ["--release-type", "AFTER_APPROVAL"], c)
+        self.assertEqual((code, c.writes), (0, []))
+        self.assertEqual(rep["releaseType"], {"current": "MANUAL", "wanted": "AFTER_APPROVAL"})
 
 
 class AvailClient:
