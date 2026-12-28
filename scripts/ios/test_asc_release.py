@@ -201,6 +201,16 @@ class SubmitTextAndReleaseType(unittest.TestCase):
         self.assertEqual(c.bodies[0]["data"]["attributes"], {"whatsNew": "نص"})
         self.assertEqual(c.bodies[1]["data"]["attributes"], {"releaseType": "AFTER_APPROVAL"})
 
+    def test_different_notes_are_shown_and_replaced_only_when_asked(self):
+        with tempfile.TemporaryDirectory() as d:
+            extra = self.text_dir(d, en_GB="Ours")
+            c = self.client(en_GB="Old")
+            _, rep = self.run_cmd(self.ARGS + extra, c)
+            self.assertEqual((rep["liveWhatsNew"], c.writes), ({"en-GB": "Old"}, []))
+            self.run_cmd(self.ARGS + extra + ["--confirm", "--replace-notes"], c)
+        self.assertEqual(c.writes[0], ("PATCH", "/v1/appStoreVersionLocalizations/L-en_GB"))
+        self.assertEqual(c.bodies[0]["data"]["attributes"], {"whatsNew": "Ours"})
+
     def test_empty_notes_without_a_text_file_are_refused(self):
         with tempfile.TemporaryDirectory() as d:
             c = self.client(ar_SA=None)

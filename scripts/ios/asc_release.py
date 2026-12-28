@@ -424,9 +424,9 @@ def cmd_wait(args, client):
     return 0 if rep["ok"] else 1
 
 
-def whats_new_plan(locs, text_dir):
-    """({locale: text to fill in, for the empty ones}, {locale: same|differs|empty|no-file}).
-    Text already in App Store Connect is never overwritten, only reported when it differs."""
+def whats_new_plan(locs, text_dir, replace=False):
+    """({locale: text to write}, {locale: same|differs|empty|no-file}). Empty text is filled in.
+    Text already in App Store Connect that differs is only reported, unless `replace`."""
     fill, report = {}, {}
     for loc in sorted(locs):
         live = ((locs[loc].get("attributes") or {}).get("whatsNew") or "").strip()
@@ -442,6 +442,8 @@ def whats_new_plan(locs, text_dir):
             report[loc] = "no-file"
         else:
             report[loc] = "same" if live == ours else "differs"
+            if replace and live != ours:
+                fill[loc] = ours
     return fill, report
 
 
@@ -463,7 +465,11 @@ def cmd_submit(args, client):
         print(json.dumps(plan))
         return 1
     vid = versions[0]["id"]
-    empty_notes, plan["whatsNew"] = whats_new_plan(version_localizations(client, vid), args.text_dir)
+    empty_notes, plan["whatsNew"] = whats_new_plan(version_localizations(client, vid), args.text_dir, args.replace_notes)
+    # Store copy, public by nature: shown so that a difference can be judged before submitting.
+    plan["liveWhatsNew"] = {loc: (l.get("attributes") or {}).get("whatsNew")
+                            for loc, l in version_localizations(client, vid).items()
+                            if plan["whatsNew"].get(loc) == "differs"}
     current_type = (versions[0].get("attributes") or {}).get("releaseType")
     plan["releaseType"] = {"current": current_type, "wanted": args.release_type or current_type}
     unfilled = [loc for loc, text in empty_notes.items() if not text]
@@ -885,6 +891,8 @@ def main(argv=None, client=None):
         if name == "submit":
             p.add_argument("--release-type", choices=("MANUAL", "AFTER_APPROVAL"),
                            help="when Apple's approval releases the version; omit to keep the current setting")
+            p.add_argument("--replace-notes", action="store_true",
+                           help="replace What's New text that differs from ours (default: only fill empty text)")
             p.add_argument("--text-dir", default="store/ios", help="<dir>/<locale>/text/whats_new.txt")
         if name == "availability":
             p.add_argument("--exclude", required=True, help="space- or comma-separated territory codes to keep unavailable")

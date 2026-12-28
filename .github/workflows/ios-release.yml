@@ -97,6 +97,10 @@ on:
         type: choice
         options: [keep, AFTER_APPROVAL, MANUAL]
         default: keep
+      replace_notes:
+        description: "mode=submit only. true = replace What's New text that differs from store/ios; false = only fill empty text"
+        type: boolean
+        default: false
       production_approval:
         description: "mode=submit with dry_run=false only. Must be exactly: APPROVE <40-character commit> <versionName>+<buildNumber>"
         type: string
@@ -758,10 +762,12 @@ jobs:
           BUILD: ${{ needs.prepare.outputs.build_number }}
           CONFIRM: ${{ needs.prepare.outputs.confirm_submit }}
           RELEASE_TYPE: ${{ inputs.release_type }}
+          REPLACE_NOTES: ${{ inputs.replace_notes }}
         run: |
           set -euo pipefail
           ARGS=(--bundle-id "$BUNDLE_ID" --version-name "$VNAME" --build-number "$BUILD" --key-file "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID")
           [[ -z "$RELEASE_TYPE" || "$RELEASE_TYPE" == "keep" ]] || ARGS+=(--release-type "$RELEASE_TYPE")
+          [[ "$REPLACE_NOTES" != "true" ]] || ARGS+=(--replace-notes)
           [[ "$CONFIRM" != "true" ]] || ARGS+=(--confirm)
           python3 scripts/ios/asc_release.py submit "${ARGS[@]}" | tee "$RUNNER_TEMP/submit.json"
           {
