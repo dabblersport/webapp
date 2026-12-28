@@ -31,7 +31,12 @@ class MySports {
 
   /// Builds the viewer's sports from the [catalogue] and the [ids] on the
   /// profile. Ids missing from the catalogue (inactive sports) are dropped.
-  factory MySports.fromIds(List<Sport> catalogue, Iterable<String?> ids) {
+  /// The [primary] sport comes first, as in the sport tabs.
+  factory MySports.fromIds(
+    List<Sport> catalogue,
+    Iterable<String?> ids, {
+    String? primary,
+  }) {
     final wanted = <String>{
       for (final id in ids)
         if (id != null && id.isNotEmpty) id,
@@ -39,7 +44,9 @@ class MySports {
     if (wanted.isEmpty) return none;
     return MySports([
       for (final s in catalogue)
-        if (wanted.contains(s.id)) s,
+        if (s.id == primary && wanted.contains(s.id)) s,
+      for (final s in catalogue)
+        if (s.id != primary && wanted.contains(s.id)) s,
     ]);
   }
 
@@ -72,7 +79,7 @@ class MySports {
     return {for (final s in sportsIn(section)) s.id};
   }
 
-  /// The viewer's sports that belong in [section], in the catalogue's order;
+  /// The viewer's sports that belong in [section], the primary one first;
   /// empty when unscoped.
   List<Sport> sportsIn(SportSection section) => [
     for (final s in sports)
@@ -117,7 +124,7 @@ final mySportsProvider = FutureProvider.autoDispose<MySports>((ref) async {
   if (ids.every((id) => id == null || id.isEmpty)) return MySports.none;
   try {
     final catalogue = await ref.watch(sportsProvider.future);
-    return MySports.fromIds(catalogue, ids);
+    return MySports.fromIds(catalogue, ids, primary: profile.primarySport);
   } catch (_) {
     return MySports.none;
   }

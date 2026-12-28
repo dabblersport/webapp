@@ -43,6 +43,18 @@ void main() {
       expect(m.sports, [football]);
     });
 
+    test('the primary sport comes first, once', () {
+      final m = MySports.fromIds(catalogue, const [
+        'fb',
+        'pd',
+        'gym',
+      ], primary: 'gym');
+      expect(m.sports.first, gym);
+      expect(m.sports, hasLength(3));
+      final gone = MySports.fromIds(catalogue, const ['fb'], primary: 'x');
+      expect(gone.sports, [football]);
+    });
+
     test('challenge sports only: Games shows, Meetups hides', () {
       final m = MySports.fromIds(catalogue, const ['fb', 'pd']);
       expect(m.showsGames, isTrue);
