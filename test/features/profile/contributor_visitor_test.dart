@@ -17,6 +17,7 @@ import 'package:dabbler/features/profile/presentation/screens/profile/user_profi
 import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_games_sections.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_bento.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/sport_profiles_sheet.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_sections.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_upcoming.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_message_action.dart';
@@ -404,15 +405,13 @@ void main() {
     expect(tester.widget<DabblerButton>(invite).onPressed, isNull);
   });
 
-  testWidgets('hero says Games & meetups, All sports links out', (
-    tester,
-  ) async {
+  testWidgets('hero says Games & meetups and opens nothing', (tester) async {
     await _pump(tester);
     final DabblerStatTile hero = tester.widget<DabblerStatTile>(
       find.byKey(ContributorBento.heroKey),
     );
     expect(hero.label, 'Games & meetups');
-    expect(hero.onTap, isNotNull);
+    expect(hero.onTap, isNull);
   });
 
   testWidgets('empty bio: visitor sees no owner prompt', (tester) async {
@@ -489,30 +488,22 @@ void main() {
     }
   }
 
-  testWidgets('taps: selected-sport hero opens the visited Sport Profile', (
-    tester,
-  ) async {
-    final _Landed l = _Landed();
-    await _pump(tester, landed: l);
-    await tester.tap(find.text('Football').first);
-    await settle(tester);
-    await tester.tap(find.byKey(ContributorBento.heroKey));
-    await settle(tester);
-    expect(l.uri?.path, RoutePaths.sportProfile);
-    expect(l.uri?.queryParameters['profileId'], 'p-omar');
-    expect(l.uri?.queryParameters['userId'], 'u-omar');
-    expect(l.uri?.queryParameters['sportId'], 's-football');
-  });
-
-  testWidgets('taps: All-sports hero opens /activities (KAN-688 ruling)', (
-    tester,
-  ) async {
-    final _Landed l = _Landed();
-    await _pump(tester, landed: l);
-    await tester.tap(find.byKey(ContributorBento.heroKey));
-    await settle(tester);
-    expect(l.uri?.path, '/activities');
-  });
+  testWidgets(
+    'taps: Sport profiles lists the sports, a row opens the visited one',
+    (tester) async {
+      final _Landed l = _Landed();
+      await _pump(tester, landed: l);
+      await tester.tap(find.byKey(ContributorBento.sportsKey));
+      await settle(tester);
+      await tester.tap(find.byKey(SportProfilesSheet.rowKey('s-football')));
+      await settle(tester);
+      await settle(tester);
+      expect(l.uri?.path, RoutePaths.sportProfile);
+      expect(l.uri?.queryParameters['profileId'], 'p-omar');
+      expect(l.uri?.queryParameters['userId'], 'u-omar');
+      expect(l.uri?.queryParameters['sportId'], 's-football');
+    },
+  );
 
   testWidgets('taps: Upcoming row opens the game', (tester) async {
     final _Landed l = _Landed();

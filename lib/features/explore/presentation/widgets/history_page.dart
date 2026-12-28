@@ -125,6 +125,7 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
 
   Widget _empty(BuildContext context) => ListingGetReady.titled(
     title: widget.copy.empty,
+    tipsTitle: false,
     tips: listingTipsFor(
       AppLocalizations.of(context),
       null,

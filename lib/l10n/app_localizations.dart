@@ -11204,12 +11204,6 @@ abstract class AppLocalizations {
   /// **'Games organised'**
   String get profile_stat_games_organised;
 
-  /// No description provided for @profile_section_games_organised.
-  ///
-  /// In en, this message translates to:
-  /// **'Games I organise'**
-  String get profile_section_games_organised;
-
   /// No description provided for @meetups_tab_all.
   ///
   /// In en, this message translates to:
@@ -15782,12 +15776,6 @@ abstract class AppLocalizations {
   /// **'Cancel series'**
   String get recurring_cancel_action;
 
-  /// No description provided for @profile_visitor_sports_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Sports they play'**
-  String get profile_visitor_sports_title;
-
   /// No description provided for @profile_stat_games_visitor.
   ///
   /// In en, this message translates to:
@@ -15823,12 +15811,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playing'**
   String get profile_tag_playing;
-
-  /// No description provided for @profile_tag_organising.
-  ///
-  /// In en, this message translates to:
-  /// **'Organising'**
-  String get profile_tag_organising;
 
   /// No description provided for @profile_tag_organising_playing.
   ///
@@ -22252,23 +22234,11 @@ abstract class AppLocalizations {
   /// **'No classes on this day'**
   String get classes_day_empty_title;
 
-  /// No description provided for @classes_day_empty_body.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick another day to see what\'s on.'**
-  String get classes_day_empty_body;
-
   /// No description provided for @classes_month_empty_title.
   ///
   /// In en, this message translates to:
   /// **'No classes this month'**
   String get classes_month_empty_title;
-
-  /// No description provided for @classes_month_empty_body.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another month.'**
-  String get classes_month_empty_body;
 
   /// No description provided for @classes_clear_filters.
   ///
@@ -25036,62 +25006,14 @@ abstract class AppLocalizations {
   /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
   ///
   /// In en, this message translates to:
-  /// **'Recurring and one-off'**
-  String get profile_organised_note;
-
-  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
   /// **'Calendar'**
   String get profile_calendar;
 
   /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
   ///
   /// In en, this message translates to:
-  /// **'Create game'**
-  String get profile_create_game;
-
-  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
-  /// **'filled'**
-  String get profile_lead_filled;
-
-  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get profile_tag_open;
-
-  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
-  /// **'Full'**
-  String get profile_tag_full;
-
-  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly, {when}'**
-  String profile_when_weekly(String when);
-
-  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
   /// **'Every 2 weeks, {when}'**
   String profile_when_biweekly(String when);
-
-  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
-  /// **'One-off · {when}'**
-  String profile_when_one_off(String when);
-
-  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
-  ///
-  /// In en, this message translates to:
-  /// **'Follows — news and results, no stats'**
-  String get profile_follows_note;
 
   /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
   ///
@@ -25200,12 +25122,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Followed by {a} and {b}'**
   String profile_mutual_two(String a, String b);
-
-  /// KAN-1113 Contributor profile (Profiles.dc.html).
-  ///
-  /// In en, this message translates to:
-  /// **'Followed by {a}, {b} and {count, plural, =1{1 other} other{{count} others}} you know'**
-  String profile_mutual_many(String a, String b, int count);
 
   /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
   ///
@@ -25674,6 +25590,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create class'**
   String get classes_history_create;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get profile_stat_played_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Organised'**
+  String get profile_stat_organised_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes played'**
+  String get profile_stat_minutes_contributor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get profile_tag_playing_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Organising · Playing'**
+  String get profile_tag_organising_playing_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String profile_sport_level(String level);
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'{tier, select, challenger{Challenger} rookie{Rookie} bronze{Bronze} silver{Silver} gold{Gold} elite{Elite} other{{name}}}'**
+  String profile_sport_tier(String tier, String name);
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Only games and meetups where attendance was confirmed. A no-show counts after its 48h review window closes. Cancelled activities and ones that didn\'t happen don\'t count.'**
+  String get showup_rate_counted;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'See next class'**
+  String get classes_see_next;
 }
 
 class _AppLocalizationsDelegate

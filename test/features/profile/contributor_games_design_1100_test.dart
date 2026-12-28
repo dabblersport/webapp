@@ -85,14 +85,17 @@ void main() {
       row('old', DateTime(2027, 1, 1, 20), org: true, n: 2, cap: 8),
     ]);
     expect(find.text('Recurring and one-off'), findsOne);
-    expect(find.text('Create game'), findsOne);
+    expect(find.text('Create game'), findsNothing);
+    // KAN-1119: three rows fit, so there is nothing more to view.
+    expect(find.text('View all'), findsNothing);
+    expect(find.text('Ended'), findsOne);
     expect(find.text('10/12'), findsOne);
     expect(find.text('filled'), findsNWidgets(3));
     expect(find.text('Open'), findsOne);
     expect(find.text('Full'), findsOne);
     expect(find.text('Weekly, Thu 8:00 PM · Al Quoz Pitches'), findsOne);
-    expect(find.text('One-off · 22 Jan · 8:00 PM · Al Quoz Pitches'), findsOne);
-    expect(find.text('One-off · 1 Jan · 8:00 PM · Al Quoz Pitches'), findsOne);
+    expect(find.text('Fri 22 Jan, 8:00 PM · Al Quoz Pitches'), findsOne);
+    expect(find.text('Fri 1 Jan, 8:00 PM · Al Quoz Pitches'), findsOne);
     expect(
       find.byKey(const ValueKey<String>('contributor-organised-old')),
       findsOne,
@@ -113,20 +116,24 @@ void main() {
         .dy;
     expect(y('u1') < y('u2'), isTrue);
     expect(y('u2') < y('p2'), isTrue);
-    expect(y('p2') < y('p1'), isTrue);
-    for (final String id in <String>['p1', 'p2']) {
-      final ProfileOrganisedGameRow r = tester.widget(
-        find.byKey(ValueKey<String>('contributor-organised-$id')),
-      );
-      expect(r.isPast, isTrue);
-    }
+    // KAN-1119: three rows, the oldest left to View all.
+    expect(
+      find.byKey(const ValueKey<String>('contributor-organised-p1')),
+      findsNothing,
+    );
+    expect(find.byType(ProfileOrganisedGameRow), findsNWidgets(3));
+    expect(
+      find.text(locale.languageCode == 'ar' ? 'عرض الكل' : 'View all'),
+      findsOne,
+    );
+    expect(find.text(locale.languageCode == 'ar' ? 'خلصت' : 'Ended'), findsOne);
   }
 
   testWidgets('organised order: upcoming soonest, then past newest (EN)', (
     tester,
   ) async {
     await expectOrder(tester, const Locale('en'));
-    // Two upcoming open rows carry the pill; the past rows carry none.
+    // Two upcoming open rows carry the pill; the past one says Ended.
     expect(find.text('Open'), findsNWidgets(2));
     expect(find.text('Full'), findsNothing);
   });

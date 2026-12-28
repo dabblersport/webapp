@@ -191,12 +191,39 @@ ContributorProfileData frameData({required bool isNew, bool owner = true}) =>
       ]),
     );
 
-/// The lists under the bento show the frame's games only, not the 36 past
-/// ones behind the Organised figure.
-GameCounts _lists(bool isNew) => buildContributorScope(
-  games: isNew ? const <ContributorEntity>[] : frameUpcoming(),
-  meetups: const <ContributorEntity>[],
-).counts;
+/// The lists under the bento show the frame's games, not the 36 past ones
+/// behind the Organised figure: two ahead, one ended, and one more, so View
+/// all has something to show.
+GameCounts _lists(bool isNew) {
+  final DateTime now = frameTuesday();
+  ContributorEntity past(String id, String title, String venue, int days) {
+    final DateTime at = DateTime(now.year, now.month, now.day - days, 19, 30);
+    return ContributorEntity(
+      kind: ContributorEntityKind.game,
+      id: id,
+      title: title,
+      sportId: 'sport-football',
+      startAt: at,
+      endAt: at.add(const Duration(hours: 1)),
+      isOrganiser: true,
+      venueName: venue,
+      rosterCount: 10,
+      capacity: 10,
+    );
+  }
+
+  return buildContributorScope(
+    games: isNew
+        ? const <ContributorEntity>[]
+        : <ContributorEntity>[
+            ...frameUpcoming(),
+            past('five', 'Tuesday 5-a-side', 'Dubai Sports City', 21),
+            past('older', 'Older game', 'Dubai Sports City', 28),
+          ],
+    meetups: const <ContributorEntity>[],
+    now: now,
+  ).counts;
+}
 
 UserProfile _moataz(bool isNew, {String? city = 'Dubai'}) => UserProfile(
   id: 'profile-c',

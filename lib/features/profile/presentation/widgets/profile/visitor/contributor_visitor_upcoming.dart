@@ -40,6 +40,7 @@ class ContributorVisitorUpcoming extends StatelessWidget {
             ProfileUpcomingGameCard(
               key: rowKey(e),
               title: e.title ?? '',
+              own: false,
               startAt: e.startAt,
               isOrganiser: e.isOrganiser,
               takesPart: e.takesPart,

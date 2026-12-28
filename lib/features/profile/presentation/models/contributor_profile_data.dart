@@ -270,6 +270,7 @@ ContributorScope buildContributorScope({
             rosterCount: e.rosterCount,
             seriesFrequency: e.seriesFrequency,
             startAt: e.startAt,
+            endAt: e.endAt,
             isCancelled: false,
             isOrganiser: e.isOrganiser,
             participation: e.takesPart ? GameParticipation.joined : null,

@@ -16,6 +16,7 @@ import 'package:dabbler/features/profile/presentation/widgets/profile/own_profil
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_stats.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/sport_profiles_sheet.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/partner/partner_profile_body.dart';
 import 'package:dabbler/features/ratings/presentation/widgets/rating_summary.dart';
 import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_section.dart';
@@ -319,7 +320,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                 sportsCount: personaType == 'socialiser'
                     ? mySports.length
                     : null,
-                partner: isPartner,
+                partner: isPartner || isContributor,
                 showPersonaBadge: !isContributor && !isPartner,
                 onCopyLink: profileId == null
                     ? null
@@ -369,13 +370,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     : mySports.length,
                 selected: selected,
                 now: widget.now,
-                onOpenSport: selected == null
+                onSports: mySports.isEmpty
                     ? null
-                    : () => openSportProfile(
+                    : () => showSportProfilesSheet(
                         context,
-                        profile,
-                        selected,
-                        fallbackPersona: 'player',
+                        userId: profile.userId,
+                        profileId: profileId,
+                        sports: mySports,
+                        onOpen: (Sport s) => openSportProfile(
+                          context,
+                          profile,
+                          s,
+                          fallbackPersona: 'player',
+                        ),
                       ),
               )
             else if (isPartner && profileId != null && profile != null)
@@ -479,7 +486,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
               OwnProfileFeed(
                 profileId: profileId,
                 own: true,
-                partner: isPartner,
+                partner: isPartner || isContributor,
               ),
           ],
         ),

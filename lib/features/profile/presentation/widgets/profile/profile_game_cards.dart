@@ -1,3 +1,5 @@
+import 'package:dabbler/features/games/presentation/controllers/game_counts.dart'
+    show GameCountRow;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -18,6 +20,10 @@ String _time(String locale, DateTime at) =>
 String _iso(BuildContext context, String s) =>
     Directionality.of(context) == TextDirection.rtl ? '\u2068$s\u2069' : s;
 
+/// The frames' short weekday: `Mon`, and `إثنين` without the article.
+String profileWeekday(BuildContext context, DateTime day) =>
+    AppLocalizations.of(context).profile_partner_weekday('d${day.weekday}');
+
 /// The Upcoming card: the weekday over the day, the title, a meta line of
 /// time, place and headcount, and the viewer's role as a tag. No fill, the
 /// card hairline (the design's tone-less game card).
@@ -29,12 +35,16 @@ class ProfileUpcomingGameCard extends StatelessWidget {
     required this.isOrganiser,
     required this.takesPart,
     required this.onTap,
+    this.own = true,
     this.venueName,
     this.rosterCount,
     this.capacity,
   });
 
   final String title;
+
+  /// The viewer's own profile; another's is said about him in Arabic.
+  final bool own;
   final DateTime startAt;
   final bool isOrganiser;
   final bool takesPart;
@@ -49,10 +59,16 @@ class ProfileUpcomingGameCard extends StatelessWidget {
     final String locale = Localizations.localeOf(context).toString();
     final DateTime at = startAt.toLocal();
     final String tag = isOrganiser && takesPart
-        ? l10n.profile_tag_organising_playing
+        ? (own
+              ? l10n.profile_tag_organising_playing
+              : l10n.profile_tag_organising_playing_visitor)
         : isOrganiser
-        ? l10n.profile_tag_organising
-        : l10n.profile_tag_playing;
+        ? (own
+              ? l10n.profile_partner_organising_own
+              : l10n.profile_partner_organising_visitor)
+        : own
+        ? l10n.profile_tag_playing
+        : l10n.profile_tag_playing_visitor;
     final String meta = <String>[
       _time(locale, at),
       if (venueName != null) _iso(context, venueName!),
@@ -61,7 +77,7 @@ class ProfileUpcomingGameCard extends StatelessWidget {
     return DabblerProfileRow(
       tone: DabblerProfileRowTone.outline,
       lead: DabblerType.toWesternDigits(DateFormat.d(locale).format(at)),
-      leadCaption: DateFormat.E(locale).format(at),
+      leadCaption: profileWeekday(context, at),
       captionFirst: true,
       title: _iso(context, title),
       subtitle: DabblerType.toWesternDigits(meta),
@@ -71,74 +87,64 @@ class ProfileUpcomingGameCard extends StatelessWidget {
   }
 }
 
-/// A "Games I organise" row: how full it is (`10/12 filled`), the title, the
-/// schedule (weekly, every 2 weeks or one-off) with the place, and Open or
-/// Full. An open game takes the success pastel; a full one the card.
+/// A "Games I organise" row of the Contributor and the Partner: how full it is
+/// (`10/12 filled`), the title, the schedule (weekly, every 2 weeks, or the
+/// date of a one-off) with the place, and Open, Full or Ended. An open game
+/// takes the success pastel; the others the card. One being played has no tag.
 class ProfileOrganisedGameRow extends StatelessWidget {
   const ProfileOrganisedGameRow({
     super.key,
     required this.title,
-    required this.startAt,
+    required this.game,
+    required this.now,
     required this.onTap,
-    this.venueName,
-    this.rosterCount,
-    this.capacity,
-    this.seriesFrequency,
-    this.isPast = false,
   });
 
   final String title;
-  final DateTime startAt;
+  final GameCountRow game;
+  final DateTime now;
   final VoidCallback onTap;
-  final String? venueName;
-  final int? rosterCount;
-  final int? capacity;
-
-  /// A game that has started: no frame defines Open / Full for it, so it
-  /// takes the plain card and no pill.
-  final bool isPast;
-
-  /// `weekly`, `biweekly`, or null for a one-off.
-  final String? seriesFrequency;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String locale = Localizations.localeOf(context).toString();
-    final DateTime at = startAt.toLocal();
+    final DateTime at = game.startAt.toLocal();
     final String time = _time(locale, at);
-    final String when = switch (seriesFrequency) {
-      'weekly' => l10n.profile_when_weekly(
-        '${DateFormat.E(locale).format(at)} $time',
-      ),
-      'biweekly' => l10n.profile_when_biweekly(
-        '${DateFormat.E(locale).format(at)} $time',
-      ),
-      _ => l10n.profile_when_one_off(
-        '${DateFormat('d MMM', locale).format(at)} · $time',
+    final String day = profileWeekday(context, at);
+    final String when = switch (game.seriesFrequency) {
+      'weekly' => l10n.profile_partner_weekly(day, time),
+      'biweekly' => l10n.profile_when_biweekly('$day $time'),
+      _ => l10n.profile_partner_on_date(
+        day,
+        DateFormat('d MMM', locale).format(at),
+        time,
       ),
     };
     final String sub = <String>[
       when,
-      if (venueName != null) _iso(context, venueName!),
+      if (game.venueName != null) _iso(context, game.venueName!),
     ].join(' · ');
-    final int? cap = capacity;
-    final int? inGame = rosterCount;
+    final int? cap = game.capacity;
+    final int? inGame = game.rosterCount;
     final bool known = cap != null && inGame != null;
     final bool full = known && inGame >= cap;
+    final bool ahead = known && game.startAt.isAfter(now);
     return DabblerProfileRow(
-      tone: known && !full && !isPast
+      tone: ahead && !full
           ? DabblerProfileRowTone.success
           : DabblerProfileRowTone.neutral,
       lead: known ? '$inGame/$cap' : null,
-      leadCaption: known ? l10n.profile_lead_filled : null,
+      leadCaption: known ? l10n.profile_partner_filled : null,
       title: _iso(context, title),
       subtitle: DabblerType.toWesternDigits(sub),
-      tag: !known || isPast
+      tag: game.endedAt(now)
+          ? l10n.profile_partner_ended
+          : !ahead
           ? null
           : full
-          ? l10n.profile_tag_full
-          : l10n.profile_tag_open,
+          ? l10n.profile_partner_full
+          : l10n.profile_partner_open,
       onTap: onTap,
     );
   }

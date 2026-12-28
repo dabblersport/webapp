@@ -19,14 +19,14 @@ void main() {
     await loadProfileFonts();
   });
 
-  testWidgets('owner: the hero opens the games listing', (tester) async {
+  testWidgets('owner: the hero opens Games history', (tester) async {
     final List<String> pushed = await pumpProfileFrame(
       tester,
       ProfileFrame.own,
     );
     await tester.tap(find.byKey(ContributorBento.heroKey));
     await settleProfile(tester);
-    expect(pushed.single, RoutePaths.play);
+    expect(pushed.single, RoutePaths.gamesHistory);
   });
 
   testWidgets('owner: Show-up rate opens "How it\'s counted"', (tester) async {
@@ -37,7 +37,7 @@ void main() {
     expect(find.byType(DabblerSheet), findsOneWidget);
   });
 
-  testWidgets('new user: the hero is inert and the second row is not drawn', (
+  testWidgets('new user: the hero opens too and the second row is not drawn', (
     tester,
   ) async {
     final List<String> pushed = await pumpProfileFrame(
@@ -45,10 +45,10 @@ void main() {
       ProfileFrame.newUser,
     );
     expect(find.byType(DabblerStatTile), findsNWidgets(3));
-    await tester.tap(find.byKey(ContributorBento.heroKey), warnIfMissed: false);
-    await settleProfile(tester);
-    expect(pushed, isEmpty);
     expect(find.text('Your first post shows up here.'), findsOneWidget);
+    await tester.tap(find.byKey(ContributorBento.heroKey));
+    await settleProfile(tester);
+    expect(pushed, <String>[RoutePaths.gamesHistory]);
   });
 
   testWidgets('the city pill goes when there is no city', (tester) async {

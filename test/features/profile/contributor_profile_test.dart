@@ -129,28 +129,35 @@ void main() {
       expect(opened, <String>['g1']);
     });
 
-    testWidgets('owner Create game opens Step 0; visitor has none', (
+    testWidgets('four games: View all; a visitor has no list', (
       WidgetTester tester,
     ) async {
-      int created = 0;
+      int opened = 0;
+      final GameCounts four = computeGameCounts(<GameCountRow>[
+        for (int i = 1; i <= 4; i++)
+          GameCountRow(
+            id: 'g$i',
+            title: 'Game $i',
+            startAt: DateTime.now().add(Duration(days: i)),
+            isCancelled: false,
+            isOrganiser: true,
+          ),
+      ]);
       await pumpProfileScreen(
         tester,
         _scroll(
-          ContributorGamesSections(
-            counts: counts,
-            onCreateGame: () => created++,
-          ),
+          ContributorGamesSections(counts: four, onViewAll: () => opened++),
         ),
         _en,
       );
-      await tester.tap(find.text('Create game'));
-      expect(created, 1);
+      await tester.tap(find.text('View all'));
+      expect(opened, 1);
       await pumpProfileScreen(
         tester,
-        _scroll(ContributorGamesSections(counts: counts, showOrganised: false)),
+        _scroll(ContributorGamesSections(counts: four, showOrganised: false)),
         _en,
       );
-      expect(find.text('Create game'), findsNothing);
+      expect(find.text('View all'), findsNothing);
     });
 
     testWidgets('a visitor sees Upcoming only', (WidgetTester tester) async {

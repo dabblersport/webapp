@@ -13,8 +13,9 @@ import 'package:go_router/go_router.dart';
 /// The Contributor's own [ContributorBento] (`Profiles.dc.html` `contributor`
 /// and `contributorNew`), read from [contributorProfileProvider].
 ///
-/// The hero opens the games listing for All sports and the Sport Profile for
-/// a chosen one; the show-up rate opens "How it's counted".
+/// Every figure opens what it counts (KAN-1119), with or without a chosen
+/// sport: Games history whole, filtered to played or to organised, "How it's
+/// counted", and the list of sport profiles.
 class OwnContributorBento extends ConsumerWidget {
   const OwnContributorBento({
     super.key,
@@ -22,7 +23,7 @@ class OwnContributorBento extends ConsumerWidget {
     required this.profileId,
     required this.sportsCount,
     this.selected,
-    this.onOpenSport,
+    this.onSports,
     this.now,
   });
 
@@ -35,8 +36,8 @@ class OwnContributorBento extends ConsumerWidget {
   /// The chosen sport, or null for All sports.
   final Sport? selected;
 
-  /// Opens the chosen sport's profile; null leaves its hero inert.
-  final VoidCallback? onOpenSport;
+  /// Lists the sport profiles; null leaves that box inert.
+  final VoidCallback? onSports;
 
   /// The clock the figures are cut at; tests pin it.
   final DateTime? now;
@@ -66,12 +67,15 @@ class OwnContributorBento extends ConsumerWidget {
       showUpRate: rate?.rate,
       isNew: isNew,
       onRetry: () => ref.invalidate(contributorProfileProvider(args)),
-      onOpenHero: isNew
-          ? null
-          : sport == null
-          ? () => context.go(RoutePaths.play)
-          : onOpenSport,
+      onOpenHero: () => context.push(RoutePaths.gamesHistory),
+      onPlayed: () => _history(context, 'played'),
+      onOrganised: () => _history(context, 'organised'),
+      onMinutes: () => _history(context, 'played'),
+      onSports: onSports,
       onShowUpRate: () => showShowUpRateExplained(context, rate: rate),
     );
   }
+
+  static void _history(BuildContext context, String filter) =>
+      context.push('${RoutePaths.gamesHistory}?filter=$filter');
 }

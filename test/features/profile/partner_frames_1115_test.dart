@@ -87,6 +87,9 @@ void main() {
           ),
           gamesOrganised: games,
           own: true,
+          onVenues: () {},
+          onClasses: () {},
+          onGames: () {},
         );
     await tester.pumpWidget(
       MaterialApp(

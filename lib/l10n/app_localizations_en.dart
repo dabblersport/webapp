@@ -6263,9 +6263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_stat_games_organised => 'Games organised';
 
   @override
-  String get profile_section_games_organised => 'Games I organise';
-
-  @override
   String get meetups_tab_all => 'All';
 
   @override
@@ -8980,9 +8977,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurring_cancel_action => 'Cancel series';
 
   @override
-  String get profile_visitor_sports_title => 'Sports they play';
-
-  @override
   String get profile_stat_games_visitor => 'Games';
 
   @override
@@ -9002,9 +8996,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_tag_playing => 'Playing';
-
-  @override
-  String get profile_tag_organising => 'Organising';
 
   @override
   String get profile_tag_organising_playing => 'Organising · Playing';
@@ -12912,13 +12903,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_day_empty_title => 'No classes on this day';
 
   @override
-  String get classes_day_empty_body => 'Pick another day to see what\'s on.';
-
-  @override
   String get classes_month_empty_title => 'No classes this month';
-
-  @override
-  String get classes_month_empty_body => 'Try another month.';
 
   @override
   String get classes_clear_filters => 'Clear filters';
@@ -14603,40 +14588,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Games you joined and games you organise';
 
   @override
-  String get profile_organised_note => 'Recurring and one-off';
-
-  @override
   String get profile_calendar => 'Calendar';
-
-  @override
-  String get profile_create_game => 'Create game';
-
-  @override
-  String get profile_lead_filled => 'filled';
-
-  @override
-  String get profile_tag_open => 'Open';
-
-  @override
-  String get profile_tag_full => 'Full';
-
-  @override
-  String profile_when_weekly(String when) {
-    return 'Weekly, $when';
-  }
 
   @override
   String profile_when_biweekly(String when) {
     return 'Every 2 weeks, $when';
   }
-
-  @override
-  String profile_when_one_off(String when) {
-    return 'One-off · $when';
-  }
-
-  @override
-  String get profile_follows_note => 'Follows — news and results, no stats';
 
   @override
   String profile_stat_sport_games_meetups(String sport) {
@@ -14714,17 +14671,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String profile_mutual_two(String a, String b) {
     return 'Followed by $a and $b';
-  }
-
-  @override
-  String profile_mutual_many(String a, String b, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count others',
-      one: '1 other',
-    );
-    return 'Followed by $a, $b and $_temp0 you know';
   }
 
   @override
@@ -15036,4 +14982,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classes_history_create => 'Create class';
+
+  @override
+  String get profile_stat_played_visitor => 'Played';
+
+  @override
+  String get profile_stat_organised_visitor => 'Organised';
+
+  @override
+  String get profile_stat_minutes_contributor => 'Minutes played';
+
+  @override
+  String get profile_tag_playing_visitor => 'Playing';
+
+  @override
+  String get profile_tag_organising_playing_visitor => 'Organising · Playing';
+
+  @override
+  String profile_sport_level(String level) {
+    return 'Level $level';
+  }
+
+  @override
+  String profile_sport_tier(String tier, String name) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'challenger': 'Challenger',
+      'rookie': 'Rookie',
+      'bronze': 'Bronze',
+      'silver': 'Silver',
+      'gold': 'Gold',
+      'elite': 'Elite',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get showup_rate_counted =>
+      'Only games and meetups where attendance was confirmed. A no-show counts after its 48h review window closes. Cancelled activities and ones that didn\'t happen don\'t count.';
+
+  @override
+  String get classes_see_next => 'See next class';
 }

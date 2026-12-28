@@ -221,15 +221,16 @@ void main() {
     await loadRenderFonts();
   });
 
-  testWidgets('hero with no sport chosen opens the games listing, not All '
-      'Activities (KAN-852, KAN-1113)', (tester) async {
+  testWidgets('hero with no sport chosen opens Games history (KAN-1119)', (
+    tester,
+  ) async {
     final _Landed l = await _pump(tester);
     await tester.tap(find.byType(DabblerStatTile).first, warnIfMissed: false);
     await _settle(tester);
-    expect(l.uri?.path, RoutePaths.play);
+    expect(l.uri?.path, RoutePaths.gamesHistory);
   });
 
-  testWidgets('hero with a sport chosen opens that personal Sport Profile', (
+  testWidgets('hero with a sport chosen opens Games history too', (
     tester,
   ) async {
     final _Landed l = await _pump(tester);
@@ -237,11 +238,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byType(DabblerStatTile).first);
     await _settle(tester);
-    expect(l.uri?.path, RoutePaths.sportProfile);
-    expect(l.uri?.queryParameters['profileId'], 'profile-c');
-    expect(l.uri?.queryParameters['userId'], 'user-1');
-    expect(l.uri?.queryParameters['sportId'], 'sport-football');
-    expect(l.uri?.queryParameters['persona'], 'contributor');
+    expect(l.uri?.path, RoutePaths.gamesHistory);
   });
 
   testWidgets('Followers and Following push the own profile id', (
@@ -261,45 +258,30 @@ void main() {
     expect(l.params['profileId'], 'profile-c');
   });
 
-  testWidgets(
-    'Upcoming and organised rows open the game; Create game opens Step 0',
-    (tester) async {
-      final _Landed l = await _pump(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('contributor-game-g-play')),
-      );
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.gameDetail('g-play'));
-      GoRouter.of(tester.element(find.text('landed'))).pop();
-      await _settle(tester);
-      l.reset();
-      // g-org sits in Upcoming and in Games I organise; tap the organised copy.
-      await tester.tap(
-        find.byKey(const ValueKey<String>('contributor-organised-g-org')),
-      );
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.gameDetail('g-org'));
-      GoRouter.of(tester.element(find.text('landed'))).pop();
-      await _settle(tester);
-      l.reset();
-      // KAN-1091: the one entry opens Step 0; KAN-1100: labelled as the
-      // design writes it, "Create game".
-      await tester.tap(find.text('Create game'));
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.createPlay);
-    },
-  );
+  testWidgets('Upcoming and organised rows open the game', (tester) async {
+    final _Landed l = await _pump(tester);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('contributor-game-g-play')),
+    );
+    await _settle(tester);
+    expect(l.uri?.path, RoutePaths.gameDetail('g-play'));
+    GoRouter.of(tester.element(find.text('landed'))).pop();
+    await _settle(tester);
+    l.reset();
+    // g-org sits in Upcoming and in Games I organise; tap the organised copy.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('contributor-organised-g-org')),
+    );
+    await _settle(tester);
+    expect(l.uri?.path, RoutePaths.gameDetail('g-org'));
+  });
 
-  testWidgets(
-    'new contributor: hero is inert, Find a game opens the Games tab',
-    (tester) async {
-      final _Landed l = await _pump(tester, empty: true);
-      await tester.tap(find.byType(DabblerStatTile).first);
-      await _settle(tester);
-      expect(l.uri, isNull);
-      await tester.tap(find.text('Find a game'));
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.gamesTab);
-    },
-  );
+  testWidgets('new contributor: Find a game opens the Games tab', (
+    tester,
+  ) async {
+    final _Landed l = await _pump(tester, empty: true);
+    await tester.tap(find.text('Find a game'));
+    await _settle(tester);
+    expect(l.uri?.path, RoutePaths.gamesTab);
+  });
 }

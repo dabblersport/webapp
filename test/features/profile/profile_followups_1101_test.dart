@@ -379,12 +379,9 @@ void main() {
       data: () async => data1101(frameGames1101(now)),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('محتاج انتباهك'), findsOneWidget);
+    expect(find.text('محتاجة متابعة'), findsOneWidget);
     expect(find.text('يومين'), findsOneWidget);
-    expect(find.textContaining('ناقصك لاعبين في ماتش'), findsOneWidget);
-    expect(
-      find.text('رياضات متابَعة — أخبار ونتايج، من غير إحصائيات'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('ناقصها لاعبين'), findsOneWidget);
+    expect(find.text('بيتابع: أخبار ونتايج من غير إحصائيات'), findsOneWidget);
   });
 }

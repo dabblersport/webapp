@@ -78,6 +78,18 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
   /// The chosen chip. In the frames it changes nothing else.
   String? _sportId;
 
+  final GlobalKey _venues = GlobalKey();
+
+  void _scrollToVenues() {
+    final BuildContext? section = _venues.currentContext;
+    if (section == null) return;
+    Scrollable.ensureVisible(
+      section,
+      duration: DabblerMotion.durationOf(context, DabblerMotion.scrollTo),
+      curve: DabblerMotion.standardInOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AsyncValue<PartnerProfileData> partner = ref.watch(
@@ -180,6 +192,13 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
             data: data,
             gamesOrganised: lists.gamesOrganised,
             own: widget.own,
+            onVenues: widget.own ? _scrollToVenues : null,
+            onClasses: widget.own
+                ? () => context.push(RoutePaths.classHistory)
+                : null,
+            onGames: widget.own
+                ? () => context.push(RoutePaths.gamesHistory)
+                : null,
           ),
         ),
         if (followed.isNotEmpty) ...<Widget>[
@@ -197,6 +216,7 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
             lists: lists,
             own: widget.own,
             now: now,
+            venuesAnchor: _venues,
             onOpen: (String path) => context.push(path),
             onCalendar: () => context.go(RoutePaths.play),
           ),

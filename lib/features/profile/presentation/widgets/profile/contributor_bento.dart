@@ -23,8 +23,13 @@ class ContributorBento extends StatelessWidget {
     required this.showUpRate,
     required this.onRetry,
     this.isNew = false,
+    this.visitor = false,
     this.onOpenHero,
+    this.onPlayed,
+    this.onOrganised,
     this.onShowUpRate,
+    this.onMinutes,
+    this.onSports,
   });
 
   /// The scoped view; null while it loads.
@@ -43,14 +48,20 @@ class ContributorBento extends StatelessWidget {
   final int? showUpRate;
   final VoidCallback onRetry;
 
-  /// The `contributorNew` frame: three tiles, no art, no link.
+  /// The `contributorNew` frame: three tiles, no art.
   final bool isNew;
 
-  /// Opens the hero's list; null leaves it inert, with no chevron.
-  final VoidCallback? onOpenHero;
+  /// Seen by another user: the Arabic frames say it about him.
+  final bool visitor;
 
-  /// Explains the show-up rate; null leaves the tile inert.
+  /// What each box opens (KAN-1119). Null leaves the box inert, with no
+  /// chevron. Partners opens nothing.
+  final VoidCallback? onOpenHero;
+  final VoidCallback? onPlayed;
+  final VoidCallback? onOrganised;
   final VoidCallback? onShowUpRate;
+  final VoidCallback? onMinutes;
+  final VoidCallback? onSports;
 
   static const ValueKey<String> heroKey = ValueKey<String>('bento-hero');
   static const ValueKey<String> playedKey = ValueKey<String>('bento-played');
@@ -120,27 +131,27 @@ class ContributorBento extends StatelessWidget {
                   : l10n.profile_stat_as_player_or_organiser,
               fitValue: true,
               art: isNew ? null : _art,
-              link: onOpenHero != null,
               onTap: onOpenHero,
-              trailing: onOpenHero == null
-                  ? null
-                  : const DabblerChevron(
-                      circled: true,
-                      color: DabblerPalette.subtle,
-                    ),
+              chevron: onOpenHero != null,
             ),
             _small(
               key: playedKey,
               value: _figure(s?.counts.played),
-              label: l10n.profile_stat_played,
+              label: visitor
+                  ? l10n.profile_stat_played_visitor
+                  : l10n.profile_stat_played,
               tone: DabblerStatTileTone.amber,
+              onTap: onPlayed,
             ),
             _small(
               key: organisedKey,
               value: _figure(s?.counts.organised),
-              label: l10n.profile_stat_organised,
+              label: visitor
+                  ? l10n.profile_stat_organised_visitor
+                  : l10n.profile_stat_organised,
               tone: DabblerStatTileTone.brand,
               accent: DabblerSportAccent.mainRamp,
+              onTap: onOrganised,
             ),
             if (!isNew) ...<DabblerStatTile>[
               _small(
@@ -157,8 +168,9 @@ class ContributorBento extends StatelessWidget {
               _small(
                 key: minutesKey,
                 value: _figure(s?.minutesPlayed),
-                label: l10n.profile_stat_minutes_played,
+                label: l10n.profile_stat_minutes_contributor,
                 tone: DabblerStatTileTone.card,
+                onTap: onMinutes,
               ),
               if (sport == null)
                 _small(
@@ -166,6 +178,7 @@ class ContributorBento extends StatelessWidget {
                   value: _figure(sportsCount),
                   label: l10n.profile_stat_sport_profiles,
                   tone: DabblerStatTileTone.accent,
+                  onTap: onSports,
                 )
               else
                 _small(
@@ -197,5 +210,6 @@ class ContributorBento extends StatelessWidget {
     metrics: DabblerFeedMetrics.drawn,
     fitValue: true,
     onTap: onTap,
+    chevron: onTap != null,
   );
 }

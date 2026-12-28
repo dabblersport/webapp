@@ -1,4 +1,5 @@
 import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/features/games/presentation/controllers/game_counts.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/models/partner_profile_data.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
@@ -10,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../profile_game_cards.dart';
 import 'partner_rows.dart';
 
 /// One Upcoming entry: a class or course session, or a game.
@@ -58,8 +60,6 @@ class PartnerLists {
       upcoming.removeWhere((PartnerUpcoming u) => u.startAt.isAfter(last));
     }
 
-    // Soonest first, then the past ones, most recent first.
-    final List<ContributorEntity> organised = scope.organisedGames;
     return PartnerLists(
       venues: <PartnerVenue>[
         for (final PartnerVenue v in data.venues)
@@ -67,13 +67,7 @@ class PartnerLists {
       ],
       upcoming: upcoming,
       classes: data.classes,
-      games: <ContributorEntity>[
-        ...organised.where((g) => coming(g.startAt, g.endAt)),
-        ...organised
-            .where((g) => !coming(g.startAt, g.endAt))
-            .toList()
-            .reversed,
-      ],
+      games: organisedOrder(scope.counts.organisedGames, now),
       gamesOrganised: scope.counts.organised,
     );
   }
@@ -81,7 +75,9 @@ class PartnerLists {
   final List<PartnerVenue> venues;
   final List<PartnerUpcoming> upcoming;
   final List<PartnerClassRow> classes;
-  final List<ContributorEntity> games;
+
+  /// Soonest first, then the ended ones, most recent first.
+  final List<GameCountRow> games;
 
   /// The Contributor's Organised figure.
   final int gamesOrganised;
@@ -91,7 +87,8 @@ class PartnerLists {
 }
 
 /// Venues, Upcoming, classes and games, in the frames' order. A section with
-/// nothing in it is not drawn, and a visitor gets no action.
+/// nothing in it is not drawn, and a visitor gets no action. The owner's
+/// classes and games are short: [profileShortList] rows and View all.
 class PartnerSections extends ConsumerWidget {
   const PartnerSections({
     super.key,
@@ -100,6 +97,7 @@ class PartnerSections extends ConsumerWidget {
     required this.now,
     required this.onOpen,
     required this.onCalendar,
+    this.venuesAnchor,
   });
 
   final PartnerLists lists;
@@ -109,6 +107,9 @@ class PartnerSections extends ConsumerWidget {
   /// Pushes a route path.
   final ValueChanged<String> onOpen;
   final VoidCallback onCalendar;
+
+  /// Marks the venues section, for the big box to scroll to.
+  final Key? venuesAnchor;
 
   static const ValueKey<String> venuesKey = ValueKey<String>('partner-venues');
   static const ValueKey<String> upcomingKey = ValueKey<String>(
@@ -128,11 +129,16 @@ class PartnerSections extends ConsumerWidget {
         s.id: s,
     };
     // KAN-1074 D16a: the sport names a game with no title.
-    String gameTitle(ContributorEntity g) {
-      final String t = g.title?.trim() ?? '';
+    String gameTitle(String? title, String? sportId) {
+      final String t = title?.trim() ?? '';
       if (t.isNotEmpty) return t;
-      return sports[g.sportId]?.localizedName(context) ?? l10n.gd_untitled_game;
+      return sports[sportId]?.localizedName(context) ?? l10n.gd_untitled_game;
     }
+
+    // A visitor has no history page to go on to, so he gets the whole list.
+    Iterable<T> short<T>(List<T> rows) =>
+        own ? rows.take(profileShortList) : rows;
+    bool more(List<Object> rows) => rows.length > profileShortList;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,6 +147,7 @@ class PartnerSections extends ConsumerWidget {
           _section(
             context,
             key: venuesKey,
+            anchor: venuesAnchor,
             title: own
                 ? l10n.profile_partner_venues_own
                 : l10n.profile_partner_venues_visitor,
@@ -180,7 +187,7 @@ class PartnerSections extends ConsumerWidget {
                 else if (u.game case final ContributorEntity g)
                   PartnerUpcomingCard.game(
                     key: ValueKey<String>('partner-upcoming-game-${g.id}'),
-                    title: gameTitle(g),
+                    title: gameTitle(g.title, g.sportId),
                     game: g,
                     own: own,
                     onTap: () => onOpen(RoutePaths.gameDetail(g.id)),
@@ -195,10 +202,10 @@ class PartnerSections extends ConsumerWidget {
                 ? l10n.profile_partner_classes_created
                 : l10n.profile_partner_classes,
             note: own ? l10n.profile_partner_classes_created_note : null,
-            action: l10n.profile_partner_create_class,
-            onAction: () => onOpen(RoutePaths.createClass),
+            action: more(lists.classes) ? l10n.sfx_view_all : null,
+            onAction: () => onOpen(RoutePaths.classHistory),
             children: <Widget>[
-              for (final PartnerClassRow c in lists.classes)
+              for (final PartnerClassRow c in short(lists.classes))
                 PartnerClassListRow(
                   key: ValueKey<String>('partner-class-${c.classId}'),
                   row: c,
@@ -220,13 +227,13 @@ class PartnerSections extends ConsumerWidget {
                 ? l10n.profile_partner_games_organise
                 : l10n.profile_partner_games_visitor,
             note: l10n.profile_partner_games_note,
-            action: l10n.profile_create_game,
-            onAction: () => onOpen(RoutePaths.createPlay),
+            action: more(lists.games) ? l10n.sfx_view_all : null,
+            onAction: () => onOpen(RoutePaths.gamesHistory),
             children: <Widget>[
-              for (final ContributorEntity g in lists.games)
-                PartnerGameRow(
+              for (final GameCountRow g in short(lists.games))
+                ProfileOrganisedGameRow(
                   key: ValueKey<String>('partner-game-${g.id}'),
-                  title: gameTitle(g),
+                  title: gameTitle(g.title, g.sportId),
                   game: g,
                   now: now,
                   onTap: () => onOpen(RoutePaths.gameDetail(g.id)),
@@ -245,11 +252,12 @@ class PartnerSections extends ConsumerWidget {
     BuildContext context, {
     required Key key,
     required String title,
-    required String action,
+    required String? action,
     required VoidCallback onAction,
     required List<Widget> children,
     String? note,
     bool cards = false,
+    Key? anchor,
   }) => Padding(
     key: key,
     padding: const EdgeInsetsDirectional.only(
@@ -258,11 +266,12 @@ class PartnerSections extends ConsumerWidget {
       bottom: DabblerSpacing.space8,
     ),
     child: DabblerSection(
+      key: anchor,
       title: title,
       subtitle: note,
       style: DabblerSectionStyle.note,
       gap: cards ? null : DabblerSpacing.space2,
-      action: !own
+      action: !own || action == null
           ? null
           // Its own button node in the accessibility tree (KAN-1091 QA).
           : Semantics(

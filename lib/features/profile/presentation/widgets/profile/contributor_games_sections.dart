@@ -15,8 +15,9 @@ import 'profile_game_cards.dart';
 /// frames, KAN-1100): Upcoming (games joined or organised, as date cards with
 /// time, place, headcount and role), Needs attention (the owner's games that
 /// start soon and are short of players, KAN-1101) and Games I organise (the
-/// owner's games with how full they are, Open or Full). The sports the
-/// profile only follows sit above Upcoming.
+/// owner's first [profileShortList] games with how full they are and View all
+/// for the rest, KAN-1119). The sports the profile only follows sit above
+/// Upcoming.
 ///
 /// A visitor sees nothing for an empty list. The calendar empty answer and
 /// its Find a game link belong to the new-user frame (`contributorNew`, lines
@@ -31,7 +32,7 @@ class ContributorGamesSections extends StatelessWidget {
     this.showOrganised = true,
     this.onOpenGame,
     this.onFindGame,
-    this.onCreateGame,
+    this.onViewAll,
     this.onOpenCalendar,
     this.now,
   });
@@ -48,8 +49,8 @@ class ContributorGamesSections extends StatelessWidget {
   /// Replaces the push to the Play tab behind Find a game.
   final VoidCallback? onFindGame;
 
-  /// Replaces the push to the game composer behind the Create game action.
-  final VoidCallback? onCreateGame;
+  /// Replaces the push to Games history behind View all.
+  final VoidCallback? onViewAll;
 
   /// Replaces the push to the Play tab behind the Calendar action.
   final VoidCallback? onOpenCalendar;
@@ -62,10 +63,10 @@ class ContributorGamesSections extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DateTime at = now ?? DateTime.now();
     final List<GameCountRow> upcoming = counts.upcomingGames;
-    // Every organised game (CEO 2026-12-24): upcoming soonest first, then
-    // past games most recent first. Past rows carry no Open / Full pill.
+    // CEO 2026-12-24: upcoming soonest first, then past ones, most recent
+    // first.
     final List<GameCountRow> organised = showOrganised
-        ? _organisedOrder(counts.organisedGames, at)
+        ? organisedOrder(counts.organisedGames, at)
         : const <GameCountRow>[];
     final bool ownerEmpty =
         showOrganised &&
@@ -75,13 +76,16 @@ class ContributorGamesSections extends StatelessWidget {
     final List<GameCountRow> attention = showOrganised
         ? gamesNeedingPlayers(counts.organisedGames, now: at)
         : const <GameCountRow>[];
+    final VoidCallback viewAll =
+        onViewAll ??
+        () => context.push('${RoutePaths.gamesHistory}?filter=organised');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (followed.isNotEmpty) ...<Widget>[
           OwnProfileFollowedSports(
             sports: followed,
-            note: l10n.profile_follows_note,
+            note: l10n.profile_partner_follows_note,
           ),
           // The frame sets the chips inside the Upcoming section, 12 above
           // its title.
@@ -173,37 +177,30 @@ class ContributorGamesSections extends StatelessWidget {
         if (organised.isNotEmpty)
           _block(
             child: DabblerSection(
-              title: l10n.profile_section_games_organised,
-              subtitle: l10n.profile_organised_note,
+              title: l10n.profile_partner_games_organise,
+              subtitle: l10n.profile_partner_games_note,
               style: DabblerSectionStyle.note,
               gap: DabblerSpacing.space2,
               // KAN-1091 QA: its own button node in the accessibility tree.
-              action: Semantics(
-                key: const ValueKey<String>('contributor-create-play'),
-                container: true,
-                button: true,
-                label: l10n.profile_create_game,
-                onTap:
-                    onCreateGame ?? () => context.push(RoutePaths.createPlay),
-                excludeSemantics: true,
-                child: _link(
-                  context,
-                  l10n.profile_create_game,
-                  onCreateGame ?? () => context.push(RoutePaths.createPlay),
-                ),
-              ),
+              action: organised.length <= profileShortList
+                  ? null
+                  : Semantics(
+                      key: const ValueKey<String>('contributor-view-all'),
+                      container: true,
+                      button: true,
+                      label: l10n.sfx_view_all,
+                      onTap: viewAll,
+                      excludeSemantics: true,
+                      child: _link(context, l10n.sfx_view_all, viewAll),
+                    ),
               children: <Widget>[
-                for (final GameCountRow r in organised)
+                for (final GameCountRow r in organised.take(profileShortList))
                   Consumer(
                     builder: (context, ref, _) => ProfileOrganisedGameRow(
                       key: ValueKey<String>('contributor-organised-${r.id}'),
                       title: gameRowTitle(context, ref, r),
-                      startAt: r.startAt,
-                      venueName: r.venueName,
-                      rosterCount: r.rosterCount,
-                      capacity: r.capacity,
-                      seriesFrequency: r.seriesFrequency,
-                      isPast: !r.startAt.isAfter(at),
+                      game: r,
+                      now: at,
                       onTap: () => _open(context, r.id),
                     ),
                   ),
@@ -212,19 +209,6 @@ class ContributorGamesSections extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  static List<GameCountRow> _organisedOrder(
-    List<GameCountRow> rows,
-    DateTime at,
-  ) {
-    final List<GameCountRow> up =
-        rows.where((GameCountRow r) => r.startAt.isAfter(at)).toList()
-          ..sort((a, b) => a.startAt.compareTo(b.startAt));
-    final List<GameCountRow> past =
-        rows.where((GameCountRow r) => !r.startAt.isAfter(at)).toList()
-          ..sort((a, b) => b.startAt.compareTo(a.startAt));
-    return <GameCountRow>[...up, ...past];
   }
 
   void _open(BuildContext context, String id) => onOpenGame != null

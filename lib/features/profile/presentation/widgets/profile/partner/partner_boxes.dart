@@ -14,11 +14,21 @@ class PartnerBoxes extends StatelessWidget {
     required this.data,
     required this.gamesOrganised,
     required this.own,
+    this.onVenues,
+    this.onClasses,
+    this.onGames,
   });
 
   final PartnerProfileData data;
   final int gamesOrganised;
   final bool own;
+
+  /// What the boxes open on the owner's page (KAN-1119): the venues section,
+  /// Classes history (for People booked too) and Games history. Null leaves
+  /// them inert, with no chevron.
+  final VoidCallback? onVenues;
+  final VoidCallback? onClasses;
+  final VoidCallback? onGames;
 
   static const ValueKey<String> heroKey = ValueKey<String>('partner-hero');
   static const ValueKey<String> classesKey = ValueKey<String>(
@@ -70,7 +80,9 @@ class PartnerBoxes extends StatelessWidget {
       size: tall ? DabblerStatTileSize.hero : DabblerStatTileSize.small,
       span: tall ? DabblerStatGrid.columns ~/ 3 : span,
       rows: tall ? 2 : null,
+      onTap: onClasses,
     );
+    final VoidCallback? onHero = venuesFirst ? onVenues : onClasses;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DabblerSpacing.space6),
       child: DabblerStatGrid(
@@ -104,6 +116,8 @@ class PartnerBoxes extends StatelessWidget {
             artHeight: _artHeight,
             artRight: _artRight,
             artTop: _artTop,
+            onTap: onHero,
+            chevron: onHero != null,
           ),
           if (tall) people,
           if (classesBox)
@@ -114,6 +128,7 @@ class PartnerBoxes extends StatelessWidget {
               tone: DabblerStatTileTone.brand,
               accent: DabblerSportAccent.activeRamp,
               span: span,
+              onTap: onClasses,
             ),
           if (peopleBox && !tall) people,
           if (gamesBox)
@@ -126,6 +141,7 @@ class PartnerBoxes extends StatelessWidget {
               tone: DabblerStatTileTone.brand,
               accent: DabblerSportAccent.all,
               span: span,
+              onTap: onGames,
             ),
         ],
       ),
@@ -149,6 +165,7 @@ class PartnerBoxes extends StatelessWidget {
     DabblerSportAccent? accent,
     DabblerStatTileSize size = DabblerStatTileSize.small,
     int? rows,
+    VoidCallback? onTap,
   }) => DabblerStatTile(
     key: key,
     value: _figure(value),
@@ -160,6 +177,8 @@ class PartnerBoxes extends StatelessWidget {
     rows: rows,
     metrics: DabblerFeedMetrics.drawn,
     fitValue: true,
+    onTap: onTap,
+    chevron: onTap != null,
   );
 }
 

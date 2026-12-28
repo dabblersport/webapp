@@ -32,6 +32,7 @@ class GameCountRow {
     this.capacity,
     this.rosterCount,
     this.seriesFrequency,
+    this.endAt,
   });
 
   final String id;
@@ -59,6 +60,13 @@ class GameCountRow {
   /// The game's title, for rows that list it.
   final String? title;
   final DateTime startAt;
+
+  /// KAN-1119: when it ends, so a game being played is not listed as ended;
+  /// null is unknown.
+  final DateTime? endAt;
+
+  /// Over at [now]; the start stands for an unknown end.
+  bool endedAt(DateTime now) => (endAt ?? startAt).isBefore(now);
   final bool isCancelled;
 
   /// The user created the game.
@@ -111,6 +119,7 @@ GameCounts computeGameCounts(Iterable<GameCountRow> rows, {DateTime? now}) {
             rosterCount: seen.rosterCount ?? r.rosterCount,
             seriesFrequency: seen.seriesFrequency ?? r.seriesFrequency,
             startAt: seen.startAt,
+            endAt: seen.endAt ?? r.endAt,
             isCancelled: false,
             isOrganiser: seen.isOrganiser || r.isOrganiser,
             participation: (seen.participation?.takesPart ?? false)
@@ -166,3 +175,17 @@ List<GameCountRow> gamesNeedingPlayers(
       ..sort(
         (GameCountRow a, GameCountRow b) => a.startAt.compareTo(b.startAt),
       );
+
+/// The rows an owner's profile list shows before View all (KAN-1119).
+const int profileShortList = 3;
+
+/// [rows] as the profile lists them: the ones not over yet, soonest first,
+/// then the ended ones, most recent first.
+List<GameCountRow> organisedOrder(List<GameCountRow> rows, DateTime now) {
+  int byStart(GameCountRow a, GameCountRow b) => a.startAt.compareTo(b.startAt);
+  return <GameCountRow>[
+    ...rows.where((GameCountRow r) => !r.endedAt(now)).toList()..sort(byStart),
+    ...(rows.where((GameCountRow r) => r.endedAt(now)).toList()..sort(byStart))
+        .reversed,
+  ];
+}

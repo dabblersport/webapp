@@ -15,7 +15,6 @@ class ContributorVisitorMutuals extends ConsumerWidget {
     super.key,
     required this.profileId,
     required this.myProfileId,
-    this.partner = false,
   });
 
   /// The viewed `profiles.id`.
@@ -23,9 +22,6 @@ class ContributorVisitorMutuals extends ConsumerWidget {
 
   /// The viewer's `profiles.id`.
   final String myProfileId;
-
-  /// The Partner frames' wording (KAN-1115).
-  final bool partner;
 
   /// The avatars the frame draws.
   static const int _faces = 3;
@@ -95,19 +91,13 @@ class ContributorVisitorMutuals extends ConsumerWidget {
             child: DabblerText(
               switch (people.length) {
                 1 => l10n.profile_mutual_one(a),
-                2 when partner => l10n.profile_mutual_two(
+                2 => l10n.profile_mutual_two(
                   _iso(context, a),
                   _iso(context, _firstName(people[1])),
                 ),
-                2 => l10n.profile_mutual_two(a, _firstName(people[1])),
-                final int n when partner => l10n.profile_partner_mutual_many(
+                final int n => l10n.profile_partner_mutual_many(
                   _iso(context, a),
                   _iso(context, _firstName(people[1])),
-                  n - 2,
-                ),
-                final int n => l10n.profile_mutual_many(
-                  a,
-                  _firstName(people[1]),
                   n - 2,
                 ),
               },

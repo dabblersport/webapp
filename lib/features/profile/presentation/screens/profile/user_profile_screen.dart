@@ -141,6 +141,14 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
   static bool _isPartner(UserProfile? p) =>
       isPartnerPersona(p?.personaType ?? p?.profileType);
 
+  static bool _isContributor(UserProfile? p) =>
+      personaTypeOrNull(p?.personaType ?? p?.profileType) ==
+      PersonaType.contributor;
+
+  /// The agreed frames: no persona badge, a Posts counter, copy link and
+  /// mutuals, a body of their own and the frames' Arabic.
+  static bool _hasFrame(UserProfile? p) => _isPartner(p) || _isContributor(p);
+
   ProfileCounterState _stateOf(AsyncValue<int>? v) {
     if (v == null || v.isLoading && !v.hasValue) {
       return ProfileCounterState.loading;
@@ -201,13 +209,9 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         ? null
         : ref.watch(visitedFollowersCountProvider(profileId));
 
-    final isContributor =
-        personaTypeOrNull(profile?.personaType ?? profile?.profileType) ==
-        PersonaType.contributor;
+    final isContributor = _isContributor(profile);
     final isPartner = _isPartner(profile);
-    // The agreed frames: no persona badge, a Posts counter, copy link and
-    // mutuals, and a body of their own.
-    final hasFrame = isContributor || isPartner;
+    final hasFrame = _hasFrame(profile);
 
     final myId = ref.watch(myProfileIdProvider).valueOrNull;
     final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
@@ -260,7 +264,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
               // personas keep their Sports counter.
               sportsCount: hasFrame ? null : mySports.length,
               sportsLabel: l10n.user_profile_stat_sports,
-              partner: isPartner,
+              partner: hasFrame,
               showPersonaBadge: !hasFrame,
               onCopyLink: hasFrame && profileId != null
                   ? () => copyProfileLink(confirmInPlace: true)
@@ -284,7 +288,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                   ? ContributorVisitorMutuals(
                       profileId: profileId,
                       myProfileId: myId,
-                      partner: isPartner,
                     )
                   : null,
             ),
@@ -298,7 +301,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                 interests: mySports,
                 onOpenSport: (sport) =>
                     openSportProfile(context, profile, sport),
-                onOpenAllSports: () => context.push(RoutePaths.activities),
               )
             else if (isPartner && profileId != null && authUserId != null)
               PartnerProfileBody(
@@ -333,7 +335,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
             if (profileId != null)
               KeyedSubtree(
                 key: _activitiesKey,
-                child: OwnProfileFeed(profileId: profileId, partner: isPartner),
+                child: OwnProfileFeed(profileId: profileId, partner: hasFrame),
               ),
           ],
         ),
@@ -412,7 +414,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       message: messageOn
           ? ProfileMessageAction(
               targetAuthUserId: targetAuthUserId,
-              label: _isPartner(visited.profile)
+              label: _hasFrame(visited.profile)
                   ? AppLocalizations.of(context).profile_partner_message
                   : null,
             )

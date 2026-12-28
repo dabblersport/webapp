@@ -213,8 +213,8 @@ class _ClassesPage extends ConsumerWidget {
               const DabblerGap.v(DabblerSpacing.space4),
             ],
             for (final c in children)
-              // The empty answer runs edge to edge and brings its own gutter.
-              if (c is ClassesEmpty)
+              // An empty answer runs edge to edge and brings its own gutter.
+              if (c is ClassesEmpty || c is ClassCalendarEmpty)
                 c
               else
                 Padding(
@@ -322,9 +322,13 @@ class _ClassesPage extends ConsumerWidget {
       ),
       // `gap:12px`.
       const DabblerGap.v(DabblerSpacing.space4),
-      if (empty == ClassEmptyKind.day) ...<Widget>[
+      if (empty == ClassEmptyKind.calendar) ...<Widget>[
         if (day != null) _dayHeader(context, l, day, const [], picked: true),
-        _Empty(day: day != null),
+        ClassCalendarEmpty(
+          day: day != null,
+          sport: sport,
+          onSeeNext: day == null ? null : _seeNext(ref, day),
+        ),
       ] else if (empty != null)
         ClassesEmpty(kind: empty, sport: sport)
       else
@@ -339,6 +343,37 @@ class _ClassesPage extends ConsumerWidget {
             ),
         ],
     ];
+  }
+
+  /// Picks the next day after [day] with a class of this tab that the filters
+  /// let through, else the nearest one from today, turning to its month. Null
+  /// when no coming class is known.
+  VoidCallback? _seeNext(WidgetRef ref, DateTime day) {
+    DateTime? first;
+    DateTime? after;
+    for (final r
+        in ref.watch(classUpcomingProvider).valueOrNull ??
+            const <ClassListing>[]) {
+      // The calendar does not list a cancelled class.
+      if (r.isCancelled ||
+          !_ofSport(r) ||
+          !classPassesFilters(ref, r) ||
+          !classPassesSportFilter(ref, r)) {
+        continue;
+      }
+      final d = DateTime(r.startAt.year, r.startAt.month, r.startAt.day);
+      if (first == null || d.isBefore(first)) first = d;
+      if (d.isAfter(day) && (after == null || d.isBefore(after))) after = d;
+    }
+    final next = after ?? first;
+    if (next == null) return null;
+    return () {
+      ref.read(classesMonthProvider.notifier).state = DateTime(
+        next.year,
+        next.month,
+      );
+      ref.read(classesCalendarDayProvider.notifier).state = next;
+    };
   }
 
   /// The day heading of 1B: the date, then the count and the booked count.
@@ -381,36 +416,6 @@ class _ClassesPage extends ConsumerWidget {
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
-}
-
-/// The calendar's day, or month with no day picked, without classes while the
-/// sport has some on other dates. The frames draw no such day: a plain well,
-/// the words for that day or month, and Clear filters only when a filter is
-/// on. A sport with no classes at all gets [ClassesEmpty] instead (KAN-1103).
-class _Empty extends ConsumerWidget {
-  const _Empty({required this.day});
-
-  /// A picked day; false for a whole month.
-  final bool day;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return DabblerEmptyState(
-      size: DabblerEmptyStateSize.listing,
-      plainWell: true,
-      icon: 'calendar-tick',
-      title: day ? l.classes_day_empty_title : l.classes_month_empty_title,
-      text: day ? l.classes_day_empty_body : l.classes_month_empty_body,
-      action: classFiltersActive(ref)
-          ? DabblerButton(
-              label: l.classes_clear_filters,
-              size: DabblerButtonSize.medium,
-              onPressed: () => resetClassFilters(ref),
-            )
-          : null,
-    );
-  }
 }
 
 /// A list card; a waitlisted row the list RPC sent without its place reads

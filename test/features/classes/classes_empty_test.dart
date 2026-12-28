@@ -58,20 +58,25 @@ void main() {
       expect(kind(filters: true), ClassEmptyKind.filtered);
     });
     test('calendar', () {
-      expect(kind(has: false, calendar: true), ClassEmptyKind.noClasses);
+      expect(kind(has: false, calendar: true), ClassEmptyKind.calendar);
+      expect(
+        kind(has: false, matching: false, calendar: true, filters: true),
+        ClassEmptyKind.calendar,
+      );
+      expect(kind(loading: true, calendar: true), ClassEmptyKind.loading);
       expect(
         kind(has: true, matching: true, calendar: true),
-        ClassEmptyKind.day,
+        ClassEmptyKind.calendar,
       );
       expect(
         kind(has: true, matching: true, calendar: true, filters: true),
-        ClassEmptyKind.day,
+        ClassEmptyKind.calendar,
       );
       expect(
         kind(has: true, matching: false, calendar: true, filters: true),
         ClassEmptyKind.filtered,
       );
-      expect(kind(calendar: true), ClassEmptyKind.day);
+      expect(kind(calendar: true), ClassEmptyKind.calendar);
     });
   });
 
@@ -217,42 +222,108 @@ void main() {
       expect(find.byType(ListingFilteredEmpty), findsNothing);
     });
 
-    testWidgets('4 calendar: no classes at all, then other dates ($tag)', (
+    testWidgets('4 calendar: empty day, See next class, empty month ($tag)', (
       t,
     ) async {
       await pumpClasses(
         t,
         ClassesScreen(onOpen: (_) {}),
         FakeClassesDataSource()
-          ..listRows = [classRow(start: DateTime(2030, 1, 20, 18))],
+          ..listRows = [
+            classRow(id: 'a', title: 'Jan', start: DateTime(2030, 1, 8, 18)),
+            classRow(id: 'x', start: DateTime(2030, 2, 1, 18), cancelled: true),
+            classRow(id: 'b', title: 'Feb', start: DateTime(2030, 2, 3, 18)),
+          ],
+        locale: locale,
+      );
+      final c = _c(t);
+      c.read(classesViewProvider.notifier).state = ClassesView.calendar;
+      await settle(t);
+      final l = _l(t);
+      // Saturday the 5th, today, has none: its heading, then the answer.
+      expect(find.text(ar ? '0 حصص' : '0 classes'), findsOneWidget);
+      expect(find.text(l.classes_day_empty_title), findsOneWidget);
+      expect(find.text(l.play_tips_title), findsOneWidget);
+      expect(find.byType(DabblerIconStack), findsNothing);
+      expect(find.byType(DabblerPhotoHero), findsNothing);
+      final answer = t.widget<ListingGetReady>(find.byType(ListingGetReady));
+      expect(answer.tips, hasLength(5));
+      expect(answer.tips[3].text, isNot(l.classes_tip_start_text));
+      final next = find.text(ar ? 'شوف أقرب حصة' : 'See next class');
+
+      // The next day with a class.
+      await t.tap(next);
+      await settle(t);
+      expect(c.read(classesCalendarDayProvider), DateTime(2030, 1, 8));
+      expect(find.text('Jan'), findsOneWidget);
+      expect(find.byType(ListingGetReady), findsNothing);
+
+      // After it: the next month's, past the cancelled one.
+      c.read(classesCalendarDayProvider.notifier).state = DateTime(2030, 1, 9);
+      await settle(t);
+      await t.tap(next);
+      await settle(t);
+      expect(c.read(classesMonthProvider), DateTime(2030, 2));
+      expect(c.read(classesCalendarDayProvider), DateTime(2030, 2, 3));
+      expect(find.text('Feb'), findsOneWidget);
+
+      // None after the last one: the nearest from today.
+      c.read(classesCalendarDayProvider.notifier).state = DateTime(2030, 2, 20);
+      await settle(t);
+      await t.tap(next);
+      await settle(t);
+      expect(c.read(classesMonthProvider), DateTime(2030, 1));
+      expect(c.read(classesCalendarDayProvider), DateTime(2030, 1, 8));
+
+      // A month with none: no heading, no button.
+      c.read(classesCalendarDayProvider.notifier).state = null;
+      c.read(classesMonthProvider.notifier).state = DateTime(2030, 3);
+      await settle(t);
+      expect(find.text(l.classes_month_empty_title), findsOneWidget);
+      expect(find.byType(ListingGetReady), findsOneWidget);
+      expect(find.byKey(ClassesScreen.dayHeaderKey), findsNothing);
+      expect(find.byType(DabblerButton), findsNothing);
+    });
+
+    testWidgets('5 calendar: a sport with no classes, its tips ($tag)', (
+      t,
+    ) async {
+      await pumpClasses(
+        t,
+        ClassesScreen(onOpen: (_) {}),
+        FakeClassesDataSource()
+          ..listRows = [classRow(start: DateTime(2030, 1, 8))],
         locale: locale,
       );
       _c(t).read(classesViewProvider.notifier).state = ClassesView.calendar;
       await settle(t);
-      final l = _l(t);
-      // All tab: a class on the 20th, today has none: 1C.
-      expect(find.byKey(ClassesScreen.calendarKey), findsOneWidget);
-      expect(find.text(l.classes_day_empty_title), findsOneWidget);
-      expect(find.byType(ListingGetReady), findsNothing);
-      // KAN-1116: Clear filters only with a filter on.
-      expect(find.text(l.classes_day_empty_body), findsOneWidget);
-      expect(find.text(l.classes_clear_filters), findsNothing);
-      // 20 January 2030 is a Sunday: the class passes, today has none.
-      _c(t).read(classesDayFilterProvider.notifier).state = <int>{7};
-      await settle(t);
-      expect(find.text(l.classes_day_empty_title), findsOneWidget);
-      expect(find.text(l.classes_clear_filters), findsOneWidget);
-      await t.tap(find.text(l.classes_clear_filters));
-      await settle(t);
-      expect(find.text(l.classes_clear_filters), findsNothing);
-      // Football has none at all: the month card, then the tips.
       await _tab(t, ar);
+      final l = _l(t);
       expect(find.byKey(ClassesScreen.calendarKey), findsOneWidget);
-      expect(find.text(l.classes_day_empty_title), findsNothing);
-      expect(
-        t.getTopLeft(find.byType(ListingGetReady)).dy,
-        greaterThan(t.getBottomLeft(find.byKey(ClassesScreen.calendarKey)).dy),
+      expect(find.text(l.classes_day_empty_title), findsOneWidget);
+      expect(find.text(l.play_tip_football_rules_text), findsOneWidget);
+      // No coming class of this sport is known: no button.
+      expect(find.text(l.classes_see_next), findsNothing);
+      expect(find.byType(DabblerButton), findsNothing);
+    });
+
+    testWidgets('6 calendar: filters hide everything: Clear filters ($tag)', (
+      t,
+    ) async {
+      await pumpClasses(
+        t,
+        ClassesScreen(onOpen: (_) {}),
+        FakeClassesDataSource()
+          ..listRows = [classRow(start: DateTime(2030, 1, 8))],
+        locale: locale,
       );
+      _c(t).read(classesViewProvider.notifier).state = ClassesView.calendar;
+      _c(t).read(classesLevelFilterProvider.notifier).state =
+          ClassLevel.advanced;
+      await settle(t);
+      final l = _l(t);
+      expect(find.byType(ListingFilteredEmpty), findsOneWidget);
+      expect(find.text(l.classes_day_empty_title), findsNothing);
     });
   }
 
@@ -333,7 +404,11 @@ void main() {
           inset: inset,
           child: ClassesScreen(onOpen: (_) {}),
         ),
-        FakeClassesDataSource(),
+        // The calendar's button needs a class to go to.
+        FakeClassesDataSource()
+          ..listRows = [
+            if (calendar) classRow(start: DateTime(2030, 1, 8, 18)),
+          ],
         size: const Size(393, 852),
       );
       if (calendar) {

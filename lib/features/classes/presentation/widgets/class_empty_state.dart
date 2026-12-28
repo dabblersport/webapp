@@ -30,8 +30,8 @@ enum ClassEmptyKind {
   /// It has some, but none pass the filters: Clear filters.
   filtered,
 
-  /// It has some, only not on the calendar's day or month: the 1C card.
-  day,
+  /// The calendar's day or month has none: the title and the tips.
+  calendar,
 }
 
 /// [hasUpcoming]: the sport has upcoming classes with no filter on;
@@ -45,12 +45,14 @@ ClassEmptyKind classEmptyKind({
   required bool calendar,
 }) {
   if (hasUpcoming == null && loading) return ClassEmptyKind.loading;
+  if (calendar) {
+    return filtersActive && hasUpcoming == true && hasMatching == false
+        ? ClassEmptyKind.filtered
+        : ClassEmptyKind.calendar;
+  }
   // Clearing filters would not help a sport with no classes either way.
   if (hasUpcoming == false) return ClassEmptyKind.noClasses;
-  if (filtersActive && (!calendar || hasMatching == false)) {
-    return ClassEmptyKind.filtered;
-  }
-  return calendar ? ClassEmptyKind.day : ClassEmptyKind.noClasses;
+  return filtersActive ? ClassEmptyKind.filtered : ClassEmptyKind.noClasses;
 }
 
 /// [ClassesEmpty] as a whole list page.
@@ -67,6 +69,39 @@ class ClassesEmptyPage extends StatelessWidget {
         : DabblerClassFrame.contentTop + DabblerClassFrame.filteredTop,
     child: ClassesEmpty(kind: kind, sport: sport),
   );
+}
+
+/// The calendar's empty day or month under its card (`1B Calendar · Empty day`
+/// and `· Empty month`, KAN-1119): the title, the tips and, for a day, the way
+/// to the next class. [onSeeNext] is null when no coming class is known.
+class ClassCalendarEmpty extends StatelessWidget {
+  const ClassCalendarEmpty({
+    super.key,
+    required this.day,
+    required this.sport,
+    this.onSeeNext,
+  });
+
+  /// A picked day; false for a whole month.
+  final bool day;
+
+  /// The tab's sport; null on the All tab.
+  final ClassSport? sport;
+  final VoidCallback? onSeeNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = sport;
+    final next = onSeeNext;
+    return ListingGetReady.titled(
+      title: day ? l.classes_day_empty_title : l.classes_month_empty_title,
+      tips: listingTipsFor(l, s == null ? null : classSportKey(s)),
+      action: next == null
+          ? null
+          : (label: l.classes_see_next, onPressed: next),
+    );
+  }
 }
 
 /// The answer itself, for the list and for under the calendar's month card.

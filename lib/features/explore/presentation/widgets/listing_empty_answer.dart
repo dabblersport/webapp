@@ -51,7 +51,8 @@ class ListingEmptyHero {
 }
 
 /// Nothing to list and no filter to blame: the sport's [hero], or the row of
-/// sports over [allTitle] on the All tab, then the five cards and one button.
+/// sports over [allTitle] on the All tab, or the title alone (the calendar's
+/// empty day and month), then the five cards and one button.
 /// A plain column with its own gutter, so a page gives it the full width and
 /// can put something above it.
 class ListingGetReady extends StatelessWidget {
@@ -61,7 +62,8 @@ class ListingGetReady extends StatelessWidget {
     required this.tips,
     this.action,
   }) : allTitle = null,
-       bare = false;
+       sportsRow = false,
+       tipsTitle = true;
 
   const ListingGetReady.all({
     super.key,
@@ -69,25 +71,30 @@ class ListingGetReady extends StatelessWidget {
     required this.tips,
     this.action,
   }) : allTitle = title,
-       hero = null,
-       bare = false;
+       sportsRow = true,
+       tipsTitle = true,
+       hero = null;
 
-  /// An empty history (KAN-1119): the title right over the cards, with no
-  /// sports and no "Get ready to play".
+  /// The title with no picture over it (`1B Calendar · Empty day / month`).
+  /// An empty history has no line over its cards: [tipsTitle] false.
   const ListingGetReady.titled({
     super.key,
     required String title,
     required this.tips,
     this.action,
+    this.tipsTitle = true,
   }) : allTitle = title,
-       hero = null,
-       bare = true;
+       sportsRow = false,
+       hero = null;
 
   final ListingEmptyHero? hero;
   final String? allTitle;
 
-  /// See [ListingGetReady.titled].
-  final bool bare;
+  /// Draws the All tab's row of sports over [allTitle].
+  final bool sportsRow;
+
+  /// Draws "While you wait, get ready to play" over the cards.
+  final bool tipsTitle;
   final List<ListingTip> tips;
 
   /// Null shows no button.
@@ -139,7 +146,7 @@ class ListingGetReady extends StatelessWidget {
               ),
             ),
           ] else ...<Widget>[
-            if (!bare)
+            if (sportsRow)
               _Gutter(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -162,7 +169,7 @@ class ListingGetReady extends StatelessWidget {
               ),
             ),
           ],
-          if (!bare)
+          if (tipsTitle)
             _Gutter(
               child: h == null
                   ? DabblerText(

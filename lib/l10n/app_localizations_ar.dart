@@ -6307,9 +6307,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_stat_games_organised => 'ألعاب نظّمتها';
 
   @override
-  String get profile_section_games_organised => 'الألعاب التي أنظّمها';
-
-  @override
   String get meetups_tab_all => 'الكل';
 
   @override
@@ -8548,26 +8545,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_upcoming_empty =>
-      'لا توجد ألعاب بعد. انضم إلى لعبة قريبة منك أو أنشئ لعبتك.';
+      'لسه مفيش ماتشات. انضم لواحد قريب أو اعمل ماتشك.';
 
   @override
-  String get profile_find_a_game => 'ابحث عن لعبة';
+  String get profile_find_a_game => 'دوّر على ماتش';
 
   @override
   String get profile_section_sports_you_play => 'الرياضات التي تلعبها';
 
   @override
-  String get profile_stat_games_meetups => 'الألعاب واللقاءات';
+  String get profile_stat_games_meetups => 'ماتشات ولقاءات';
 
   @override
-  String get profile_stat_new_hero_sub =>
-      'انضم إلى لعبة أو نظّم واحدة لتبدأ قائمتك';
+  String get profile_stat_new_hero_sub => 'انضم أو نظّم واحد عشان تبدأ';
 
   @override
-  String get profile_stat_played => 'لعبت';
+  String get profile_stat_played => 'لعبتها';
 
   @override
-  String get profile_stat_organised => 'نظّمت';
+  String get profile_stat_organised => 'نظمتها';
 
   @override
   String get bench_row_title => 'وضع الاستراحة';
@@ -9068,9 +9064,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurring_cancel_action => 'إلغاء السلسلة';
 
   @override
-  String get profile_visitor_sports_title => 'الرياضات التي يمارسها';
-
-  @override
   String get profile_stat_games_visitor => 'المباريات';
 
   @override
@@ -9079,23 +9072,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profile_stat_as_player_or_organiser => 'لاعبًا أو منظّمًا';
+  String get profile_stat_as_player_or_organiser => 'لاعب أو منظم';
 
   @override
-  String get profile_stat_sport_profiles => 'الملفات الرياضية';
+  String get profile_stat_sport_profiles => 'رياضات';
 
   @override
   String get profile_visitor_upcoming_note =>
-      'المباريات المفتوحة التي يلعب فيها أو ينظّمها';
+      'ماتشات مفتوحة بيلعب فيها أو بينظمها';
 
   @override
-  String get profile_tag_playing => 'يلعب';
+  String get profile_tag_playing => 'بتلعب';
 
   @override
-  String get profile_tag_organising => 'ينظّم';
-
-  @override
-  String get profile_tag_organising_playing => 'ينظّم · يلعب';
+  String get profile_tag_organising_playing => 'بتنظمه وبتلعب';
 
   @override
   String get profile_invite_action_semantic => 'دعوة';
@@ -10734,7 +10724,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showup_rate_not_enough => 'لا توجد مباريات كافية بعد';
 
   @override
-  String get showup_rate_how_counted => 'كيف تُحتسب';
+  String get showup_rate_how_counted => 'بتتحسب إزاي';
 
   @override
   String get showup_rate_rule =>
@@ -13018,6 +13008,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$count كلاسات',
       two: 'كلاسين',
       one: 'كلاس واحد',
+      zero: '0 حصص',
     );
     return '$_temp0';
   }
@@ -13046,13 +13037,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_day_empty_title => 'مفيش حصص في اليوم ده';
 
   @override
-  String get classes_day_empty_body => 'اختار يوم تاني وشوف المتاح.';
-
-  @override
   String get classes_month_empty_title => 'مفيش حصص في الشهر ده';
-
-  @override
-  String get classes_month_empty_body => 'جرّب شهر تاني.';
 
   @override
   String get classes_clear_filters => 'مسح الفلاتر';
@@ -14737,31 +14722,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profile_upcoming_note_own =>
-      'الماتشات اللي انضميت لها واللي بتنظّمها';
-
-  @override
-  String get profile_organised_note => 'متكررة ولمرة واحدة';
+  String get profile_upcoming_note_own => 'ماتشات انضميت لها وماتشات بتنظمها';
 
   @override
   String get profile_calendar => 'التقويم';
-
-  @override
-  String get profile_create_game => 'اعمل ماتش';
-
-  @override
-  String get profile_lead_filled => 'محجوز';
-
-  @override
-  String get profile_tag_open => 'مفتوح';
-
-  @override
-  String get profile_tag_full => 'كامل';
-
-  @override
-  String profile_when_weekly(String when) {
-    return 'كل أسبوع، $when';
-  }
 
   @override
   String profile_when_biweekly(String when) {
@@ -14769,28 +14733,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String profile_when_one_off(String when) {
-    return 'مرة واحدة · $when';
-  }
-
-  @override
-  String get profile_follows_note =>
-      'رياضات متابَعة — أخبار ونتايج، من غير إحصائيات';
-
-  @override
   String profile_stat_sport_games_meetups(String sport) {
     return 'ماتشات ولقاءات $sport';
   }
 
   @override
-  String get profile_attention_title => 'محتاج انتباهك';
+  String get profile_attention_title => 'محتاجة متابعة';
 
   @override
-  String get profile_attention_note => 'انت بس اللي شايف ده';
+  String get profile_attention_note => 'إنت بس اللي شايف ده';
 
   @override
   String profile_attention_game(String day, String sport) {
-    return 'ماتش $sport يوم $day';
+    return '$sport $day';
   }
 
   @override
@@ -14803,11 +14758,11 @@ class AppLocalizationsAr extends AppLocalizations {
       two: 'لاعبين',
       one: 'لاعب واحد',
     );
-    return 'ناقصك $_temp0 في $game';
+    return '$game ناقصها $_temp0';
   }
 
   @override
-  String get profile_attention_invite => 'اعزم ناس لعبت معاهم قبل كده';
+  String get profile_attention_invite => 'اعزم ناس لعبت معاهم';
 
   @override
   String get profile_attention_tag => 'محتاج لاعيبة';
@@ -14839,10 +14794,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profile_attention_left => 'باقي';
+  String get profile_attention_left => 'فاضل';
 
   @override
-  String get profile_stat_partners => 'شركاء اللعب';
+  String get profile_stat_partners => 'شركاء لعب';
 
   @override
   String get profile_empty_posts_sub => 'أول منشور ليك هيظهر هنا.';
@@ -14869,20 +14824,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String profile_mutual_two(String a, String b) {
     return 'بيتابعه $a و$b';
-  }
-
-  @override
-  String profile_mutual_many(String a, String b, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count كمان تعرفهم',
-      many: '$count كمان تعرفهم',
-      few: '$count كمان تعرفهم',
-      two: 'اتنين كمان تعرفهم',
-      one: 'واحد كمان تعرفه',
-    );
-    return 'بيتابعه $a و$b و$_temp0';
   }
 
   @override
@@ -15211,4 +15152,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_history_create => 'اعمل كلاس';
+
+  @override
+  String get profile_stat_played_visitor => 'لعبها';
+
+  @override
+  String get profile_stat_organised_visitor => 'نظمها';
+
+  @override
+  String get profile_stat_minutes_contributor => 'دقايق لعب';
+
+  @override
+  String get profile_tag_playing_visitor => 'بيلعب';
+
+  @override
+  String get profile_tag_organising_playing_visitor => 'بينظمه وبيلعب';
+
+  @override
+  String profile_sport_level(String level) {
+    return 'المستوى $level';
+  }
+
+  @override
+  String profile_sport_tier(String tier, String name) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'challenger': 'تشالنجر',
+      'rookie': 'روكي',
+      'bronze': 'برونزي',
+      'silver': 'فضي',
+      'gold': 'ذهبي',
+      'elite': 'نخبة',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get showup_rate_counted =>
+      'بنحسب بس الماتشات واللقاءات اللي الحضور فيها اتأكد. الغياب بيتحسب بعد ما فترة المراجعة (48 ساعة) تخلص. اللي اتلغى أو ماحصلش مش بيتحسب.';
+
+  @override
+  String get classes_see_next => 'شوف أقرب حصة';
 }

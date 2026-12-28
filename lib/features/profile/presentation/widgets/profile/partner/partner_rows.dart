@@ -116,7 +116,7 @@ class PartnerUpcomingCard extends StatelessWidget {
           ? l10n.profile_partner_organising_own
           : l10n.profile_partner_organising_visitor;
     } else {
-      tag = l10n.profile_tag_playing;
+      tag = own ? l10n.profile_tag_playing : l10n.profile_tag_playing_visitor;
     }
     return DabblerProfileRow(
       tone: DabblerProfileRowTone.outline,
@@ -189,59 +189,6 @@ class PartnerClassListRow extends StatelessWidget {
         PartnerClassStatus.ended => l10n.profile_partner_ended,
         PartnerClassStatus.ongoing => null,
       },
-      onTap: onTap,
-    );
-  }
-}
-
-/// A game he organises: how full it is, its schedule and place, and Open.
-class PartnerGameRow extends StatelessWidget {
-  const PartnerGameRow({
-    super.key,
-    required this.title,
-    required this.game,
-    required this.now,
-    required this.onTap,
-  });
-
-  final String title;
-  final ContributorEntity game;
-  final DateTime now;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final DateTime at = game.startAt.toLocal();
-    final String time = classTime(context, at);
-    final String day = _weekday(context, at.weekday);
-    final String when = switch (game.seriesFrequency) {
-      'weekly' => l10n.profile_partner_weekly(day, time),
-      'biweekly' => l10n.profile_when_biweekly('$day $time'),
-      _ => l10n.profile_when_one_off('${classShortDay(context, at)} · $time'),
-    };
-    final int? cap = game.capacity;
-    final int? inIt = game.rosterCount;
-    final bool known = cap != null && inIt != null;
-    final bool full = known && inIt >= cap;
-    // As the Contributor's list: Open and Full are for a game not started.
-    final bool tagged = known && game.startAt.isAfter(now);
-    return DabblerProfileRow(
-      tone: tagged && !full
-          ? DabblerProfileRowTone.success
-          : DabblerProfileRowTone.neutral,
-      lead: known ? '$inIt/$cap' : null,
-      leadCaption: known ? l10n.profile_partner_filled : null,
-      title: _iso(context, title),
-      subtitle: _join(<String>[
-        when,
-        if (game.venueName != null) _iso(context, game.venueName!),
-      ]),
-      tag: !tagged
-          ? null
-          : full
-          ? l10n.profile_partner_full
-          : l10n.profile_partner_open,
       onTap: onTap,
     );
   }

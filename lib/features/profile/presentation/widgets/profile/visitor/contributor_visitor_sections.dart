@@ -4,6 +4,7 @@ import 'package:dabbler/features/profile/presentation/providers/contributor_prof
 import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_bento.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_followed_sports.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/sport_profiles_sheet.dart';
 import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
@@ -35,7 +36,6 @@ class ContributorVisitorSections extends ConsumerStatefulWidget {
     this.primarySportId,
     this.interests = const <Sport>[],
     this.onOpenSport,
-    this.onOpenAllSports,
     this.onOpenEntity,
     this.now,
   });
@@ -52,11 +52,9 @@ class ContributorVisitorSections extends ConsumerStatefulWidget {
   /// The sports the profile follows; the ones it also plays are dropped.
   final List<Sport> interests;
 
-  /// Opens the chosen sport's profile from the hero; null leaves it inert.
+  /// Opens a sport's profile from the Sport profiles sheet; null leaves that
+  /// box, the only one that opens anything here, inert (KAN-1119).
   final ValueChanged<Sport>? onOpenSport;
-
-  /// The All-sports hero link (KAN-688 ruling: opens /activities).
-  final VoidCallback? onOpenAllSports;
 
   /// Opens an Upcoming row; defaults to the game or meetup detail route.
   final ValueChanged<ContributorEntity>? onOpenEntity;
@@ -158,7 +156,7 @@ class _ContributorVisitorSectionsState
       children: <Widget>[
         if (sports.isNotEmpty) ...<Widget>[
           OwnProfileSportPicker(
-            title: l10n.profile_visitor_sports_title,
+            title: l10n.profile_partner_sports_he_plays,
             sports: sports,
             selectedId: selected?.id,
             primaryId: primary,
@@ -177,11 +175,16 @@ class _ContributorVisitorSectionsState
           selected: selected,
           sportsCount: practicing?.length,
           onRetry: _retry,
-          onOpenHero: selected == null
-              ? widget.onOpenAllSports
-              : openSport != null
-              ? () => openSport(selected)
-              : null,
+          visitor: true,
+          onSports: openSport == null || sports.isEmpty
+              ? null
+              : () => showSportProfilesSheet(
+                  context,
+                  userId: widget.userId,
+                  profileId: widget.profileId,
+                  sports: sports,
+                  onOpen: openSport,
+                ),
         ),
         const DabblerGap.v(DabblerSpacing.space8),
         // KAN-1101. Which sports it plays must be known, or a played sport
@@ -189,7 +192,7 @@ class _ContributorVisitorSectionsState
         if (followed.isNotEmpty) ...<Widget>[
           OwnProfileFollowedSports(
             sports: followed,
-            note: l10n.profile_follows_note,
+            note: l10n.profile_partner_follows_note,
           ),
           DabblerGap.v(
             eventsKnown && upcoming.isEmpty
