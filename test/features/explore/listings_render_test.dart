@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show activePersonaProvider;
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/explore/presentation/screens/games_screen.dart';
 import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart';
@@ -263,6 +266,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        activePersonaProvider.overrideWithValue(PersonaType.player),
         fakeCatalogOverride,
         fakeCountryOverride,
         activeLocationProvider.overrideWith(

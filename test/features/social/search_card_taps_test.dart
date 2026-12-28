@@ -1,6 +1,9 @@
 // KAN-933: every search result card opens its detail by the app's own route,
 // and the legacy singular `/meetup/:id` link redirects to `/meetups/:id`.
 
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show activePersonaProvider;
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/app/routes/meetups_routes.dart';
 import 'package:dabbler/data/models/games/game_model.dart';
 import 'package:dabbler/data/models/profile.dart';
@@ -10,6 +13,7 @@ import 'package:dabbler/features/social/presentation/widgets/search_cards.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -49,11 +53,14 @@ GoRouter _router(Widget card) => GoRouter(
 Future<GoRouter> _pump(WidgetTester tester, Widget card) async {
   final router = _router(card);
   await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+    ProviderScope(
+      overrides: [activePersonaProvider.overrideWithValue(PersonaType.player)],
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: DabblerDesignSystemTheme.withTokens(renderThemeBase()),
+      ),
     ),
   );
   await tester.pumpAndSettle();

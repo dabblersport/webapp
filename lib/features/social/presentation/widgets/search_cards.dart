@@ -1,7 +1,9 @@
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_feed_parts.dart'
@@ -585,8 +587,8 @@ class SearchCommentCard extends StatelessWidget {
 }
 
 /// A game as the events row of `View_all_events` (date tile, kind, Join). The
-/// card and Join both open the game.
-class SearchGameEventCard extends StatelessWidget {
+/// card and Join both open the game; a Partner cannot join, so has no Join.
+class SearchGameEventCard extends ConsumerWidget {
   const SearchGameEventCard({
     super.key,
     required this.game,
@@ -597,8 +599,9 @@ class SearchGameEventCard extends StatelessWidget {
   final String query;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final d = game.scheduledDate;
+    final canJoin = ref.watch(canOfferJoinProvider);
     void open() => context.push(RoutePaths.gameDetail(game.id));
     return DabblerCardEventResult(
       month: DateFormat('MMM').format(d),
@@ -614,8 +617,8 @@ class SearchGameEventCard extends StatelessWidget {
               context,
             ).sfx_spots_meta(game.currentPlayers, game.maxPlayers)
           : null,
-      actionLabel: AppLocalizations.of(context).sfx_join,
-      onAction: open,
+      actionLabel: canJoin ? AppLocalizations.of(context).sfx_join : null,
+      onAction: canJoin ? open : null,
       onTap: open,
     );
   }

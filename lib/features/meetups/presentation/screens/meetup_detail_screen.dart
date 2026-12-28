@@ -19,6 +19,7 @@ import 'package:dabbler/features/meetups/presentation/providers/meetup_providers
 import 'package:dabbler/features/meetups/presentation/providers/meetup_share.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/meetup_chat_entry.dart';
 import 'package:dabbler/features/moderation/presentation/widgets/report_dialog.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show isFollowingProvider, myProfileIdProvider;
 import 'package:dabbler/features/meetups/presentation/rsvp_state.dart';
@@ -267,6 +268,13 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             onLeave: _busy ? null : () => _press(DabblerRsvpCtaState.going, c),
           )
         : null;
+    final showActions = showsItemActions(
+      ref,
+      isOrganiser: c.isHost,
+      hasPlace:
+          meetupHasPlace(c.myStatus) ||
+          elig.valueOrNull?.cta == RsvpCta.already,
+    );
     final hostName = c.host?.displayName ?? c.host?.username;
     final distance = ref.watch(meetupDistancesProvider)[c.id];
     // The vibe tag comes from the list row (`v_meetup_list.vibe_key`); a deep
@@ -322,19 +330,21 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                 ),
         ),
       ),
-      bottomBar: DabblerActionBar(
-        price: l.listing_free,
-        caption: l.meetups_free_note,
-        secondary: checkIn?.secondary,
-        primary:
-            checkIn?.primary ??
-            DabblerRsvpCta(
-              state: state,
-              label: rsvpLabel(l, state),
-              loading: _busy || loadingCta,
-              onPressed: () => _press(state, c),
+      bottomBar: !showActions
+          ? null
+          : DabblerActionBar(
+              price: l.listing_free,
+              caption: l.meetups_free_note,
+              secondary: checkIn?.secondary,
+              primary:
+                  checkIn?.primary ??
+                  DabblerRsvpCta(
+                    state: state,
+                    label: rsvpLabel(l, state),
+                    loading: _busy || loadingCta,
+                    onPressed: () => _press(state, c),
+                  ),
             ),
-      ),
       children: <Widget>[
         DabblerHeadcount(
           avatars: shown.isEmpty
@@ -356,7 +366,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             if (faces.isNotEmpty) _names(l, faces, c.counts.going),
           ].join(' · '),
         ),
-        if (!c.isHost && !c.isCancelled)
+        if (!c.isHost && !c.isCancelled && showActions)
           PendingInviteCard(
             kind: InviteKind.meetup,
             entityId: c.id,

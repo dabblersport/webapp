@@ -1,6 +1,7 @@
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/attendance/presentation/check_in_bar.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
@@ -186,6 +187,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             defaultTargetPlatform == TargetPlatform.android);
 
     final where = gameWhereSection(context, game);
+    final showActions = showsItemActions(
+      ref,
+      isOrganiser: ctrl.isHost,
+      hasPlace: ctrl.isOnRoster || ctrl.isOnWaitlist || state.hasPendingRequest,
+    );
     return DabblerDetailPage(
       controller: _scroll,
       banner: showBanner ? _openInAppBanner(game.id) : null,
@@ -217,10 +223,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
           ].whereType<String>().join(' · '),
         ),
       ),
-      bottomBar: _actionBar(state, ctrl),
+      bottomBar: showActions ? _actionBar(state, ctrl) : null,
       children: [
         gameHeadcount(context, state),
-        ...gameInviteTop(game, isHost: ctrl.isHost, onAnswered: ctrl.refresh),
+        if (showActions)
+          ...gameInviteTop(game, isHost: ctrl.isHost, onAnswered: ctrl.refresh),
         ?gameCheckInEntry(game, show: ctrl.isOnRoster && !ctrl.isHost),
         AttendanceListEntry(eventId: game.id, show: ctrl.isHost),
         gameLifecycleCard(game),

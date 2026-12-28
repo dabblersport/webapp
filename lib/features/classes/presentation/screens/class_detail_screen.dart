@@ -1,5 +1,6 @@
 import 'package:dabbler/core/constants/timing/class_timing.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -164,7 +165,10 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
         () => classLeftToast(
           context,
           l.classes_toast_left_named(c.title),
-          onUndo: waitlist ? null : () => _book(c),
+          // KAN-1120: a Partner cannot book the place back.
+          onUndo: waitlist || !ref.read(canOfferJoinProvider)
+              ? null
+              : () => _book(c),
           above: _barKey,
         ),
       );
@@ -211,6 +215,11 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final place = classPlaceLabel(l, c.placeLabel);
     final kind = classActionFor(c, now, mode: course?.bookingMode);
     final chat = classChatTapFor(c, kind);
+    final showBar = showsItemActions(
+      ref,
+      isOrganiser: c.isOwner,
+      hasPlace: c.myStatus != ClassMyStatus.none,
+    );
     return DabblerDrawnType(
       child: DabblerDetailPage(
         sectionSpacing: DabblerSpacing.space4,
@@ -236,29 +245,31 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           favourite: _favourite ?? c.isFavourite,
           onFavourite: () => _toggleFavourite(c),
         ),
-        bottomBar: KeyedSubtree(
-          key: ClassDetailScreen.actionKey,
-          child: ClassBottomBar(
-            key: _barKey,
-            status: _status(l, c, now, kind),
-            // 2F: a cancelled class has no chat button. A booked player is
-            // never told to book to chat.
-            showChat: chat != ClassChatTap.hidden,
-            onChat: switch (chat) {
-              ClassChatTap.open => () => openClassChat(
-                context,
-                c.conversationId!,
+        bottomBar: !showBar
+            ? null
+            : KeyedSubtree(
+                key: ClassDetailScreen.actionKey,
+                child: ClassBottomBar(
+                  key: _barKey,
+                  status: _status(l, c, now, kind),
+                  // 2F: a cancelled class has no chat button. A booked player is
+                  // never told to book to chat.
+                  showChat: chat != ClassChatTap.hidden,
+                  onChat: switch (chat) {
+                    ClassChatTap.open => () => openClassChat(
+                      context,
+                      c.conversationId!,
+                    ),
+                    ClassChatTap.bookFirst => () => classToast(
+                      context,
+                      l.classes_chat_after_booking,
+                      above: _barKey,
+                    ),
+                    ClassChatTap.hidden || ClassChatTap.unavailable => null,
+                  },
+                  action: _action(context, c, kind, sessionLabel),
+                ),
               ),
-              ClassChatTap.bookFirst => () => classToast(
-                context,
-                l.classes_chat_after_booking,
-                above: _barKey,
-              ),
-              ClassChatTap.hidden || ClassChatTap.unavailable => null,
-            },
-            action: _action(context, c, kind, sessionLabel),
-          ),
-        ),
         children: <Widget>[
           if (c.isCancelled)
             ClassCancelledBanner(

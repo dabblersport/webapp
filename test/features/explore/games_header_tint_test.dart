@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show activePersonaProvider;
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/data/models/active_location.dart';
 import 'package:dabbler/data/models/area.dart';
 import 'package:dabbler/data/models/social/sport.dart';
@@ -35,7 +38,12 @@ const String _shotsDir = String.fromEnvironment(
 );
 
 const List<Sport> _sports = <Sport>[
-  Sport(id: 's1', nameEn: 'Football', nameAr: 'كرة القدم', sportKey: 'football'),
+  Sport(
+    id: 's1',
+    nameEn: 'Football',
+    nameAr: 'كرة القدم',
+    sportKey: 'football',
+  ),
   Sport(id: 's2', nameEn: 'Padel', nameAr: 'بادل', sportKey: 'padel'),
   Sport(id: 's4', nameEn: 'Cricket', nameAr: 'كريكيت', sportKey: 'cricket'),
 ];
@@ -122,6 +130,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              activePersonaProvider.overrideWithValue(PersonaType.player),
               activeLocationProvider.overrideWith(_ReadyLocation.new),
               activeChallengeSportsByProfileCountryProvider.overrideWith(
                 (ref) async => _sports,

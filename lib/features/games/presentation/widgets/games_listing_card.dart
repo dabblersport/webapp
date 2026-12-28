@@ -1,4 +1,5 @@
 import 'package:dabbler/core/utils/bidi_isolate.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'dart:async';
@@ -205,7 +206,14 @@ class GamesListingCard extends ConsumerWidget {
         note: price.note,
         free: price.free,
       ),
-      action: _JoinAction(game: game),
+      action:
+          !showsItemActions(
+            ref,
+            isOrganiser: game.isCreated,
+            hasPlace: game.isMine,
+          )
+          ? null
+          : _JoinAction(game: game),
       trailing: GameCardCounts(game: game),
       onTap: () => context.push(RoutePaths.gameDetail(game.id)),
       semanticLabel: game.title,

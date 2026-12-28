@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show activePersonaProvider;
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/core/maps/map_config.dart';
 import 'package:dabbler/core/services/gps_service.dart';
 import 'package:dabbler/data/models/active_location.dart';
@@ -139,6 +142,7 @@ Future<_Run> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        activePersonaProvider.overrideWithValue(PersonaType.player),
         activeLocationProvider.overrideWith(_ReadyLocation.new),
         activeChallengeSportsByProfileCountryProvider.overrideWith(
           (ref) async => _sports,

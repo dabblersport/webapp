@@ -1,4 +1,5 @@
 import 'package:dabbler/core/navigation/back_or_tab.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -103,7 +104,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         () => classLeftToast(
           context,
           l.classes_toast_left_named(course?.title ?? ''),
-          onUndo: _bookCourse,
+          // KAN-1120: a Partner cannot book the place back.
+          onUndo: ref.read(canOfferJoinProvider) ? _bookCourse : null,
           above: _barKey,
         ),
       );
@@ -157,7 +159,14 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final paid =
         (c.bookingMode.allowsCourse && (c.coursePriceAed ?? 0) > 0) ||
         (c.bookingMode.allowsDropIn && (c.dropInPriceAed ?? 0) > 0);
-    final actions = _actions(context, c, next);
+    final showBar = showsItemActions(
+      ref,
+      isOrganiser: c.isOwner,
+      hasPlace:
+          c.myCourseBooked ||
+          c.sessions.any((s) => s.myStatus != ClassMyStatus.none),
+    );
+    final actions = showBar ? _actions(context, c, next) : const <Widget>[];
     return DabblerDrawnType(
       child: DabblerDetailPage(
         sectionSpacing: DabblerSpacing.space4,

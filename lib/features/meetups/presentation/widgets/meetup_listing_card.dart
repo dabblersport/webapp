@@ -1,4 +1,5 @@
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/features/games/presentation/utils/favourite_toast.dart';
@@ -210,13 +211,20 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
         note: l.meetups_free_note,
         free: true,
       ),
-      action: DabblerRsvpCta(
-        state: state,
-        label: rsvpLabel(l, state),
-        size: DabblerRsvpCtaSize.card,
-        loading: _busy,
-        onPressed: action == null ? widget.onOpen : () => _run(action),
-      ),
+      action:
+          !showsItemActions(
+            ref,
+            isOrganiser: false,
+            hasPlace: meetupHasPlace(m.myRsvpStatus),
+          )
+          ? null
+          : DabblerRsvpCta(
+              state: state,
+              label: rsvpLabel(l, state),
+              size: DabblerRsvpCtaSize.card,
+              loading: _busy,
+              onPressed: action == null ? widget.onOpen : () => _run(action),
+            ),
       // The heart is the favourite, with its count; share has no count.
       trailing: DabblerListingSocial(
         favourited: fav.mine,

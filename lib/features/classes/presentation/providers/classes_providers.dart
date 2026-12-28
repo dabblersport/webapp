@@ -4,7 +4,6 @@ import 'package:dabbler/core/data/supabase_client.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
-import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +14,9 @@ import '../../data/classes_repository.dart';
 import '../../domain/class_models.dart';
 import '../../domain/class_venue_space.dart';
 import '../../domain/class_zone.dart';
+
+export 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart'
+    show classesPersonaPendingProvider, isPartnerProvider;
 
 // infra -> repo ---------------------------------------------------------------
 
@@ -56,19 +58,6 @@ final classesProfileIdResolverProvider = FutureProvider<String?>((ref) async {
 final classesHostNameProvider = Provider<String?>((ref) {
   final name = ref.watch(profileControllerProvider).profile?.displayName;
   return name == null || name.trim().isEmpty ? null : name.trim();
-});
-
-/// True when the active persona is Partner: Create class is offered.
-final isPartnerProvider = Provider<bool>(
-  (ref) => isPartnerPersona(ref.watch(activePersonaProvider)?.name),
-);
-
-/// True while the persona is still unknown because the profile has not
-/// loaded yet: a cold load of a deep link opens before anything else has
-/// loaded it. Watching starts that load. Tests override it.
-final classesPersonaPendingProvider = Provider<bool>((ref) {
-  if (ref.watch(activePersonaProvider) != null) return false;
-  return ref.watch(initializeProfileDataProvider).isLoading;
 });
 
 /// Which cancelled classes already showed their 7E sheet; tests override it.
