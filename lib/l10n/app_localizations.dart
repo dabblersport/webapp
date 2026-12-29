@@ -4202,6 +4202,24 @@ abstract class AppLocalizations {
   /// **'Edit profile'**
   String get profile_btn_edit;
 
+  /// No description provided for @profile_edit_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your profile. Please try again.'**
+  String get profile_edit_load_failed;
+
+  /// No description provided for @profile_edit_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your profile. Please try again.'**
+  String get profile_edit_save_failed;
+
+  /// No description provided for @profile_edit_avatar_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update your avatar. Please try again.'**
+  String get profile_edit_avatar_failed;
+
   /// No description provided for @profile_btn_share.
   ///
   /// In en, this message translates to:
@@ -9331,6 +9349,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove image'**
   String get post_detail_remove_image;
+
+  /// No description provided for @post_detail_remove_gif.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove GIF'**
+  String get post_detail_remove_gif;
 
   /// No description provided for @post_detail_remove_location.
   ///

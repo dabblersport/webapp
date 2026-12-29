@@ -43,6 +43,10 @@ void resetUserScopedProviders(Ref ref) {
   ref.invalidate(profile_p.profileEditControllerProvider);
   ref.invalidate(profile_p.activeProfileTypeProvider);
   ref.invalidate(profile_p.profileBootstrapCompletedProvider);
+  // The bootstrap seeds the two above and reads the user once: left alone it
+  // stays done for the previous user, and the next one has no persona (Home
+  // without Create).
+  ref.invalidate(profile_p.initializeProfileDataProvider);
   ref.invalidate(profile_p.myProfileIdProvider);
   ref.invalidate(profile_p.currentUserProvider);
   ref.invalidate(profile_p.availableProfilesProvider);

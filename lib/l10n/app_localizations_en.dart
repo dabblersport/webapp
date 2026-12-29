@@ -2325,6 +2325,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_btn_edit => 'Edit profile';
 
   @override
+  String get profile_edit_load_failed =>
+      'Couldn\'t load your profile. Please try again.';
+
+  @override
+  String get profile_edit_save_failed =>
+      'Couldn\'t save your profile. Please try again.';
+
+  @override
+  String get profile_edit_avatar_failed =>
+      'Couldn\'t update your avatar. Please try again.';
+
+  @override
   String get profile_btn_share => 'Share profile';
 
   @override
@@ -5177,6 +5189,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get post_detail_remove_image => 'Remove image';
+
+  @override
+  String get post_detail_remove_gif => 'Remove GIF';
 
   @override
   String get post_detail_remove_location => 'Remove location';

@@ -30,6 +30,13 @@ class _Profile extends StateNotifier<ProfileState>
     implements ProfileController {
   _Profile(super.state);
   @override
+  Future<void> loadProfile(
+    String userId, {
+    String? profileType,
+    bool filterActive = true,
+    String? profileId,
+  }) async {}
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -39,6 +46,8 @@ class _Sports extends StateNotifier<SportsProfileState>
     : super(
         SportsProfileState(profiles: profiles, lastSyncTime: DateTime(2026)),
       );
+  @override
+  Future<void> loadSportsProfiles(String userId, {String? profileId}) async {}
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -148,6 +157,7 @@ Future<void> pumpOwnProfile1101(
   List<String> played = const <String>['padel', 'football'],
   double height = 1900,
   Key? shotKey,
+  List<Override> overrides = const <Override>[],
 }) async {
   tester.view.physicalSize = Size(393, height);
   tester.view.devicePixelRatio = 1;
@@ -216,6 +226,7 @@ Future<void> pumpOwnProfile1101(
         userActivitiesProvider.overrideWith((ref, id) => _Acts()),
         activeProfileTypeProvider.overrideWith((ref) => 'contributor'),
         availableProfilesProvider.overrideWith((ref) async => <UserProfile>[]),
+        ...overrides,
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,

@@ -525,6 +525,9 @@ final initializeProfileDataProvider = FutureProvider<bool>((ref) async {
         if (ps.profile != null) break;
       }
 
+      // Signed out or switched while loading: never seed the next session.
+      if (ref.read(currentUserIdProvider) != userId) return false;
+
       var profileState = ref.read(profileControllerProvider);
 
       final profile = profileState.profile;

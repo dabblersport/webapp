@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/core/services/auth_service.dart';
+import 'package:dabbler/core/utils/birth_date_limits.dart';
 import 'package:dabbler/core/utils/constants.dart';
 import 'package:dabbler/core/services/user_service.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -326,16 +327,8 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
 
   // Removed _handleSkip method - information is now required
 
-  /// Calculate age from birth date
-  int _calculateAge(DateTime birthDate) {
-    final now = DateTime.now();
-    int age = now.year - birthDate.year;
-    if (now.month < birthDate.month ||
-        (now.month == birthDate.month && now.day < birthDate.day)) {
-      age--;
-    }
-    return age;
-  }
+  int _calculateAge(DateTime birthDate) =>
+      BirthDateLimits.ageOn(birthDate, DateTime.now());
 
   /// Get a random avatar URL based on selected gender
   // (Removed unused _getRandomAvatarUrl helper after refactor; default avatar remains constant.)
@@ -351,15 +344,12 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
   /// Opens the DS birth-date sheet (day, month and year columns).
   Future<void> _showDatePicker(BuildContext context) async {
     setState(() => _dobOpen = true);
+    final now = DateTime.now();
     final DateTime? picked = await showBirthDateSheet(
       context: context,
       initialDate: _selectedBirthDate,
-      firstDate: DateTime.now().subtract(
-        const Duration(days: 36500),
-      ), // 100 years ago
-      lastDate: DateTime.now().subtract(
-        const Duration(days: 4745),
-      ), // 13 years ago
+      firstDate: BirthDateLimits.earliest(now),
+      lastDate: BirthDateLimits.latest(now),
     );
     if (!mounted) return;
     setState(() {

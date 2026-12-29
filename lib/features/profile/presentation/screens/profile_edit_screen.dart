@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/birth_date_sheet.dart';
 import 'package:dabbler/features/profile/services/image_upload_service.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/core/utils/birth_date_limits.dart';
 import 'package:dabbler/core/utils/validators.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
@@ -56,6 +57,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   String? _primarySport; // UUID from sports.id (profiles.primary_sport)
   // KAN-1061: what was loaded, so a save only sends the changes.
   Set<String> _loadedInterests = {};
+  String? _loadedPrimarySport;
+  bool _isContributor = false;
+  final Set<String> _changedLevels = {}; // sport keys set on this screen
   Map<String, SkillLevel> _loadedCardLevels = {}; // active cards only
   List<Sport> _availableSports = []; // Loaded from Supabase
   Map<String, Sport> _sportsByKey = {}; // sport_key -> Sport lookup
@@ -212,6 +216,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
         // Load primary sport (KAN-1061: preferred_sport is never read)
         _primarySport = response['primary_sport'] as String?;
+        _loadedPrimarySport = _primarySport;
+        _isContributor = response['persona_type'] == 'contributor';
 
         // Load sports profiles
         if (_profileId != null) {
@@ -221,7 +227,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       }
     } catch (e) {
       if (mounted) {
-        _toast('Error loading profile: $e', DabblerToastTone.error);
+        debugPrint('[profile] edit load failed: $e');
+        _toast(
+          AppLocalizations.of(context).profile_edit_load_failed,
+          DabblerToastTone.error,
+        );
       }
     } finally {
       if (mounted) {
@@ -356,11 +366,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final key =
         sport.sportKey ?? sport.nameEn.toLowerCase().replaceAll(' ', '_');
     _selectedSports.remove(key);
-    if (_primarySport == sport.id) {
-      _primarySport = _selectedInterests.isNotEmpty
-          ? _selectedInterests.first
-          : null;
-    }
+    _changedLevels.remove(key);
   }
 
   Future<void> _showCategorySportsDrawer(
@@ -378,6 +384,15 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         isPrimary: (sport) => _primarySport == sport.id,
         isPreferred: (sport) => false,
         onToggle: (sport, selected) {
+          // As in Manage sports (and on the server): the primary sport cannot
+          // be removed, another one is chosen first.
+          if (!selected && sport.id == _primarySport) {
+            _toast(
+              AppLocalizations.of(context).manage_sports_remove_primary,
+              DabblerToastTone.neutral,
+            );
+            return;
+          }
           setState(() {
             _toggleInterestSportSelection(sport, selected);
           });
@@ -460,7 +475,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       _toast('Avatar updated successfully', DabblerToastTone.success);
     } catch (e) {
       if (mounted) {
-        _toast('Error updating avatar: $e', DabblerToastTone.error);
+        debugPrint('[profile] avatar update failed: $e');
+        _toast(
+          AppLocalizations.of(context).profile_edit_avatar_failed,
+          DabblerToastTone.error,
+        );
       }
     } finally {
       if (mounted) {
@@ -554,7 +573,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       _toast('Avatar updated successfully', DabblerToastTone.success);
     } catch (e) {
       if (mounted) {
-        _toast('Error updating avatar: $e', DabblerToastTone.error);
+        debugPrint('[profile] avatar update failed: $e');
+        _toast(
+          AppLocalizations.of(context).profile_edit_avatar_failed,
+          DabblerToastTone.error,
+        );
       }
     } finally {
       if (mounted) {
@@ -774,6 +797,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           onChanged: (sport, level) {
             setState(() {
               _selectedSports[sport] = level;
+              _changedLevels.add(sport);
             });
           },
         ),
@@ -805,15 +829,21 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     setState(() => _isLoading = true);
 
     try {
+      // First, so a refused sport leaves nothing half saved.
+      if (!await _addNewPrimaryToMySports()) {
+        if (mounted) {
+          _toast(
+            AppLocalizations.of(context).profile_edit_save_failed,
+            DabblerToastTone.error,
+          );
+        }
+        return;
+      }
+
       // Calculate age from date of birth
       int? age;
       if (_dateOfBirth != null) {
-        final now = DateTime.now();
-        age = now.year - _dateOfBirth!.year;
-        if (now.month < _dateOfBirth!.month ||
-            (now.month == _dateOfBirth!.month && now.day < _dateOfBirth!.day)) {
-          age--;
-        }
+        age = BirthDateLimits.ageOn(_dateOfBirth!, DateTime.now());
       } else if (_ageController.text.trim().isNotEmpty) {
         age = int.tryParse(_ageController.text.trim());
       }
@@ -878,7 +908,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       }
     } catch (e) {
       if (mounted) {
-        _toast('Error updating profile: $e', DabblerToastTone.error);
+        debugPrint('[profile] save failed: $e');
+        _toast(
+          AppLocalizations.of(context).profile_edit_save_failed,
+          DabblerToastTone.error,
+        );
       }
     } finally {
       if (mounted) {
@@ -887,20 +921,46 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     }
   }
 
+  String? _sportKeyOf(String id) {
+    final sport = _sportsById[id];
+    if (sport == null) return null;
+    return sport.sportKey ?? sport.nameEn.toLowerCase().replaceAll(' ', '_');
+  }
+
+  /// For a contributor the server refuses a primary sport that is only followed
+  /// (`contributor_sports_incomplete`), so a newly chosen primary joins My
+  /// sports before it is saved. False when that write was refused or failed.
+  Future<bool> _addNewPrimaryToMySports() async {
+    final profileId = _profileId;
+    final id = _primarySport;
+    if (!_isContributor ||
+        profileId == null ||
+        id == null ||
+        id == _loadedPrimarySport) {
+      return true;
+    }
+    final key = _sportKeyOf(id);
+    if (_loadedCardLevels.containsKey(key)) return true;
+    final level = _changedLevels.contains(key) ? _selectedSports[key] : null;
+    final result = await MySportsRpc(Supabase.instance.client).add(
+      profileId,
+      id,
+      skillLevel: level == null ? null : _skillLevelToInt(level),
+    );
+    return result.fold(
+      (_) => false,
+      (o) => o == SportOutcome.done || o == SportOutcome.unchanged,
+    );
+  }
+
   /// KAN-1061: interests are Following, cards are My sports; nothing is
   /// mirrored or deleted. Unticked sports leave My sports first (the card is
   /// hidden), then Following; new ones are followed; a level change on an
   /// active card goes through `rpc_set_sport_level`.
   Future<void> _saveSportsProfiles(String profileId) async {
     final rpc = MySportsRpc(Supabase.instance.client);
-    String? keyOf(String id) {
-      final sport = _sportsById[id];
-      if (sport == null) return null;
-      return sport.sportKey ?? sport.nameEn.toLowerCase().replaceAll(' ', '_');
-    }
-
     for (final id in _loadedInterests.difference(_selectedInterests)) {
-      if (_loadedCardLevels.containsKey(keyOf(id))) {
+      if (_loadedCardLevels.containsKey(_sportKeyOf(id))) {
         await rpc.remove(profileId, id);
       }
       await rpc.unfollow(profileId, id);
@@ -909,7 +969,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       await rpc.follow(profileId, id);
     }
     for (final id in _selectedInterests) {
-      final key = keyOf(id);
+      final key = _sportKeyOf(id);
       final was = _loadedCardLevels[key];
       final now = _selectedSports[key];
       if (was == null || now == null || was == now) continue;
@@ -1008,9 +1068,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   // DATE OF BIRTH
   // ============================================================================
 
-  DateTime get _dobFirstDate => DateTime(DateTime.now().year - 100);
+  DateTime get _dobFirstDate => BirthDateLimits.earliest(DateTime.now());
 
-  DateTime get _dobLastDate => DateTime(DateTime.now().year - 13);
+  DateTime get _dobLastDate => BirthDateLimits.latest(DateTime.now());
 
   Future<void> _showDatePicker(BuildContext context) async {
     final now = DateTime.now();
@@ -1042,17 +1102,12 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       });
       return;
     }
-    final now = DateTime.now();
     setState(() {
       _dateOfBirth = picked;
-      // Calculate and update age
-      final age = now.year - picked.year;
-      final adjustedAge =
-          (now.month < picked.month ||
-              (now.month == picked.month && now.day < picked.day))
-          ? age - 1
-          : age;
-      _ageController.text = adjustedAge.toString();
+      _ageController.text = BirthDateLimits.ageOn(
+        picked,
+        DateTime.now(),
+      ).toString();
     });
   }
 }

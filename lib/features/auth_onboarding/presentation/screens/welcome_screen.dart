@@ -1,4 +1,6 @@
+import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/core/utils/sport_background_assets.dart';
 import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_intention.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
@@ -220,65 +222,94 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final returning = !widget.isFirstTime && !widget.isConversion;
     final Widget? background = welcomePosterBackground(_posterSportKey);
 
-    return FutureBuilder<Map<String, dynamic>?>(
-      future: _profileFuture,
-      builder: (context, snapshot) {
-        final profile = snapshot.data;
-        final avatarUrl = profile?['avatar_url'] as String?;
-        final profileName = (profile?['display_name'] as String?)?.trim();
-        final username = (profile?['username'] as String?)?.trim();
-        final personaType = _persona(profile);
-        final name = (profileName != null && profileName.isNotEmpty)
-            ? profileName
-            : widget.displayName;
-        final identity = _identityPill(
-          name: name,
-          username: username,
-          avatarUrl: avatarUrl,
-          emoji: returning ? '\u{1F44B}' : '\u{1F389}',
-        );
+    return SystemChromeSurface.picture(
+      top: sportBackgroundTopBrightness(_posterSportKey),
+      child: FutureBuilder<Map<String, dynamic>?>(
+        future: _profileFuture,
+        builder: (context, snapshot) {
+          final profile = snapshot.data;
+          final avatarUrl = profile?['avatar_url'] as String?;
+          final profileName = (profile?['display_name'] as String?)?.trim();
+          final username = (profile?['username'] as String?)?.trim();
+          final personaType = _persona(profile);
+          final name = (profileName != null && profileName.isNotEmpty)
+              ? profileName
+              : widget.displayName;
+          final identity = _identityPill(
+            name: name,
+            username: username,
+            avatarUrl: avatarUrl,
+            emoji: returning ? '\u{1F44B}' : '\u{1F389}',
+          );
 
-        // "Poster welcome back" / "Poster welcome": a pill with who is signed
-        // in at the top, text cards resting on the sport poster, and the one
-        // action inside the last card.
-        if (returning) {
-          final quote = _returningQuote(l10n, personaType);
-          return DabblerFlowPage(
-            leading: identity,
-            background: background,
-            spreadChildren: true,
-            bodyTopPadding: DabblerSpacing.space4,
-            bodyBottomPadding: DabblerSpacing.space9,
-            content: <Widget>[
-              const SizedBox.shrink(),
-              _posterCard(
-                children: <Widget>[
-                  // The frame greets by first name only.
-                  DabblerText(
-                    name.trim().isEmpty
-                        ? l10n.welcome_screen_title_returning
-                        : l10n.auth_welcome_back_title(_firstName(name)),
-                    style: DabblerType.displayWelcome,
-                  ),
-                  if (quote != null) ...<Widget>[
-                    const DabblerGap.v(DabblerSpacing.space3),
+          // "Poster welcome back" / "Poster welcome": a pill with who is signed
+          // in at the top, text cards resting on the sport poster, and the one
+          // action inside the last card.
+          if (returning) {
+            final quote = _returningQuote(l10n, personaType);
+            return DabblerFlowPage(
+              leading: identity,
+              background: background,
+              spreadChildren: true,
+              bodyTopPadding: DabblerSpacing.space4,
+              bodyBottomPadding: DabblerSpacing.space9,
+              content: <Widget>[
+                const SizedBox.shrink(),
+                _posterCard(
+                  children: <Widget>[
+                    // The frame greets by first name only.
                     DabblerText(
-                      quote,
-                      style: DabblerType.leadLarge,
-                      tone: DabblerTextTone.secondary,
+                      name.trim().isEmpty
+                          ? l10n.welcome_screen_title_returning
+                          : l10n.auth_welcome_back_title(_firstName(name)),
+                      style: DabblerType.displayWelcome,
                     ),
+                    if (quote != null) ...<Widget>[
+                      const DabblerGap.v(DabblerSpacing.space3),
+                      DabblerText(
+                        quote,
+                        style: DabblerType.leadLarge,
+                        tone: DabblerTextTone.secondary,
+                      ),
+                    ],
+                    const DabblerGap.v(DabblerSpacing.space4),
+                    _action(l10n.auth_welcome_continue),
                   ],
-                  const DabblerGap.v(DabblerSpacing.space4),
-                  _action(l10n.auth_welcome_continue),
-                ],
-              ),
-            ],
-          );
-        }
+                ),
+              ],
+            );
+          }
 
-        // KAN-1105: the persona is not known (yet, or its read failed): words
-        // that are right for everyone, never another persona's.
-        if (personaType == null) {
+          // KAN-1105: the persona is not known (yet, or its read failed): words
+          // that are right for everyone, never another persona's.
+          if (personaType == null) {
+            return DabblerFlowPage(
+              leading: identity,
+              background: background,
+              spreadChildren: true,
+              bodyTopPadding: DabblerSpacing.space4,
+              bodyBottomPadding: DabblerSpacing.space9,
+              content: <Widget>[
+                const SizedBox.shrink(),
+                _posterCard(
+                  children: <Widget>[
+                    DabblerText(
+                      l10n.welcome_screen_title_first_time,
+                      style: DabblerType.displayWelcome,
+                    ),
+                    const DabblerGap.v(DabblerSpacing.space4),
+                    _action(l10n.auth_welcome_continue),
+                  ],
+                ),
+              ],
+            );
+          }
+
+          final persona = welcomePersonaWords(
+            l10n,
+            personaType,
+            _onboardingIntention(profile),
+          );
           return DabblerFlowPage(
             leading: identity,
             background: background,
@@ -286,58 +317,35 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             bodyTopPadding: DabblerSpacing.space4,
             bodyBottomPadding: DabblerSpacing.space9,
             content: <Widget>[
-              const SizedBox.shrink(),
               _posterCard(
+                vertical: DabblerSpacing.space6,
+                gap: DabblerSpacing.space2,
                 children: <Widget>[
                   DabblerText(
-                    l10n.welcome_screen_title_first_time,
+                    persona.headline,
                     style: DabblerType.displayWelcome,
                   ),
+                  DabblerText(
+                    persona.principle,
+                    style: DabblerType.leadLarge,
+                    tone: DabblerTextTone.secondary,
+                  ),
+                ],
+              ),
+              _posterCard(
+                children: <Widget>[
+                  DabblerIconList(
+                    title: persona.listTitle,
+                    items: persona.items,
+                  ),
                   const DabblerGap.v(DabblerSpacing.space4),
-                  _action(l10n.auth_welcome_continue),
+                  _action(persona.cta),
                 ],
               ),
             ],
           );
-        }
-
-        final persona = welcomePersonaWords(
-          l10n,
-          personaType,
-          _onboardingIntention(profile),
-        );
-        return DabblerFlowPage(
-          leading: identity,
-          background: background,
-          spreadChildren: true,
-          bodyTopPadding: DabblerSpacing.space4,
-          bodyBottomPadding: DabblerSpacing.space9,
-          content: <Widget>[
-            _posterCard(
-              vertical: DabblerSpacing.space6,
-              gap: DabblerSpacing.space2,
-              children: <Widget>[
-                DabblerText(
-                  persona.headline,
-                  style: DabblerType.displayWelcome,
-                ),
-                DabblerText(
-                  persona.principle,
-                  style: DabblerType.leadLarge,
-                  tone: DabblerTextTone.secondary,
-                ),
-              ],
-            ),
-            _posterCard(
-              children: <Widget>[
-                DabblerIconList(title: persona.listTitle, items: persona.items),
-                const DabblerGap.v(DabblerSpacing.space4),
-                _action(persona.cta),
-              ],
-            ),
-          ],
-        );
-      },
+        },
+      ),
     );
   }
 

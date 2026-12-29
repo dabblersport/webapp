@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
+import 'package:dabbler/core/utils/sport_background_assets.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/welcome_screen.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/welcome_sport_poster.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -9,6 +11,7 @@ import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,8 +64,9 @@ Future<void> _pump(
     ProviderScope(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, child) =>
-            RepaintBoundary(key: const Key('shot'), child: child!),
+        builder: (context, child) => SystemChromeSync(
+          child: RepaintBoundary(key: const Key('shot'), child: child!),
+        ),
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -166,6 +170,69 @@ void main() {
         expect(welcomePosterAsset(k), isNull, reason: '$k');
       }
       expect(welcomePosterBackground('golf'), isNull);
+    });
+  });
+
+  group('status bar over the poster', () {
+    Brightness icons(WidgetTester tester) => tester
+        .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find
+              .descendant(
+                of: find.byType(SystemChromeSync),
+                matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+              )
+              .first,
+        )
+        .value
+        .statusBarIconBrightness!;
+
+    testWidgets('light icons on a dark poster, dark on a light one', (
+      tester,
+    ) async {
+      for (final (key, want) in <(String, Brightness)>[
+        ('padel', Brightness.light),
+        ('cycling', Brightness.dark),
+      ]) {
+        await _pump(tester, returning: false, routeKey: key);
+        expect(icons(tester), want, reason: key);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('no poster: the page decides', (tester) async {
+      await _pump(tester, returning: false, routeKey: 'golf');
+      expect(icons(tester), _dark ? Brightness.light : Brightness.dark);
+    });
+
+    testWidgets('each poster is as bright at its top as declared', (
+      tester,
+    ) async {
+      for (final e in welcomeSportPosters.entries) {
+        final luminance = await tester.runAsync(() async {
+          final codec = await ui.instantiateImageCodec(
+            File(e.value).readAsBytesSync(),
+            targetWidth: 80,
+          );
+          final image = (await codec.getNextFrame()).image;
+          final px = (await image.toByteData())!;
+          final count = image.width * (image.height ~/ 16);
+          var sum = 0.0;
+          for (var i = 0; i < count; i++) {
+            sum += Color.fromARGB(
+              255,
+              px.getUint8(i * 4),
+              px.getUint8(i * 4 + 1),
+              px.getUint8(i * 4 + 2),
+            ).computeLuminance();
+          }
+          return sum / count;
+        });
+        expect(
+          sportBackgroundTopBrightness(e.key),
+          luminance! > 0.3 ? Brightness.light : Brightness.dark,
+          reason: '${e.key}: $luminance',
+        );
+      }
     });
   });
 

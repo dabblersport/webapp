@@ -1,4 +1,5 @@
-// KAN-597: shared-item links. One place that BUILDS the public share links (post, venue, game, meetup, profile) from
+// KAN-597: shared-item links. One place that BUILDS the public share links (post, venue, game, meetup, profile,
+// class, course) from
 // the originating environment, and one place that PARSES and VALIDATES an incoming link into an in-app location.
 //
 // Pure Dart (no Flutter, no Supabase) so it can be tested on its own.
@@ -14,7 +15,7 @@
 //    game; it signs nobody in, and rpc_join_game checks it again;
 //  * the share origin comes from the environment the app is running in, not a fixed production host.
 
-enum SharedItemType { post, venue, game, meetup, profile }
+enum SharedItemType { post, venue, game, meetup, profile, classSession, course }
 
 /// A validated shared destination. [sharerProfileId] is attribution, never identity.
 class SharedItem {
@@ -55,6 +56,8 @@ abstract final class DeepLinks {
     SharedItemType.game: 'game',
     SharedItemType.meetup: 'meetups',
     SharedItemType.profile: 'u',
+    SharedItemType.classSession: 'classes',
+    SharedItemType.course: 'courses',
   };
 
   /// The query parameter that carries the sharing profile id.
@@ -148,6 +151,8 @@ abstract final class DeepLinks {
       SharedItemType.meetup => '/meetups/$id',
       SharedItemType.post => '/social-post-detail/$id',
       SharedItemType.profile => '/user-profile/$id?profileId=$id',
+      SharedItemType.classSession => '/classes/$id',
+      SharedItemType.course => '/courses/$id',
     };
     final query = [
       if (item.sharerProfileId != null) '$sharerParam=${item.sharerProfileId}',

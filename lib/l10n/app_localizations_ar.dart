@@ -2307,6 +2307,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_btn_edit => 'تعديل الملف الشخصي';
 
   @override
+  String get profile_edit_load_failed => 'معرفناش نحمّل بروفايلك. جرّب تاني.';
+
+  @override
+  String get profile_edit_save_failed => 'معرفناش نحفظ بروفايلك. جرّب تاني.';
+
+  @override
+  String get profile_edit_avatar_failed => 'معرفناش نغيّر صورتك. جرّب تاني.';
+
+  @override
   String get profile_btn_share => 'مشاركة الملف الشخصي';
 
   @override
@@ -5197,6 +5206,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get post_detail_remove_image => 'إزالة الصورة';
+
+  @override
+  String get post_detail_remove_gif => 'شيل الـ GIF';
 
   @override
   String get post_detail_remove_location => 'إزالة الموقع';

@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../controllers/sports_profile_controller.dart';
+import '../../providers/contributor_profile_provider.dart'
+    show contributorProfileProvider;
 import '../../providers/profile_providers.dart';
 import '../../providers/visited_profile_providers.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
@@ -131,8 +133,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       ref.invalidate(visitedPostsCountProvider(profileId));
       final visited = ref.read(visitedProfileControllerProvider(visitedKey));
       final String? userId = visited.profile?.userId;
-      if (userId != null && _isPartner(visited.profile)) {
-        invalidatePartnerProfile(ref, userId: userId, profileId: profileId);
+      if (userId != null) {
+        if (_isPartner(visited.profile)) {
+          invalidatePartnerProfile(ref, userId: userId, profileId: profileId);
+        }
+        ref.invalidate(
+          contributorProfileProvider((userId: userId, profileId: profileId)),
+        );
       }
     }
     await _loadProfileData();

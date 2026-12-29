@@ -957,7 +957,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 size: const Size(80, 60),
                 borderRadius: DabblerRadius.mdAll,
                 semanticLabel: 'GIF',
-                removeLabel: 'Remove GIF',
+                removeLabel: AppLocalizations.of(
+                  context,
+                ).post_detail_remove_gif,
                 onRemove: () => setState(() {
                   _attachedGifUrl = null;
                   _onTextChanged();

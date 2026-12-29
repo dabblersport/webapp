@@ -21,6 +21,7 @@ import '../widgets/class_create_host.dart';
 import '../widgets/class_create_name.dart';
 import '../widgets/class_create_price.dart';
 import '../widgets/class_create_schedule.dart';
+import '../widgets/class_create_title_fit.dart';
 import '../widgets/class_create_steps.dart';
 import '../widgets/class_formatters.dart';
 import '../widgets/class_venue_sheet.dart';
@@ -466,39 +467,42 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
     return SystemChromeSurface(
       top: ground,
       bottom: ground,
-      child: DabblerCreationFlowPage(
-        key: ValueKey<int>(step),
-        stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
-        stepIndex: step - _first,
-        label: label,
+      child: ClassCreateTitleFit(
         title: title,
-        navLabel: step == _first ? l.classes_close : l.auth_back,
-        navKind: step == ClassStep.sport
-            ? DabblerCreationNavKind.close
-            : DabblerCreationNavKind.back,
-        onNav: _back,
-        body: body,
-        bodyPadding: step == ClassStep.sport
-            ? const EdgeInsetsDirectional.only(
-                top: DabblerCreationFlowPage.sportCarouselTop,
-              )
-            : DabblerCreationFlowPage.defaultBodyPadding,
-        bodyGap: gap,
-        hintStyle: step == ClassStep.sport
-            ? DabblerType.caption1
-            : DabblerType.captionNotif,
-        nextHint: hint,
-        disabledReason: errors.isEmpty
-            ? null
-            : classCreateErrorText(l, errors.first),
-        continueLabel: continueLabel,
-        onContinue: !enabled
-            ? null
-            : last
-            ? _publish
-            : () => goTo(step + 1),
-        theme: theme,
-        children: children,
+        child: DabblerCreationFlowPage(
+          key: ValueKey<int>(step),
+          stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
+          stepIndex: step - _first,
+          label: label,
+          title: title,
+          navLabel: step == _first ? l.classes_close : l.auth_back,
+          navKind: step == ClassStep.sport
+              ? DabblerCreationNavKind.close
+              : DabblerCreationNavKind.back,
+          onNav: _back,
+          body: body,
+          bodyPadding: step == ClassStep.sport
+              ? const EdgeInsetsDirectional.only(
+                  top: DabblerCreationFlowPage.sportCarouselTop,
+                )
+              : DabblerCreationFlowPage.defaultBodyPadding,
+          bodyGap: gap,
+          hintStyle: step == ClassStep.sport
+              ? DabblerType.caption1
+              : DabblerType.captionNotif,
+          nextHint: hint,
+          disabledReason: errors.isEmpty
+              ? null
+              : classCreateErrorText(l, errors.first),
+          continueLabel: continueLabel,
+          onContinue: !enabled
+              ? null
+              : last
+              ? _publish
+              : () => goTo(step + 1),
+          theme: theme,
+          children: children,
+        ),
       ),
     );
   }

@@ -187,7 +187,7 @@ class AppRouter {
       // signup/login ends on the game details screen.
       final gateBlocked = !isAuthenticated;
       if (gateBlocked) {
-        // KAN-597: every shared-item link (post, venue, game, meetup, profile) is validated once, here. A malformed
+        // KAN-597: every shared-item link (post, venue, game, meetup, profile, class, course) is validated once, here. A malformed
         // one is not stashed (the user lands on the normal entry, never an error page); a valid one is remembered with
         // its destination and, if present and valid, its sharer (attribution only, never identity).
         String? deepLinkTarget;
@@ -387,16 +387,27 @@ class AppRouter {
       // the journey on its target instead. Runs after every gate above, so
       // it can't interrupt onboarding/welcome.
       if (isAuthenticated && loc == RoutePaths.home) {
-        final pending = routerRefreshNotifier.consumePendingDeepLink();
+        // Read, not taken: a router refresh during this redirect (the
+        // onboarding check answering, the sign-in event) runs it again from
+        // Home, and that later pass wins. It must find the link too.
+        final pending = routerRefreshNotifier.pendingDeepLink;
         if (pending != null) {
           logRoute('redirect (pending deep link) -> $pending');
           return pending;
         }
       }
-      // Reaching the deep-link target directly (already signed in) — drop
-      // any stale stash so it can't replay later.
-      if (isAuthenticated && routerRefreshNotifier.pendingDeepLink == loc) {
-        routerRefreshNotifier.consumePendingDeepLink();
+      // At the deep-link target (replayed, or opened while signed in): the
+      // stash is done, so it can't replay later. Dropped once the page is up,
+      // after any Home pass still running.
+      final reached = routerRefreshNotifier.pendingDeepLink;
+      if (isAuthenticated &&
+          reached != null &&
+          Uri.parse(reached).path == loc) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (routerRefreshNotifier.pendingDeepLink == reached) {
+            routerRefreshNotifier.consumePendingDeepLink();
+          }
+        });
       }
 
       logRoute('allow');

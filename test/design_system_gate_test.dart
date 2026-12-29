@@ -241,11 +241,6 @@ const List<GateAllow> allowList = [
   GateAllow('lib/data/models/profile/sports_profile.dart', [
     'Domain duration literal',
   ], _domainDurationReason),
-  GateAllow(
-    'lib/features/auth_onboarding/presentation/screens/create_user_information.dart',
-    ['Domain duration literal'],
-    _domainDurationReason,
-  ),
   GateAllow('lib/features/games/data/datasources/venues_datasource.dart', [
     'Domain duration literal',
   ], _domainDurationReason),
