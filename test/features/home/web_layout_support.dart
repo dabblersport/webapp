@@ -15,10 +15,12 @@ import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
 import 'package:dabbler/features/location/domain/models/nearby_sort_order.dart';
+import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_filters.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
+import 'package:dabbler/features/news/providers/news_providers.dart';
 import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/presentation/screens/real_friends_screen.dart';
@@ -79,10 +81,10 @@ List<Game> webGames(int count) => <Game>[
 ];
 
 /// Classes across several days of the fake clock's month ([kNow]).
-FakeClassesDataSource webClasses() =>
+FakeClassesDataSource webClasses([int count = 14]) =>
     FakeClassesDataSource()
       ..listRows = <Map<String, dynamic>>[
-        for (var i = 0; i < 14; i++)
+        for (var i = 0; i < count; i++)
           classRow(
             id: 'c$i',
             title: 'Padel Fundamentals $i',
@@ -120,10 +122,14 @@ Future<void> pumpWeb(
   int venues = 14,
   List<RouteBase> routes = const <RouteBase>[],
   List<Override> more = const <Override>[],
+  int listed = 8,
+  int meetupRows = 6,
+  int classRows = 14,
+  NewsTabState newsState = const NewsTabState(isLoading: true),
 }) async {
   final meetups = FakeMeetupRepository()
     ..list = <MeetupListItem>[
-      for (var i = 0; i < 6; i++)
+      for (var i = 0; i < meetupRows; i++)
         meetupRow(
           'm$i',
           title: 'Sunrise run $i',
@@ -139,6 +145,7 @@ Future<void> pumpWeb(
     inShell: true,
     routes: routes,
     locationName: locale.languageCode == 'ar' ? 'أبراج بحيرات جميرا' : 'JLT',
+    newsState: newsState,
     upcoming: webGames(games),
     feedState: FeedData(
       items: <FeedItem>[
@@ -164,7 +171,7 @@ Future<void> pumpWeb(
       activeSportsByProfileCountryProvider.overrideWith((ref) async => _sports),
       nearbyGamesProvider.overrideWith(
         (ref, p) async => <NearbyGameModel>[
-          for (var i = 1; i <= 8; i++)
+          for (var i = 1; i <= listed; i++)
             NearbyGameModel(
               id: 'g$i',
               title: 'Evening game $i',
@@ -179,6 +186,7 @@ Future<void> pumpWeb(
             ),
         ],
       ),
+      listingCityAreaIdsProvider.overrideWith((ref, city) async => ['a1']),
       myPinnedGamesProvider.overrideWith(
         (ref, s) async => const <NearbyGameModel>[],
       ),
@@ -203,7 +211,7 @@ Future<void> pumpWeb(
       meetupRepositoryProvider.overrideWithValue(meetups),
       meetupRadiusProvider.overrideWith((ref) => 5000),
       isFollowingProvider.overrideWith((ref, p) async => false),
-      classesDataSourceProvider.overrideWithValue(webClasses()),
+      classesDataSourceProvider.overrideWithValue(webClasses(classRows)),
       mySportsNowProvider.overrideWithValue(MySports.none),
       mySportsNavProvider.overrideWithValue(MySports.none),
       mapTileLayerOverrideProvider.overrideWithValue(

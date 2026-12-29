@@ -1182,15 +1182,20 @@ class _HomeHeader extends ConsumerWidget {
     );
     final denied = activeLocationNeedsManualChange(locState);
 
+    // The wide window's menu carries the logo: there the location is the
+    // header's title.
+    final wide = DabblerWindowSize.of(context).isWide;
     final leading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        DabblerWordmark(
-          color: colors.brandPrimary,
-          size: DabblerHomeFrame.logoSize,
-        ),
-        const SizedBox(height: DabblerHomeFrame.logoToLocation),
+        if (!wide) ...[
+          DabblerWordmark(
+            color: colors.brandPrimary,
+            size: DabblerHomeFrame.logoSize,
+          ),
+          const SizedBox(height: DabblerHomeFrame.logoToLocation),
+        ],
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => denied
@@ -1202,7 +1207,9 @@ class _HomeHeader extends ConsumerWidget {
               DabblerIcon(
                 'location',
                 weight: DabblerIconWeight.bold,
-                size: DabblerHomeFrame.locationGlyph,
+                size: wide
+                    ? DabblerSizing.iconSm
+                    : DabblerHomeFrame.locationGlyph,
                 color: colors.brandPrimary,
               ),
               const SizedBox(width: DabblerHomeFrame.locationGap),
@@ -1211,14 +1218,16 @@ class _HomeHeader extends ConsumerWidget {
                   locationName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: DabblerType.caption2,
-                  tone: DabblerTextTone.secondary,
+                  style: wide ? DabblerType.itemTitle : DabblerType.caption2,
+                  tone: wide
+                      ? DabblerTextTone.primary
+                      : DabblerTextTone.secondary,
                 ),
               ),
               const SizedBox(width: DabblerHomeFrame.locationGap),
               DabblerIcon(
                 'arrow-circle-down',
-                size: DabblerSizing.iconXs,
+                size: wide ? DabblerSizing.iconSm : DabblerSizing.iconXs,
                 color: colors.textSecondary,
               ),
             ],

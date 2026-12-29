@@ -315,18 +315,15 @@ void main() {
         FocusManager.instance.primaryFocus!.context!
             .findAncestorWidgetOfExactType<DabblerSideNavigation>() !=
         null;
-    // The open page has the first Tab; the menu comes before it, bottom up.
+    // The menu has the first Tab: Create, Home, Venues.
     await tab();
-    expect(inMenu(), isFalse);
-    await tab(back: true);
     expect(inMenu(), isTrue);
-    // Classes, Play, Venues.
-    await tab(back: true);
-    await tab(back: true);
+    await tab();
+    await tab();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await settleWeb(tester);
     expect(tester.widget<DabblerSideNavigation>(_side).active, 'venues');
-    // The opened page takes the focus, and the menu is again right before it.
+    // The opened page takes the focus, and the menu is right before it.
     await tab();
     expect(inMenu(), isFalse);
     await tab(back: true);

@@ -83,73 +83,81 @@ class ClassCard extends StatelessWidget {
       onTap: onTap,
       semanticLabel: item.title,
       padding: const EdgeInsetsDirectional.all(ClassCard.padding),
+      // Beside a taller card, the status and price stay at the bottom.
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ClassCard.gap,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ClassCard.gap,
             children: <Widget>[
-              ClassSportTile(sport: item.sport),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: ClassCard.tagGap,
-                  children: <Widget>[
-                    Wrap(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: ClassCard.gap,
+                children: <Widget>[
+                  ClassSportTile(sport: item.sport),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: ClassCard.tagGap,
-                      runSpacing: ClassCard.tagGap,
                       children: <Widget>[
-                        classKindTag(l, isCourse: item.isCourse),
-                        ?classLevelTag(l, item.level, outlined: true),
-                        if (!cancelled &&
-                            item.myStatus == ClassMyStatus.waitlisted)
-                          ?classStatusTag(
-                            l,
-                            myStatus: item.myStatus,
-                            position:
-                                waitlistPosition ?? item.myWaitlistPosition,
+                        Wrap(
+                          spacing: ClassCard.tagGap,
+                          runSpacing: ClassCard.tagGap,
+                          children: <Widget>[
+                            classKindTag(l, isCourse: item.isCourse),
+                            ?classLevelTag(l, item.level, outlined: true),
+                            if (!cancelled &&
+                                item.myStatus == ClassMyStatus.waitlisted)
+                              ?classStatusTag(
+                                l,
+                                myStatus: item.myStatus,
+                                position:
+                                    waitlistPosition ?? item.myWaitlistPosition,
+                              ),
+                            if (cancelled)
+                              ?classStatusTag(
+                                l,
+                                myStatus: item.myStatus,
+                                cancelled: true,
+                              ),
+                          ],
+                        ),
+                        // A plain ambient style: the page has no Material, and
+                        // the fallback's decoration would draw the strike as a
+                        // yellow double line.
+                        DefaultTextStyle(
+                          style: DabblerType.itemTitle.resolveIn(context),
+                          // KAN-1102: the title reads in its own direction.
+                          child: DabblerContentDirection(
+                            text: item.title,
+                            child: DabblerText(
+                              item.title,
+                              style: DabblerType.itemTitle,
+                              strikethrough: cancelled,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        if (cancelled)
-                          ?classStatusTag(
-                            l,
-                            myStatus: item.myStatus,
-                            cancelled: true,
-                          ),
+                        ),
                       ],
                     ),
-                    // A plain ambient style: the page has no Material, and
-                    // the fallback's decoration would draw the strike as a
-                    // yellow double line.
-                    DefaultTextStyle(
-                      style: DabblerType.itemTitle.resolveIn(context),
-                      // KAN-1102: the title reads in its own direction.
-                      child: DabblerContentDirection(
-                        text: item.title,
-                        child: DabblerText(
-                          item.title,
-                          style: DabblerType.itemTitle,
-                          strikethrough: cancelled,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  DabblerText(
+                    classTime(context, item.startAt),
+                    style: DabblerType.figureRelaxed,
+                  ),
+                ],
               ),
-              DabblerText(
-                classTime(context, item.startAt),
-                style: DabblerType.figureRelaxed,
+              ClassHostPlaceLine(
+                partnerName: item.partnerName,
+                partnerAvatarUrl: item.partnerAvatarUrl,
+                partnerProfileId: item.partnerProfileId,
+                placeLabel: classPlaceLabel(l, item.placeLabel),
               ),
             ],
-          ),
-          ClassHostPlaceLine(
-            partnerName: item.partnerName,
-            partnerAvatarUrl: item.partnerAvatarUrl,
-            partnerProfileId: item.partnerProfileId,
-            placeLabel: classPlaceLabel(l, item.placeLabel),
           ),
           Row(
             spacing: DabblerSpacing.space2,
