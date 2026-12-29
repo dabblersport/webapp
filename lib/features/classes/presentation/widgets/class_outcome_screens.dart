@@ -1,3 +1,4 @@
+import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
 import 'package:dabbler/core/utils/sport_background_assets.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -83,31 +84,36 @@ class ClassOutcomeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final asset = sportBackgroundAsset(classSportKey(sport));
-    return DabblerArtworkHeroPage(
-      artwork: asset == null ? null : AssetImage(asset),
-      leading: DabblerRoundIconButton(
-        borderOutside: true,
-        key: closeKey,
-        icon: 'close-circle',
-        semanticLabel: l.nav_close_menu,
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      actions: <Widget>[
-        DabblerRoundIconButton(
+    final key = classSportKey(sport);
+    final asset = sportBackgroundAsset(key);
+    return SystemChromeSurface.picture(
+      // Without artwork the page is its dark green ground.
+      top: sportBackgroundTopBrightness(key) ?? Brightness.dark,
+      child: DabblerArtworkHeroPage(
+        artwork: asset == null ? null : AssetImage(asset),
+        leading: DabblerRoundIconButton(
           borderOutside: true,
-          icon: 'share',
-          semanticLabel: l.classes_share,
-          onPressed: onShare,
+          key: closeKey,
+          icon: 'close-circle',
+          semanticLabel: l.nav_close_menu,
+          onPressed: () => Navigator.of(context).pop(),
         ),
-      ],
-      children: <Widget>[
-        ...children,
-        Row(
-          spacing: DabblerSpacing.space3,
-          children: <Widget>[for (final a in actions) Expanded(child: a)],
-        ),
-      ],
+        actions: <Widget>[
+          DabblerRoundIconButton(
+            borderOutside: true,
+            icon: 'share',
+            semanticLabel: l.classes_share,
+            onPressed: onShare,
+          ),
+        ],
+        children: <Widget>[
+          ...children,
+          Row(
+            spacing: DabblerSpacing.space3,
+            children: <Widget>[for (final a in actions) Expanded(child: a)],
+          ),
+        ],
+      ),
     );
   }
 }

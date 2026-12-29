@@ -4202,6 +4202,24 @@ abstract class AppLocalizations {
   /// **'Edit profile'**
   String get profile_btn_edit;
 
+  /// No description provided for @profile_edit_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your profile. Please try again.'**
+  String get profile_edit_load_failed;
+
+  /// No description provided for @profile_edit_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your profile. Please try again.'**
+  String get profile_edit_save_failed;
+
+  /// No description provided for @profile_edit_avatar_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update your avatar. Please try again.'**
+  String get profile_edit_avatar_failed;
+
   /// No description provided for @profile_btn_share.
   ///
   /// In en, this message translates to:
@@ -9331,6 +9349,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove image'**
   String get post_detail_remove_image;
+
+  /// No description provided for @post_detail_remove_gif.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove GIF'**
+  String get post_detail_remove_gif;
 
   /// No description provided for @post_detail_remove_location.
   ///
@@ -24303,6 +24327,12 @@ abstract class AppLocalizations {
   /// **'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.'**
   String get notif_b_class_waitlist_promoted;
 
+  /// No description provided for @notif_t_class_rescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has a new time'**
+  String notif_t_class_rescheduled(String title);
+
   /// No description provided for @notif_b_class_reminder.
   ///
   /// In en, this message translates to:
@@ -24512,6 +24542,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start time'**
   String get class_create_start_time;
+
+  /// KAN-1123: the link beside Start time that opens the time picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get class_create_other_time;
 
   /// KAN-1093 class and course creation flow (Creation design).
   ///

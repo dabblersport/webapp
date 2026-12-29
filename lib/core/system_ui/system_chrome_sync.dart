@@ -115,7 +115,8 @@ class SystemChromeSyncState extends State<SystemChromeSync> {
     final bottom = _lastOf((c) => c.bottom) ?? page;
     if (kIsWeb) {
       SchedulerBinding.instance.addPostFrameCallback(
-        (_) => setWebChromeColor(top, bottom, brightness),
+        // A browser's bar is not over the picture: it keeps the page colour.
+        (_) => setWebChromeColor(top.a == 0 ? page : top, bottom, brightness),
       );
     }
     return SystemChromeScope(
@@ -141,6 +142,24 @@ class SystemChromeSurface extends StatefulWidget {
     this.bottom,
     required this.child,
   });
+
+  /// A picture runs behind the status bar: the bar stays clear and its icons
+  /// contrast with [top], how bright the picture is there. Null [top] is no
+  /// picture (the page background).
+  SystemChromeSurface.picture({
+    super.key,
+    required Brightness? top,
+    required this.child,
+  }) : top = switch (top) {
+         Brightness.light => DabblerPalette.ink50.withValues(
+           alpha: DabblerScrim.transparent.a,
+         ),
+         Brightness.dark => DabblerPalette.ink900.withValues(
+           alpha: DabblerScrim.transparent.a,
+         ),
+         null => null,
+       },
+       bottom = null;
 
   /// The coloured band a detail header draws: the header's own fill, read
   /// through `DabblerDetailHeader.fillOf` with the same [tile] / [theme] the

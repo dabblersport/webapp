@@ -154,8 +154,8 @@ class ClassDraft {
   }
 
   /// The day of the last course session: walks the chosen weekdays from the
-  /// start date. Sessions already in the past on the first day are skipped
-  /// by the server, which this ignores.
+  /// start date. A first session earlier today is refused by [errorsFor]
+  /// (the server would skip it).
   DateTime? lastSession() {
     final d = date;
     if (d == null || weekdays.isEmpty || sessionCount < 1) return null;
@@ -206,12 +206,26 @@ class ClassDraft {
             out.add(ClassDraftError.sessions);
           }
           final d = date;
+          final m = startMinutes;
+          final first = firstSession();
           if (d != null &&
               DateTime(
                 d.year,
                 d.month,
                 d.day,
               ).isBefore(DateTime(now.year, now.month, now.day))) {
+            out.add(ClassDraftError.startInPast);
+          } else if (first != null &&
+              m != null &&
+              !DateTime(
+                first.year,
+                first.month,
+                first.day,
+                m ~/ 60,
+                m % 60,
+              ).isAfter(now)) {
+            // KAN-1123: a first session earlier today. The server would drop
+            // it without a word and move the whole course on.
             out.add(ClassDraftError.startInPast);
           }
         } else {

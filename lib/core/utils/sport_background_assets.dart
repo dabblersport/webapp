@@ -35,6 +35,19 @@ String? sportBackgroundAsset(String? key) {
   return sport == null ? null : sportBackgroundAssets[sport.key];
 }
 
+/// The backgrounds whose top, the part behind the status bar, is light
+/// (yellow or sky); every other one is dark there.
+const Set<String> _lightTopBackgrounds = <String>{'cricket', 'cycling'};
+
+/// How bright the background for [key] is behind the status bar, or null when
+/// the sport has none.
+Brightness? sportBackgroundTopBrightness(String? key) {
+  if (sportBackgroundAsset(key) == null) return null;
+  return _lightTopBackgrounds.contains(_dsSport(key)!.key)
+      ? Brightness.light
+      : Brightness.dark;
+}
+
 /// The cover-fit background for [key], or null when the sport has none.
 Widget? sportBackgroundWidget(
   String? key, {

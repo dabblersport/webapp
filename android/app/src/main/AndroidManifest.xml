@@ -71,6 +71,8 @@
                 <data android:pathPrefix="/venue/" />
                 <data android:pathPrefix="/meetups/" />
                 <data android:pathPrefix="/u/" />
+                <data android:pathPrefix="/classes/" />
+                <data android:pathPrefix="/courses/" />
             </intent-filter>
         </activity>
         <!-- flutter_web_auth_2 captures the OAuth return (Apple sign-in) on dabbler://app -->

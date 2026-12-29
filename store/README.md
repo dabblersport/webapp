@@ -1,6 +1,6 @@
 # Store files
 
-The only place for App Store and Google Play images and text. Current version: 1.8.0.
+The only place for App Store and Google Play images and text. Current version: 1.8.1.
 Open `catalogue.html` in a browser to see everything in upload order.
 
 ## App Store (`ios/`), languages `en-GB` and `ar-SA`

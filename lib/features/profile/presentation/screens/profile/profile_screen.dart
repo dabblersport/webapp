@@ -22,6 +22,8 @@ import 'package:dabbler/features/ratings/presentation/widgets/rating_summary.dar
 import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_section.dart';
 import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import '../../../../../app/app_router.dart';
+import '../../providers/contributor_profile_provider.dart'
+    show contributorProfileProvider;
 import '../../providers/profile_providers.dart';
 import '../../providers/my_posts_count_provider.dart';
 import '../../providers/profile_takedown_provider.dart';
@@ -110,8 +112,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         sportProfileHeaderProvider((userId: user.id, profileId: null)),
       );
       final shown = ref.read(profileControllerProvider).profile;
-      if (shown != null && isPartnerPersona(shown.personaType)) {
-        invalidatePartnerProfile(ref, userId: user.id, profileId: shown.id);
+      if (shown != null) {
+        if (isPartnerPersona(shown.personaType)) {
+          invalidatePartnerProfile(ref, userId: user.id, profileId: shown.id);
+        }
+        // The games behind the stats and the lists.
+        ref.invalidate(
+          contributorProfileProvider((
+            userId: shown.userId,
+            profileId: shown.id,
+          )),
+        );
       }
     }
     // Load fresh profile data

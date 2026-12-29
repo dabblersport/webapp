@@ -25,6 +25,14 @@
           {
             "/": "/u/*",
             "comment": "Open the shared profile in the Dabbler app"
+          },
+          {
+            "/": "/classes/*",
+            "comment": "Open the shared class in the Dabbler app"
+          },
+          {
+            "/": "/courses/*",
+            "comment": "Open the shared course in the Dabbler app"
           }
         ]
       }

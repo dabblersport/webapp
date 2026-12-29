@@ -66,33 +66,32 @@ void main() {
       }
     });
 
-    test(
-      'all five types build a link with the validated sharing profile id',
-      () {
-        const expected = {
-          SharedItemType.game: 'game',
-          SharedItemType.post: 'post',
-          SharedItemType.venue: 'venue',
-          SharedItemType.meetup: 'meetups',
-          SharedItemType.profile: 'u',
-        };
-        for (final e in expected.entries) {
-          expect(
-            DeepLinks.link(
-              origin: _alpha,
-              type: e.key,
-              id: _id,
-              sharerProfileId: _sp,
-            ),
-            '$_alpha/${e.value}/$_id?sp=$_sp',
-          );
-          expect(
-            DeepLinks.link(origin: _alpha, type: e.key, id: _id),
-            '$_alpha/${e.value}/$_id',
-          );
-        }
-      },
-    );
+    test('every type builds a link with the validated sharing profile id', () {
+      const expected = {
+        SharedItemType.game: 'game',
+        SharedItemType.post: 'post',
+        SharedItemType.venue: 'venue',
+        SharedItemType.meetup: 'meetups',
+        SharedItemType.profile: 'u',
+        SharedItemType.classSession: 'classes',
+        SharedItemType.course: 'courses',
+      };
+      for (final e in expected.entries) {
+        expect(
+          DeepLinks.link(
+            origin: _alpha,
+            type: e.key,
+            id: _id,
+            sharerProfileId: _sp,
+          ),
+          '$_alpha/${e.value}/$_id?sp=$_sp',
+        );
+        expect(
+          DeepLinks.link(origin: _alpha, type: e.key, id: _id),
+          '$_alpha/${e.value}/$_id',
+        );
+      }
+    });
 
     test(
       'an invalid sharer is dropped, an odd item id is escaped; no token ever appears',
@@ -155,6 +154,26 @@ void main() {
         ),
         '/user-profile/$_id?profileId=$_id',
       );
+    });
+
+    test('classes and courses resolve; their other pages are not claimed', () {
+      String? at(String url) =>
+          DeepLinks.resolve(Uri.parse(url), malformedFallback: '/home');
+      for (final head in ['classes', 'courses']) {
+        expect(at('$_prod/$head/$_id'), '/$head/$_id');
+        expect(at('dabbler://app/$head/$_id'), '/$head/$_id');
+        for (final bad in [
+          head,
+          '$head/not-a-uuid',
+          '$head/history',
+          '$head/$_id/manage',
+          '$head/$_id/edit',
+        ]) {
+          expect(at('$_prod/$bad'), '/home', reason: bad);
+        }
+      }
+      expect(at('$_prod/my-classes'), isNull);
+      expect(at('$_prod/create-class'), isNull);
     });
 
     test('the custom scheme resolves the same way as the https link', () {

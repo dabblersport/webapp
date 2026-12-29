@@ -10,6 +10,7 @@ import 'package:dabbler/features/classes/presentation/screens/class_detail_scree
 import 'package:dabbler/features/classes/presentation/widgets/class_detail_parts.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_filter_sheet.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_info_cards.dart';
+import 'package:dabbler/features/notifications/domain/notification_kind_table_class.dart';
 import 'package:dabbler/features/notifications/data/models/notification_model.dart';
 import 'package:dabbler/features/notifications/domain/notification_kinds.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -387,6 +388,24 @@ void main() {
           'اطّلع على الموعد والمكان. الدفع يتم مع الشريك مباشرةً.',
         );
       }
+    });
+
+    test('KAN-1123: a new time, in the app language, opens the class', () {
+      const kind = 'class.rescheduled';
+      String a(String k) => k == 'title' ? 'Padel' : '';
+      expect(classNotificationTitle(en, kind, a), 'Padel has a new time');
+      expect(classNotificationTitle(ar, kind, a), 'ميعاد Padel اتغيّر');
+      // The server's line, with the old and new times, is kept.
+      expect(NotificationKinds.body(en, kind, {'title': 'Padel'}), isNull);
+      expect(NotificationKinds.visualOf(kind).$1, 'clock');
+      expect(NotificationKinds.isShown(kind), isTrue);
+      expect(
+        NotificationKinds.route(kind, {
+          'entity_type': 'class',
+          'entity_id': 'c1',
+        }),
+        '/classes/c1',
+      );
     });
 
     test('icons, tones, routes and visibility', () {
