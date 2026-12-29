@@ -123,6 +123,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: title,
         scrollController: _scrollController,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.pop(),
         actions: [
           DabblerNavigationAction(

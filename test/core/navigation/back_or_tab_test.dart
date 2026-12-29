@@ -23,31 +23,51 @@ GoRouter _router(String initial) => GoRouter(
   initialLocation: initial,
   routes: [
     GoRoute(path: RoutePaths.home, builder: (_, __) => const Text('HOME')),
-    GoRoute(path: RoutePaths.gamesTab, builder: (_, __) => const Text('GAMES')),
-    GoRoute(
-      path: RoutePaths.meetups,
-      builder: (_, __) => const Text('MEETUPS'),
-    ),
+    GoRoute(path: RoutePaths.play, builder: (_, __) => const Text('PLAY')),
     GoRoute(path: '/sports/games/:id', builder: (_, __) => _screen('game')),
     GoRoute(path: '/meetups/:id', builder: (_, __) => _screen('meetup')),
     GoRoute(path: '/check-in/:id', builder: (_, __) => _screen('check-in')),
+    GoRoute(
+      path: RoutePaths.classes,
+      builder: (_, __) => const Text('CLASSES'),
+    ),
+    GoRoute(
+      path: RoutePaths.profile,
+      builder: (_, __) => const Text('PROFILE'),
+    ),
+    GoRoute(path: '/classes/:id', builder: (_, __) => _screen('class')),
+    GoRoute(path: '/classes/:id/manage', builder: (_, __) => _screen('cm')),
+    GoRoute(path: '/courses/:id', builder: (_, __) => _screen('course')),
+    GoRoute(path: '/courses/:id/manage', builder: (_, __) => _screen('crm')),
+    GoRoute(path: RoutePaths.myClasses, builder: (_, __) => _screen('mine')),
   ],
 );
 
 void main() {
   test('fallback tab per route', () {
-    expect(fallbackTabFor('/sports/games/g1'), RoutePaths.gamesTab);
-    expect(fallbackTabFor('/game/g1'), RoutePaths.gamesTab);
-    expect(fallbackTabFor('/meetups/m1'), RoutePaths.meetups);
+    expect(fallbackTabFor('/sports/games/g1'), RoutePaths.play);
+    expect(fallbackTabFor('/game/g1'), RoutePaths.play);
+    expect(fallbackTabFor('/meetups/m1'), RoutePaths.play);
     expect(fallbackTabFor('/check-in/e1'), RoutePaths.home);
     expect(fallbackTabFor('/attendance/e1'), RoutePaths.home);
     expect(fallbackTabFor('/security/review/new_sign_in'), RoutePaths.home);
+    expect(fallbackTabFor('/classes/c1'), RoutePaths.classes);
+    expect(fallbackTabFor('/classes/c1/manage'), RoutePaths.classes);
+    expect(fallbackTabFor('/courses/k1'), RoutePaths.classes);
+    expect(fallbackTabFor('/courses/k1/manage'), RoutePaths.classes);
+    expect(fallbackTabFor(RoutePaths.myClasses), RoutePaths.profile);
+    expect(fallbackTabFor(RoutePaths.classes), RoutePaths.home);
   });
 
   for (final (path, tab) in [
-    ('/sports/games/g1', 'GAMES'),
-    ('/meetups/m1', 'MEETUPS'),
+    ('/sports/games/g1', 'PLAY'),
+    ('/meetups/m1', 'PLAY'),
     ('/check-in/e1', 'HOME'),
+    ('/classes/c1', 'CLASSES'),
+    ('/classes/c1/manage', 'CLASSES'),
+    ('/courses/k1', 'CLASSES'),
+    ('/courses/k1/manage', 'CLASSES'),
+    (RoutePaths.myClasses, 'PROFILE'),
   ]) {
     testWidgets('cold start on $path: app-bar back lands on $tab', (t) async {
       await t.pumpWidget(MaterialApp.router(routerConfig: _router(path)));
@@ -78,4 +98,53 @@ void main() {
     expect(find.text('HOME'), findsOneWidget);
     expect(find.text('GAMES'), findsNothing);
   });
+
+  testWidgets('cold start: a screen pushed over it leaves its state, and '
+      'system back still lands on its tab', (t) async {
+    final router = GoRouter(
+      initialLocation: '/classes/history',
+      routes: [
+        GoRoute(
+          path: RoutePaths.classes,
+          builder: (_, __) => const Text('CLASSES'),
+        ),
+        GoRoute(
+          path: '/classes/history',
+          builder: (_, __) => const BackOrTabScope(child: _Tapped()),
+        ),
+        GoRoute(path: '/classes/:id', builder: (_, __) => _screen('class')),
+      ],
+    );
+    await t.pumpWidget(MaterialApp.router(routerConfig: router));
+    await t.pumpAndSettle();
+    await t.tap(find.text('off'));
+    await t.pump();
+    router.push('/classes/c1');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('back')));
+    await t.pumpAndSettle();
+    expect(find.text('on'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('CLASSES'), findsOneWidget);
+  });
+}
+
+class _Tapped extends StatefulWidget {
+  const _Tapped();
+
+  @override
+  State<_Tapped> createState() => _TappedState();
+}
+
+class _TappedState extends State<_Tapped> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: TextButton(
+      onPressed: () => setState(() => _on = true),
+      child: Text(_on ? 'on' : 'off'),
+    ),
+  );
 }

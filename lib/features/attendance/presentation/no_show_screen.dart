@@ -71,6 +71,7 @@ class _NoShowScreenBody extends ConsumerWidget {
     final ctrl = ref.read(noShowProvider(eventId).notifier);
     final topBar = DabblerNavigationTopBar.titled(
       title: l.g05_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: onBack ?? () => context.pop(),
     );
     final s = state.status;

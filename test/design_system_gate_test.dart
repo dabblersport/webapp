@@ -317,6 +317,9 @@ const List<GateAllow> allowList = [
   GateAllow('lib/utils/helpers/date_formatter.dart', [
     'Domain duration literal',
   ], _domainDurationReason),
+  GateAllow('lib/features/games/presentation/controllers/game_counts.dart', [
+    'Domain duration literal',
+  ], 'KAN-1101 needs-players window: how close an unfilled game must be.'),
 ];
 
 // ---------------------------------------------------------------------------

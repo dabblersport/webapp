@@ -8,11 +8,14 @@ import 'dart:async';
 import 'package:dabbler/core/feedback/notification_popup_presenter.dart';
 import 'package:dabbler/core/feedback/notification_popup_rules.dart';
 import 'package:dabbler/core/feedback/notification_presentation_key.dart';
+import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/features/notifications/data/models/notification_model.dart';
 import 'package:dabbler/features/notifications/data/models/notification_settings.dart';
 import 'package:dabbler/features/notifications/presentation/controllers/notifications_controller.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notification_settings_providers.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notifications_providers.dart';
+import 'package:dabbler/features/notifications/presentation/providers/own_sign_in_notices.dart';
+import 'package:dabbler/features/security/data/security_repository.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/services/notifications/push_presence.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
@@ -22,6 +25,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/security/security_fakes.dart'
+    show FakeSecurityRepo, signIn;
 import '../../features/profile/settings_test_overrides.dart'
     show FakeNotificationSettings;
 
@@ -74,6 +79,12 @@ class _Harness {
   String location = '/home';
   bool foreground = true;
   NotificationSettings settings = NotificationSettings.defaults('u1');
+
+  /// KAN-1114: this device signed in as `s-me`.
+  final FakeSecurityRepo security = FakeSecurityRepo([
+    signIn('s-me', current: true),
+    signIn('s-other'),
+  ]);
 }
 
 Future<_Harness> _pump(
@@ -86,6 +97,8 @@ Future<_Harness> _pump(
     ProviderScope(
       overrides: [
         notificationUserIdProvider.overrideWithValue('u1'),
+        securityRepositoryProvider.overrideWithValue(harness.security),
+        installationIdProvider.overrideWith((ref) async => null),
         notificationPopupArrivalsProvider.overrideWith(
           (ref, userId) => harness.arrivals.stream,
         ),
@@ -130,6 +143,49 @@ Future<void> _arrive(WidgetTester tester, _Harness h, AppNotification n) async {
 }
 
 void main() {
+  group('KAN-1114: the new-sign-in alert', () {
+    AppNotification alert(String signInId) => _n(
+      'n-$signInId',
+      kind: 'security.new_signin',
+      ctx: {'entity_id': signInId},
+      route: null,
+    );
+
+    testWidgets('never pops on its own device, by row or by push; pops on '
+        'another', (tester) async {
+      final h = await _pump(tester, const Locale('en'));
+      await _arrive(tester, h, alert('s-me'));
+      h.pushes.add(
+        const ForegroundPush(
+          {
+            'kind_key': 'security.new_signin',
+            'title': 'New sign-in',
+            'entity_id': 's-me',
+          },
+          dedupeKey: null,
+          alerted: false,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(NotificationPopupBanner), findsNothing);
+      await _arrive(tester, h, alert('s-other'));
+      await tester.pump();
+      expect(find.byType(NotificationPopupBanner), findsOneWidget);
+      await tester.pump(kNotificationPopupDuration);
+    });
+
+    testWidgets('pops when the lookup fails', (tester) async {
+      final h = _Harness()
+        ..security.loadFail = const Failure(message: 'offline');
+      await _pump(tester, const Locale('en'), h: h);
+      await _arrive(tester, h, alert('s-me'));
+      await tester.pump();
+      expect(find.byType(NotificationPopupBanner), findsOneWidget);
+      await tester.pump(kNotificationPopupDuration);
+    });
+  });
+
   group('shared de-dup ledger', () {
     test('Realtime first: the pop-up shows, the push alert does not', () {
       final ledger = NotificationPresentationLedger();

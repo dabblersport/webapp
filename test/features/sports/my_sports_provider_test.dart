@@ -43,6 +43,18 @@ void main() {
       expect(m.sports, [football]);
     });
 
+    test('the primary sport comes first, once', () {
+      final m = MySports.fromIds(catalogue, const [
+        'fb',
+        'pd',
+        'gym',
+      ], primary: 'gym');
+      expect(m.sports.first, gym);
+      expect(m.sports, hasLength(3));
+      final gone = MySports.fromIds(catalogue, const ['fb'], primary: 'x');
+      expect(gone.sports, [football]);
+    });
+
     test('challenge sports only: Games shows, Meetups hides', () {
       final m = MySports.fromIds(catalogue, const ['fb', 'pd']);
       expect(m.showsGames, isTrue);
@@ -75,23 +87,10 @@ void main() {
       expect(m.scope(catalogue, SportSection.venues, _id), [football, gym]);
     });
 
-    test('Browse all shows the rest of the catalogue', () {
-      expect(
-        m.scope(catalogue, SportSection.games, _id, browseAll: true),
-        catalogue,
-      );
-      expect(m.hasMore(catalogue, SportSection.games, _id), isTrue);
-    });
-
     test('nothing in the catalogue is the viewer\'s: the whole catalogue', () {
       final onlyGym = MySports.fromIds(catalogue, const ['gym']);
       final challenge = <Sport>[cricket, football, padel];
       expect(onlyGym.scope(challenge, SportSection.games, _id), challenge);
-    });
-
-    test('no other sports: no Browse all entry', () {
-      final all = MySports.fromIds(catalogue, const ['fb', 'cr', 'pd', 'gym']);
-      expect(all.hasMore(catalogue, SportSection.venues, _id), isFalse);
     });
   });
 

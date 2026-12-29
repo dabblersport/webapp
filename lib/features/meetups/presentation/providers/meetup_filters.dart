@@ -60,11 +60,14 @@ const List<int> kMeetupRadiusPresets = <int>[5000, 10000];
 
 /// Narrows and orders [all] client-side (no backend): a meetup farther than
 /// [radiusMeters] is dropped when its distance is known; unknown distances are
-/// kept so a missing location never empties the list.
+/// kept so a missing location never empties the list, unless
+/// [distancesComplete]: [distances] then holds every meetup inside the radius,
+/// so one without a distance is outside it and is dropped.
 List<MeetupListItem> applyMeetupFilters(
   List<MeetupListItem> all, {
   required Map<String, double> distances,
   int? radiusMeters,
+  bool distancesComplete = false,
   MeetupSort sort = MeetupSort.soonest,
   bool alphabetical = false,
   Set<String>? areaIds,
@@ -79,8 +82,9 @@ List<MeetupListItem> applyMeetupFilters(
       if ((areaIds == null ||
               (m.areaId != null && areaIds.contains(m.areaId))) &&
           (radiusMeters == null ||
-              distances[m.id] == null ||
-              distances[m.id]! <= radiusMeters) &&
+              (distances[m.id] == null
+                  ? !distancesComplete
+                  : distances[m.id]! <= radiusMeters)) &&
           (date == null || meetupInDateFilter(m.startAt, date, clock)) &&
           (indoor == null || settings[m.id] == indoor))
         m,

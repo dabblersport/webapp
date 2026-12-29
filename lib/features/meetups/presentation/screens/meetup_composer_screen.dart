@@ -1,7 +1,9 @@
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
+import 'package:dabbler/core/widgets/fitted_emoji_tile.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_inputs.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
@@ -13,6 +15,7 @@ import 'package:dabbler/features/meetups/presentation/widgets/meetup_when_row.da
 import 'package:dabbler/features/social/presentation/widgets/composer_place_sheet.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
+import 'package:dabbler/features/create_play/presentation/widgets/create_play_sport_summary.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
@@ -30,6 +33,7 @@ Future<void> showMeetupComposerSheet(
   BuildContext context, {
   ValueChanged<String>? onCreated,
   ComposerPlacePick? initialPlace,
+  String? initialSportId,
 }) {
   final router = GoRouter.maybeOf(context);
   final l = AppLocalizations.of(context);
@@ -67,6 +71,7 @@ Future<void> showMeetupComposerSheet(
     ),
     builder: (sheetContext) => MeetupComposerScreen(
       initialPlace: initialPlace,
+      initialSportId: initialSportId,
       onCreated: (id) {
         Navigator.of(sheetContext).maybePop();
         if (onCreated != null) {
@@ -102,7 +107,12 @@ class MeetupComposerScreen extends ConsumerStatefulWidget {
     this.initialStart,
     this.initialPlace,
     this.requestId,
+    this.initialSportId,
   });
+
+  /// KAN-1091: the sport chosen on Step 0. When it is one the composer
+  /// offers it is preselected and the sport tiles are not drawn.
+  final String? initialSportId;
 
   /// KAN-618: the holder of this create attempt's request id. A test passes
   /// its own to read the id; by default the screen makes one.
@@ -392,11 +402,33 @@ class _MeetupComposerScreenState extends ConsumerState<MeetupComposerScreen> {
         ('closed', l.meetups_policy_closed),
       ];
 
-  String _sportName(MeetupSport s) =>
-      Directionality.of(context) == TextDirection.rtl &&
-          (s.nameAr ?? '').isNotEmpty
-      ? s.nameAr!
-      : s.nameEn;
+  String _sportName(MeetupSport s) => localizedSportName(
+    AppLocalizations.of(context),
+    languageCode: Localizations.localeOf(context).languageCode,
+    key: s.sportKey,
+    nameEn: s.nameEn,
+    nameAr: s.nameAr,
+  );
+
+  MeetupSport? _initialSport(List<MeetupSport> list) {
+    for (final s in list) {
+      if (s.id == widget.initialSportId) return s;
+    }
+    return null;
+  }
+
+  /// KAN-1091: Step 0 chose a sport this composer offers; it is not asked
+  /// again.
+  bool _sportFromStep0(AsyncValue<List<MeetupSport>> sports) {
+    if (widget.initialSportId == null) return false;
+    if (sports.isLoading && !sports.hasValue) return true;
+    final list = sports.valueOrNull;
+    if (list == null) return false;
+    final s = _initialSport(list);
+    if (s == null) return false;
+    _sport ??= s;
+    return _sport?.id == s.id;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -410,40 +442,50 @@ class _MeetupComposerScreenState extends ConsumerState<MeetupComposerScreen> {
     // at the foot).
     return DabblerSheetBody(
       children: <Widget>[
-        _SectionLabel(l.game_sport, first: true),
-        sports.when(
-          loading: () => const SizedBox(
-            height: DabblerEmojiTile.side,
-            child: Center(child: DabblerSpinner(size: DabblerSpinnerSize.sm)),
+        // KAN-1091 QA (D1): the chosen sport, with Change back to Step 0.
+        if (_sportFromStep0(sports) && _sport != null)
+          CreatePlaySportSummary(
+            name: _sportName(_sport!),
+            sportKey: _sport!.sportKey,
+            onChange: () => changeSportFromComposer(context, _sport?.id),
           ),
-          error: (_, __) => DabblerBanner(
-            tone: DabblerBannerTone.error,
-            message: l.meetups_sports_failed,
-          ),
-          data: (list) {
-            _sport ??= list.isEmpty ? null : list.first;
-            if (list.isEmpty) {
-              return DabblerText(
-                l.composer_sports_none,
-                style: DabblerType.footnote,
-                tone: DabblerTextTone.secondary,
+        if (!_sportFromStep0(sports)) ...<Widget>[
+          _SectionLabel(l.game_sport, first: true),
+          sports.when(
+            loading: () => const SizedBox(
+              height: DabblerEmojiTile.side,
+              child: Center(child: DabblerSpinner(size: DabblerSpinnerSize.sm)),
+            ),
+            error: (_, __) => DabblerBanner(
+              tone: DabblerBannerTone.error,
+              message: l.meetups_sports_failed,
+            ),
+            data: (list) {
+              _sport ??=
+                  _initialSport(list) ?? (list.isEmpty ? null : list.first);
+              if (list.isEmpty) {
+                return DabblerText(
+                  l.composer_sports_none,
+                  style: DabblerType.footnote,
+                  tone: DabblerTextTone.secondary,
+                );
+              }
+              return Wrap(
+                spacing: DabblerSpacing.space3,
+                runSpacing: DabblerSpacing.space3,
+                children: <Widget>[
+                  for (final s in list)
+                    FittedEmojiTile(
+                      emoji: s.emoji ?? '',
+                      label: _sportName(s),
+                      selected: _sport?.id == s.id,
+                      onTap: () => _edit(() => _sport = s),
+                    ),
+                ],
               );
-            }
-            return Wrap(
-              spacing: DabblerSpacing.space3,
-              runSpacing: DabblerSpacing.space3,
-              children: <Widget>[
-                for (final s in list)
-                  DabblerEmojiTile(
-                    emoji: s.emoji ?? '',
-                    label: _sportName(s),
-                    selected: _sport?.id == s.id,
-                    onTap: () => _edit(() => _sport = s),
-                  ),
-              ],
-            );
-          },
-        ),
+            },
+          ),
+        ],
         _SectionLabel(l.meetups_create_name_section),
         DabblerComposerField(
           controller: _title,

@@ -18,8 +18,19 @@ import 'package:dabbler/l10n/app_localizations.dart';
 ///
 /// Never asks the OS for permission on its own: "Use current location" does,
 /// through the one-prompt rule inside the GPS service.
+///
+/// With [onPicked] it is a plain point picker for a composer (KAN-1086):
+/// "Use this location" hands the point to [onPicked] and closes the sheet,
+/// without touching the device location, and the GPS button is not shown
+/// (the composer's own place sheet offers it).
 class PointPickerSheet extends ConsumerStatefulWidget {
-  const PointPickerSheet({super.key});
+  const PointPickerSheet({super.key, this.onPicked, this.initial});
+
+  /// Pick mode: receives the chosen point and its place name, when known.
+  final void Function(double lat, double lng, String? label)? onPicked;
+
+  /// Pick mode: the point to start from.
+  final LatLng? initial;
 
   @override
   ConsumerState<PointPickerSheet> createState() => _PointPickerSheetState();
@@ -36,6 +47,10 @@ class _PointPickerSheetState extends ConsumerState<PointPickerSheet> {
   @override
   void initState() {
     super.initState();
+    if (widget.initial != null) {
+      _pin = widget.initial;
+      return;
+    }
     final ActiveLocationState? s = ref.read(activeLocationProvider).valueOrNull;
     if (s is ActiveLocationReady) {
       _pin = LatLng(s.location.lat, s.location.lng);
@@ -64,6 +79,12 @@ class _PointPickerSheetState extends ConsumerState<PointPickerSheet> {
   Future<void> _use() async {
     final LatLng? pin = _pin;
     if (pin == null || _busy) return;
+    final onPicked = widget.onPicked;
+    if (onPicked != null) {
+      Navigator.of(context).pop();
+      onPicked(pin.latitude, pin.longitude, _label);
+      return;
+    }
     final toast = DabblerToastProvider.of(context);
     final l10n = AppLocalizations.of(context);
     final NavigatorState nav = Navigator.of(context);
@@ -118,16 +139,18 @@ class _PointPickerSheetState extends ConsumerState<PointPickerSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DabblerButton(
-          label: l10n.location_use_current,
-          icon: 'gps',
-          tone: DabblerButtonTone.outlined,
-          fullWidth: true,
-          loading: _busy,
-          disabled: _busy,
-          onPressed: _useCurrent,
-        ),
-        const DabblerGap.v(DabblerSpacing.space4),
+        if (widget.onPicked == null) ...[
+          DabblerButton(
+            label: l10n.location_use_current,
+            icon: 'gps',
+            tone: DabblerButtonTone.outlined,
+            fullWidth: true,
+            loading: _busy,
+            disabled: _busy,
+            onPressed: _useCurrent,
+          ),
+          const DabblerGap.v(DabblerSpacing.space4),
+        ],
         LocationSearchField(
           hintText: l10n.saved_places_search_hint,
           proximity: centre,

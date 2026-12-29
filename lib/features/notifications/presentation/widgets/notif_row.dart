@@ -217,25 +217,31 @@ class _NotificationRowState extends ConsumerState<NotificationRow> {
               ),
           ];
 
+    // Frame 5D: the Partner's class notices.
+    final notice =
+        view.spec?.client.route == NotificationRouteKind.classPartner;
     final people = view.people;
     // A real DefaultTextStyle for the card's texts: without one (the Center
     // has no Scaffold above the rows) Flutter's fallback paints the result's
     // underlined Retry / Undo link with a yellow double underline.
-    return DefaultTextStyle(
+    final row = DefaultTextStyle(
       style: DabblerType.captionNotif.resolveForDirection(
         Directionality.of(context),
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
+        padding: EdgeInsetsDirectional.symmetric(
           horizontal: DabblerSpacing.space6,
-          vertical: DabblerSpacing.space1,
+          vertical: notice ? DabblerSpacing.space2 : DabblerSpacing.space1,
         ),
         child: DabblerNotificationCard(
+          notice: notice,
           semanticLabel: '${head.actor} ${head.verb}'.trim(),
           leading: _leading(view),
           actor: head.actor,
           verb: head.verb,
-          time: _formatTime(l, n.createdAt),
+          time: notice
+              ? _noticeTime(l, n.createdAt)
+              : _formatTime(l, n.createdAt),
           unread: unread,
           onOpen: () {
             setState(() => _read = true);
@@ -287,9 +293,18 @@ class _NotificationRowState extends ConsumerState<NotificationRow> {
         ),
       ),
     );
+    return notice ? DabblerDrawnType(child: row) : row;
   }
 
   Widget _leading(NotifCardView view) {
+    if (view.spec?.client.iconLeading ?? false) {
+      final v = view.visual;
+      return DabblerNotificationIconTile(
+        icon: v.icon,
+        tone: v.cardTone,
+        notice: view.spec?.client.route == NotificationRouteKind.classPartner,
+      );
+    }
     final people = view.people;
     final name = view.actorName;
     if (view.grouped && people.length > 1) {
@@ -405,4 +420,13 @@ String _formatTime(AppLocalizations l10n, DateTime dateTime) {
   if (diff.inDays < 1) return l10n.time_hours_ago(diff.inHours);
   if (diff.inDays < 7) return l10n.time_days_ago(diff.inDays);
   return '${dateTime.day}/${dateTime.month}/${dateTime.year}';
+}
+
+/// 5D's time: `2 min`, `1 h`, `Yesterday`, then the row's own short time.
+String _noticeTime(AppLocalizations l, DateTime at) {
+  final diff = DateTime.now().difference(at);
+  if (diff.inMinutes < 1 || diff.inDays > 1) return _formatTime(l, at);
+  if (diff.inHours < 1) return l.notif_time_min(diff.inMinutes);
+  if (diff.inDays < 1) return l.notif_time_h(diff.inHours);
+  return l.notif_section_yesterday;
 }

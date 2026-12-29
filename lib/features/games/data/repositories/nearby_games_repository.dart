@@ -16,10 +16,23 @@ abstract class NearbyGamesRepository {
   Future<Result<List<NearbyGameModel>, Failure>> getAllGames({
     String? sportId,
     List<String>? areaIds,
+    double? originLat,
+    double? originLng,
   });
 
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
+    double? originLat,
+    double? originLng,
+  });
+
+  /// See [NearbyGamesDatasource.getMyRecord].
+  Future<Result<List<NearbyGameModel>, Failure>> getMyRecord({
+    required bool organisedOnly,
+    required int limit,
+    DateTime? before,
+    double? originLat,
+    double? originLng,
   });
 }
 
@@ -47,10 +60,38 @@ class NearbyGamesRepositoryImpl implements NearbyGamesRepository {
   Future<Result<List<NearbyGameModel>, Failure>> getAllGames({
     String? sportId,
     List<String>? areaIds,
-  }) => _datasource.getAllGames(sportId: sportId, areaIds: areaIds);
+    double? originLat,
+    double? originLng,
+  }) => _datasource.getAllGames(
+    sportId: sportId,
+    areaIds: areaIds,
+    originLat: originLat,
+    originLng: originLng,
+  );
 
   @override
   Future<Result<List<NearbyGameModel>, Failure>> getMyUpcomingGames({
     String? sportId,
-  }) => _datasource.getMyUpcomingGames(sportId: sportId);
+    double? originLat,
+    double? originLng,
+  }) => _datasource.getMyUpcomingGames(
+    sportId: sportId,
+    originLat: originLat,
+    originLng: originLng,
+  );
+
+  @override
+  Future<Result<List<NearbyGameModel>, Failure>> getMyRecord({
+    required bool organisedOnly,
+    required int limit,
+    DateTime? before,
+    double? originLat,
+    double? originLng,
+  }) => _datasource.getMyRecord(
+    organisedOnly: organisedOnly,
+    limit: limit,
+    before: before,
+    originLat: originLat,
+    originLng: originLng,
+  );
 }

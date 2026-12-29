@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -78,23 +79,16 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
       // If profileId not provided, resolve the profile.id for this auth user.
       // Prefer player persona, fallback to any active profile that has sport_profiles.
       if (resolvedProfileId == null) {
-        var profileRow = await client
-            .from(SupabaseConfig.usersTable)
-            .select('id')
-            .eq('user_id', userId)
-            .eq('persona_type', 'player')
-            .maybeSingle();
+        // KAN-1078: shared, de-duplicated session lookup.
+        final profileRowId =
+            await ActiveProfileIdResolver.instance.resolve(
+              personaType: 'player',
+              userId: userId,
+              client: client,
+            ) ??
+            await ActiveProfileIdResolver.instance.resolve(userId: userId, client: client);
 
-        // Fallback: pick any profile for this user (organiser, host, etc.)
-        profileRow ??= await client
-            .from(SupabaseConfig.usersTable)
-            .select('id')
-            .eq('user_id', userId)
-            .order('created_at', ascending: true)
-            .limit(1)
-            .maybeSingle();
-
-        if (profileRow == null) {
+        if (profileRowId == null) {
           state = state.copyWith(
             isLoading: false,
             profiles: const [],
@@ -104,7 +98,7 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
           return;
         }
 
-        resolvedProfileId = profileRow['id'] as String;
+        resolvedProfileId = profileRowId;
       }
 
       // Select columns that actually exist in the sport_profiles table

@@ -11,6 +11,8 @@
 /// A vibe or sport the design does not list gets no emoji (nothing invented).
 library;
 
+import 'package:dabbler/core/utils/sport_keys.dart';
+
 /// Vibe key (kebab-case, as `DabblerVibe.key` and the `vibes` table carry it)
 /// -> the design's emoji. All 119 design vibes.
 const Map<String, String> composerVibeEmojiByKey = <String, String>{
@@ -135,19 +137,10 @@ const Map<String, String> composerVibeEmojiByKey = <String, String>{
   'neutral': '🙂', // :2768 Neutral
 };
 
-/// Sport (lower-cased design label, which is also the app's `sport_key`) ->
-/// the design's emoji, `SPORT_EMOJI` (`Home Feed.dc.html:2819-2822`).
-const Map<String, String> composerSportEmojiByKey = <String, String>{
-  'football': '⚽️',
-  'padel': '🎾',
-  'cricket': '🏏',
-  'basketball': '🏀',
-  'running': '🏃',
-  'gym': '🏋️',
-  'swimming': '🏊',
-  'tennis': '🎾',
-  'volleyball': '🏐',
-};
+/// Sport (`sports.sport_key`) -> its emoji. KAN-1081: one emoji per active
+/// sport, shared with badges and achievements ([kSportEmoji]); every spelling
+/// of a sport (design key, English name) resolves through [sportEmoji].
+const Map<String, String> composerSportEmojiByKey = kSportEmoji;
 
 /// The place tag's emoji (`postTags`, `Home Feed.dc.html:3267`).
 const String composerPlaceTagEmoji = '📍';
@@ -168,5 +161,4 @@ String? composerVibeEmoji(String? keyOrLabel) =>
 
 /// The design emoji for a sport [keyOrName] (`sport_key`, or English name);
 /// null when the design lists no such sport.
-String? composerSportEmoji(String? keyOrName) =>
-    keyOrName == null ? null : composerSportEmojiByKey[_normalise(keyOrName)];
+String? composerSportEmoji(String? keyOrName) => sportEmoji(keyOrName);

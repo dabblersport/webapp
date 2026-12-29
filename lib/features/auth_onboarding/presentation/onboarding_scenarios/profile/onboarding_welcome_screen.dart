@@ -2,6 +2,7 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/features/auth_onboarding/data/unified_onboarding_client.dart';
 import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_intention.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/controllers/onboarding_controller.dart';
@@ -11,6 +12,8 @@ import 'package:dabbler/features/auth_onboarding/presentation/providers/selected
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show initializeProfileDataProvider, myProfileIdProvider;
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/onboarding_step_frame.dart';
 
@@ -122,7 +125,7 @@ class _ProfileOnboardingWelcomeScreenState
       _pending = false;
       return;
     }
-    final String persona;
+    final String? persona;
     try {
       persona = switch (path) {
         OnboardingCompletionPath.unified => await _createUnified(
@@ -154,27 +157,34 @@ class _ProfileOnboardingWelcomeScreenState
 
     // Navigate
     if (!mounted) return;
-    final displayName = data.displayName ?? '';
-    final onboardingIntention = data.onboardingIntention?.key;
-    final primarySportKey = await _primarySportKey(data.preferredSport);
+    // KAN-1105: nothing the session resolved before the account existed may
+    // decide where the new user goes next, or what Home loads.
+    ref.read(onboardingControllerProvider.notifier).markCompleted();
+    ActiveProfileIdResolver.instance.clear();
+    ref.invalidate(initializeProfileDataProvider);
+    ref.invalidate(myProfileIdProvider);
+
+    // KAN-681: the provider is cleared here, so the welcome variant travels
+    // with the route (read only by the welcome screen).
+    final welcome = <String, Object?>{
+      'displayName': data.displayName ?? '',
+      'personaType': persona,
+      'isFirstTime': true,
+      'onboardingIntention': data.onboardingIntention?.key,
+    };
+    // KAN-1105: remembered before anything below can wait, so whichever
+    // navigation reaches Welcome first shows this sign-up's own words.
+    final userId = ref.read(authServiceProvider).getCurrentUserId();
+    routerRefreshNotifier.rememberSignUpWelcome(userId, welcome);
     ref.read(onboardingDataProvider.notifier).clear();
+    welcome['primarySportKey'] = await _primarySportKey(data.preferredSport);
+    if (!mounted) return;
     await ref.read(simpleAuthProvider.notifier).refreshAuthState();
     // Ensure the post-login welcome screen is shown (not bypassed by the
     // welcome route's needsPostLoginWelcome guard).
     routerRefreshNotifier.requirePostLoginWelcome();
     if (mounted) {
-      context.go(
-        RoutePaths.welcome,
-        extra: {
-          'displayName': displayName,
-          'personaType': persona,
-          'isFirstTime': true,
-          'primarySportKey': primarySportKey,
-          // KAN-681: the provider is cleared above, so the welcome variant
-          // travels with the route (read only by the welcome screen).
-          'onboardingIntention': onboardingIntention,
-        },
-      );
+      context.go(RoutePaths.welcome, extra: welcome);
     }
   }
 
@@ -213,19 +223,21 @@ class _ProfileOnboardingWelcomeScreenState
     } catch (e) {
       throw UnifiedOnboardingFailure(UnifiedOnboardingError.unknown, cause: e);
     }
-    return input.intention == OnboardingIntention.hostGames ? 'host' : 'player';
+    return input.intention == OnboardingIntention.hostGames
+        ? 'partner'
+        : 'contributor';
   }
 
   /// An explicitly existing legacy profile resuming its old flow. The
   /// persona is the one already on the profile; none is guessed.
-  Future<String> _createLegacy(
+  Future<String?> _createLegacy(
     OnboardingCompletionGateway gateway,
     RegistrationOnboardingData data, {
     String? country,
     String? city,
   }) async {
     await gateway.createLegacy(data: data, country: country, city: city);
-    return data.intention ?? 'player';
+    return data.intention;
   }
 
   /// The DS key of the primary sport, which the welcome draws behind it.

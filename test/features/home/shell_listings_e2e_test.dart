@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:dabbler/data/models/social/sport.dart';
-import 'package:dabbler/features/explore/presentation/screens/games_screen.dart';
 import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart';
@@ -14,7 +13,7 @@ import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_filters.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_providers.dart';
-import 'package:dabbler/features/meetups/presentation/screens/meetups_screen.dart';
+import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
@@ -142,16 +141,8 @@ Future<GoRouter> _pump(WidgetTester tester) async {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: RoutePaths.gamesTab,
-                builder: (_, __) => const GamesScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: RoutePaths.meetups,
-                builder: (_, __) => const MeetupsScreen(),
+                path: RoutePaths.play,
+                builder: (_, __) => const PlayScreen(),
               ),
             ],
           ),
@@ -254,7 +245,7 @@ void main() {
     await loadRenderFonts();
   });
 
-  testWidgets('Home -> Venues -> Games -> Meetups through the real shell', (
+  testWidgets('Home -> Venues -> Play through the real shell', (
     tester,
   ) async {
     final router = await _pump(tester);
@@ -293,17 +284,11 @@ void main() {
             band: tint(DabblerTheme.main),
           ),
           (
-            route: RoutePaths.gamesTab,
-            name: 'games',
+            route: RoutePaths.play,
+            name: 'play',
             // The sport palette (KAN-454); the header is the tinted band (KAN-531).
             theme: DabblerTheme.sport,
             band: tint(DabblerTheme.sport),
-          ),
-          (
-            route: RoutePaths.meetups,
-            name: 'meetups',
-            theme: DabblerTheme.active,
-            band: accent,
           ),
         ];
     final others = <DabblerTheme>[
@@ -411,10 +396,9 @@ void main() {
     // bar and the Action Area to its own palette, with no sport left over on
     // Venues or Meetups and no stale band under the status bar.
     final hops = <(String, DabblerTheme, Color)>[
-      (RoutePaths.gamesTab, DabblerTheme.sport, sportBand),
+      (RoutePaths.play, DabblerTheme.sport, sportBand),
       (RoutePaths.venuesTab, DabblerTheme.main, tint(DabblerTheme.main)),
-      (RoutePaths.meetups, DabblerTheme.active, accent),
-      (RoutePaths.gamesTab, DabblerTheme.sport, sportBand),
+      (RoutePaths.play, DabblerTheme.sport, sportBand),
     ];
     for (final (route, theme, band) in hops) {
       router.go(route);

@@ -113,6 +113,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
       maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_create,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: ListView(

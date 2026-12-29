@@ -68,20 +68,21 @@ class RoutePaths {
       '/onboarding-interests-selection';
   static const String onboardingPrimarySport = '/onboarding-primary-sport';
 
-  // Add Persona Flow (from Settings)
-  static const String addPersonaInterests = '/add-persona/interests';
-  static const String addPersonaPrimarySport = '/add-persona/primary-sport';
-  static const String addPersonaUsername = '/add-persona/username';
-  static const String addPersonaWelcome = '/add-persona/welcome';
-
   // Main App
   static const String home = '/home';
   static const String community = '/community';
   static const String venuesTab = '/sports/venues';
   static const String gamesTab = '/sports/games';
+
+  /// KAN-1090: the Play tab, games and meetups in one list. The old list
+  /// paths ([gamesTab], [meetups]) redirect here.
+  static const String play = '/play';
   static const String profile = '/profile';
   static const String sportProfile = '/profile/sport';
   static const String games = '/games';
+
+  /// KAN-1117: the viewer's past games, from the History button of Play.
+  static const String gamesHistory = '/games/history';
   static const String social = '/social';
   static const String sportsExplore = '/sports-explore';
 
@@ -105,6 +106,20 @@ class RoutePaths {
   static String meetupDetail(String meetupId) => '/meetups/$meetupId';
   static String meetupManage(String meetupId) => '/meetups/$meetupId/manage';
   static String meetupEdit(String meetupId) => '/meetups/$meetupId/edit';
+
+  // Classes and courses (KAN-1086/1087).
+  static const String classes = '/classes';
+  static const String createClass = '/create-class';
+  static const String myClasses = '/my-classes';
+
+  /// Classes history (KAN-1116).
+  static const String classHistory = '/classes/history';
+  static String classDetail(String classId) => '/classes/$classId';
+  static String classManage(String classId) => '/classes/$classId/manage';
+  static String courseDetail(String courseId) => '/courses/$courseId';
+  static String courseManage(String courseId) => '/courses/$courseId/manage';
+  static String classEdit(String classId) => '/classes/$classId/edit';
+  static String courseEdit(String courseId) => '/courses/$courseId/edit';
   static String venueDetail(String venueId) => '/sports/venues/$venueId';
 
   /// KAN-998 (G-04): the player check-in screen of one event (games.id and
@@ -140,6 +155,7 @@ class RoutePaths {
     path: path,
     queryParameters: title == null || title.isEmpty ? null : {'title': title},
   ).toString();
+
   /// KAN-1003 (W2-F6): the review of one security notice ([kind] is
   /// `new_signin`, `password_changed` or `email_changed`; [signInId] the
   /// ledger row of a new sign-in) and the sign-in list.
@@ -167,6 +183,8 @@ class RoutePaths {
 
   // Game Creation Routes
   static const String createGame = '/create-game';
+  // KAN-1091: Step 0, the one entry to Create game and Create meet-up.
+  static const String createPlay = '/create-play';
   static const String editGame = '/edit-game/:gameId';
   static const String createGameBasicInfo = '/create-game-basic-info';
 
@@ -231,12 +249,6 @@ class RouteNames {
       'onboarding-interests-selection';
   static const String onboardingPrimarySport = 'onboarding-primary-sport';
 
-  // Add Persona Flow Routes
-  static const String addPersonaInterests = 'add-persona-interests';
-  static const String addPersonaPrimarySport = 'add-persona-primary-sport';
-  static const String addPersonaUsername = 'add-persona-username';
-  static const String addPersonaWelcome = 'add-persona-welcome';
-
   // Feature Routes
   static const String profile = 'profile';
   static const String sportProfile = 'sport-profile';
@@ -248,6 +260,16 @@ class RouteNames {
   static const String meetupDetail = 'meetup-detail';
   static const String meetupManage = 'meetup-manage';
   static const String meetupEdit = 'meetup-edit';
+  static const String classes = 'classes';
+  static const String createClass = 'create-class';
+  static const String myClasses = 'my-classes';
+  static const String classHistory = 'class-history';
+  static const String classDetail = 'class-detail';
+  static const String classManage = 'class-manage';
+  static const String courseDetail = 'course-detail';
+  static const String courseManage = 'course-manage';
+  static const String classEdit = 'class-edit';
+  static const String courseEdit = 'course-edit';
   static const String checkIn = 'check-in';
   static const String attendance = 'attendance';
   static const String noShow = 'no-show';
@@ -260,6 +282,7 @@ class RouteNames {
   // Game Creation Routes
   static const String locationIntro = 'location-intro';
   static const String createGame = 'create-game';
+  static const String createPlay = 'create-play';
   static const String editGame = 'edit-game';
   static const String createGameBasicInfo = 'create-game-basic-info';
 
@@ -305,6 +328,8 @@ class RouteNames {
   static const String community = 'community';
   static const String venuesTab = 'venues-tab';
   static const String gamesTab = 'games-tab';
+  static const String gamesHistory = 'games-history';
+  static const String play = 'play';
   static const String activities = 'activities';
 
   // Rewards & Leaderboard

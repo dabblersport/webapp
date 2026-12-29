@@ -26,6 +26,7 @@ class MyAttendance {
     this.checkedInAt,
     this.title,
     this.venueName,
+    this.noShowConfirmed = false,
   });
 
   final CheckInPhase phase;
@@ -42,6 +43,9 @@ class MyAttendance {
   final String? title;
   final String? venueName;
 
+  /// The event is over and the caller's outcome is a confirmed no-show.
+  final bool noShowConfirmed;
+
   /// The start, derived from the window the server sends.
   DateTime get startAt => opensAt.add(NotificationTiming.checkInOpens);
 
@@ -57,6 +61,7 @@ class MyAttendance {
       checkedInAt: checkedInAt,
       title: j['title'] as String?,
       venueName: j['venue_name'] as String?,
+      noShowConfirmed: j['outcome'] == 'no_show_confirmed',
     );
   }
 
@@ -68,6 +73,7 @@ class MyAttendance {
         checkedInAt: checkedInAt ?? this.checkedInAt,
         title: title,
         venueName: venueName,
+        noShowConfirmed: noShowConfirmed,
       );
 }
 

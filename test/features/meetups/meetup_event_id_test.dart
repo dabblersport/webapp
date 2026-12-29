@@ -39,8 +39,8 @@ void main() {
     final froms = fromStatements();
     expect(
       froms,
-      hasLength(3),
-      reason: 'v_meetup_list, sports, sport_variants',
+      hasLength(4),
+      reason: 'v_meetup_list (all, and my own), sports, sport_variants',
     );
     expect(froms.every((f) => f.contains('.select(')), isTrue);
   });

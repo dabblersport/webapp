@@ -85,7 +85,8 @@ Future<void> _pump(
             '/home',
             '/community',
             '/venues',
-            '/games',
+            '/play',
+            '/classes',
           ])
             StatefulShellBranch(
               routes: <RouteBase>[
@@ -260,7 +261,8 @@ void _check(List<_Row> rows, Map<String, _Exception> exceptions) {
             (a.width - ex.pinnedApp.width).abs() <= _tol &&
             (a.height - ex.pinnedApp.height).abs() <= _tol,
         isTrue,
-        reason: '${row.element}: pinned ${ex.pinnedApp}, app $a (${ex.name})',
+        reason:
+            '${row.element}: pinned ${_fmt(ex.pinnedApp)}, app ${_fmt(a)} (${ex.name})',
       );
     }
   }
@@ -340,10 +342,12 @@ const Map<String, List<double>> _dLtrClosed = <String, List<double>>{
   'label Feeds (15/15 w500)': <double>[77, 792.5, 33.11, 15],
   'item Venues': <double>[134.11, 778, 44, 44],
   'glyph Venues (linear 24)': <double>[144.11, 788, 24, 24],
-  'item Games': <double>[184.11, 778, 44, 44],
-  'glyph Games (linear 24)': <double>[194.11, 788, 24, 24],
-  'item Meetups': <double>[234.11, 778, 44, 44],
-  'glyph Meetups (linear 24)': <double>[244.11, 788, 24, 24],
+  'item Play': <double>[184.11, 778, 44, 44],
+  'glyph Play (linear 24)': <double>[194.11, 788, 24, 24],
+  // KAN-1087: Classes, a fourth item at the frame's 50 px item pitch (44 +
+  // the 6 px gap); the pill grows by the same 50.
+  'item Classes': <double>[234.11, 778, 44, 44],
+  'glyph Classes (linear 24)': <double>[244.11, 788, 24, 24],
   'create button': <double>[319, 772, 56, 56],
   'create glyph (bold 26)': <double>[334, 787, 26, 26],
 };
@@ -357,10 +361,10 @@ const Map<String, List<double>> _dRtlClosed = <String, List<double>>{
   'label Feeds (15/15 w500)': <double>[77, 792.5, 46.98, 15],
   'item Venues': <double>[147.98, 778, 44, 44],
   'glyph Venues (linear 24)': <double>[157.98, 788, 24, 24],
-  'item Games': <double>[197.98, 778, 44, 44],
-  'glyph Games (linear 24)': <double>[207.98, 788, 24, 24],
-  'item Meetups': <double>[247.98, 778, 44, 44],
-  'glyph Meetups (linear 24)': <double>[257.98, 788, 24, 24],
+  'item Play': <double>[197.98, 778, 44, 44],
+  'glyph Play (linear 24)': <double>[207.98, 788, 24, 24],
+  'item Classes': <double>[247.98, 778, 44, 44],
+  'glyph Classes (linear 24)': <double>[257.98, 788, 24, 24],
   'create button': <double>[319, 772, 56, 56],
   'create glyph (bold 26)': <double>[334, 787, 26, 26],
 };
@@ -368,26 +372,22 @@ const Map<String, List<double>> _dRtlClosed = <String, List<double>>{
 const Map<String, List<double>> _dLtrOpen = <String, List<double>>{
   'fade wrapper (open)': <double>[0, 719.38, 393, 132.63],
   'create menu card': <double>[18, 719.38, 289, 108.63],
-  'menu item 1 Create post': <double>[30, 731.38, 83, 84.63],
-  'plate 1 (83x62)': <double>[30, 731.38, 83, 62],
-  'label 1 (12.5/15.63 w500)': <double>[43.52, 800.38, 55.97, 15.63],
-  'menu item 2 Create game': <double>[121, 731.38, 83, 84.63],
-  'plate 2 (83x62)': <double>[121, 731.38, 83, 62],
-  'menu item 3 Create meetup': <double>[212, 731.38, 83, 84.63],
-  'plate 3 (83x62)': <double>[212, 731.38, 83, 62],
+  'menu item 1 Create post': <double>[30, 731.38, 128.5, 84.63],
+  'plate 1 (83x62)': <double>[30, 731.38, 128.5, 62],
+  'label 1 (12.5/15.63 w500)': <double>[66.27, 800.38, 55.97, 15.63],
+  'menu item 2 Create game or meetup': <double>[166.5, 731.38, 128.5, 84.63],
+  'plate 2 (83x62)': <double>[166.5, 731.38, 128.5, 62],
   'create button (open)': <double>[319, 772, 56, 56],
 };
 
 const Map<String, List<double>> _dRtlOpen = <String, List<double>>{
   'fade wrapper (open)': <double>[0, 719.38, 393, 132.63],
   'create menu card': <double>[18, 719.38, 289, 108.63],
-  'menu item 1 Create post': <double>[30, 731.38, 83, 84.63],
-  'plate 1 (83x62)': <double>[30, 731.38, 83, 62],
-  'label 1 (12.5/15.63 w500)': <double>[42.48, 800.38, 58.02, 15.63],
-  'menu item 2 Create game': <double>[121, 731.38, 83, 84.63],
-  'plate 2 (83x62)': <double>[121, 731.38, 83, 62],
-  'menu item 3 Create meetup': <double>[212, 731.38, 83, 84.63],
-  'plate 3 (83x62)': <double>[212, 731.38, 83, 62],
+  'menu item 1 Create post': <double>[30, 731.38, 128.5, 84.63],
+  'plate 1 (83x62)': <double>[30, 731.38, 128.5, 62],
+  'label 1 (12.5/15.63 w500)': <double>[65.24, 800.38, 58.02, 15.63],
+  'menu item 2 Create game or meetup': <double>[166.5, 731.38, 128.5, 84.63],
+  'plate 2 (83x62)': <double>[166.5, 731.38, 128.5, 62],
   'create button (open)': <double>[319, 772, 56, 56],
 };
 
@@ -420,10 +420,10 @@ Map<String, Rect?> _appClosed(WidgetTester t, {required String active}) {
     'label Feeds (15/15 w500)': _centred(_rect(t, find.text(active)), 15),
     'item Venues': hits[1],
     'glyph Venues (linear 24)': icons[1],
-    'item Games': hits[2],
-    'glyph Games (linear 24)': icons[2],
-    'item Meetups': hits[3],
-    'glyph Meetups (linear 24)': icons[3],
+    'item Play': hits[2],
+    'glyph Play (linear 24)': icons[2],
+    'item Classes': hits[3],
+    'glyph Classes (linear 24)': icons[3],
     'create button': hits[4],
     'create glyph (bold 26)': icons[4],
   };
@@ -438,11 +438,9 @@ Map<String, Rect?> _appOpen(WidgetTester t, {required String caption}) {
     'menu item 1 Create post': hits[0],
     'plate 1 (83x62)': plates[0],
     'label 1 (12.5/15.63 w500)': _rect(t, find.text(caption)),
-    'menu item 2 Create game': hits[1],
+    'menu item 2 Create game or meetup': hits[1],
     'plate 2 (83x62)': plates[1],
-    'menu item 3 Create meetup': hits[2],
-    'plate 3 (83x62)': plates[2],
-    'create button (open)': hits[3],
+    'create button (open)': hits[2],
   };
 }
 
@@ -478,7 +476,7 @@ void main() {
     final bool rtl = locale.languageCode == 'ar';
     final String dir = rtl ? 'RTL' : 'LTR';
     final String active = rtl ? 'الرئيسية' : 'Feeds';
-    final String caption = rtl ? 'منشور جديد' : 'Create post';
+    final String caption = rtl ? 'اعمل بوست' : 'Create post';
     final Map<String, List<double>> dClosed = rtl ? _dRtlClosed : _dLtrClosed;
     final Map<String, List<double>> dOpen = rtl ? _dRtlOpen : _dLtrOpen;
 
@@ -503,7 +501,7 @@ void main() {
       _closedFacts(tester, dir, rtl, active);
       // Inactive items carry accessible names.
       expect(find.bySemanticsLabel(rtl ? 'ملاعب' : 'Venues'), findsOneWidget);
-      expect(find.bySemanticsLabel(rtl ? 'مباريات' : 'Games'), findsOneWidget);
+      expect(find.bySemanticsLabel(rtl ? 'العب' : 'Play'), findsOneWidget);
       // The pill is on the frame's physical side in both directions.
       expect(_pill(tester).left, 18);
       expect(_hits(tester).last.right, 393 - 18);
@@ -515,7 +513,7 @@ void main() {
     for (final ({String id, String en, String ar}) item
         in const <({String id, String en, String ar})>[
           (id: 'venues', en: 'Venues', ar: 'ملاعب'),
-          (id: 'games', en: 'Games', ar: 'مباريات'),
+          (id: 'play', en: 'Play', ar: 'العب'),
         ]) {
       testWidgets('active ${item.id}: one white chip with its label — $dir', (
         tester,
@@ -606,9 +604,12 @@ void _closedFacts(WidgetTester t, String dir, bool rtl, String active) {
   expect(icons[0].color, colors.brandPrimary);
   expect(icons[1].weight, DabblerIconWeight.linear);
   expect(icons[1].color, colors.borderDefault);
-  // The Meetups destination draws the design's dot-grid calendar, which is
-  // `calendar-1` in iconsax_flutter (plain `calendar` draws an "8").
-  expect(icons[3].name, 'calendar-1');
+  // KAN-1090: Play (games and meetups) draws `game`.
+  expect(icons[2].name, 'game');
+  expect(icons[2].weight, DabblerIconWeight.linear);
+  expect(icons[2].color, colors.borderDefault);
+  // KAN-1093: Classes draws `calendar` (design §1), last before create.
+  expect(icons[3].name, 'calendar');
   expect(icons[3].weight, DabblerIconWeight.linear);
   expect(icons[3].color, colors.borderDefault);
   expect(icons[4].weight, DabblerIconWeight.bold);
@@ -674,7 +675,7 @@ void _closedFacts(WidgetTester t, String dir, bool rtl, String active) {
     'closed $dir',
     'inactive item accessible names',
     'none in the frame (no aria-label)',
-    rtl ? 'ملاعب, مباريات' : 'Venues, Games',
+    rtl ? 'ملاعب, العب' : 'Venues, Play',
     'DS supplies Semantics(button, label) per item',
   );
   _fact(
@@ -705,9 +706,9 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
         find.descendant(of: _bar, matching: find.byType(DabblerIcon)),
       )
       .toList();
-  // The CEO's `ceo-design-menu.png`: while open the action shows the
-  // close-circle (a light disc carrying a brand x), upright, on-brand.
-  expect(icons.last.name, 'close-circle');
+  // KAN-1093 (Classes/Creation frames): while open the action keeps the
+  // "+" glyph and turns it 45 degrees into an x, on-brand.
+  expect(icons.last.name, 'add');
   expect(icons.last.weight, DabblerIconWeight.bold);
   expect(icons.last.size, DabblerSizing.navGlyphLarge);
   expect(icons.last.color, colors.onBrand);
@@ -717,7 +718,7 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
           find.descendant(of: _bar, matching: find.byType(AnimatedRotation)),
         )
         .turns,
-    0,
+    0.125,
   );
   for (final DabblerIcon tile in icons.sublist(0, 2)) {
     expect(tile.size, DabblerSizing.navGlyphLarge);
@@ -726,9 +727,9 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
   _fact(
     'open $dir',
     'create button glyph',
-    'close-circle bold 26 on-brand, upright (ceo-design-menu.png)',
+    'add bold 26 on-brand, turned 45 degrees (Classes/Creation frames)',
     '${icons.last.name} ${icons.last.weight.name} ${icons.last.size}',
-    'actionOpenIcon: close-circle, rotateActionOnOpen: false',
+    'package default: rotateActionOnOpen true, no actionOpenIcon (KAN-1093)',
   );
   _fact(
     'open $dir',
@@ -769,16 +770,22 @@ void _openFacts(WidgetTester t, String dir, bool rtl, String caption) {
   expect(
     fills,
     containsAll(<Color>[
-      DabblerColors.tileInfo.surface,
-      colors.success.surface,
+      dabblerNavigationIconPlateFor(
+        DabblerNavigationIconTone.themeMain,
+        colors,
+      ),
+      dabblerNavigationIconPlateFor(
+        DabblerNavigationIconTone.themeSport,
+        colors,
+      ),
     ]),
   );
   _fact(
     'open $dir',
     'tile plate fills',
-    'tile-info #DCEAFB / success-surface #DCFCE7 / tile-accent #FBE0EC',
-    'tileInfo.surface / success.surface (accent absent)',
-    'token: 0 (DabblerNavigationIconTone info / success); accent tile = no feature',
+    'main / sport 600 at 14% over white (Classes & Courses 1D)',
+    'DabblerNavigationIconTone themeMain / themeSport',
+    'KAN-1093 D10: the Classes design overrides the Home Feed plates',
   );
 }
 
@@ -801,19 +808,19 @@ Map<String, _Exception> _pillExceptions(bool rtl) => rtl
           '$_kArabicType (shifts the items after it)',
           _r(155.16, 788, 24, 24),
         ),
-        'item Games': _Exception(
+        'item Play': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(195.16, 778, 44, 44),
         ),
-        'glyph Games (linear 24)': _Exception(
+        'glyph Play (linear 24)': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(205.16, 788, 24, 24),
         ),
-        'item Meetups': _Exception(
+        'item Classes': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(245.16, 778, 44, 44),
         ),
-        'glyph Meetups (linear 24)': _Exception(
+        'glyph Classes (linear 24)': _Exception(
           '$_kArabicType (shifts the items after it)',
           _r(255.16, 788, 24, 24),
         ),
@@ -821,23 +828,28 @@ Map<String, _Exception> _pillExceptions(bool rtl) => rtl
     : <String, _Exception>{};
 
 Map<String, _Exception> _openExceptions(bool rtl) {
-  // Three tiles, as the frame draws them: the meet-up tile is offered
-  // whenever the flag is on (Alpha test build, CEO 2026-10-06), so the
-  // two-column pins this map carried are gone.
+  // KAN-1091 ("+ menu · New · player"): two tiles, Create post and the one
+  // Create game or meetup entry; the DS card keeps its width and the two
+  // tiles share it (128.5 each).
   return <String, _Exception>{
     'fade wrapper (open)': _Exception(_kLineRounding, _r(0, 719, 393, 133)),
     'create menu card': _Exception(_kLineRounding, _r(18, 719, 289, 109)),
-    'menu item 1 Create post': _Exception(_kLineRounding, _r(30, 731, 83, 85)),
-    'menu item 2 Create game': _Exception(_kLineRounding, _r(121, 731, 83, 85)),
-    'menu item 3 Create meetup': _Exception(
+    'menu item 1 Create post': _Exception(
       _kLineRounding,
-      _r(212, 731, 83, 85),
+      _r(30, 731, 128.5, 85),
     ),
-    'plate 1 (83x62)': _Exception(_kLineRounding, _r(30, 731, 83, 62)),
-    'plate 2 (83x62)': _Exception(_kLineRounding, _r(121, 731, 83, 62)),
-    'plate 3 (83x62)': _Exception(_kLineRounding, _r(212, 731, 83, 62)),
+    'menu item 2 Create game or meetup': _Exception(
+      _kLineRounding,
+      _r(166.5, 731, 128.5, 85),
+    ),
+    'plate 1 (83x62)': _Exception(_kLineRounding, _r(30, 731, 128.5, 62)),
+    'plate 2 (83x62)': _Exception(_kLineRounding, _r(166.5, 731, 128.5, 62)),
     'label 1 (12.5/15.63 w500)': rtl
-        ? _Exception(_kLineRounding, _r(42.49, 800, 58.01, 16))
-        : _Exception(_kLineRounding, _r(43.53, 800, 55.94, 16)),
+        ? _Exception(
+            'KAN-1093: the Creation menu frame labels the post tile '
+            '"اعمل بوست"; the Home Feed frame measured "منشور جديد"',
+            _r(65.66, 800, 57.18, 16),
+          )
+        : _Exception(_kLineRounding, _r(66.28, 800, 55.94, 16)),
   };
 }

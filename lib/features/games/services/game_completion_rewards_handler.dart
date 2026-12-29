@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:dabbler/core/utils/logger.dart';
@@ -199,18 +200,14 @@ class GameCompletionRewardsHandler {
 
   /// Get sport-specific multiplier
   double _getSportMultiplier(String sport) {
-    switch (sport.toLowerCase()) {
-      case 'football':
-      case 'soccer':
-        return 1.2;
-      case 'basketball':
-        return 1.1;
-      case 'tennis':
-        return 1.3;
-      case 'volleyball':
-        return 1.0;
-      default:
-        return 1.0;
-    }
+    return switch (canonicalSportKey(sport)) {
+      'football' => 1.2,
+      'basketball' => 1.1,
+      'tennis' || 'padel' || 'badminton' => 1.3,
+      'cricket' => 1.2,
+      'road_cycling' || 'running' || 'swimming' => 1.1,
+      'volleyball' || 'gym_training' => 1.0,
+      _ => 1.0,
+    };
   }
 }

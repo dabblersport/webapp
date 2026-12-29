@@ -71,6 +71,10 @@ DabblerRsvpCtaState rsvpStateFromListItem(MeetupListItem m, DateTime now) {
   };
 }
 
+/// Whether [myStatus] holds a place: going, interested or a pending request.
+bool meetupHasPlace(String? myStatus) =>
+    const <String>{'going', 'interested', 'pending'}.contains(myStatus);
+
 /// The words for [state].
 String rsvpLabel(AppLocalizations l, DabblerRsvpCtaState state) =>
     switch (state) {

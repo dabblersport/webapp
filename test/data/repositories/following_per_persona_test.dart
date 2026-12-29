@@ -49,8 +49,8 @@ void main() {
       ).readAsStringSync();
       final body = repo.substring(repo.indexOf('> getFollowingFeed('));
       final method = body.substring(0, body.indexOf('@override'));
-      expect(method, contains(".eq('persona_type', persona)"));
-      expect(method, isNot(contains("order('created_at', ascending: true")));
+      // KAN-1078: through the shared resolver, filtered by persona_type.
+      expect(method, contains('personaType: persona,'));
       final tab = File(
         'lib/features/social/providers/tab_feed_notifier.dart',
       ).readAsStringSync();

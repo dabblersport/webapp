@@ -113,26 +113,29 @@ void main() {
       );
     });
 
-    test('GoRoute count is 115', () {
+    test('GoRoute count is 124', () {
       final goRoutes = inventory.where((e) => e.type == 'GoRoute').length;
-      expect(goRoutes, 115);
+      expect(goRoutes, 124);
     });
 
-    test('exactly one StatefulShellRoute.indexedStack, with 5 branches', () {
-      final shells = AppRouter.router.configuration.routes
-          .whereType<StatefulShellRoute>()
-          .toList();
-      expect(
-        shells,
-        hasLength(1),
-        reason: 'expected exactly one StatefulShellRoute at the top level',
-      );
-      expect(shells.single.branches, hasLength(5));
+    test(
+      'exactly one StatefulShellRoute.indexedStack, with 5 branches (KAN-1090 Play, KAN-1087 Classes)',
+      () {
+        final shells = AppRouter.router.configuration.routes
+            .whereType<StatefulShellRoute>()
+            .toList();
+        expect(
+          shells,
+          hasLength(1),
+          reason: 'expected exactly one StatefulShellRoute at the top level',
+        );
+        expect(shells.single.branches, hasLength(5));
 
-      final branchEntries = inventory
-          .where((e) => e.type.contains('StatefulShellBranch'))
-          .length;
-      expect(branchEntries, 5);
-    });
+        final branchEntries = inventory
+            .where((e) => e.type.contains('StatefulShellBranch'))
+            .length;
+        expect(branchEntries, 5);
+      },
+    );
   });
 }

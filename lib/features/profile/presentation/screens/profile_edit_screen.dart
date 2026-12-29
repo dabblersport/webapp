@@ -656,6 +656,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).profile_btn_edit,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.pop(),
       ),
       body: _isLoading

@@ -77,6 +77,7 @@ class GameChatController
   Future<GameChatViewState> openConversation(
     Conversation conversation, {
     DmThreadInfo? dm,
+    GroupThreadInfo? group,
   }) async {
     final page = await _repo.listMessages(conversationId: conversation.id);
     if (page is Err) return failureFor(page.requireError);
@@ -90,6 +91,7 @@ class GameChatController
       hasOlder: p.hasOlder,
       olderCursor: p.olderCursor,
       dm: dm,
+      group: group,
     );
   }
 

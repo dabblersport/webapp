@@ -57,6 +57,7 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
       title: widget.title != null && widget.title!.isNotEmpty
           ? context.isolate(widget.title)
           : l.g03f_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: () => context.pop(),
     );
     if (t == null) {

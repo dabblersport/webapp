@@ -126,6 +126,7 @@ class GameChatViewState extends Equatable {
     this.hasOlder = false,
     this.olderCursor,
     this.dm,
+    this.group,
     this.fromCache = false,
   });
 
@@ -140,6 +141,10 @@ class GameChatViewState extends Equatable {
   /// read-only cause. Null for a game chat, whose state is unchanged.
   final DmThreadInfo? dm;
 
+  /// Set for a class, course or meetup chat opened by conversation id
+  /// (KAN-1093): what the header names and links to. Null otherwise.
+  final GroupThreadInfo? group;
+
   /// Whether this is a direct message thread.
   bool get isDm => dm != null;
   final Conversation? conversation;
@@ -152,8 +157,7 @@ class GameChatViewState extends Equatable {
   bool get isSending => items.any(
     (i) =>
         i.pending == null &&
-        (i.state == OutgoingState.sending ||
-            i.state == OutgoingState.retrying),
+        (i.state == OutgoingState.sending || i.state == OutgoingState.retrying),
   );
 
   /// True when the chat is closed because the game ended or was cancelled
@@ -178,6 +182,7 @@ class GameChatViewState extends Equatable {
     bool? hasOlder,
     int? olderCursor,
     DmThreadInfo? dm,
+    GroupThreadInfo? group,
     bool? fromCache,
   }) => GameChatViewState(
     status: status ?? this.status,
@@ -187,6 +192,7 @@ class GameChatViewState extends Equatable {
     hasOlder: hasOlder ?? this.hasOlder,
     olderCursor: olderCursor ?? this.olderCursor,
     dm: dm ?? this.dm,
+    group: group ?? this.group,
     fromCache: fromCache ?? this.fromCache,
   );
 
@@ -199,8 +205,30 @@ class GameChatViewState extends Equatable {
     hasOlder,
     olderCursor,
     dm,
+    group,
     fromCache,
   ];
+}
+
+/// What a group chat opened by conversation id is (KAN-1093).
+enum GroupThreadKind { game, meetup, classChat, courseChat }
+
+/// The header of a class, course or meetup chat opened by conversation id
+/// (KAN-1093): its title and the id of the detail screen it links to.
+class GroupThreadInfo extends Equatable {
+  const GroupThreadInfo({required this.kind, this.entityId, this.title});
+
+  final GroupThreadKind kind;
+
+  /// The class, course or meetup id; null when the row carried none.
+  final String? entityId;
+
+  /// The class, course or meetup title; null or blank means "use the
+  /// generic chat title".
+  final String? title;
+
+  @override
+  List<Object?> get props => [kind, entityId, title];
 }
 
 /// Why a direct message cannot be written to (KAN-556). The Worker answers

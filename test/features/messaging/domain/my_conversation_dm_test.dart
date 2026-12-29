@@ -100,7 +100,7 @@ void main() {
     }
   });
 
-  test('parseList keeps mixed order and fails whole on one bad row', () {
+  test('parseList keeps mixed order; skips an unknown kind (KAN-1093)', () {
     final list = MyConversation.parseList([
       _dm(),
       {
@@ -114,6 +114,13 @@ void main() {
       MyConversationKind.dm,
       MyConversationKind.game,
     ]);
-    expect(MyConversation.parseList([_dm(), _dm(kind: 'x')]).isFailure, isTrue);
+    // KAN-1093: a kind this app does not know is skipped, never fatal; a
+    // malformed row of a known kind still fails the whole list.
+    final skipped = MyConversation.parseList([_dm(), _dm(kind: 'x')]);
+    expect(skipped.requireValue.map((c) => c.conversationId), ['d1']);
+    expect(
+      MyConversation.parseList([_dm(), _dm(counterpart: null)]).isFailure,
+      isTrue,
+    );
   });
 }

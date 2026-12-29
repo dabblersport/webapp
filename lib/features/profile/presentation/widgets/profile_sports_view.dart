@@ -69,7 +69,7 @@ class ProfileSportsView extends StatelessWidget {
       ),
       bottomOverlay: showCreateGame
           ? DabblerButton(
-              label: l10n.sports_prefs_create_game,
+              label: l10n.nav_create_play,
               icon: 'add-circle',
               onPressed: onCreateGame,
             )

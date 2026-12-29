@@ -87,8 +87,7 @@ Future<ShellHarness> pumpShell(
             '/home',
             '/community',
             '/venues',
-            '/games',
-            '/meetups',
+            '/play',
           ])
             StatefulShellBranch(routes: [r(p)]),
         ],

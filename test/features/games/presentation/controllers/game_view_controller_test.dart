@@ -61,7 +61,7 @@ void main() {
       };
       final game = GameView.fromJson(row);
 
-      expect(game.title, 'Untitled Game');
+      expect(game.title, isEmpty);
       expect(game.gameType, 'casual');
       expect(game.capacity, 0);
       expect(game.listingVisibility, 'public');

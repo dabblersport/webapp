@@ -14,6 +14,7 @@ class NearbyGameModel {
     required this.id,
     required this.title,
     this.sportName,
+    this.sportId,
     this.scheduledAt,
     this.status,
     this.venueName,
@@ -44,6 +45,9 @@ class NearbyGameModel {
   /// `coalesce(e.title, 'Untitled Game')` returns.
   final String title;
   final String? sportName;
+
+  /// `sports.id`; null on rows whose source does not send it.
+  final String? sportId;
   final DateTime? scheduledAt;
 
   /// One of: 'upcoming', 'live', 'ended', 'cancelled' (computed by the RPC).
@@ -116,6 +120,7 @@ class NearbyGameModel {
     id: id,
     title: title,
     sportName: sportName,
+    sportId: sportId,
     scheduledAt: scheduledAt,
     status: status,
     venueName: venueName,
@@ -147,6 +152,7 @@ class NearbyGameModel {
           id: id,
           title: title,
           sportName: sportName,
+          sportId: sportId,
           scheduledAt: scheduledAt,
           status: status,
           venueName: venueName,
@@ -175,6 +181,7 @@ class NearbyGameModel {
       id: json['id'] as String,
       title: json['title'] as String? ?? 'Untitled Game',
       sportName: json['sport_name'] as String?,
+      sportId: json['sport_id'] as String?,
       scheduledAt: json['scheduled_at'] != null
           ? parseInstantLocal(json['scheduled_at'])
           : null,
@@ -206,6 +213,7 @@ class NearbyGameModel {
     'id': id,
     'title': title,
     'sport_name': sportName,
+    'sport_id': sportId,
     'scheduled_at': toWireInstantOrNull(scheduledAt),
     'status': status,
     'venue_name': venueName,

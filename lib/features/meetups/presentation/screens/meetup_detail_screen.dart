@@ -8,6 +8,8 @@ import 'package:dabbler/features/games/presentation/providers/nearby_games_provi
     show gamesSkillTierFor, gamesSkillTierLabel;
 import 'package:dabbler/features/attendance/presentation/check_in_entry.dart';
 import 'package:dabbler/features/lifecycle/presentation/event_lifecycle_card.dart';
+import 'package:dabbler/features/invites/data/invites_repository.dart';
+import 'package:dabbler/features/invites/presentation/pending_invite_card.dart';
 import 'package:dabbler/features/post_activity/presentation/post_activity_entry.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_enums.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
@@ -17,6 +19,7 @@ import 'package:dabbler/features/meetups/presentation/providers/meetup_providers
 import 'package:dabbler/features/meetups/presentation/providers/meetup_share.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/meetup_chat_entry.dart';
 import 'package:dabbler/features/moderation/presentation/widgets/report_dialog.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show isFollowingProvider, myProfileIdProvider;
 import 'package:dabbler/features/meetups/presentation/rsvp_state.dart';
@@ -89,14 +92,17 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
       case DabblerRsvpCtaState.interested:
       case DabblerRsvpCtaState.pending:
         final l = AppLocalizations.of(context);
-        final locale = Localizations.localeOf(context).toString();
+        final locale = Localizations.localeOf(context).languageCode;
         final at = card.startAt;
         final picked = await showMeetupRsvpSheet(
           context,
           title: l.meetups_sheet_title,
           subtitle: <String>[
             card.title ?? '',
-            if (at != null) DateFormat.MMMd(locale).add_jm().format(at),
+            if (at != null)
+              DabblerType.toWesternDigits(
+                DateFormat.MMMd(locale).add_jm().format(at),
+              ),
             ?card.locationName,
           ].where((s) => s.isNotEmpty).join(' · '),
           current: switch (state) {
@@ -140,7 +146,10 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
         ],
       ),
       error: (_, __) => DabblerPage(
-        topBar: DabblerNavigationTopBar.titled(onBack: back),
+        topBar: DabblerNavigationTopBar.titled(
+          backLabel: AppLocalizations.of(context).auth_back,
+          onBack: back,
+        ),
         body: DabblerEmptyState.error(
           title: l.meetups_load_detail_failed,
           retryLabel: l.feed_retry,
@@ -223,7 +232,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     MeetupCard c,
     VoidCallback back,
   ) {
-    final locale = Localizations.localeOf(context).toString();
+    final locale = Localizations.localeOf(context).languageCode;
     final now = DateTime.now();
     final at = c.startAt;
     final end = c.endAt;
@@ -259,6 +268,13 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             onLeave: _busy ? null : () => _press(DabblerRsvpCtaState.going, c),
           )
         : null;
+    final showActions = showsItemActions(
+      ref,
+      isOrganiser: c.isHost,
+      hasPlace:
+          meetupHasPlace(c.myStatus) ||
+          elig.valueOrNull?.cta == RsvpCta.already,
+    );
     final hostName = c.host?.displayName ?? c.host?.username;
     final distance = ref.watch(meetupDistancesProvider)[c.id];
     // The vibe tag comes from the list row (`v_meetup_list.vibe_key`); a deep
@@ -309,22 +325,26 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
               : l.meetups_km_away((distance / 1000).toStringAsFixed(1)),
           extra: at == null
               ? null
-              : '${meetupDayLabel(l, at, now, locale)} ${DateFormat.jm(locale).format(at)}',
+              : DabblerType.toWesternDigits(
+                  '${meetupDayLabel(l, at, now, locale)} ${DateFormat.jm(locale).format(at)}',
+                ),
         ),
       ),
-      bottomBar: DabblerActionBar(
-        price: l.listing_free,
-        caption: l.meetups_free_note,
-        secondary: checkIn?.secondary,
-        primary:
-            checkIn?.primary ??
-            DabblerRsvpCta(
-              state: state,
-              label: rsvpLabel(l, state),
-              loading: _busy || loadingCta,
-              onPressed: () => _press(state, c),
+      bottomBar: !showActions
+          ? null
+          : DabblerActionBar(
+              price: l.listing_free,
+              caption: l.meetups_free_note,
+              secondary: checkIn?.secondary,
+              primary:
+                  checkIn?.primary ??
+                  DabblerRsvpCta(
+                    state: state,
+                    label: rsvpLabel(l, state),
+                    loading: _busy || loadingCta,
+                    onPressed: () => _press(state, c),
+                  ),
             ),
-      ),
       children: <Widget>[
         DabblerHeadcount(
           avatars: shown.isEmpty
@@ -346,6 +366,12 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             if (faces.isNotEmpty) _names(l, faces, c.counts.going),
           ].join(' · '),
         ),
+        if (!c.isHost && !c.isCancelled && showActions)
+          PendingInviteCard(
+            kind: InviteKind.meetup,
+            entityId: c.id,
+            onAnswered: () => ref.invalidate(meetupCardProvider(c.id)),
+          ),
         EventLifecycleCard(eventId: c.eventId ?? c.id),
         if (!c.isHost && c.myStatus == 'going')
           CheckInEntry(eventId: c.eventId ?? c.id),
@@ -363,11 +389,17 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                 tone: DabblerStatTileTone.accent,
                 icon: glyph('clock'),
                 value: end == null
-                    ? DateFormat.jm(locale).format(at)
+                    ? DabblerType.toWesternDigits(
+                        DateFormat.jm(locale).format(at),
+                      )
                     : '${end.difference(at).inMinutes} ${l.listing_unit_min}',
                 label: end == null
-                    ? DateFormat.yMMMEd(locale).format(at)
-                    : '${DateFormat.jm(locale).format(at)} – ${DateFormat.jm(locale).format(end)}',
+                    ? DabblerType.toWesternDigits(
+                        DateFormat.yMMMEd(locale).format(at),
+                      )
+                    : DabblerType.toWesternDigits(
+                        '${DateFormat.jm(locale).format(at)} – ${DateFormat.jm(locale).format(end)}',
+                      ),
                 fitValue: true,
               ),
             DabblerStatTile(
@@ -396,10 +428,14 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             style: DabblerSectionStyle.label,
             title: l.meetups_about,
             children: <Widget>[
-              DabblerText(
-                c.description!.trim(),
-                style: DabblerType.footnoteRelaxed,
-                tone: DabblerTextTone.secondary,
+              // KAN-1102: user-written text reads in its own direction.
+              DabblerContentDirection(
+                text: c.description!.trim(),
+                child: DabblerText(
+                  c.description!.trim(),
+                  style: DabblerType.footnoteRelaxed,
+                  tone: DabblerTextTone.secondary,
+                ),
               ),
             ],
           ),

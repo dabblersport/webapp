@@ -10,6 +10,7 @@ import 'package:dabbler/features/meetups/domain/models/meetup_enums.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/rsvp_state.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_formatters.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
 import 'package:dabbler/features/sports/presentation/join_gate.dart';
 import 'package:dabbler/features/sports/presentation/providers/sport_overview_providers.dart';
@@ -42,8 +43,10 @@ DabblerTextTone _textTone(DabblerProgressBarTone tone) => switch (tone) {
   DabblerProgressBarTone.onBrand => DabblerTextTone.onBrand,
   DabblerProgressBarTone.success => DabblerTextTone.success,
   DabblerProgressBarTone.warning => DabblerTextTone.warning,
-  DabblerProgressBarTone.error => DabblerTextTone.error,
+  DabblerProgressBarTone.error ||
+  DabblerProgressBarTone.errorStrong => DabblerTextTone.error,
   DabblerProgressBarTone.info => DabblerTextTone.info,
+  DabblerProgressBarTone.neutral => DabblerTextTone.tertiary,
 };
 
 /// The day-of-week and day-of-month a date tile shows.
@@ -115,7 +118,8 @@ mixin _GameJoinState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (r is Ok<JoinActionResult, Failure>) onJoined?.call();
   }
 
-  _GameAction _actionFor(
+  /// Null when the viewer is offered no action (KAN-1120).
+  _GameAction? _actionFor(
     AppLocalizations l,
     NearbyGameModel game,
     SportInfo sport,
@@ -144,6 +148,9 @@ mixin _GameJoinState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       case _GameOutcome.none:
         break;
     }
+    if (!showsItemActions(ref, isOrganiser: false, hasPlace: false)) {
+      return null;
+    }
     if (game.spotsRemaining == 0) {
       return _GameAction(label: l.listing_full, primary: false, disabled: true);
     }
@@ -156,14 +163,18 @@ mixin _GameJoinState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 }
 
-Widget _smallButton(_GameAction a) => DabblerButton(
-  label: a.label,
-  tone: a.primary ? DabblerButtonTone.primary : DabblerButtonTone.outlined,
-  size: DabblerButtonSize.small,
-  disabled: a.disabled,
-  loading: a.loading,
-  onPressed: a.onPressed,
-);
+Widget? _smallButton(_GameAction? a) => a == null
+    ? null
+    : DabblerButton(
+        label: a.label,
+        tone: a.primary
+            ? DabblerButtonTone.primary
+            : DabblerButtonTone.outlined,
+        size: DabblerButtonSize.small,
+        disabled: a.disabled,
+        loading: a.loading,
+        onPressed: a.onPressed,
+      );
 
 // ---------------------------------------------------------------------------
 // Rail cards.
@@ -206,11 +217,8 @@ class _SportRailGameCardState extends ConsumerState<SportRailGameCard>
       now: widget.now ?? DateTime.now(),
     );
     final DabblerProgressBarTone tone = gamesStatusTone(status);
-    final _GameAction action = _actionFor(
-      l,
-      game,
-      widget.sport,
-      widget.onJoined,
+    final Widget? action = _smallButton(
+      _actionFor(l, game, widget.sport, widget.onJoined),
     );
     final ({String dow, String day})? parts = at == null
         ? null
@@ -317,8 +325,10 @@ class _SportRailGameCardState extends ConsumerState<SportRailGameCard>
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const DabblerGap.h(DabblerSpacing.space3),
-                    _smallButton(action),
+                    if (action != null) ...<Widget>[
+                      const DabblerGap.h(DabblerSpacing.space3),
+                      action,
+                    ],
                   ],
                 ),
               ],
@@ -738,6 +748,11 @@ class _SportMeetupRowState extends ConsumerState<SportMeetupRow> {
     final DateTime now = widget.now ?? DateTime.now();
     final DabblerRsvpCtaState state = rsvpStateFromListItem(m, now);
     final RsvpAction? action = rsvpActionFor(state);
+    final bool showActions = showsItemActions(
+      ref,
+      isOrganiser: false,
+      hasPlace: meetupHasPlace(m.myRsvpStatus),
+    );
     final String? place = m.venueName ?? m.locationName ?? m.areaName;
     final parts = _dateParts(m.startAt, locale);
     final String sub = <String>[
@@ -757,21 +772,23 @@ class _SportMeetupRowState extends ConsumerState<SportMeetupRow> {
       sub: sub,
       note: note,
       // The CTA is always as wide as it is given; a row hands it a width.
-      action: SizedBox(
-        width:
-            DabblerSpacing.space11 +
-            DabblerSpacing.space11 +
-            DabblerSpacing.space4,
-        child: DabblerRsvpCta(
-          state: state,
-          label: rsvpLabel(l, state),
-          size: DabblerRsvpCtaSize.card,
-          loading: _busy,
-          onPressed: action == null
-              ? () => context.push(RoutePaths.meetupDetail(m.id))
-              : () => _run(action),
-        ),
-      ),
+      action: !showActions
+          ? null
+          : SizedBox(
+              width:
+                  DabblerSpacing.space11 +
+                  DabblerSpacing.space11 +
+                  DabblerSpacing.space4,
+              child: DabblerRsvpCta(
+                state: state,
+                label: rsvpLabel(l, state),
+                size: DabblerRsvpCtaSize.card,
+                loading: _busy,
+                onPressed: action == null
+                    ? () => context.push(RoutePaths.meetupDetail(m.id))
+                    : () => _run(action),
+              ),
+            ),
       onTap: () => context.push(RoutePaths.meetupDetail(m.id)),
     );
   }

@@ -15,8 +15,9 @@ import 'package:dabbler/features/profile/presentation/providers/sport_profiles_p
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The three listing sections the viewer's sports scope.
-enum SportSection { games, meetups, venues }
+/// The listing sections the viewer's sports scope (KAN-1093 adds Classes,
+/// which takes every one of the viewer's sports, like Venues).
+enum SportSection { games, meetups, venues, classes }
 
 /// The viewer's sports, with their `is_challenge_sport` / `can_solo` flags.
 ///
@@ -30,7 +31,12 @@ class MySports {
 
   /// Builds the viewer's sports from the [catalogue] and the [ids] on the
   /// profile. Ids missing from the catalogue (inactive sports) are dropped.
-  factory MySports.fromIds(List<Sport> catalogue, Iterable<String?> ids) {
+  /// The [primary] sport comes first, as in the sport tabs.
+  factory MySports.fromIds(
+    List<Sport> catalogue,
+    Iterable<String?> ids, {
+    String? primary,
+  }) {
     final wanted = <String>{
       for (final id in ids)
         if (id != null && id.isNotEmpty) id,
@@ -38,7 +44,9 @@ class MySports {
     if (wanted.isEmpty) return none;
     return MySports([
       for (final s in catalogue)
-        if (wanted.contains(s.id)) s,
+        if (s.id == primary && wanted.contains(s.id)) s,
+      for (final s in catalogue)
+        if (s.id != primary && wanted.contains(s.id)) s,
     ]);
   }
 
@@ -60,47 +68,42 @@ class MySports {
   bool shows(SportSection section) => switch (section) {
     SportSection.games => showsGames,
     SportSection.meetups => showsMeetups,
-    SportSection.venues => true,
+    SportSection.venues || SportSection.classes => true,
   };
 
   /// The ids of the viewer's sports that belong in [section]: challenge
-  /// sports for Games, can-solo sports for Meetups, all of them for Venues.
+  /// sports for Games, can-solo sports for Meetups, all of them for Venues and Classes.
   /// Null when unscoped (no narrowing).
   Set<String>? idsFor(SportSection section) {
     if (!isScoped) return null;
-    return {
-      for (final s in sports)
-        if (switch (section) {
-          SportSection.games => s.isChallengeSport,
-          SportSection.meetups => s.canSolo,
-          SportSection.venues => true,
-        })
-          s.id,
-    };
+    return {for (final s in sportsIn(section)) s.id};
   }
 
+  /// The viewer's sports that belong in [section], the primary one first;
+  /// empty when unscoped.
+  List<Sport> sportsIn(SportSection section) => [
+    for (final s in sports)
+      if (switch (section) {
+        SportSection.games => s.isChallengeSport,
+        SportSection.meetups => s.canSolo,
+        SportSection.venues || SportSection.classes => true,
+      })
+        s,
+  ];
+
   /// [catalogue] narrowed to the viewer's sports for [section]. The whole
-  /// [catalogue] when unscoped, when [browseAll] is on, or when nothing in it
-  /// is the viewer's (never an empty tab bar).
+  /// [catalogue] when unscoped, or when nothing in it is the viewer's (never
+  /// an empty tab bar).
   List<T> scope<T>(
     List<T> catalogue,
     SportSection section,
-    String Function(T) idOf, {
-    bool browseAll = false,
-  }) {
+    String Function(T) idOf,
+  ) {
     final ids = idsFor(section);
-    if (browseAll || ids == null) return catalogue;
+    if (ids == null) return catalogue;
     final mine = catalogue.where((s) => ids.contains(idOf(s))).toList();
     return mine.isEmpty ? catalogue : mine;
   }
-
-  /// Whether [catalogue] holds sports outside the viewer's [section] scope,
-  /// i.e. whether a "Browse all sports" entry has anything to add.
-  bool hasMore<T>(
-    List<T> catalogue,
-    SportSection section,
-    String Function(T) idOf,
-  ) => scope(catalogue, section, idOf).length < catalogue.length;
 }
 
 /// The viewer's sports (KAN-1052). Resolves to [MySports.none] while signed
@@ -121,7 +124,7 @@ final mySportsProvider = FutureProvider.autoDispose<MySports>((ref) async {
   if (ids.every((id) => id == null || id.isEmpty)) return MySports.none;
   try {
     final catalogue = await ref.watch(sportsProvider.future);
-    return MySports.fromIds(catalogue, ids);
+    return MySports.fromIds(catalogue, ids, primary: profile.primarySport);
   } catch (_) {
     return MySports.none;
   }
@@ -146,10 +149,4 @@ final mySportsNavProvider = Provider.autoDispose<MySports?>((ref) {
 /// nothing is hidden while loading.
 final mySportsNowProvider = Provider.autoDispose<MySports>(
   (ref) => ref.watch(mySportsProvider).valueOrNull ?? MySports.none,
-);
-
-/// "Browse all sports" is on in [SportSection] (discovery beyond the
-/// viewer's own sports). Off by default.
-final browseAllSportsProvider = StateProvider.family<bool, SportSection>(
-  (ref, section) => false,
 );

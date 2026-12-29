@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/explore/presentation/screens/sports_history_screen.dart'
     show PastGame;
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_screen.dart';
@@ -14,7 +15,6 @@ import 'package:dabbler/l10n/app_localizations.dart';
 
 /// "Game History" card for the sport profile screen: the games the user
 /// joined or hosted for this sport, split into Upcoming and Past.
-/// Rendered on the user's own sport profile only.
 class SportGameHistorySection extends ConsumerWidget {
   const SportGameHistorySection({super.key, required this.args});
 
@@ -37,9 +37,9 @@ class SportGameHistorySection extends ConsumerWidget {
       child: historyAsync.when(
         data: (history) => _buildContent(context, history),
         loading: () => const SportSectionLoading(),
-        error: (error, stack) => const SportEmptySection(
+        error: (error, stack) => SportEmptySection(
           icon: 'danger',
-          message: "Couldn't load game history.",
+          message: AppLocalizations.of(context).sport_trk_history_failed,
         ),
       ),
     );
@@ -47,9 +47,9 @@ class SportGameHistorySection extends ConsumerWidget {
 
   Widget _buildContent(BuildContext context, SportGameHistory history) {
     if (history.upcoming.isEmpty && history.past.isEmpty) {
-      return const SportEmptySection(
+      return SportEmptySection(
         icon: 'clock',
-        message: 'No games for this sport yet.',
+        message: AppLocalizations.of(context).sport_trk_no_games,
       );
     }
 
@@ -57,14 +57,17 @@ class SportGameHistorySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (history.upcoming.isNotEmpty) ...[
-          _buildGroupHeader(context, 'Upcoming'),
+          _buildGroupHeader(
+            context,
+            AppLocalizations.of(context).listing_upcoming,
+          ),
           const DabblerGap.v(DabblerSpacing.space2),
           ..._buildTiles(context, history.upcoming, upcoming: true),
         ],
         if (history.upcoming.isNotEmpty && history.past.isNotEmpty)
           const DabblerGap.v(DabblerSpacing.space5),
         if (history.past.isNotEmpty) ...[
-          _buildGroupHeader(context, 'Past'),
+          _buildGroupHeader(context, AppLocalizations.of(context).classes_past),
           const DabblerGap.v(DabblerSpacing.space2),
           ..._buildTiles(context, history.past, upcoming: false),
         ],
@@ -118,9 +121,9 @@ class _GameHistoryTile extends StatelessWidget {
       captionFirst: true,
       title: game.title,
       subtitle: [
-        game.startTime,
-        if (game.venueName != null) game.venueName!,
-        '${game.currentPlayers}/${game.maxPlayers}',
+        context.isolate(game.startTime),
+        if (game.venueName != null) context.isolate(game.venueName),
+        context.isolate('${game.currentPlayers}/${game.maxPlayers}'),
       ].join(' · '),
       onTap: () {
         Navigator.of(context).push(

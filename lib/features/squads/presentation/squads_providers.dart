@@ -11,7 +11,10 @@ import 'package:dabbler/features/social/providers.dart'
 import 'package:dabbler/features/squads/data/squad_people_source.dart';
 import 'package:dabbler/features/squads/domain/squad_view.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
-    show profileControllerProvider, sportsProfileControllerProvider;
+    show
+        initializeProfileDataProvider,
+        profileControllerProvider,
+        sportsProfileControllerProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 T _orThrow<T>(Result<T, Failure> r) => r.fold((f) => throw f, (v) => v);
@@ -61,8 +64,14 @@ final squadPlayerProfileIdProvider = FutureProvider.autoDispose<String?>((
 final squadSportCardsProvider =
     Provider.autoDispose<({bool loading, List<String> keys})>((ref) {
       final s = ref.watch(sportsProfileControllerProvider);
+      // KAN-1077: never loaded yet (a cold /squads/create waits for the
+      // profile id) is still loading, not "no sports".
       return (
-        loading: s.isLoading,
+        loading:
+            s.isLoading ||
+            (s.profiles.isEmpty &&
+                s.lastSyncTime == null &&
+                s.errorMessage == null),
         keys: {for (final p in s.profiles) p.sportId.toLowerCase()}.toList(),
       );
     });
@@ -72,13 +81,27 @@ final squadSportCardsProvider =
 final squadLoadSportCardsProvider = Provider.autoDispose<void Function()>((
   ref,
 ) {
+  // KAN-1077: on a cold URL the profile id is not known yet; the profile
+  // bootstrap (which loads the cards too) runs first, then this checks again.
+  final cards = ref.read(sportsProfileControllerProvider.notifier);
+  void load(SquadActiveProfile a) {
+    final s = ref.read(sportsProfileControllerProvider);
+    if (s.isLoading || s.profiles.isNotEmpty) return;
+    cards.loadSportsProfiles(a.userId, profileId: a.id);
+  }
+
   return () {
     final a = ref.read(squadActiveProfileProvider);
-    final s = ref.read(sportsProfileControllerProvider);
-    if (a == null || s.isLoading || s.profiles.isNotEmpty) return;
-    ref
-        .read(sportsProfileControllerProvider.notifier)
-        .loadSportsProfiles(a.userId, profileId: a.id);
+    if (a != null) return load(a);
+    final link = ref.keepAlive();
+    ref.read(initializeProfileDataProvider.future).whenComplete(() {
+      try {
+        final a = ref.read(squadActiveProfileProvider);
+        if (a != null) load(a);
+      } finally {
+        link.close();
+      }
+    });
   };
 });
 
@@ -106,6 +129,27 @@ final mySquadCardsProvider = FutureProvider.autoDispose<List<SquadCardView>>((
   cards.sort((a, b) => a.squad.name.compareTo(b.squad.name));
   return cards;
 });
+
+/// KAN-1080: squads deleted in this session. Kept outside the auto-disposed
+/// list so a refetch that still holds the old value never shows them.
+final deletedSquadIdsProvider = StateProvider<Set<String>>((ref) => const {});
+
+/// My squads as the list shows them: [mySquadCardsProvider] (previous value
+/// included while it refetches) without the squads deleted in this session.
+final visibleSquadCardsProvider =
+    Provider.autoDispose<AsyncValue<List<SquadCardView>>>((ref) {
+      final gone = ref.watch(deletedSquadIdsProvider);
+      return ref
+          .watch(mySquadCardsProvider)
+          .whenData(
+            (cards) => gone.isEmpty
+                ? cards
+                : [
+                    for (final c in cards)
+                      if (!gone.contains(c.squad.id)) c,
+                  ],
+          );
+    });
 
 /// Squad detail; null when the squad is missing or not readable.
 final squadDetailViewProvider = FutureProvider.autoDispose
@@ -327,7 +371,14 @@ class SquadActions {
       squadId: squadId,
       actorProfileId: myProfileId,
     );
-    _refresh(squadId);
+    // KAN-1080: hide it from the list now, before the refetch lands.
+    if (r.isSuccess) {
+      final n = _ref.read(deletedSquadIdsProvider.notifier);
+      n.state = {...n.state, squadId};
+    }
+    // KAN-1078: on success the detail is NOT re-read (it would render "This
+    // squad isn't available." under the leaving screen); the list is.
+    _refresh(r.fold((_) => squadId, (_) => null));
     return _done(r);
   }
 }

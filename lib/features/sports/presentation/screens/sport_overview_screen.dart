@@ -112,6 +112,7 @@ class _SportOverviewScreenState extends ConsumerState<SportOverviewScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: info.valueOrNull?.name(lang) ?? l.sport_overview_title,
         scrollController: _scroll,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () {
           if (context.canPop()) {
             context.pop();

@@ -16,7 +16,8 @@ import 'package:dabbler/features/profile/presentation/providers/visited_profile_
 import 'package:dabbler/features/profile/presentation/screens/profile/user_profile_screen.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_games_sections.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
-import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_bento.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_bento.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/sport_profiles_sheet.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_sections.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_upcoming.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_message_action.dart';
@@ -260,23 +261,28 @@ void main() {
     await loadRenderFonts();
   });
 
-  testWidgets('bento: Sport profiles alone in its row spans the full width', (
-    tester,
-  ) async {
-    await _pump(tester);
-    final Rect hero = tester.getRect(
-      find.byKey(ContributorVisitorBento.heroKey),
-    );
-    final Rect played = tester.getRect(
-      find.byKey(ContributorVisitorBento.playedKey),
-    );
-    final Rect sports = tester.getRect(
-      find.byKey(ContributorVisitorBento.sportsKey),
-    );
-    expect(sports.left, hero.left);
-    expect(sports.right, played.right);
-    expect(sports.top, greaterThan(hero.bottom));
-  });
+  testWidgets(
+    'bento: the second row is Show-up rate, Minutes, Sport profiles',
+    (tester) async {
+      await _pump(tester);
+      final Rect hero = tester.getRect(find.byKey(ContributorBento.heroKey));
+      final Rect played = tester.getRect(
+        find.byKey(ContributorBento.playedKey),
+      );
+      final Rect sports = tester.getRect(
+        find.byKey(ContributorBento.sportsKey),
+      );
+      final Rect show = tester.getRect(find.byKey(ContributorBento.showUpKey));
+      final Rect minutes = tester.getRect(
+        find.byKey(ContributorBento.minutesKey),
+      );
+      expect(show.left, hero.left);
+      expect(minutes.left, greaterThan(show.right));
+      expect(minutes.right, lessThan(sports.left));
+      expect(sports.right, closeTo(played.right, 0.01));
+      expect(sports.top, greaterThan(hero.bottom));
+    },
+  );
 
   testWidgets('data: Contributor body, bento from the read model', (
     tester,
@@ -285,10 +291,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(ContributorVisitorSections), findsOneWidget);
     // Three games across sports, Played counts the past one, Organised one.
-    expect(_tileValue(tester, ContributorVisitorBento.heroKey), isNot('—'));
-    expect(_tileValue(tester, ContributorVisitorBento.sportsKey), '2');
-    // Show-up / Minutes / Partners are declared gaps: omitted, not zero.
-    expect(find.byType(DabblerStatTile), findsNWidgets(4));
+    expect(_tileValue(tester, ContributorBento.heroKey), isNot('—'));
+    expect(_tileValue(tester, ContributorBento.sportsKey), '2');
+    // KAN-1113: the six tiles the frame draws.
+    expect(find.byType(DabblerStatTile), findsNWidgets(6));
     // Header counters are Followers / Following / Posts, all real.
     expect(find.text('34'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
@@ -303,17 +309,17 @@ void main() {
     for (int i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byKey(ContributorVisitorBento.sportsKey), findsNothing);
+    expect(find.byKey(ContributorBento.sportsKey), findsNothing);
     final DabblerStatTile hero = tester.widget<DabblerStatTile>(
-      find.byKey(ContributorVisitorBento.heroKey),
+      find.byKey(ContributorBento.heroKey),
     );
-    expect(hero.label, 'Football matches');
+    expect(hero.label, 'Football games & meetups');
   });
 
   testWidgets('loading is a spinner, never a zero', (tester) async {
     await _pump(tester, data: () => Completer<ContributorProfileData>().future);
     expect(find.byKey(ContributorVisitorSections.loadingKey), findsOneWidget);
-    expect(find.byKey(ContributorVisitorBento.heroKey), findsNothing);
+    expect(find.byKey(ContributorBento.heroKey), findsNothing);
   });
 
   testWidgets('failed games: hero is a retry, Played/Organised omitted', (
@@ -326,9 +332,9 @@ void main() {
         meetups: SourceFailed<List<ContributorEntity>>(StateError('x')),
       ),
     );
-    expect(_tileValue(tester, ContributorVisitorBento.heroKey), '—');
-    expect(find.byKey(ContributorVisitorBento.playedKey), findsNothing);
-    expect(find.byKey(ContributorVisitorBento.organisedKey), findsNothing);
+    expect(_tileValue(tester, ContributorBento.heroKey), '—');
+    expect(find.byKey(ContributorBento.playedKey), findsNothing);
+    expect(find.byKey(ContributorBento.organisedKey), findsNothing);
     expect(
       find.byKey(ContributorVisitorUpcomingFailed.retryKey),
       findsOneWidget,
@@ -338,12 +344,10 @@ void main() {
   testWidgets('whole read failing is a retry, not a zero', (tester) async {
     await _pump(tester, data: () async => throw StateError('offline'));
     expect(tester.takeException(), isNull);
-    expect(_tileValue(tester, ContributorVisitorBento.heroKey), '—');
+    expect(_tileValue(tester, ContributorBento.heroKey), '—');
   });
 
-  testWidgets('sports gap: Sport profiles tile omitted, not zero', (
-    tester,
-  ) async {
+  testWidgets('sports gap: Sport profiles is a dash, not zero', (tester) async {
     await _pump(
       tester,
       data: () async => _data(
@@ -352,7 +356,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(ContributorVisitorBento.sportsKey), findsNothing);
+    expect(_tileValue(tester, ContributorBento.sportsKey), '\u2014');
   });
 
   testWidgets('Upcoming lists future public games with role tags', (
@@ -401,13 +405,13 @@ void main() {
     expect(tester.widget<DabblerButton>(invite).onPressed, isNull);
   });
 
-  testWidgets('hero says Games played, All sports links out', (tester) async {
+  testWidgets('hero says Games & meetups and opens nothing', (tester) async {
     await _pump(tester);
     final DabblerStatTile hero = tester.widget<DabblerStatTile>(
-      find.byKey(ContributorVisitorBento.heroKey),
+      find.byKey(ContributorBento.heroKey),
     );
-    expect(hero.label, 'Games played');
-    expect(hero.onTap, isNotNull);
+    expect(hero.label, 'Games & meetups');
+    expect(hero.onTap, isNull);
   });
 
   testWidgets('empty bio: visitor sees no owner prompt', (tester) async {
@@ -484,30 +488,22 @@ void main() {
     }
   }
 
-  testWidgets('taps: selected-sport hero opens the visited Sport Profile', (
-    tester,
-  ) async {
-    final _Landed l = _Landed();
-    await _pump(tester, landed: l);
-    await tester.tap(find.text('Football').first);
-    await settle(tester);
-    await tester.tap(find.byKey(ContributorVisitorBento.heroKey));
-    await settle(tester);
-    expect(l.uri?.path, RoutePaths.sportProfile);
-    expect(l.uri?.queryParameters['profileId'], 'p-omar');
-    expect(l.uri?.queryParameters['userId'], 'u-omar');
-    expect(l.uri?.queryParameters['sportId'], 's-football');
-  });
-
-  testWidgets('taps: All-sports hero opens /activities (KAN-688 ruling)', (
-    tester,
-  ) async {
-    final _Landed l = _Landed();
-    await _pump(tester, landed: l);
-    await tester.tap(find.byKey(ContributorVisitorBento.heroKey));
-    await settle(tester);
-    expect(l.uri?.path, '/activities');
-  });
+  testWidgets(
+    'taps: Sport profiles lists the sports, a row opens the visited one',
+    (tester) async {
+      final _Landed l = _Landed();
+      await _pump(tester, landed: l);
+      await tester.tap(find.byKey(ContributorBento.sportsKey));
+      await settle(tester);
+      await tester.tap(find.byKey(SportProfilesSheet.rowKey('s-football')));
+      await settle(tester);
+      await settle(tester);
+      expect(l.uri?.path, RoutePaths.sportProfile);
+      expect(l.uri?.queryParameters['profileId'], 'p-omar');
+      expect(l.uri?.queryParameters['userId'], 'u-omar');
+      expect(l.uri?.queryParameters['sportId'], 's-football');
+    },
+  );
 
   testWidgets('taps: Upcoming row opens the game', (tester) async {
     final _Landed l = _Landed();

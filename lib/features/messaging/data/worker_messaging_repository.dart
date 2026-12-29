@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/fp/failure.dart';
@@ -205,15 +206,29 @@ class WorkerMessagingRepository
   Future<Result<List<MyConversation>, Failure>> listMyConversations({
     int? limit,
   }) async {
+    final base = <String, dynamic>{if (limit != null) 'p_limit': limit};
     try {
-      final rows = await _rpc(SupabaseConfig.msgMyConversationsRpc, {
-        if (limit != null) 'p_limit': limit,
-      });
+      Object? rows;
+      try {
+        // KAN-1093: class and course rows are opt-in, so released apps that
+        // cannot parse them never receive them.
+        rows = await _rpc(SupabaseConfig.msgMyConversationsRpc, {
+          ...base,
+          SupabaseConfig.msgMyConversationsIncludeClassesParam: true,
+        });
+      } on PostgrestException catch (e) {
+        // A server without the parameter yet (deploy window): ask without it.
+        if (e.code != _unknownFunctionCode) rethrow;
+        rows = await _rpc(SupabaseConfig.msgMyConversationsRpc, base);
+      }
       return MyConversation.parseList(rows);
     } catch (e, st) {
       return Err(_thrown(e, st));
     }
   }
+
+  /// PostgREST's "no function matches these parameters" code.
+  static const String _unknownFunctionCode = 'PGRST202';
 
   @override
   Future<Result<String, Failure>> startDm(String otherUserId) => _call(

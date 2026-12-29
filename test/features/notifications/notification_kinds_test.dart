@@ -3,6 +3,7 @@
 // EN and AR (including the mentions fix).
 import 'package:dabbler/features/notifications/data/models/notification_model.dart';
 import 'package:dabbler/features/notifications/domain/notification_kind_titles.dart';
+import 'package:dabbler/features/notifications/domain/notification_kind_table_class.dart';
 import 'package:dabbler/features/notifications/domain/notification_kinds.dart';
 import 'package:dabbler/features/notifications/presentation/widgets/notif_row.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -90,9 +91,14 @@ void main() {
     test('every server kind is in the registry, and nothing else', () {
       expect(serverKinds, hasLength(102));
       expect(serverKinds.toSet(), hasLength(102));
-      expect(NotificationKinds.keys.toSet(), serverKinds.toSet());
+      // KAN-1093: plus the KAN-1082 class kinds, kept beside their table.
+      expect(NotificationKinds.keys.toSet(), <String>{
+        ...serverKinds,
+        ...notificationClassServerKinds.keys,
+      });
       expect(notificationServerKinds.keys.toSet(), serverKinds.toSet());
-      expect(NotificationKinds.all.where((s) => s.active), hasLength(36));
+      expect(notificationClassServerKinds, hasLength(10));
+      expect(NotificationKinds.all.where((s) => s.active), hasLength(46));
     });
 
     test('every kind has an EN and AR title and body', () {
@@ -281,10 +287,7 @@ void main() {
           RoutePaths.checkIn('g1'),
         );
         expect(
-          r('activity.summary', {
-            'entity_type': 'meetup',
-            'entity_id': 'm1',
-          }),
+          r('activity.summary', {'entity_type': 'meetup', 'entity_id': 'm1'}),
           RoutePaths.meetupDetail('m1'),
         );
         // KAN-1000: result notices open G-03, post-activity ones G-02.

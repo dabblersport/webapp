@@ -1,7 +1,8 @@
 // A screen a notification or deep link opens can be the only route on the
 // stack (a cold start lands straight on it). Back then goes to the tab the
-// screen belongs to instead of doing nothing: games for a game, meetups for a
-// meetup, home for everything else.
+// screen belongs to instead of doing nothing: Play for a game or a
+// meetup (KAN-1090), Classes for a class, course or its manage screen, Profile for My
+// classes (KAN-1087), home for everything else.
 
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:flutter/widgets.dart';
@@ -12,9 +13,15 @@ String fallbackTabFor(String path) {
   if (path.startsWith(RoutePaths.gamesTab) ||
       path.startsWith('/game/') ||
       path.startsWith('${RoutePaths.games}/')) {
-    return RoutePaths.gamesTab;
+    return RoutePaths.play;
   }
-  if (path.startsWith('${RoutePaths.meetups}/')) return RoutePaths.meetups;
+  if (path.startsWith('${RoutePaths.meetups}/')) return RoutePaths.play;
+  if (path.startsWith('${RoutePaths.classes}/') ||
+      path.startsWith('/courses/')) {
+    return RoutePaths.classes;
+  }
+  // My classes opens from Profile with `go`, so its URL shows.
+  if (path == RoutePaths.myClasses) return RoutePaths.profile;
   return RoutePaths.home;
 }
 
@@ -46,9 +53,10 @@ class BackOrTabScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = GoRouter.maybeOf(context);
-    if (router == null || router.canPop()) return child;
+    // Always the same tree: wrapping only the lone route rebuilt the screen,
+    // and lost its state, as soon as another was pushed over it (KAN-1119).
     return PopScope(
-      canPop: false,
+      canPop: router == null || router.canPop(),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) backOrTab(context);
       },

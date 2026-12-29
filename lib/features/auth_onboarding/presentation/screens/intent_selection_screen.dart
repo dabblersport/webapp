@@ -47,13 +47,13 @@ class _IntentSelectionScreenState extends ConsumerState<IntentSelectionScreen> {
     }
   }
 
-  /// The old persona string the sports, primary and username steps still key
-  /// their copy on. The first three intentions are the same Contributor and
-  /// take the same path; only host_games takes the Host sequence.
+  /// The persona the sports, primary and username steps key their copy on.
+  /// The first three intentions are the same Contributor and take the same
+  /// path; only host_games makes a Partner (KAN-1084).
   static String legacyPersonaFor(OnboardingIntention intention) =>
       switch (intention) {
-        OnboardingIntention.hostGames => 'host',
-        _ => 'player',
+        OnboardingIntention.hostGames => 'partner',
+        _ => 'contributor',
       };
 
   /// KAN-681: the helper line under each card title, from the design's

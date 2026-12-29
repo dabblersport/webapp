@@ -9,7 +9,7 @@ class CreateVenueSubmissionUseCase {
   const CreateVenueSubmissionUseCase(this._repository);
 
   Future<Result<VenueSubmissionModel, Failure>> call({
-    required String organiserProfileId,
+    required String? organiserProfileId,
     required VenueSubmissionDraft draft,
   }) {
     return _repository.upsertDraft(

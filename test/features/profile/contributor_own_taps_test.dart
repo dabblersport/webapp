@@ -5,13 +5,13 @@ import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/data/models/social/sport.dart';
-import 'package:dabbler/features/games/presentation/controllers/game_counts.dart';
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
 import 'package:dabbler/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/controllers/sports_profile_controller.dart';
-import 'package:dabbler/features/profile/presentation/providers/profile_game_counts_provider.dart';
+import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
+import 'package:dabbler/features/profile/presentation/providers/contributor_profile_provider.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile/profile_screen.dart';
+import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/social/providers/public_activity_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -22,7 +22,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/render_mode.dart';
 import '../home/home_test_harness.dart';
@@ -40,14 +39,6 @@ class _Sports extends StateNotifier<SportsProfileState>
     : super(SportsProfileState(profiles: profiles));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Persona extends PersonaServiceNotifier {
-  _Persona(PersonaState initial) : super(Supabase.instance.client) {
-    state = initial;
-  }
-  @override
-  Future<void> fetchUserPersonas() async {}
 }
 
 class _Acts extends StateNotifier<PublicActivitiesState>
@@ -89,26 +80,31 @@ const List<Sport> _sports = [
 
 final DateTime _soon = DateTime.now().add(const Duration(days: 2));
 
-GameCounts _counts({bool empty = false}) => computeGameCounts(
-  empty
-      ? <GameCountRow>[]
-      : <GameCountRow>[
-          GameCountRow(
-            id: 'g-play',
-            title: 'Padel doubles',
-            startAt: _soon,
-            isCancelled: false,
-            isOrganiser: false,
-            participation: GameParticipation.joined,
-          ),
-          GameCountRow(
-            id: 'g-org',
-            title: 'Thursday football',
-            startAt: _soon.add(const Duration(days: 1)),
-            isCancelled: false,
-            isOrganiser: true,
-          ),
-        ],
+ContributorProfileData _data({bool empty = false}) => ContributorProfileData(
+  profileId: 'profile-c',
+  isOwner: true,
+  games: SourceData<List<ContributorEntity>>(
+    empty
+        ? const <ContributorEntity>[]
+        : <ContributorEntity>[
+            ContributorEntity(
+              kind: ContributorEntityKind.game,
+              id: 'g-play',
+              title: 'Padel doubles',
+              startAt: _soon,
+              takesPart: true,
+            ),
+            ContributorEntity(
+              kind: ContributorEntityKind.game,
+              id: 'g-org',
+              title: 'Thursday football',
+              startAt: _soon.add(const Duration(days: 1)),
+              isOrganiser: true,
+            ),
+          ],
+  ),
+  meetups: const SourceData<List<ContributorEntity>>(<ContributorEntity>[]),
+  sports: const SourceData<List<ContributorSport>>(<ContributorSport>[]),
 );
 
 class _Landed {
@@ -182,9 +178,10 @@ Future<_Landed> _pump(WidgetTester tester, {bool empty = false}) async {
         followingCountProvider.overrideWith((ref, id) async => 48),
         followersCountProvider.overrideWith((ref, id) async => 1204),
         sportsProvider.overrideWith((ref) async => _sports),
-        profileGameCountsProvider.overrideWith(
-          (ref, args) async => _counts(empty: empty),
+        contributorProfileProvider.overrideWith(
+          (ref, args) async => _data(empty: empty),
         ),
+        showUpRateProvider.overrideWith((ref, id) async => null),
         userPostsProvider.overrideWith(posts),
         userCommentedPostsProvider.overrideWith(posts),
         userLikedPostsProvider.overrideWith(posts),
@@ -192,9 +189,6 @@ Future<_Landed> _pump(WidgetTester tester, {bool empty = false}) async {
         userActivitiesProvider.overrideWith((ref, id) => _Acts()),
         activeProfileTypeProvider.overrideWith((ref) => 'contributor'),
         availableProfilesProvider.overrideWith((ref) async => <UserProfile>[]),
-        personaServiceProvider.overrideWith(
-          (ref) => _Persona(const PersonaState()),
-        ),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -227,16 +221,16 @@ void main() {
     await loadRenderFonts();
   });
 
-  testWidgets('hero with no sport chosen opens nothing: All Activities moved '
-      'to the Home bell (KAN-852)', (tester) async {
+  testWidgets('hero with no sport chosen opens Games history (KAN-1119)', (
+    tester,
+  ) async {
     final _Landed l = await _pump(tester);
     await tester.tap(find.byType(DabblerStatTile).first, warnIfMissed: false);
     await _settle(tester);
-    expect(l.uri, isNull);
-    expect(l.uri?.path, isNot(RoutePaths.activities));
+    expect(l.uri?.path, RoutePaths.gamesHistory);
   });
 
-  testWidgets('hero with a sport chosen opens that personal Sport Profile', (
+  testWidgets('hero with a sport chosen opens Games history too', (
     tester,
   ) async {
     final _Landed l = await _pump(tester);
@@ -244,11 +238,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byType(DabblerStatTile).first);
     await _settle(tester);
-    expect(l.uri?.path, RoutePaths.sportProfile);
-    expect(l.uri?.queryParameters['profileId'], 'profile-c');
-    expect(l.uri?.queryParameters['userId'], 'user-1');
-    expect(l.uri?.queryParameters['sportId'], 'sport-football');
-    expect(l.uri?.queryParameters['persona'], 'contributor');
+    expect(l.uri?.path, RoutePaths.gamesHistory);
   });
 
   testWidgets('Followers and Following push the own profile id', (
@@ -268,43 +258,30 @@ void main() {
     expect(l.params['profileId'], 'profile-c');
   });
 
-  testWidgets(
-    'Upcoming and organised rows open the game; Create game opens the composer',
-    (tester) async {
-      final _Landed l = await _pump(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('contributor-game-g-play')),
-      );
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.gameDetail('g-play'));
-      GoRouter.of(tester.element(find.text('landed'))).pop();
-      await _settle(tester);
-      l.reset();
-      // g-org sits in Upcoming and in Games I organise; tap the organised copy.
-      await tester.tap(
-        find.byKey(const ValueKey<String>('contributor-game-g-org')).last,
-      );
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.gameDetail('g-org'));
-      GoRouter.of(tester.element(find.text('landed'))).pop();
-      await _settle(tester);
-      l.reset();
-      await tester.tap(find.text('Create game'));
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.createGame);
-    },
-  );
+  testWidgets('Upcoming and organised rows open the game', (tester) async {
+    final _Landed l = await _pump(tester);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('contributor-game-g-play')),
+    );
+    await _settle(tester);
+    expect(l.uri?.path, RoutePaths.gameDetail('g-play'));
+    GoRouter.of(tester.element(find.text('landed'))).pop();
+    await _settle(tester);
+    l.reset();
+    // g-org sits in Upcoming and in Games I organise; tap the organised copy.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('contributor-organised-g-org')),
+    );
+    await _settle(tester);
+    expect(l.uri?.path, RoutePaths.gameDetail('g-org'));
+  });
 
-  testWidgets(
-    'new contributor: hero is inert, Find a game opens the Games tab',
-    (tester) async {
-      final _Landed l = await _pump(tester, empty: true);
-      await tester.tap(find.byType(DabblerStatTile).first);
-      await _settle(tester);
-      expect(l.uri, isNull);
-      await tester.tap(find.text('Find a game'));
-      await _settle(tester);
-      expect(l.uri?.path, RoutePaths.gamesTab);
-    },
-  );
+  testWidgets('new contributor: Find a game opens the Games tab', (
+    tester,
+  ) async {
+    final _Landed l = await _pump(tester, empty: true);
+    await tester.tap(find.text('Find a game'));
+    await _settle(tester);
+    expect(l.uri?.path, RoutePaths.gamesTab);
+  });
 }

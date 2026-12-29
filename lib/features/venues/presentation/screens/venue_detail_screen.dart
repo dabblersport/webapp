@@ -15,6 +15,7 @@ import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_pro
 import 'package:dabbler/features/games/providers/games_providers.dart'
     as games_providers;
 import 'package:dabbler/core/utils/sport_background_assets.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/providers.dart';
 import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart';
@@ -34,30 +35,16 @@ import 'package:dabbler/utils/helpers/share_links.dart';
 /// website actions as before.
 
 String _labelFor(AppLocalizations l10n, String sport) =>
-    switch (sport.trim().toLowerCase()) {
-      'football' || 'soccer' => l10n.venue_sport_football,
-      'basketball' => l10n.venue_sport_basketball,
-      'tennis' => l10n.venue_sport_tennis,
-      'padel' => l10n.venue_sport_padel,
-      'cricket' => l10n.venue_sport_cricket,
-      'swimming' => l10n.venue_sport_swimming,
-      'running' => l10n.venue_sport_running,
-      'gym' => l10n.venue_sport_gym,
-      'yoga' => l10n.venue_sport_yoga,
-      _ => l10n.venue_sport_other,
-    };
+    sportLabel(l10n, sport);
 
 /// KAN-1075 D6: the lowest listed space price for [sport] at [venue].
-double? _spacePrice(games_venue.Venue venue, String sport) {
-  final key = _sportKey(sport);
-  return venue.sportPrices[key] ??
-      (key == 'gym' ? venue.sportPrices['gym_training'] : null);
-}
+double? _spacePrice(games_venue.Venue venue, String sport) =>
+    venue.sportPrices[sport.trim().toLowerCase()] ??
+    venue.sportPrices[canonicalSportKey(sport)] ??
+    venue.sportPrices[designSportKey(sport)];
 
-String _sportKey(String sport) {
-  final key = sport.trim().toLowerCase();
-  return key == 'soccer' ? 'football' : key;
-}
+/// The design-system key for [sport] (KAN-1081: every DB spelling resolves).
+String _sportKey(String sport) => designSportKey(sport) ?? sport;
 
 /// A Spaces card's media: the card photo (assets/images/card) for the space's own sport key
 /// or the plain placeholder with the sport icon when the key has none.
@@ -220,25 +207,33 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           ),
         ],
       ),
-      bottomBar: DabblerActionBar(
-        price: fromPrice == null
-            ? '—'
-            : '${venue.currency} ${fromPrice.toStringAsFixed(0)}',
-        caption: fromPrice == null
-            ? null
-            : '${l10n.listing_starting_from} · ${l10n.venue_per_hour}',
-      ),
+      // KAN-1102: the price in the venues list's own AED format ("د.إ" in
+      // Arabic); with no listed price the bar has nothing to show (it holds
+      // no action), so it is left out instead of showing a lone "—".
+      bottomBar: fromPrice == null
+          ? null
+          : DabblerActionBar(
+              price: l10n.listing_price_aed(fromPrice.toStringAsFixed(0)),
+              caption: '${l10n.listing_starting_from} · ${l10n.venue_per_hour}',
+            ),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DabblerText(venueName, style: DabblerType.title1),
+            // KAN-1102: the name and address read in their own direction.
+            DabblerContentDirection(
+              text: venueName,
+              child: DabblerText(venueName, style: DabblerType.title1),
+            ),
             if (address.isNotEmpty) ...[
               const DabblerGap.v(DabblerSpacing.space3),
-              DabblerText(
-                address,
-                style: DabblerType.footnote,
-                tone: DabblerTextTone.secondary,
+              DabblerContentDirection(
+                text: address,
+                child: DabblerText(
+                  address,
+                  style: DabblerType.footnote,
+                  tone: DabblerTextTone.secondary,
+                ),
               ),
             ],
           ],
@@ -304,8 +299,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                           DabblerText(
                             price == 0
                                 ? l10n.venue_free
-                                : l10n.venue_price_per_hour_value(
-                                    venue.currency,
+                                : l10n.listing_price_per_hour(
                                     price.toStringAsFixed(0),
                                   ),
                             style: DabblerType.smallTight,
@@ -370,18 +364,29 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          DabblerText(
-                            venueName,
-                            style: DabblerType.smallTight,
-                            weight: DabblerTextWeight.semibold,
+                          DabblerContentDirection(
+                            text: venueName,
+                            child: DabblerText(
+                              venueName,
+                              style: DabblerType.smallTight,
+                              weight: DabblerTextWeight.semibold,
+                            ),
                           ),
-                          DabblerText(
-                            fullAddress.isEmpty
-                                ? l10n.venue_address_unavailable
-                                : fullAddress,
-                            style: DabblerType.footnote,
-                            tone: DabblerTextTone.secondary,
-                          ),
+                          if (fullAddress.isEmpty)
+                            DabblerText(
+                              l10n.venue_address_unavailable,
+                              style: DabblerType.footnote,
+                              tone: DabblerTextTone.secondary,
+                            )
+                          else
+                            DabblerContentDirection(
+                              text: fullAddress,
+                              child: DabblerText(
+                                fullAddress,
+                                style: DabblerType.footnote,
+                                tone: DabblerTextTone.secondary,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -414,10 +419,13 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
             style: DabblerSectionStyle.label,
             title: AppLocalizations.of(context).settings_section_about,
             children: [
-              DabblerText(
-                venue.description,
-                style: DabblerType.footnoteRelaxed,
-                tone: DabblerTextTone.secondary,
+              DabblerContentDirection(
+                text: venue.description,
+                child: DabblerText(
+                  venue.description,
+                  style: DabblerType.footnoteRelaxed,
+                  tone: DabblerTextTone.secondary,
+                ),
               ),
             ],
           ),
@@ -452,6 +460,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     final l10n = AppLocalizations.of(context);
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: DabblerEmptyState.error(

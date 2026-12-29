@@ -18,7 +18,7 @@ class MySquadsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final cards = ref.watch(mySquadCardsProvider);
+    final cards = ref.watch(visibleSquadCardsProvider);
     final invites = ref.watch(mySquadInvitesViewProvider).valueOrNull;
     final canPop = Navigator.of(context).canPop();
 
@@ -26,6 +26,7 @@ class MySquadsScreen extends ConsumerWidget {
       maxContentWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_title,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
         actions: [
           DabblerNavigationAction(

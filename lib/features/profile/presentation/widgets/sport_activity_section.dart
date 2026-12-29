@@ -6,6 +6,7 @@ import 'package:dabbler/features/profile/presentation/models/sport_profile_route
 import 'package:dabbler/features/profile/presentation/providers/sport_profile_view_provider.dart';
 import 'package:dabbler/features/profile/presentation/widgets/sport_profile_section_widgets.dart';
 import 'package:dabbler/core/feed/post_layout_resolver.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
 
 /// "Sport Activity" card: posts the user authored/commented/reacted for this
 /// sport, loaded independently of the rest of the sport profile screen.
@@ -19,17 +20,17 @@ class SportActivitySection extends ConsumerWidget {
     final activityAsync = ref.watch(sportActivityProvider(args));
 
     return SportSectionCard(
-      title: 'Sport Activity',
+      title: AppLocalizations.of(context).sport_trk_activity,
       child: activityAsync.when(
         loading: () => const SportSectionLoading(),
-        error: (_, _) => const SportEmptySection(
+        error: (_, _) => SportEmptySection(
           icon: 'document-text',
-          message: 'No sport-related posts yet.',
+          message: AppLocalizations.of(context).sport_trk_no_posts,
         ),
         data: (activity) => activity.isEmpty
-            ? const SportEmptySection(
+            ? SportEmptySection(
                 icon: 'document-text',
-                message: 'No sport-related posts yet.',
+                message: AppLocalizations.of(context).sport_trk_no_posts,
               )
             : Column(
                 children: activity.map((item) {
@@ -46,7 +47,7 @@ class SportActivitySection extends ConsumerWidget {
                           children: item.sources
                               .map(
                                 (source) => DabblerBadge(
-                                  label: _sourceLabel(source),
+                                  label: _sourceLabel(context, source),
                                   tone: DabblerBadgeTone.withIcon,
                                 ),
                               )
@@ -63,14 +64,14 @@ class SportActivitySection extends ConsumerWidget {
     );
   }
 
-  static String _sourceLabel(SportActivitySource source) {
+  static String _sourceLabel(BuildContext context, SportActivitySource source) {
     switch (source) {
       case SportActivitySource.authored:
-        return 'Authored';
+        return AppLocalizations.of(context).sport_trk_authored;
       case SportActivitySource.commented:
-        return 'Commented';
+        return AppLocalizations.of(context).sport_trk_commented;
       case SportActivitySource.reacted:
-        return 'Reacted';
+        return AppLocalizations.of(context).sport_trk_reacted;
     }
   }
 }

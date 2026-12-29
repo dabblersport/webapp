@@ -30,6 +30,7 @@ class SafetyOverviewScreen extends ConsumerWidget {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: 'Safety Overview',
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: Navigator.of(context).canPop()
             ? () => Navigator.of(context).maybePop()
             : null,

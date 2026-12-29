@@ -1,9 +1,11 @@
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 /// What a counter knows: a figure, nothing yet, or a failed read. Loading and
 /// failed both draw a dash, never a zero (KAN-688); only failed offers retry.
@@ -24,8 +26,8 @@ class OwnProfileHeader extends StatelessWidget {
     this.onPosts,
     this.sportsCount,
     this.sportsLabel,
-    this.location,
     this.actions,
+    this.mutuals,
     this.showPersonaBadge = true,
     this.postsFailed = false,
     this.onRetryPosts,
@@ -35,7 +37,12 @@ class OwnProfileHeader extends StatelessWidget {
     this.onRetryCounts,
     this.onCopyLink,
     this.linkCopied = false,
+    this.partner = false,
   });
+
+  /// The Partner frames' counter labels (KAN-1115), which differ from the
+  /// other personas' in Arabic.
+  final bool partner;
 
   final UserProfile? profile;
   final int posts;
@@ -49,9 +56,6 @@ class OwnProfileHeader extends StatelessWidget {
   /// seen-by-another-user rows) instead of posts, captioned [sportsLabel].
   final int? sportsCount;
   final String? sportsLabel;
-
-  /// Overrides the city badge's label (city, country).
-  final String? location;
 
   /// The action row under the counters (Follow / Message on another user's
   /// profile); null on the own profile, which the design draws without one.
@@ -75,11 +79,14 @@ class OwnProfileHeader extends StatelessWidget {
   final VoidCallback? onRetryCounts;
 
   /// The copy-link pill beside the handle (`Profiles.dc.html` lines 91-98).
-  /// Null hides it, as on the owner view.
+  /// Null hides it.
   final VoidCallback? onCopyLink;
 
   /// The pill's confirmed state: tick and "Link copied" on the success tint.
   final bool linkCopied;
+
+  /// Drawn under [actions], with its own top gap (the visitor's mutuals row).
+  final Widget? mutuals;
 
   static const ValueKey<String> copyLinkKey = ValueKey<String>(
     'profile-copy-link',
@@ -93,26 +100,37 @@ class OwnProfileHeader extends StatelessWidget {
     VoidCallback? onTap,
   }) => switch (state) {
     ProfileCounterState.data => DabblerCounterLink(
+      metrics: DabblerFeedMetrics.drawn,
       value: value,
       label: label,
       onTap: onTap,
     ),
     ProfileCounterState.loading => DabblerCounterLink(
+      metrics: DabblerFeedMetrics.drawn,
       value: '\u2014',
       label: label,
     ),
     ProfileCounterState.failed => DabblerCounterLink(
+      metrics: DabblerFeedMetrics.drawn,
       value: '\u2014',
       label: retryLabel,
       onTap: onRetryCounts,
     ),
   };
 
+  String _followersLabel(AppLocalizations l10n) => partner
+      ? l10n.profile_partner_followers(followers)
+      : l10n.profile_follower_count(followers);
+
+  String _postsLabel(AppLocalizations l10n) => partner
+      ? l10n.profile_partner_posts(posts)
+      : l10n.profile_post_count(posts);
+
   static String personaIcon(String? persona) =>
       switch (persona?.toLowerCase()) {
         'player' => 'activity',
         'organiser' => 'calendar',
-        'host' => 'location',
+        'host' || 'partner' => 'location',
         _ => 'people',
       };
 
@@ -130,6 +148,11 @@ class OwnProfileHeader extends StatelessWidget {
       ? DabblerType.displayNameMid
       : DabblerType.displayNameSmall;
 
+  /// The direction (and so the display face) [name] is set in: right to left
+  /// when it holds an Arabic letter, else left to right.
+  static TextDirection nameDirection(String name) =>
+      Bidi.hasAnyRtl(name) ? TextDirection.rtl : TextDirection.ltr;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -137,16 +160,21 @@ class OwnProfileHeader extends StatelessWidget {
     final String name = p?.getDisplayName() ?? '';
     final String? username = p?.username;
     final String? persona = p?.personaType;
-    final String? city = location ?? p?.city;
+    final String? city = p?.city?.trim();
     final String? bio = p?.bio;
+
+    final bool hasBadge =
+        showPersonaBadge && persona != null && persona.isNotEmpty;
+    final bool hasCity = city != null && city.isNotEmpty;
 
     return DabblerSurface.brandTintBleed(
       child: Padding(
-        // The counters are 45 tall touch targets (the frame's are 21), so the
-        // spacing around them gives up the 12 the target adds each side.
+        // The frame's 12 / 18 / 21. The counters are 45 tall touch targets
+        // (the frame's are 21), so the 12 above, the 12 before the actions
+        // and the bottom padding give up the 12 the target adds each side.
         padding: EdgeInsetsDirectional.fromSTEB(
           DabblerSpacing.space6,
-          DabblerSpacing.space6,
+          DabblerSpacing.space4,
           DabblerSpacing.space6,
           actions == null ? DabblerSpacing.space3 : DabblerSpacing.space7,
         ),
@@ -165,15 +193,25 @@ class OwnProfileHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      DabblerText(
-                        name.isNotEmpty
-                            ? name
-                            : l10n.profile_complete_your_profile,
-                        style: nameStyle(name),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      // KAN-1101: the display face follows the name's own
+                      // script, not the page's: Wingx has no Latin glyphs
+                      // and Gloock no Arabic ones, so the page direction
+                      // alone drops a Latin name in Arabic to a system face.
+                      Directionality(
+                        textDirection: name.isEmpty
+                            ? Directionality.of(context)
+                            : nameDirection(name),
+                        child: DabblerText(
+                          name.isNotEmpty
+                              ? name
+                              : l10n.profile_complete_your_profile,
+                          style: nameStyle(name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      if (username != null && username.isNotEmpty)
+                      if (username != null && username.isNotEmpty) ...<Widget>[
+                        const DabblerGap.v(DabblerSpacing.space1),
                         Row(
                           children: <Widget>[
                             Flexible(
@@ -187,51 +225,50 @@ class OwnProfileHeader extends StatelessWidget {
                             ),
                             if (onCopyLink != null) ...<Widget>[
                               const DabblerGap.h(DabblerSpacing.space2),
-                              _CopyLinkPill(
+                              DabblerProfilePill.link(
                                 key: copyLinkKey,
+                                semanticLabel: l10n.post_detail_copy_link,
                                 copied: linkCopied,
-                                onTap: onCopyLink!,
+                                copiedLabel: l10n.sfx_link_copied,
+                                onTap: onCopyLink,
                               ),
                             ],
                           ],
                         ),
+                      ],
                     ],
                   ),
                 ),
               ],
             ),
-            const DabblerGap.v(DabblerSpacing.space5),
-            Wrap(
-              spacing: DabblerSpacing.space2,
-              runSpacing: DabblerSpacing.space2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: <Widget>[
-                if (showPersonaBadge && persona != null && persona.isNotEmpty)
-                  DabblerBadge(
-                    label: personaLabel(context, persona),
-                    comfortable: true,
-                    icon: DabblerIcon(
-                      badgeIcon(persona),
-                      weight: DabblerIconWeight.bold,
-                      size: DabblerSizing.iconXs,
+            if (hasBadge || hasCity) ...<Widget>[
+              const DabblerGap.v(DabblerSpacing.space4),
+              Wrap(
+                spacing: DabblerSpacing.space2,
+                runSpacing: DabblerSpacing.space2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  if (hasBadge)
+                    DabblerBadge(
+                      label: personaLabel(context, persona),
+                      comfortable: true,
+                      icon: DabblerIcon(
+                        badgeIcon(persona),
+                        weight: DabblerIconWeight.bold,
+                        size: DabblerSizing.iconXs,
+                      ),
                     ),
-                  ),
-                if (city != null && city.isNotEmpty)
-                  DabblerBadge(
-                    label: city,
-                    outlined: true,
-                    comfortable: true,
-                    icon: const DabblerIcon(
-                      'location',
-                      size: DabblerSizing.iconXs,
+                  if (hasCity)
+                    DabblerProfilePill.place(
+                      label: localizedCityName(l10n, city),
                     ),
-                  ),
-              ],
-            ),
-            const DabblerGap.v(DabblerSpacing.space5),
+                ],
+              ),
+            ],
             // The "Add a short bio" prompt is the owner's; a visitor
             // (the header carries [actions]) sees nothing for an empty bio.
-            if ((bio != null && bio.isNotEmpty) || actions == null)
+            if ((bio != null && bio.isNotEmpty) || actions == null) ...<Widget>[
+              const DabblerGap.v(DabblerSpacing.space4),
               DabblerText(
                 bio != null && bio.isNotEmpty
                     ? bio
@@ -241,7 +278,7 @@ class OwnProfileHeader extends StatelessWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
-            const DabblerGap.v(DabblerSpacing.space1),
+            ],
             Wrap(
               spacing: DabblerSpacing.space6,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -249,19 +286,22 @@ class OwnProfileHeader extends StatelessWidget {
                 _counter(
                   state: followersState,
                   value: '$followers',
-                  label: l10n.profile_follower_count(followers),
+                  label: _followersLabel(l10n),
                   retryLabel: l10n.feed_retry,
                   onTap: onFollowers,
                 ),
                 _counter(
                   state: followingState,
                   value: '$following',
-                  label: l10n.profile_following_label,
+                  label: partner
+                      ? l10n.profile_partner_following
+                      : l10n.profile_following_label,
                   retryLabel: l10n.feed_retry,
                   onTap: onFollowing,
                 ),
                 if (sportsCount != null)
                   DabblerCounterLink(
+                    metrics: DabblerFeedMetrics.drawn,
                     value: '$sportsCount',
                     label: sportsLabel ?? l10n.profile_section_sports,
                   )
@@ -269,80 +309,27 @@ class OwnProfileHeader extends StatelessWidget {
                   _counter(
                     state: postsState,
                     value: '$posts',
-                    label: l10n.profile_post_count(posts),
+                    label: _postsLabel(l10n),
                     retryLabel: l10n.feed_retry,
                   )
                 else if (postsFailed)
                   DabblerCounterLink(
+                    metrics: DabblerFeedMetrics.drawn,
                     value: '\u2014',
                     label: l10n.feed_retry,
                     onTap: onRetryPosts,
                   )
                 else
                   DabblerCounterLink(
+                    metrics: DabblerFeedMetrics.drawn,
                     value: '$posts',
-                    label: l10n.profile_post_count(posts),
+                    label: _postsLabel(l10n),
                     onTap: onPosts,
                   ),
               ],
             ),
-            if (actions != null) ...<Widget>[
-              const DabblerGap.v(DabblerSpacing.space1),
-              actions!,
-            ],
+            if (actions != null) ...<Widget>[actions!, ?mutuals],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The 26-tall pill beside the handle: a link glyph on the card surface, and
-/// after a copy a tick with "Link copied" on the success tint.
-class _CopyLinkPill extends StatelessWidget {
-  const _CopyLinkPill({super.key, required this.copied, required this.onTap});
-
-  final bool copied;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final DabblerColors colors = DabblerColors.of(context);
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final Color ink = copied ? colors.success.strong : colors.textSecondary;
-    return Semantics(
-      button: true,
-      label: copied ? l10n.sfx_link_copied : l10n.post_detail_copy_link,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: DabblerSurface(
-          radius: DabblerRadius.pill,
-          fill: copied ? colors.success.surface : colors.surfaceCard,
-          borderColor: copied ? colors.success.surface : colors.borderDefault,
-          padding: const EdgeInsets.symmetric(
-            horizontal: DabblerSpacing.space3,
-            vertical: DabblerSpacing.space1,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              DabblerIcon(
-                copied ? 'tick-circle' : 'link',
-                size: DabblerSizing.iconXs,
-                color: ink,
-              ),
-              if (copied) ...<Widget>[
-                const DabblerGap.h(DabblerSpacing.space1),
-                DabblerText(
-                  l10n.sfx_link_copied,
-                  style: DabblerType.tagTight,
-                  tone: DabblerTextTone.success,
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );

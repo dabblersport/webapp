@@ -16,6 +16,7 @@ class HelpCenterScreen extends StatelessWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.help_center_title,
         border: true,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.maybePop(context),
       ),
       body: Center(

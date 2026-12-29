@@ -13,6 +13,7 @@ import 'package:dabbler/data/models/sport_profiles/sport_profile_event.dart';
 import 'package:dabbler/features/explore/presentation/screens/sports_history_screen.dart'
     show PastGame;
 import 'package:dabbler/features/games/providers/game_history_providers.dart';
+import 'package:dabbler/features/profile/domain/models/sport_tracker.dart';
 import 'package:dabbler/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/controllers/sports_profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/models/sport_profile_route_args.dart';
@@ -220,12 +221,49 @@ const SportProfileRouteArgs _args = SportProfileRouteArgs(
   sportName: 'Padel',
 );
 
+const List<MatchPlayer> _four = [
+  MatchPlayer(userId: 'u-aisha', name: 'Aisha Khan'),
+  MatchPlayer(userId: 'u2', name: 'Rami Haddad'),
+  MatchPlayer(userId: 'u3', name: 'Leo Fernandes'),
+  MatchPlayer(userId: 'u4', name: 'Moataz Mustapha'),
+];
+
+SportMatch _match(String id, List<MatchPlayer> players, [MatchScore? score]) =>
+    SportMatch(
+      game: TrackedGame(
+        id: id,
+        eventId: 'e-$id',
+        startAt: DateTime(2026, 9, 14, 19),
+        endAt: DateTime(2026, 9, 14, 20),
+        venueName: 'Reform Padel',
+      ),
+      players: players,
+      score: score,
+    );
+
+SportTracker _tracker() => SportTracker(
+  past: 80,
+  completed: 72,
+  minutes: 4320,
+  recent: [
+    _match('m1', _four.sublist(0, 2), const MatchScore(own: 6, other: 3)),
+    _match('m2', _four.sublist(0, 2), const MatchScore(own: 4, other: 6)),
+    _match('m3', _four),
+  ],
+);
+
 Future<void> _pumpSport(
   WidgetTester tester,
   Locale locale, {
   bool empty = false,
   SportProfileRouteArgs args = _args,
+  SportTracker Function()? load,
+  double xp = 1650,
+  double ratingTotal = 46,
+  int ratingCount = 10,
 }) async {
+  final tracker =
+      load ?? () => empty ? SportTracker.fromGames(const []) : _tracker();
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -261,24 +299,21 @@ Future<void> _pumpSport(
         (ref, a) async => SportProfileCoreData(
           playerProfile: empty
               ? null
-              : const SportProfile(
+              : SportProfile(
                   profileId: 'profile-1',
                   sportKey: 'padel',
                   overallLevel: 1.0,
+                  xpTotal: xp,
+                  ratingTotal: ratingTotal,
+                  ratingCount: ratingCount,
                 ),
           playerTier: empty
               ? null
               : const SportProfileTier(id: 'tier-1', key: 'challenger'),
-          metrics: empty
-              ? const []
-              : const [
-                  SportProfileMetric(label: 'Matches', value: '86'),
-                  SportProfileMetric(label: 'Rating', value: '4.9'),
-                  SportProfileMetric(label: 'Form', value: '7.2'),
-                  SportProfileMetric(label: 'Level', value: '3'),
-                ],
+          tierNumber: empty ? null : 2,
         ),
       ),
+      sportTrackerProvider.overrideWith((ref, a) async => tracker()),
       sportAchievementsProvider.overrideWith(
         (ref, a) async => SportAchievementsData(
           badges: empty
@@ -393,7 +428,20 @@ void main() {
     testWidgets('sport profile tracker renders — $dir', (tester) async {
       await _pumpSport(tester, locale);
       expect(tester.takeException(), isNull);
-      expect(find.byType(DabblerStatTile), findsNWidgets(4));
+      final l = lookupAppLocalizations(locale);
+      // The frame's cards, each figure from its own source.
+      expect(find.text('4,320'), findsOneWidget);
+      expect(find.text(l.sport_trk_across(72)), findsOneWidget);
+      expect(find.text('92%'), findsOneWidget);
+      expect(find.text('1,650'), findsOneWidget);
+      expect(find.text('72'), findsOneWidget);
+      expect(find.text('90%'), findsOneWidget);
+      expect(find.text('CHALLENGER'), findsOneWidget);
+      expect(find.byType(DabblerMatchCard), findsWidgets);
+      expect(find.text(l.sport_trk_won), findsOneWidget);
+      expect(find.text('6–3'), findsOneWidget);
+      // A visitor has nothing behind "more".
+      expect(find.bySemanticsLabel(l.meetups_more), findsNothing);
       await _shoot(tester, 'sport-profile-$dir');
 
       await tester.tap(
@@ -404,7 +452,9 @@ void main() {
       expect(find.text('5-win streak'), findsOneWidget);
       await _shoot(tester, 'sport-profile-achievements-$dir');
 
-      await tester.tap(find.text('History'));
+      await tester.tap(
+        find.text(locale.languageCode == 'ar' ? 'السجل' : 'History'),
+      );
       await _settle(tester);
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerProfileRow), findsNWidgets(2));
@@ -414,27 +464,111 @@ void main() {
     testWidgets('sport profile empty renders — $dir', (tester) async {
       await _pumpSport(tester, locale, empty: true);
       expect(tester.takeException(), isNull);
-      expect(find.text('No scoreboard data yet.'), findsOneWidget);
+      final l = lookupAppLocalizations(locale);
+      expect(find.text(l.sport_trk_no_games), findsOneWidget);
+      // Nothing unknown is drawn, as a zero or otherwise.
+      expect(find.byType(DabblerMinutesPlayedCard), findsNothing);
+      expect(find.byType(DabblerEfficiencyCard), findsNothing);
+      expect(find.byType(DabblerGameStatsCard), findsNothing);
+      expect(find.byType(DabblerCompletedMatchesCard), findsNothing);
+      expect(find.byType(DabblerTierPill), findsNothing);
+      expect(find.text('0'), findsNothing);
       await _shoot(tester, 'sport-profile-empty-$dir');
 
       await tester.tap(
         find.text(lookupAppLocalizations(locale).notif_chip_achievements),
       );
       await _settle(tester);
-      expect(find.text('No sport achievements yet.'), findsOneWidget);
+      expect(find.text(l.sport_trk_no_achievements), findsOneWidget);
 
-      await tester.tap(find.text('History'));
+      await tester.tap(
+        find.text(locale.languageCode == 'ar' ? 'السجل' : 'History'),
+      );
       await _settle(tester);
-      expect(find.text('No games for this sport yet.'), findsOneWidget);
+      expect(find.text(l.sport_trk_no_games), findsOneWidget);
       await _shoot(tester, 'sport-profile-empty-history-$dir');
     });
   }
+
+  testWidgets('unrated, no points: those cards are left out', (tester) async {
+    await _pumpSport(
+      tester,
+      const Locale('en'),
+      xp: 0,
+      ratingTotal: 0,
+      ratingCount: 0,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DabblerMinutesPlayedCard), findsOneWidget);
+    expect(find.byType(DabblerEfficiencyCard), findsNothing);
+    expect(find.byType(DabblerGameStatsCard), findsNothing);
+    expect(find.byType(DabblerCompletedMatchesCard), findsOneWidget);
+  });
+
+  testWidgets('sides unknown: one group, no VS, no outcome', (tester) async {
+    await _pumpSport(
+      tester,
+      const Locale('en'),
+      load: () => SportTracker(
+        past: 1,
+        completed: 1,
+        minutes: 60,
+        recent: [_match('m', _four)],
+      ),
+    );
+    expect(find.text('across 1 booked game'), findsOneWidget);
+    expect(find.text('Aisha / Rami / Leo / Moataz'), findsOneWidget);
+    expect(find.text('VS'), findsNothing);
+    expect(find.text('Won'), findsNothing);
+  });
+
+  testWidgets('a failed read says so and retries, never zeros', (tester) async {
+    var calls = 0;
+    await _pumpSport(
+      tester,
+      const Locale('en'),
+      load: () => ++calls == 1 ? throw StateError('offline') : _tracker(),
+    );
+    expect(find.text("Couldn't load this sport profile."), findsOneWidget);
+    expect(find.byType(DabblerMinutesPlayedCard), findsNothing);
+    await tester.tap(find.text('Retry'));
+    await _settle(tester);
+    expect(find.text('4,320'), findsOneWidget);
+  });
+
+  testWidgets('scrolling shows the bar title over its hairline', (
+    tester,
+  ) async {
+    await _pumpSport(tester, const Locale('en'));
+    // A short phone, so the page has somewhere to scroll.
+    tester.view.physicalSize = const Size(393, 600);
+    await _settle(tester);
+    DabblerNavigationTopBar bar() =>
+        tester.widget(find.byType(DabblerNavigationTopBar));
+    expect(bar().border, isFalse);
+    await tester.drag(find.byType(DabblerSportTitle), const Offset(0, -100));
+    await _settle(tester);
+    expect(bar().border, isTrue);
+  });
+
+  testWidgets('See all and the points arrow open History', (tester) async {
+    await _pumpSport(tester, const Locale('en'));
+    await tester.tap(find.bySemanticsLabel('Open match history'));
+    await _settle(tester);
+    expect(find.byType(DabblerProfileRow), findsNWidgets(2));
+    await tester.tap(find.text('Tracker'));
+    await _settle(tester);
+    await tester.ensureVisible(find.text('See all'));
+    await tester.tap(find.text('See all'));
+    await _settle(tester);
+    expect(find.byType(DabblerProfileRow), findsNWidgets(2));
+  });
 
   // Last: it signs a fake session in, which would make every later sport
   // profile an own profile.
   for (final Locale locale in const <Locale>[Locale('en'), Locale('ar')]) {
     final String dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
-    testWidgets('own sport profile shows preferences — $dir', (tester) async {
+    testWidgets('own sport profile opens preferences — $dir', (tester) async {
       await tester.runAsync(
         () => Supabase.instance.client.auth.recoverSession(
           _fakeSession('u-aisha'),
@@ -455,10 +589,14 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('Preferences'), findsOneWidget);
-      expect(find.text('Goalkeeper'), findsOneWidget);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+      final l = lookupAppLocalizations(locale);
+      expect(find.text(l.sport_trk_preferences), findsNothing);
+      await tester.tap(find.bySemanticsLabel(l.meetups_more));
       await _settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text(l.sport_trk_preferences), findsOneWidget);
+      expect(find.text(l.sports_prefs_level_advanced), findsOneWidget);
+      expect(find.text(l.sports_pos_goalkeeper), findsOneWidget);
       await _shoot(tester, 'sport-profile-own-$dir');
       await tester.runAsync(() async {
         try {

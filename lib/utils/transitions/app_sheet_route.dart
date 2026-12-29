@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -30,16 +31,21 @@ class AppSheetRoute<T> extends PopupRoute<T> {
     this.headerActionBuilder,
     this.footerBuilder,
     this.dismissible = true,
-    this.closeLabel = DabblerSheet.defaultCloseLabel,
-    this.scrimLabel = DabblerSheet.defaultScrimLabel,
+    this.closeLabel,
+    this.scrimLabel,
     this.detent = DabblerSheetDetent.fractions,
     this.contentMaxFraction = DabblerSheet.defaultContentMaxFraction,
     this.pageBackground = false,
     this.hairlineOutside = false,
     this.showCloseButton = true,
     this.headerDivider = false,
+    this.onClose,
     super.settings,
   });
+
+  /// Replaces the default close (`maybePop`) for the scrim, Close and drag
+  /// dismiss — a routed sheet that may be the only route (KAN-1094) needs it.
+  final void Function(BuildContext context)? onClose;
 
   final WidgetBuilder builder;
   final List<double> detents;
@@ -51,8 +57,14 @@ class AppSheetRoute<T> extends PopupRoute<T> {
   final WidgetBuilder? headerActionBuilder;
   final WidgetBuilder? footerBuilder;
   final bool dismissible;
-  final String closeLabel;
-  final String scrimLabel;
+
+  /// Null resolves from the route's context: `sheet_close`, then the DS
+  /// default. Every direct construction (routed composers) gets it (KAN-1095).
+  final String? closeLabel;
+
+  /// Null resolves from the route's context: `sheet_dismiss`, then the DS
+  /// default (KAN-1095).
+  final String? scrimLabel;
   final DabblerSheetDetent detent;
   final double contentMaxFraction;
   final bool pageBackground;
@@ -93,6 +105,14 @@ class AppSheetRoute<T> extends PopupRoute<T> {
   ) {
     final Widget? headerAction = headerActionBuilder?.call(context);
     final Widget? footer = footerBuilder?.call(context);
+    final AppLocalizations? l10n = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
+    final String resolvedClose =
+        closeLabel ?? l10n?.sheet_close ?? DabblerSheet.defaultCloseLabel;
+    final String resolvedScrim =
+        scrimLabel ?? l10n?.sheet_dismiss ?? DabblerSheet.defaultScrimLabel;
     return AnimatedBuilder(
       animation: animation,
       child: builder(context),
@@ -105,7 +125,9 @@ class AppSheetRoute<T> extends PopupRoute<T> {
             removeBottom: true,
             child: DabblerSheet(
               open: openFor(animation),
-              onClose: () => Navigator.of(context).maybePop(),
+              onClose: () => onClose != null
+                  ? onClose!(context)
+                  : Navigator.of(context).maybePop(),
               detents: detents,
               dragHandle: dragHandle,
               title: title,
@@ -115,8 +137,8 @@ class AppSheetRoute<T> extends PopupRoute<T> {
               headerAction: headerAction,
               footer: footer,
               dismissible: dismissible,
-              closeLabel: closeLabel,
-              scrimLabel: scrimLabel,
+              closeLabel: resolvedClose,
+              scrimLabel: resolvedScrim,
               detent: detent,
               contentMaxFraction: contentMaxFraction,
               pageBackground: pageBackground,
@@ -155,8 +177,8 @@ Future<T?> showAppSheet<T>({
   WidgetBuilder? headerActionBuilder,
   WidgetBuilder? footerBuilder,
   bool dismissible = true,
-  String closeLabel = DabblerSheet.defaultCloseLabel,
-  String scrimLabel = DabblerSheet.defaultScrimLabel,
+  String? closeLabel,
+  String? scrimLabel,
   DabblerSheetDetent detent = DabblerSheetDetent.fractions,
   double contentMaxFraction = DabblerSheet.defaultContentMaxFraction,
   bool pageBackground = false,
@@ -176,8 +198,22 @@ Future<T?> showAppSheet<T>({
       headerActionBuilder: headerActionBuilder,
       footerBuilder: footerBuilder,
       dismissible: dismissible,
-      closeLabel: closeLabel,
-      scrimLabel: scrimLabel,
+      // KAN-1081 QA D6: the close button speaks the viewer's language.
+      closeLabel:
+          closeLabel ??
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.sheet_close ??
+          DabblerSheet.defaultCloseLabel,
+      // KAN-1095: the scrim's "Dismiss" speaks the viewer's language too.
+      scrimLabel:
+          scrimLabel ??
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.sheet_dismiss ??
+          DabblerSheet.defaultScrimLabel,
       detent: detent,
       contentMaxFraction: contentMaxFraction,
       pageBackground: pageBackground,

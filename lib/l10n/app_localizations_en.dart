@@ -163,9 +163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_welcome_btn_login => 'Already have an account? Log in';
 
   @override
-  String get auth_welcome_apple_soon => 'Apple sign-in is coming soon.';
-
-  @override
   String auth_welcome_google_error(String error) {
     return 'Could not sign in with Google: $error';
   }
@@ -384,9 +381,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_welcome_list_title => 'Don’t forget';
 
   @override
-  String get persona_player_name => 'Player';
-
-  @override
   String get persona_player_headline => 'You’re in. Let’s play.';
 
   @override
@@ -408,6 +402,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get persona_player_cta => 'Find my first game';
+
+  @override
+  String get persona_label_contributor => 'Contributor';
+
+  @override
+  String get persona_label_partner => 'Partner';
 
   @override
   String get persona_contributor_name => 'Contributor';
@@ -490,9 +490,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get persona_contributor_organise_cta => 'Create my first game';
 
   @override
-  String get persona_organiser_name => 'Organiser';
-
-  @override
   String get persona_organiser_headline => 'Time to bring the game together.';
 
   @override
@@ -520,26 +517,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get persona_host_name => 'Host';
 
   @override
-  String get persona_host_headline => 'Your venue’s on the map.';
+  String get persona_host_headline => 'You’re ready to host and coach.';
 
   @override
-  String get persona_host_principle => 'Great venues make playing easy.';
+  String get persona_host_principle =>
+      'Great hosts and coaches keep people playing.';
 
   @override
   String get persona_host_list_title => 'What players expect';
 
   @override
-  String get persona_host_item1 => 'Availability that matches reality.';
+  String get persona_host_item1 => 'Times and places that match reality.';
 
   @override
-  String get persona_host_item2 => 'Pricing and facilities kept current.';
+  String get persona_host_item2 => 'Clear prices and details, kept up to date.';
 
   @override
-  String get persona_host_item3 =>
-      'Bookings honoured — that’s what brings them back.';
+  String get persona_host_item3 => 'Games and classes that start as promised.';
 
   @override
-  String get persona_host_cta => 'Set up my venue';
+  String get persona_host_cta => 'Host your first game or class';
 
   @override
   String get persona_socialiser_name => 'Socialiser';
@@ -680,9 +677,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get email_password_error_otp_failed =>
       'Failed to send OTP. Please try again.';
-
-  @override
-  String get email_password_apple_soon => 'Apple sign-in is coming soon.';
 
   @override
   String get email_password_google_failed => 'Google sign-in failed.';
@@ -1889,12 +1883,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get post_card_user_fallback => 'User';
 
   @override
-  String get post_card_persona_organiser => 'Organiser';
-
-  @override
-  String get post_card_persona_player => 'Player';
-
-  @override
   String get post_card_near_you => 'Near you';
 
   @override
@@ -2003,6 +1991,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_meetups => 'Meetups';
 
   @override
+  String get nav_play => 'Play';
+
+  @override
+  String get play_none_title => 'Nothing to play yet';
+
+  @override
+  String get play_none_text =>
+      'No games or meetups match. Try another sport, date or distance.';
+
+  @override
+  String get play_load_failed => 'Couldn\'t load games and meetups';
+
+  @override
+  String get play_show_results => 'Show results';
+
+  @override
+  String get play_group_skill_games => 'Skill level · games only';
+
+  @override
+  String get play_group_setting_meetups => 'Indoor / outdoor · meetups only';
+
+  @override
   String get nav_create_post => 'Create post';
 
   @override
@@ -2010,6 +2020,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_create_meetup => 'Create meetup';
+
+  @override
+  String get nav_create_play => 'Create game or meetup';
+
+  @override
+  String get create_play_header => 'New game or meetup';
+
+  @override
+  String get create_play_title => 'Choose your sport';
+
+  @override
+  String get create_play_team_game => 'Team game';
+
+  @override
+  String get create_play_meetup => 'Meetup';
+
+  @override
+  String get create_play_swipe_hint => 'Swipe to change sport';
+
+  @override
+  String get create_play_next_game => 'Next: game setup';
+
+  @override
+  String get create_play_next_meetup => 'Next: meetup setup';
+
+  @override
+  String create_play_continue(String sport) {
+    return 'Continue · $sport';
+  }
+
+  @override
+  String get create_play_close => 'Close';
+
+  @override
+  String get create_play_no_sports => 'No sports to choose from yet.';
+
+  @override
+  String get create_play_sport_label => 'Sport';
+
+  @override
+  String get create_play_change => 'Change';
+
+  @override
+  String create_play_change_sport(String sport) {
+    return 'Change sport, $sport selected';
+  }
 
   @override
   String get nav_meetups_coming_soon => 'Meetups coming soon!';
@@ -2179,7 +2235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get account_delete_dialog_warning =>
-      'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.';
+      'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for as long as the law requires.';
 
   @override
   String get account_delete_success_snack =>
@@ -2187,7 +2243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danger_zone_delete_confirmation_message =>
-      'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.';
+      'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for as long as the law requires.';
 
   @override
   String get settings_version_app_name => 'Dabbler';
@@ -2247,12 +2303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'This will deactivate your $fromPersona profile and create a new $toPersona profile.\n\nYour account data (age, gender) will be preserved.';
   }
-
-  @override
-  String get persona_label_host => 'Host';
-
-  @override
-  String get persona_label_socialiser => 'Socialiser';
 
   @override
   String get profile_header_fallback => 'Profile';
@@ -2339,7 +2389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_empty_no_replies => 'No replies yet';
 
   @override
-  String get profile_empty_no_liked => 'No liked posts yet';
+  String get profile_empty_no_liked => 'Nothing liked yet';
 
   @override
   String get profile_empty_no_reposts => 'No reposts yet';
@@ -2485,6 +2535,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notif_section_today => 'Today';
+
+  @override
+  String notif_time_min(int n) {
+    return '$n min';
+  }
+
+  @override
+  String notif_time_h(int n) {
+    return '$n h';
+  }
 
   @override
   String get notif_section_yesterday => 'Yesterday';
@@ -2955,6 +3015,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acct_cancel => 'Cancel';
+
+  @override
+  String get acct_delete_type_label => 'Type \"DELETE\" to confirm';
 
   @override
   String get acct_delete_type_error => 'Please type \"DELETE\" to confirm';
@@ -5810,7 +5873,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String composer_players_count(int count) {
-    return '$count players';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6087,6 +6156,95 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sport_trk_tabs => 'Sport profile sections';
+
+  @override
+  String get sport_trk_min_played => 'MIN PLAYED';
+
+  @override
+  String sport_trk_across(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'across $count booked games',
+      one: 'across 1 booked game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sport_trk_efficiency => 'efficiency';
+
+  @override
+  String get sport_trk_game_stats => 'Complete game stats';
+
+  @override
+  String get sport_trk_player_points => 'Player points';
+
+  @override
+  String get sport_trk_open_history => 'Open match history';
+
+  @override
+  String get sport_trk_completed => 'Completed matches';
+
+  @override
+  String get sport_trk_recent => 'Recent matches';
+
+  @override
+  String get sport_trk_vs => 'VS';
+
+  @override
+  String get sport_trk_won => 'Won';
+
+  @override
+  String get sport_trk_lost => 'Lost';
+
+  @override
+  String get sport_trk_draw => 'Draw';
+
+  @override
+  String get sport_trk_preferences => 'Preferences';
+
+  @override
+  String get sport_trk_organiser_level => 'Organiser level';
+
+  @override
+  String get sport_trk_save_failed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get sport_trk_load_failed => 'Couldn\'t load this sport profile.';
+
+  @override
+  String get sport_trk_no_games => 'No games for this sport yet.';
+
+  @override
+  String get sport_trk_history_failed => 'Couldn\'t load game history.';
+
+  @override
+  String get sport_trk_no_achievements => 'No sport achievements yet.';
+
+  @override
+  String get sport_trk_milestone => 'Sport milestone';
+
+  @override
+  String get sport_trk_progress => 'Recent progress in this sport.';
+
+  @override
+  String get sport_trk_activity => 'Sport activity';
+
+  @override
+  String get sport_trk_no_posts => 'No sport-related posts yet.';
+
+  @override
+  String get sport_trk_authored => 'Authored';
+
+  @override
+  String get sport_trk_commented => 'Commented';
+
+  @override
+  String get sport_trk_reacted => 'Reacted';
+
+  @override
   String sport_profile_overall_level(String sport, String level) {
     return '$sport · overall level $level';
   }
@@ -6103,9 +6261,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_stat_games_organised => 'Games organised';
-
-  @override
-  String get profile_section_games_organised => 'Games I organise';
 
   @override
   String get meetups_tab_all => 'All';
@@ -6327,9 +6482,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get game_err_paid_space_price =>
       'This venue space is paid. Enter a price above 0.';
-
-  @override
-  String get game_create_as => 'Create as';
 
   @override
   String get meetups_err_create_refused =>
@@ -7264,6 +7416,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String messaging_meetup_kind_time(String time) {
     return 'Meetup · $time';
   }
+
+  @override
+  String messaging_class_kind_time(String time) {
+    return 'Class · $time';
+  }
+
+  @override
+  String messaging_course_kind_time(String time) {
+    return 'Course · $time';
+  }
+
+  @override
+  String get messaging_class_chat_closed =>
+      'This class is over or was cancelled. You can read the chat but not send messages.';
+
+  @override
+  String get messaging_class_chat_details => 'Class details';
+
+  @override
+  String get messaging_course_chat_details => 'Course details';
+
+  @override
+  String get messaging_class_chat_empty =>
+      'Say hello to everyone in this class.';
+
+  @override
+  String get messaging_course_chat_empty =>
+      'Say hello to everyone in this course.';
 
   @override
   String get messaging_meetup_chat_open => 'Meetup chat';
@@ -8205,7 +8385,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onb_intention_host_games_body =>
-      'Welcome players to your venue and spots.';
+      'Host players at your venue, or coach classes and courses.';
 
   @override
   String get onb_intention_continue => 'Continue';
@@ -8797,9 +8977,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurring_cancel_action => 'Cancel series';
 
   @override
-  String get profile_visitor_sports_title => 'Sports they play';
-
-  @override
   String get profile_stat_games_visitor => 'Games';
 
   @override
@@ -8819,9 +8996,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_tag_playing => 'Playing';
-
-  @override
-  String get profile_tag_organising => 'Organising';
 
   @override
   String get profile_tag_organising_playing => 'Organising · Playing';
@@ -11474,12 +11648,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove it from your sports first';
 
   @override
-  String get sports_browse_all => 'Browse all sports';
-
-  @override
-  String get sports_show_mine => 'Show only my sports';
-
-  @override
   String get notif_perm_title => 'Stay Updated';
 
   @override
@@ -12002,6 +12170,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get venue_sport_gym => 'Gym';
 
   @override
+  String get venue_sport_badminton => 'Badminton';
+
+  @override
+  String get venue_sport_volleyball => 'Volleyball';
+
+  @override
+  String get venue_sport_cycling => 'Cycling';
+
+  @override
   String get venue_sport_yoga => 'Yoga';
 
   @override
@@ -12201,4 +12378,2649 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get squads_err_has_members =>
       'Remove the other members before deleting the squad.';
+
+  @override
+  String get explore_title => 'Sports';
+
+  @override
+  String get explore_sport_all => 'All';
+
+  @override
+  String get explore_sport_equestrian => 'Equestrian';
+
+  @override
+  String get explore_sport_shooting => 'Shooting';
+
+  @override
+  String get explore_location_unavailable => 'Location not available';
+
+  @override
+  String get explore_library => 'Library';
+
+  @override
+  String get explore_search_games_venues => 'Search games and venues';
+
+  @override
+  String get explore_search_venues => 'Search venues';
+
+  @override
+  String get explore_sort_soonest => 'Sort: Soonest first';
+
+  @override
+  String get explore_sort_latest => 'Sort: Latest first';
+
+  @override
+  String get explore_sort_closest => 'Sort: Closest first';
+
+  @override
+  String get explore_sort_farthest => 'Sort: Farthest first';
+
+  @override
+  String get explore_enable_location => 'Enable Location';
+
+  @override
+  String explore_no_games(String sport) {
+    return 'No $sport games found';
+  }
+
+  @override
+  String get explore_no_games_hint => 'Be the first to create one!';
+
+  @override
+  String explore_no_venues(String sport) {
+    return 'No $sport venues found around you';
+  }
+
+  @override
+  String get explore_no_venues_hint =>
+      'Try a nearby location or add a new venue';
+
+  @override
+  String get explore_filter_title => 'Filter Results';
+
+  @override
+  String get explore_filter_area => 'Area';
+
+  @override
+  String get explore_filter_select_area => 'Select Area';
+
+  @override
+  String get explore_filter_price => 'Price Range (AED)';
+
+  @override
+  String explore_filter_price_value(int low, int high) {
+    return 'AED $low - AED $high';
+  }
+
+  @override
+  String get explore_filter_min_rating => 'Minimum Rating';
+
+  @override
+  String get explore_filter_any_rating => 'Any rating';
+
+  @override
+  String explore_filter_rating_value(String rating) {
+    return '$rating+ stars';
+  }
+
+  @override
+  String get explore_filter_amenities => 'Amenities';
+
+  @override
+  String get explore_amenity_parking => 'Parking';
+
+  @override
+  String get explore_amenity_showers => 'Showers';
+
+  @override
+  String get explore_amenity_indoor => 'Indoor';
+
+  @override
+  String get explore_amenity_outdoor => 'Outdoor';
+
+  @override
+  String get explore_amenity_cafeteria => 'Cafeteria';
+
+  @override
+  String get explore_filter_apply => 'Apply Filters';
+
+  @override
+  String get explore_filter_game_type => 'Game Type';
+
+  @override
+  String get explore_filter_surface_type => 'Surface Type';
+
+  @override
+  String get explore_filter_match_format => 'Match Format';
+
+  @override
+  String get explore_filter_ball_type => 'Ball Type';
+
+  @override
+  String get explore_filter_over_format => 'Over Format';
+
+  @override
+  String get explore_filter_pitch_type => 'Pitch Type';
+
+  @override
+  String get explore_filter_court_type => 'Court Type';
+
+  @override
+  String explore_filter_overs(int count) {
+    return '$count Overs';
+  }
+
+  @override
+  String get sheet_close => 'Close';
+
+  @override
+  String get sheet_dismiss => 'Dismiss';
+
+  @override
+  String get time_picker_hour => 'Hour';
+
+  @override
+  String get time_picker_minute => 'Minute';
+
+  @override
+  String get time_picker_period => 'AM or PM';
+
+  @override
+  String get explore_opt_futsal => 'Futsal';
+
+  @override
+  String get explore_opt_competitive => 'Competitive';
+
+  @override
+  String get explore_opt_casual => 'Casual';
+
+  @override
+  String get explore_opt_grass => 'Grass';
+
+  @override
+  String get explore_opt_artificial_turf => 'Artificial Turf';
+
+  @override
+  String get explore_opt_indoor_court => 'Indoor Court';
+
+  @override
+  String get explore_opt_concrete => 'Concrete';
+
+  @override
+  String get explore_opt_test_match => 'Test Match';
+
+  @override
+  String get explore_opt_box_cricket => 'Box Cricket';
+
+  @override
+  String get explore_opt_tennis_ball => 'Tennis Ball';
+
+  @override
+  String get explore_opt_leather_ball => 'Leather Ball';
+
+  @override
+  String get explore_opt_season_ball => 'Season Ball';
+
+  @override
+  String get explore_opt_soft_ball => 'Soft Ball';
+
+  @override
+  String get explore_opt_turf => 'Turf';
+
+  @override
+  String get explore_opt_matting => 'Matting';
+
+  @override
+  String get explore_opt_astro_turf => 'Astro Turf';
+
+  @override
+  String get explore_opt_singles => 'Singles';
+
+  @override
+  String get explore_opt_doubles => 'Doubles';
+
+  @override
+  String get explore_opt_mixed_doubles => 'Mixed Doubles';
+
+  @override
+  String get explore_opt_indoor => 'Indoor';
+
+  @override
+  String get explore_opt_outdoor => 'Outdoor';
+
+  @override
+  String get explore_opt_covered => 'Covered';
+
+  @override
+  String get explore_opt_artificial_grass => 'Artificial Grass';
+
+  @override
+  String get explore_opt_cement => 'Cement';
+
+  @override
+  String get explore_opt_porcelain => 'Porcelain';
+
+  @override
+  String get explore_opt_half_court => 'Half Court';
+
+  @override
+  String get explore_opt_social_ride => 'Social Ride';
+
+  @override
+  String get explore_opt_training_ride => 'Training Ride';
+
+  @override
+  String get explore_opt_group_ride => 'Group Ride';
+
+  @override
+  String get explore_opt_long_run => 'Long Run';
+
+  @override
+  String get explore_opt_intervals => 'Intervals';
+
+  @override
+  String get explore_opt_trail => 'Trail';
+
+  @override
+  String get explore_opt_pool_training => 'Pool Training';
+
+  @override
+  String get explore_opt_lane_session => 'Lane Session';
+
+  @override
+  String get explore_opt_open_water => 'Open Water';
+
+  @override
+  String get explore_opt_indoor_6v6 => 'Indoor 6v6';
+
+  @override
+  String get explore_opt_beach_2v2 => 'Beach 2v2';
+
+  @override
+  String get explore_opt_beach_4v4 => 'Beach 4v4';
+
+  @override
+  String get explore_opt_strength => 'Strength';
+
+  @override
+  String get explore_opt_circuit => 'Circuit';
+
+  @override
+  String get explore_opt_mobility => 'Mobility';
+
+  @override
+  String get inv_invite_player => 'Invite player';
+
+  @override
+  String get inv_sheet_title => 'Invite a player';
+
+  @override
+  String get inv_search_hint => 'Search by name or username';
+
+  @override
+  String get inv_search_min => 'Type at least 2 letters';
+
+  @override
+  String get inv_no_results => 'No players found';
+
+  @override
+  String get inv_invite => 'Invite';
+
+  @override
+  String inv_sent(String name) {
+    return 'Invite sent to $name';
+  }
+
+  @override
+  String get inv_failed => 'Couldn\'t send the invite. Try again.';
+
+  @override
+  String get inv_err_not_player => 'Only players can be invited.';
+
+  @override
+  String get inv_err_on_roster => 'They\'re already in.';
+
+  @override
+  String get inv_err_blocked => 'You can\'t invite this person.';
+
+  @override
+  String get inv_err_not_host => 'Only the organiser can do this.';
+
+  @override
+  String get inv_err_auth => 'Sign in to continue.';
+
+  @override
+  String get inv_pending_title => 'You\'re invited';
+
+  @override
+  String inv_pending_body(String name) {
+    return '$name invited you to join.';
+  }
+
+  @override
+  String get inv_pending_body_anon => 'You\'ve been invited to join.';
+
+  @override
+  String get inv_accept => 'Accept';
+
+  @override
+  String get inv_decline => 'Decline';
+
+  @override
+  String get inv_joined => 'You\'re in!';
+
+  @override
+  String inv_waitlisted(int position) {
+    return 'You\'re on the waitlist (#$position).';
+  }
+
+  @override
+  String get inv_waitlisted_plain => 'You\'re on the waitlist.';
+
+  @override
+  String get inv_already_in => 'You\'re already in.';
+
+  @override
+  String get inv_declined => 'Invite declined.';
+
+  @override
+  String get inv_accept_failed => 'Couldn\'t answer the invite. Try again.';
+
+  @override
+  String get inv_err_not_found => 'This invite no longer exists.';
+
+  @override
+  String get inv_err_declined => 'You already declined this invite.';
+
+  @override
+  String get inv_err_withdrawn => 'The organiser withdrew this invite.';
+
+  @override
+  String get inv_err_expired => 'This invite has expired.';
+
+  @override
+  String get inv_err_accepted_left =>
+      'You accepted this invite and later left.';
+
+  @override
+  String get inv_err_cancelled => 'This was cancelled.';
+
+  @override
+  String get inv_err_started => 'This has already started.';
+
+  @override
+  String get inv_err_frozen => 'Your account is frozen.';
+
+  @override
+  String get inv_err_not_a_player => 'Switch to your player profile to accept.';
+
+  @override
+  String get inv_err_banned => 'You can\'t join this.';
+
+  @override
+  String get inv_err_no_profile => 'Set up your profile first.';
+
+  @override
+  String get inv_waitlist_title => 'Waitlist';
+
+  @override
+  String get inv_waitlist_failed => 'Couldn\'t load the waitlist.';
+
+  @override
+  String inv_waitlist_position(int position) {
+    return '#$position';
+  }
+
+  @override
+  String get post_delete_confirm_title => 'Delete post?';
+
+  @override
+  String get post_delete_confirm_body => 'This cannot be undone.';
+
+  @override
+  String get post_delete_confirm_action => 'Delete';
+
+  @override
+  String get nav_classes => 'Classes';
+
+  @override
+  String get nav_create_class => 'Create class';
+
+  @override
+  String get classes_title => 'Classes';
+
+  @override
+  String get classes_view_list => 'List';
+
+  @override
+  String get classes_view_calendar => 'Calendar';
+
+  @override
+  String get classes_all_sports => 'All sports';
+
+  @override
+  String get classes_tag_class => 'Class';
+
+  @override
+  String get classes_tag_course => 'Course';
+
+  @override
+  String get classes_level_beginner => 'Beginner';
+
+  @override
+  String get classes_level_intermediate => 'Intermediate';
+
+  @override
+  String get classes_level_advanced => 'Advanced';
+
+  @override
+  String get classes_level_all => 'All levels';
+
+  @override
+  String classes_session_of(int index, int count) {
+    return 'Session $index of $count';
+  }
+
+  @override
+  String classes_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left',
+      one: '1 spot left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_full_waitlist => 'Full · waitlist open';
+
+  @override
+  String get classes_status_booked => 'Booked';
+
+  @override
+  String classes_status_waitlisted(int position) {
+    return 'Waitlisted #$position';
+  }
+
+  @override
+  String get classes_status_cancelled => 'Cancelled';
+
+  @override
+  String classes_price_aed(String price) {
+    return 'AED $price';
+  }
+
+  @override
+  String classes_today(String date) {
+    return 'Today · $date';
+  }
+
+  @override
+  String classes_tomorrow(String date) {
+    return 'Tomorrow · $date';
+  }
+
+  @override
+  String classes_on_day(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes on $date',
+      one: '1 class on $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_day_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_day_booked(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count booked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_legend_booked => 'Booked';
+
+  @override
+  String get classes_legend_sports => 'Sports that day';
+
+  @override
+  String get classes_day_empty_title => 'No classes on this day';
+
+  @override
+  String get classes_month_empty_title => 'No classes this month';
+
+  @override
+  String get classes_clear_filters => 'Clear filters';
+
+  @override
+  String get classes_load_failed => 'Couldn\'t load classes';
+
+  @override
+  String get classes_retry => 'Try again';
+
+  @override
+  String get classes_hosted_by => 'Hosted by';
+
+  @override
+  String get classes_view_course => 'View course';
+
+  @override
+  String classes_duration_min(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get classes_venue => 'Venue';
+
+  @override
+  String get classes_open_maps => 'Open in Maps';
+
+  @override
+  String get classes_per_session => 'per session';
+
+  @override
+  String get classes_pay_at_venue => 'Pay at venue';
+
+  @override
+  String get classes_pay_at_venue_note =>
+      'You pay the coach on arrival. No card needed in the app.';
+
+  @override
+  String get classes_players => 'Players';
+
+  @override
+  String classes_booked_of(int booked, int capacity) {
+    return '$booked of $capacity booked';
+  }
+
+  @override
+  String get classes_about => 'About';
+
+  @override
+  String get classes_book => 'Book';
+
+  @override
+  String get classes_join_waitlist => 'Join waitlist';
+
+  @override
+  String classes_on_waitlist(int position) {
+    return 'You\'re #$position on the waitlist';
+  }
+
+  @override
+  String get classes_leave_waitlist => 'Leave waitlist';
+
+  @override
+  String get classes_booked_title => 'You\'re booked';
+
+  @override
+  String classes_hours_left(int hours) {
+    return '$hours h left to leave';
+  }
+
+  @override
+  String get classes_leave_class => 'Leave class';
+
+  @override
+  String get classes_leave_locked_note =>
+      'Less than 12 hours to start. Message the coach if you can\'t make it.';
+
+  @override
+  String get classes_leave_locked => 'Leave locked';
+
+  @override
+  String get classes_cancelled_title => 'This class was cancelled';
+
+  @override
+  String get classes_find_another => 'Find another class';
+
+  @override
+  String get classes_started => 'This class has started';
+
+  @override
+  String get classes_manage => 'Manage';
+
+  @override
+  String get classes_open_chat => 'Open chat';
+
+  @override
+  String get classes_chat_after_booking =>
+      'Book this class to chat with the coach';
+
+  @override
+  String get classes_filter_sport => 'Sport';
+
+  @override
+  String get classes_filter_day => 'Day';
+
+  @override
+  String classes_show_classes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count classes',
+      one: 'Show 1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_show_classes_plain => 'Show classes';
+
+  @override
+  String get classes_schedule => 'Schedule';
+
+  @override
+  String get classes_course_or_dropin => 'Course or drop-in';
+
+  @override
+  String get classes_course_only => 'Course only';
+
+  @override
+  String get classes_dropin_only => 'Drop-in only';
+
+  @override
+  String classes_enrolled_left(int enrolled, int left) {
+    return '$enrolled enrolled · $left left';
+  }
+
+  @override
+  String get classes_full_course => 'Full course';
+
+  @override
+  String get classes_drop_in => 'Drop-in';
+
+  @override
+  String classes_save_vs_dropin(String amount) {
+    return 'Save AED $amount vs drop-in';
+  }
+
+  @override
+  String get classes_sessions => 'Sessions';
+
+  @override
+  String classes_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_session_done => 'Done';
+
+  @override
+  String get classes_session_next => 'Next';
+
+  @override
+  String get classes_book_course => 'Book full course';
+
+  @override
+  String get classes_drop_in_session => 'Drop in to a session';
+
+  @override
+  String get classes_leave_course => 'Leave course';
+
+  @override
+  String get classes_course_booked => 'You\'re enrolled in this course';
+
+  @override
+  String get classes_course_cancelled => 'This course was cancelled';
+
+  @override
+  String classes_schedule_line(
+    String days,
+    String time,
+    int minutes,
+    String sessions,
+    String date,
+  ) {
+    return '$days · $time · $minutes min · $sessions from $date';
+  }
+
+  @override
+  String classes_step_of(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get classes_what_running => 'What are you running?';
+
+  @override
+  String get classes_type_single => 'Single class';
+
+  @override
+  String get classes_type_single_sub => 'One session at a set date and time.';
+
+  @override
+  String get classes_type_course_sub =>
+      'A series of sessions on fixed weekdays.';
+
+  @override
+  String get classes_continue => 'Continue';
+
+  @override
+  String get classes_sport => 'Sport';
+
+  @override
+  String get classes_title_label => 'Title';
+
+  @override
+  String get classes_title_hint => 'Kids football, ages 10–14';
+
+  @override
+  String get classes_level => 'Level';
+
+  @override
+  String get classes_optional => 'Optional';
+
+  @override
+  String get classes_location => 'Location';
+
+  @override
+  String get classes_location_pick => 'Choose a place';
+
+  @override
+  String get classes_location_map => 'Choose on map';
+
+  @override
+  String get classes_description => 'Description';
+
+  @override
+  String get classes_date => 'Date';
+
+  @override
+  String get classes_weekdays => 'Weekdays';
+
+  @override
+  String get classes_start_time => 'Start time';
+
+  @override
+  String get classes_duration => 'Duration';
+
+  @override
+  String get classes_start_date => 'Start date';
+
+  @override
+  String get classes_session_count => 'Number of sessions';
+
+  @override
+  String classes_last_session(String date) {
+    return 'Last session $date';
+  }
+
+  @override
+  String get classes_capacity => 'Capacity';
+
+  @override
+  String get classes_booking_mode => 'Booking mode';
+
+  @override
+  String get classes_prices => 'Prices';
+
+  @override
+  String get classes_price => 'Price per session (AED)';
+
+  @override
+  String get classes_course_price => 'Course price (AED)';
+
+  @override
+  String get classes_dropin_price => 'Drop-in price (AED)';
+
+  @override
+  String get classes_pay_note_partner =>
+      'Players pay you at the venue. You mark who paid.';
+
+  @override
+  String get classes_review => 'Review & publish';
+
+  @override
+  String get classes_review_changes => 'Review changes';
+
+  @override
+  String classes_players_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      one: '1 player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_edit_class => 'Edit class';
+
+  @override
+  String get classes_edit_course => 'Edit course';
+
+  @override
+  String get classes_save_changes => 'Save changes';
+
+  @override
+  String get classes_saved => 'Changes saved';
+
+  @override
+  String get classes_locked => 'Can\'t be changed after publishing';
+
+  @override
+  String get classes_edit => 'Edit';
+
+  @override
+  String get classes_publish_class => 'Publish class';
+
+  @override
+  String get classes_publish_course => 'Publish course';
+
+  @override
+  String get classes_choose => 'Choose';
+
+  @override
+  String get classes_err_sport => 'Choose a sport';
+
+  @override
+  String get classes_err_title => 'Title must be 3 to 80 characters';
+
+  @override
+  String get classes_err_location => 'Choose a location';
+
+  @override
+  String get classes_err_date => 'Choose a date';
+
+  @override
+  String get classes_err_time => 'Choose a start time';
+
+  @override
+  String get classes_err_weekdays => 'Choose at least one weekday';
+
+  @override
+  String get classes_err_sessions => '1 to 104 sessions';
+
+  @override
+  String get classes_err_capacity => '1 to 500 players';
+
+  @override
+  String get classes_err_price => 'Enter a price';
+
+  @override
+  String get classes_created => 'Published';
+
+  @override
+  String get classes_manage_class => 'Manage class';
+
+  @override
+  String get classes_manage_course => 'Manage course';
+
+  @override
+  String get classes_partner_view => 'Partner view';
+
+  @override
+  String get classes_stat_booked => 'Booked';
+
+  @override
+  String get classes_stat_paid => 'paid';
+
+  @override
+  String get classes_stat_waitlist => 'Waitlist';
+
+  @override
+  String get classes_roster => 'Roster';
+
+  @override
+  String classes_paid_of(int paid, int booked) {
+    return '$paid of $booked paid';
+  }
+
+  @override
+  String get classes_paid => 'Paid';
+
+  @override
+  String get classes_promote => 'Promote';
+
+  @override
+  String get classes_message_group => 'Message group';
+
+  @override
+  String get classes_cancel_class => 'Cancel class';
+
+  @override
+  String get classes_cancel_course => 'Cancel course';
+
+  @override
+  String get classes_cancel_title => 'Cancel this class?';
+
+  @override
+  String get classes_cancel_course_title => 'Cancel this course?';
+
+  @override
+  String classes_cancel_body(int booked, int waiting) {
+    return '$booked booked players and $waiting on the waitlist will be notified. This can\'t be undone.';
+  }
+
+  @override
+  String get classes_cancel_course_body =>
+      'Everyone booked will be notified. This can\'t be undone.';
+
+  @override
+  String get classes_cancel_reason => 'Reason (shared with players)';
+
+  @override
+  String get classes_keep_class => 'Keep class';
+
+  @override
+  String get classes_keep_course => 'Keep course';
+
+  @override
+  String get classes_sessions_roster => 'Sessions roster';
+
+  @override
+  String get classes_roster_empty => 'Nobody booked yet';
+
+  @override
+  String classes_session_label(int index, String date) {
+    return 'Session $index · $date';
+  }
+
+  @override
+  String get classes_my => 'My classes';
+
+  @override
+  String get classes_hosting => 'Hosting';
+
+  @override
+  String get classes_booked_tab => 'Booked';
+
+  @override
+  String get classes_upcoming => 'Upcoming';
+
+  @override
+  String get classes_past => 'Past';
+
+  @override
+  String get classes_cancelled_by_coach => 'Cancelled by coach';
+
+  @override
+  String get games_history => 'History';
+
+  @override
+  String get games_history_title => 'Games history';
+
+  @override
+  String get games_history_organised => 'Organised';
+
+  @override
+  String get games_history_played => 'Played';
+
+  @override
+  String get games_history_failed => 'Couldn\'t load your past games';
+
+  @override
+  String get games_history_per_player => 'per player';
+
+  @override
+  String games_history_players(int joined, int total) {
+    return '$joined of $total players';
+  }
+
+  @override
+  String get classes_history => 'History';
+
+  @override
+  String get classes_history_title => 'Classes history';
+
+  @override
+  String get classes_history_booked => 'booked';
+
+  @override
+  String get classes_mine_hosting => 'Hosting';
+
+  @override
+  String get classes_mine_booked => 'Booked';
+
+  @override
+  String classes_unit_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_unit_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hours',
+      one: 'hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_unit_min => 'min';
+
+  @override
+  String get classes_my_empty => 'Nothing here yet';
+
+  @override
+  String get classes_toast_booked =>
+      'Booked! Bring cash or card for the coach.';
+
+  @override
+  String classes_toast_waitlisted(int position) {
+    return 'You\'re on the waitlist · #$position';
+  }
+
+  @override
+  String get classes_toast_left => 'You left';
+
+  @override
+  String get classes_leave_confirm_title => 'Leave this class?';
+
+  @override
+  String get classes_leave_confirm_body =>
+      'Your spot goes to the next person on the waitlist.';
+
+  @override
+  String get classes_stay => 'Stay';
+
+  @override
+  String get classes_leave => 'Leave';
+
+  @override
+  String get classes_toast_cancelled => 'Cancelled';
+
+  @override
+  String classes_booked_see_you(String day) {
+    return 'Booked! See you $day';
+  }
+
+  @override
+  String classes_booked_body(String when) {
+    return 'Bring cash or card for the coach. You can leave until $when.';
+  }
+
+  @override
+  String classes_booked_body_free(String when) {
+    return 'You can leave until $when.';
+  }
+
+  @override
+  String get classes_add_to_calendar => 'Add to calendar';
+
+  @override
+  String get classes_your_position => 'Your position';
+
+  @override
+  String get classes_waitlist_title => 'You\'re on the waitlist';
+
+  @override
+  String get classes_waitlist_body =>
+      'We\'ll notify you the moment a spot opens. Nothing to pay until you\'re in.';
+
+  @override
+  String get classes_waitlist_step_leaves => 'A booked player leaves';
+
+  @override
+  String get classes_waitlist_step_notified => 'You get a notification';
+
+  @override
+  String get classes_waitlist_step_moved => 'You\'re moved in automatically';
+
+  @override
+  String get classes_got_it => 'Got it';
+
+  @override
+  String classes_cancelled_by_partner(String name) {
+    return '$name cancelled this class. Nothing to pay.';
+  }
+
+  @override
+  String get classes_cancelled_nothing_to_pay =>
+      'This class was cancelled. Nothing to pay.';
+
+  @override
+  String get classes_err_generic => 'Something went wrong. Try again.';
+
+  @override
+  String get classes_err_not_authenticated => 'Sign in to continue.';
+
+  @override
+  String get classes_err_profile_not_owned => 'This profile isn\'t yours.';
+
+  @override
+  String get classes_err_not_partner => 'Only partners can create classes.';
+
+  @override
+  String get classes_err_not_player => 'Your profile can\'t book classes.';
+
+  @override
+  String get classes_err_not_owner => 'Only the partner can do this.';
+
+  @override
+  String get classes_err_sport_not_active => 'This sport isn\'t available.';
+
+  @override
+  String get classes_err_invalid_level => 'Choose a valid level.';
+
+  @override
+  String get classes_err_location_venue_space_or_pin => 'Choose one location.';
+
+  @override
+  String get classes_err_venue_space_not_found =>
+      'That venue isn\'t available.';
+
+  @override
+  String get classes_err_start_in_past => 'The start must be in the future.';
+
+  @override
+  String get classes_err_price_is_on_course =>
+      'The price is set on the course.';
+
+  @override
+  String get classes_err_reason_too_long =>
+      'The reason is too long (500 characters max).';
+
+  @override
+  String get classes_err_capacity_below_booked =>
+      'Capacity can\'t go below the players already booked.';
+
+  @override
+  String get classes_err_cancelled => 'This class was cancelled.';
+
+  @override
+  String get classes_err_started => 'This class has already started.';
+
+  @override
+  String get classes_err_own_class => 'You can\'t book your own class.';
+
+  @override
+  String get classes_err_course_only => 'This course is booked as a whole.';
+
+  @override
+  String get classes_err_drop_in_only => 'This course is drop-in only.';
+
+  @override
+  String get classes_err_no_future_sessions => 'No sessions left to book.';
+
+  @override
+  String get classes_err_too_late_to_leave =>
+      'Less than 12 hours to start: you can\'t leave now.';
+
+  @override
+  String get classes_err_not_booked => 'You\'re not booked.';
+
+  @override
+  String get classes_err_not_on_waitlist =>
+      'They\'re no longer on the waitlist.';
+
+  @override
+  String get classes_err_not_found => 'This class isn\'t available.';
+
+  @override
+  String get classes_err_course_not_found => 'This course isn\'t available.';
+
+  @override
+  String get classes_err_class_full => 'The class is full.';
+
+  @override
+  String get classes_err_frozen => 'Your account is frozen.';
+
+  @override
+  String get classes_err_banned => 'You can\'t join this partner\'s classes.';
+
+  @override
+  String get classes_err_blocked => 'You can\'t book with this partner.';
+
+  @override
+  String get classes_status_on_waitlist => 'On the waitlist';
+
+  @override
+  String get classes_legend_today => 'Today';
+
+  @override
+  String get classes_share => 'Share';
+
+  @override
+  String get classes_undo => 'Undo';
+
+  @override
+  String classes_toast_left_named(String title) {
+    return 'You left $title';
+  }
+
+  @override
+  String classes_toast_waitlist_added(int position) {
+    return 'Added to waitlist · you\'re #$position';
+  }
+
+  @override
+  String get classes_toast_class_cancelled =>
+      'Class cancelled · players notified';
+
+  @override
+  String get classes_price_full_course => 'full course';
+
+  @override
+  String get classes_price_drop_in => 'drop-in';
+
+  @override
+  String get inv_waitlist_empty => 'No one is on the waitlist yet.';
+
+  @override
+  String get post_detail_block_done =>
+      'User blocked. Their content is now hidden.';
+
+  @override
+  String get post_detail_block_failed =>
+      'Couldn\'t block this user. Try again.';
+
+  @override
+  String get post_detail_upload_failed => 'Upload failed. Try again.';
+
+  @override
+  String get play_group_city => 'City';
+
+  @override
+  String get play_city_change => 'Change city';
+
+  @override
+  String get play_sort_lowest_price => 'Lowest price';
+
+  @override
+  String get play_empty_all_title => 'No games or meetups available';
+
+  @override
+  String play_empty_games_title(String sport) {
+    return 'No $sport games yet';
+  }
+
+  @override
+  String play_empty_games_text(String sport) {
+    return 'Be the first: create a $sport game and players nearby will see it.';
+  }
+
+  @override
+  String play_empty_meetups_title(String sport) {
+    return 'No $sport meetups yet';
+  }
+
+  @override
+  String play_empty_meetups_text(String sport) {
+    return 'Be the first: create a $sport meetup and people nearby will see it.';
+  }
+
+  @override
+  String get play_empty_swim_text =>
+      'Be the first: create a swimming meetup and swimmers nearby will see it.';
+
+  @override
+  String get play_badge_team_game => 'Team game';
+
+  @override
+  String get play_badge_meetup => 'Meetup';
+
+  @override
+  String get play_filtered_all_title =>
+      'No games or meetups with these filters';
+
+  @override
+  String play_filtered_games_title(String sport) {
+    return 'No $sport games with these filters';
+  }
+
+  @override
+  String play_filtered_meetups_title(String sport) {
+    return 'No $sport meetups with these filters';
+  }
+
+  @override
+  String get play_filtered_games_text =>
+      'Try changing the filters, or create a game yourself.';
+
+  @override
+  String get play_filtered_text =>
+      'Try changing the filters, or create one yourself.';
+
+  @override
+  String get play_clear_filters => 'Clear filters';
+
+  @override
+  String get play_tips_title => 'While you wait, get ready to play';
+
+  @override
+  String play_tips_page(String index, String count) {
+    return 'Tip $index of $count';
+  }
+
+  @override
+  String get play_tip_level_title => 'Find your level';
+
+  @override
+  String get play_tip_level_text =>
+      'Pick games and meetups that match your level. It is more fun for everyone.';
+
+  @override
+  String get play_tip_bring_title => 'What to bring';
+
+  @override
+  String get play_tip_bring_text =>
+      'Water, the right shoes and a towel cover most sports.';
+
+  @override
+  String get play_tip_warmup_title => 'Warm up';
+
+  @override
+  String get play_tip_warmup_text =>
+      'Five minutes of light movement before you start helps avoid injuries.';
+
+  @override
+  String get play_tip_start_title => 'Start something';
+
+  @override
+  String get play_tip_start_text =>
+      'Nobody has posted here yet. Create one and people will join.';
+
+  @override
+  String get play_tip_first_title => 'First time with new people';
+
+  @override
+  String get play_tip_first_text =>
+      'Arrive 10 minutes early, be honest about your level, and tell them early if you can\'t come.';
+
+  @override
+  String get play_tip_mistake_title => 'Common beginner mistake';
+
+  @override
+  String get play_tip_padel_rules_title => 'Rules in a minute';
+
+  @override
+  String get play_tip_padel_rules_text =>
+      'Two against two, scored like tennis. The ball must bounce on your floor first; after that it can hit the glass and stay in play.';
+
+  @override
+  String get play_tip_padel_bring_text =>
+      'A racket, shoes with good grip and water. No racket? Ask the venue, many rent them.';
+
+  @override
+  String get play_tip_padel_warmup_text =>
+      'Five minutes: a light jog, loosen your shoulders and wrists, then a few easy shots.';
+
+  @override
+  String get play_tip_padel_mistake_text =>
+      'Hitting everything hard. Padel rewards position and patience.';
+
+  @override
+  String get play_tip_swim_rules_title => 'Pool rules';
+
+  @override
+  String get play_tip_swim_rules_text =>
+      'Shower before you swim, wear a cap, and keep to the pace of your lane.';
+
+  @override
+  String get play_tip_swim_bring_text =>
+      'Goggles, a cap, a towel and flip-flops.';
+
+  @override
+  String get play_tip_swim_warmup_text =>
+      'A few minutes of arm circles, then some easy lengths before you push.';
+
+  @override
+  String get play_tip_swim_mistake_text =>
+      'Holding your breath. Breathe out under water and in above it.';
+
+  @override
+  String get play_tip_football_rules_text =>
+      'No hands, except the goalkeeper inside their own area. Small-sided games often skip offside, so agree on the rules before you start.';
+
+  @override
+  String get play_tip_football_bring_text =>
+      'Boots or trainers that suit the pitch, shin pads and water. A light and a dark shirt make it easy to split the teams.';
+
+  @override
+  String get play_tip_football_warmup_text =>
+      'Five minutes: a light jog, a few leg swings, then some short passes.';
+
+  @override
+  String get play_tip_football_mistake_text =>
+      'Everyone chasing the ball. Spread out, find space and pass early.';
+
+  @override
+  String get play_tip_basketball_rules_text =>
+      'Bounce the ball while you move. Once you hold it, pass or shoot; you can\'t dribble again. Shots from behind the arc are worth more.';
+
+  @override
+  String get play_tip_basketball_bring_text =>
+      'Shoes with good grip, comfortable shorts, water and a small towel.';
+
+  @override
+  String get play_tip_basketball_warmup_text =>
+      'Five minutes: jog the court, a few side steps, then easy shots from close in.';
+
+  @override
+  String get play_tip_basketball_mistake_text =>
+      'Dribbling with your eyes on the ball. Look up, and pass when someone is free.';
+
+  @override
+  String get play_tip_volleyball_rules_text =>
+      'Usually six against six, with up to three touches before the ball goes back over the net. No catching, and no hitting it twice in a row.';
+
+  @override
+  String get play_tip_volleyball_bring_text =>
+      'Shoes with good grip, knee pads if you have them, and water. Playing on sand? Leave the shoes.';
+
+  @override
+  String get play_tip_volleyball_warmup_text =>
+      'Five minutes: a light jog, arm circles and a few small jumps, then easy passes in pairs.';
+
+  @override
+  String get play_tip_volleyball_mistake_text =>
+      'Swinging your arms at a low ball. Keep them straight and still, and let your legs lift it.';
+
+  @override
+  String get play_tip_cricket_rules_text =>
+      'One team bats for runs while the other bowls and fields, then you swap. The team with more runs wins.';
+
+  @override
+  String get play_tip_cricket_bring_text =>
+      'Shoes with good grip, a cap and plenty of water. Playing with a hard ball? You need pads, gloves and a helmet.';
+
+  @override
+  String get play_tip_cricket_warmup_text =>
+      'Five minutes: a light jog, loosen your shoulders, then a few easy throws and catches.';
+
+  @override
+  String get play_tip_cricket_mistake_text =>
+      'Trying to smash every ball. Watch it all the way onto the bat and take the easy runs.';
+
+  @override
+  String get play_tip_tennis_rules_text =>
+      'Serve diagonally. The ball can bounce once on your side before you hit it back. Points go 15, 30, 40, then game.';
+
+  @override
+  String get play_tip_tennis_bring_text =>
+      'A racket, tennis shoes, a few balls and water. Playing outdoors? Add a cap.';
+
+  @override
+  String get play_tip_tennis_warmup_text =>
+      'Five minutes: a light jog, side steps and arm circles, then easy shots close to the net.';
+
+  @override
+  String get play_tip_tennis_mistake_text =>
+      'Going for the winning shot too soon. Keep the ball in play and wait for your chance.';
+
+  @override
+  String get play_tip_badminton_rules_text =>
+      'Land the shuttle on the other side before it lands on yours. Every rally is worth a point, whoever served.';
+
+  @override
+  String get play_tip_badminton_bring_text =>
+      'A racket, indoor shoes that don\'t mark the floor, a few shuttles and water.';
+
+  @override
+  String get play_tip_badminton_warmup_text =>
+      'Five minutes: quick light steps, loosen your wrists and shoulders, then some easy high shots.';
+
+  @override
+  String get play_tip_badminton_mistake_text =>
+      'Hitting with your whole arm. Hold the racket loosely and let your forearm do the work.';
+
+  @override
+  String get play_tip_running_rules_title => 'Running etiquette';
+
+  @override
+  String get play_tip_running_rules_text =>
+      'Keep to the path. If there isn\'t one, run facing the traffic. Go two across at most, so others can pass.';
+
+  @override
+  String get play_tip_running_bring_text =>
+      'Running shoes you have already worn in, light clothes and water. Running after dark? Wear something reflective.';
+
+  @override
+  String get play_tip_running_warmup_text =>
+      'Five minutes: walk briskly, add a few leg swings, then ease into a slow jog.';
+
+  @override
+  String get play_tip_running_mistake_text =>
+      'Starting too fast. If you can\'t chat while you run, slow down.';
+
+  @override
+  String get play_tip_cycling_rules_title => 'Riding etiquette';
+
+  @override
+  String get play_tip_cycling_rules_text =>
+      'Wear a helmet, ride with the traffic and hold a steady line. Point out holes, and call out before you stop.';
+
+  @override
+  String get play_tip_cycling_bring_text =>
+      'A helmet, water, a spare tube and a small pump. Add front and back lights if it might get dark.';
+
+  @override
+  String get play_tip_cycling_warmup_text =>
+      'Check your brakes and tyres, then ride the first ten minutes in an easy gear.';
+
+  @override
+  String get play_tip_cycling_mistake_text =>
+      'Pushing a heavy gear. Shift down and pedal lighter and quicker, especially before a climb.';
+
+  @override
+  String get play_tip_gym_rules_title => 'Gym etiquette';
+
+  @override
+  String get play_tip_gym_rules_text =>
+      'Wipe the equipment when you finish, put the weights back, and share the machine between your sets.';
+
+  @override
+  String get play_tip_gym_bring_text =>
+      'Closed training shoes, a towel, water and clothes you can move in.';
+
+  @override
+  String get play_tip_gym_warmup_text =>
+      'Five minutes on a bike or treadmill, then a light set before you add weight.';
+
+  @override
+  String get play_tip_gym_mistake_text =>
+      'Lifting too heavy too soon. Get the movement right first, then add weight little by little.';
+
+  @override
+  String get play_join_game_or_meetup => 'Join a game or meetup';
+
+  @override
+  String play_join_sport_game(String sport) {
+    return 'Join a $sport game';
+  }
+
+  @override
+  String play_join_sport_meetup(String sport) {
+    return 'Join a $sport meetup';
+  }
+
+  @override
+  String get classes_none_badge => 'Class';
+
+  @override
+  String classes_none_sport_title(String sport) {
+    return 'No $sport classes yet';
+  }
+
+  @override
+  String get classes_none_sport_text =>
+      'Classes show up here as soon as a coach posts one.';
+
+  @override
+  String get classes_none_all_title => 'No classes available';
+
+  @override
+  String get classes_tip_start_text =>
+      'You don\'t have to wait for a class. Create a game and people will join.';
+
+  @override
+  String get classes_filtered_all_title => 'No classes with these filters';
+
+  @override
+  String classes_filtered_sport_title(String sport) {
+    return 'No $sport classes with these filters';
+  }
+
+  @override
+  String get classes_filtered_text =>
+      'Try changing the filters, or clear them to see every class.';
+
+  @override
+  String get play_create_game_or_meetup => 'Create game or meetup';
+
+  @override
+  String play_create_sport_game(String sport) {
+    return 'Create a $sport game';
+  }
+
+  @override
+  String play_create_sport_meetup(String sport) {
+    return 'Create a $sport meetup';
+  }
+
+  @override
+  String play_remove_filter(String filter) {
+    return 'Remove $filter';
+  }
+
+  @override
+  String get city_dubai => 'Dubai';
+
+  @override
+  String get city_abu_dhabi => 'Abu Dhabi';
+
+  @override
+  String get city_sharjah => 'Sharjah';
+
+  @override
+  String get city_ajman => 'Ajman';
+
+  @override
+  String get city_ras_al_khaimah => 'Ras Al Khaimah';
+
+  @override
+  String get city_fujairah => 'Fujairah';
+
+  @override
+  String get city_umm_al_quwain => 'Umm Al Quwain';
+
+  @override
+  String get calendar_previous_month => 'Previous month';
+
+  @override
+  String get calendar_next_month => 'Next month';
+
+  @override
+  String page_dots_label(String page, String count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get classes_close => 'Close';
+
+  @override
+  String get classes_price_short => 'Price';
+
+  @override
+  String get classes_course_price_short => 'Course price';
+
+  @override
+  String get classes_dropin_price_short => 'Drop-in price';
+
+  @override
+  String get classes_decrease => 'Decrease';
+
+  @override
+  String get classes_increase => 'Increase';
+
+  @override
+  String get classes_loc_venue => 'Venue';
+
+  @override
+  String get classes_loc_pin => 'Drop a pin';
+
+  @override
+  String get classes_weekday_letters => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
+
+  @override
+  String classes_paid_ratio(int paid, int booked) {
+    return '$paid/$booked paid';
+  }
+
+  @override
+  String get classes_waitlist_when_full => 'Waitlist when full';
+
+  @override
+  String get notif_t_class_joined => 'New booking';
+
+  @override
+  String get notif_t_class_full => 'Class is full';
+
+  @override
+  String get notif_t_class_waitlist_moved => 'Waitlist';
+
+  @override
+  String get notif_t_class_payments_pending => 'Mark payments';
+
+  @override
+  String notif_t_class_left(String actor, String title) {
+    return '$actor left $title';
+  }
+
+  @override
+  String notif_t_class_booked(String title) {
+    return 'You\'re booked for $title';
+  }
+
+  @override
+  String notif_t_class_waitlist_promoted(String title) {
+    return 'You got a place in $title';
+  }
+
+  @override
+  String notif_t_class_cancelled(String title) {
+    return '$title was cancelled';
+  }
+
+  @override
+  String notif_t_class_reminder(String title, String when) {
+    return '$title starts $when';
+  }
+
+  @override
+  String notif_b_class_joined(
+    String actor,
+    String title,
+    String booked,
+    String capacity,
+  ) {
+    return '$actor booked $title · $booked/$capacity';
+  }
+
+  @override
+  String notif_b_class_full(String title, int n) {
+    return '$title is full. $n on the waitlist.';
+  }
+
+  @override
+  String notif_b_class_waitlist_moved(String actor, String moved) {
+    return '$actor left · $moved moved in from waitlist';
+  }
+
+  @override
+  String notif_b_class_payments_pending(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Session ended · $n players not marked paid',
+      one: 'Session ended · 1 player not marked paid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notif_b_class_left => 'A place is open in your class.';
+
+  @override
+  String get notif_b_class_booked =>
+      'See the time and place. Payment is arranged with the partner.';
+
+  @override
+  String get notif_b_class_booked_free => 'See the time and place.';
+
+  @override
+  String get notif_b_class_waitlist_promoted =>
+      'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.';
+
+  @override
+  String get notif_b_class_reminder =>
+      'Get ready and check the time and place.';
+
+  @override
+  String get activities_filter_booking => 'Booking';
+
+  @override
+  String get activities_filter_payment => 'Payment';
+
+  @override
+  String get tab_tracker => 'Tracker';
+
+  @override
+  String get tab_history => 'History';
+
+  @override
+  String get tab_bookmarks => 'Bookmarks';
+
+  @override
+  String get class_create_step0_label => 'Create class or course';
+
+  @override
+  String get class_create_choose_sport => 'Choose sport';
+
+  @override
+  String get class_create_swipe_hint => 'Swipe to change sport';
+
+  @override
+  String class_create_continue_sport(String sport) {
+    return 'Continue · $sport';
+  }
+
+  @override
+  String get class_create_next_type => 'Next: type';
+
+  @override
+  String get class_create_choose_type => 'Choose type';
+
+  @override
+  String get class_create_single_title => 'Single class';
+
+  @override
+  String get class_create_single_line => 'One session at a set date and time.';
+
+  @override
+  String get class_create_course_title => 'Course';
+
+  @override
+  String get class_create_course_line =>
+      'A series of sessions on fixed weekdays.';
+
+  @override
+  String get class_create_next_place => 'Next: place and level';
+
+  @override
+  String class_create_label_class(String sport) {
+    return '$sport class';
+  }
+
+  @override
+  String class_create_label_course(String sport) {
+    return '$sport course';
+  }
+
+  @override
+  String get class_create_place_level => 'Place and level';
+
+  @override
+  String get class_create_place => 'Place';
+
+  @override
+  String get class_create_venue => 'Venue';
+
+  @override
+  String get class_create_venue_line => 'Pick from the list';
+
+  @override
+  String get class_create_pin => 'Drop a pin';
+
+  @override
+  String get class_create_pin_line => 'Anywhere on the map';
+
+  @override
+  String get class_create_venue_selected => 'Selected venue';
+
+  @override
+  String get class_create_change => 'Change';
+
+  @override
+  String get class_create_pin_adjust => 'Move the map to adjust';
+
+  @override
+  String get class_create_level => 'Level';
+
+  @override
+  String get class_create_optional => 'Optional';
+
+  @override
+  String get class_create_next_schedule => 'Next: schedule';
+
+  @override
+  String get class_create_schedule => 'Schedule';
+
+  @override
+  String get class_create_date => 'Date';
+
+  @override
+  String get class_create_start_date => 'Start date';
+
+  @override
+  String get class_create_start_time => 'Start time';
+
+  @override
+  String get class_create_duration => 'Duration';
+
+  @override
+  String get class_create_repeats_on => 'Repeats on';
+
+  @override
+  String get class_create_sessions => 'Sessions';
+
+  @override
+  String class_create_pair(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String get class_create_list_sep => ', ';
+
+  @override
+  String class_create_list_last(String rest, String last) {
+    return '$rest and $last';
+  }
+
+  @override
+  String class_create_range(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String class_create_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_one_session(int minutes) {
+    return 'One session, $minutes min';
+  }
+
+  @override
+  String get class_create_wd_1 => 'Mon';
+
+  @override
+  String get class_create_wd_2 => 'Tue';
+
+  @override
+  String get class_create_wd_3 => 'Wed';
+
+  @override
+  String get class_create_wd_4 => 'Thu';
+
+  @override
+  String get class_create_wd_5 => 'Fri';
+
+  @override
+  String get class_create_wd_6 => 'Sat';
+
+  @override
+  String get class_create_wd_7 => 'Sun';
+
+  @override
+  String get class_create_days_1 => 'Mondays';
+
+  @override
+  String get class_create_days_2 => 'Tuesdays';
+
+  @override
+  String get class_create_days_3 => 'Wednesdays';
+
+  @override
+  String get class_create_days_4 => 'Thursdays';
+
+  @override
+  String get class_create_days_5 => 'Fridays';
+
+  @override
+  String get class_create_days_6 => 'Saturdays';
+
+  @override
+  String get class_create_days_7 => 'Sundays';
+
+  @override
+  String get class_create_fewer => 'Fewer';
+
+  @override
+  String get class_create_more => 'More';
+
+  @override
+  String get class_create_next_price => 'Next: spots and price';
+
+  @override
+  String get class_create_spots_price => 'Spots and price';
+
+  @override
+  String get class_create_players => 'Players';
+
+  @override
+  String get class_create_waitlist => 'Waitlist when full';
+
+  @override
+  String get class_create_how_book => 'How players book';
+
+  @override
+  String get class_create_mode_both_line =>
+      'The full course or a single session';
+
+  @override
+  String class_create_mode_course_line(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All $count sessions together',
+      one: 'The 1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get class_create_mode_dropin_line => 'One session at a time';
+
+  @override
+  String get class_create_price_per_player => 'Price per player';
+
+  @override
+  String get class_create_enter_price => 'Enter your price';
+
+  @override
+  String get class_create_currency => 'AED';
+
+  @override
+  String get class_create_paid_at_venue => 'Paid at the venue';
+
+  @override
+  String get class_create_full_course => 'Full course';
+
+  @override
+  String get class_create_one_session_label => 'One session';
+
+  @override
+  String class_create_session_split(String price, String sessions) {
+    return 'AED $price ÷ $sessions';
+  }
+
+  @override
+  String get class_create_session_from_course => 'From the course price';
+
+  @override
+  String class_create_session_was(String price) {
+    return 'Was AED $price.';
+  }
+
+  @override
+  String get class_create_reset => 'Reset';
+
+  @override
+  String get class_create_enter_price_continue => 'Enter a price to continue';
+
+  @override
+  String get class_create_next_name => 'Next: name and description';
+
+  @override
+  String get class_create_name_desc => 'Name and description';
+
+  @override
+  String get class_create_suggested => 'Suggested from your details';
+
+  @override
+  String get class_create_suggest_another => 'Suggest another';
+
+  @override
+  String get class_create_name => 'Name';
+
+  @override
+  String get class_create_description => 'Description';
+
+  @override
+  String get class_create_add_if => 'Add if you like';
+
+  @override
+  String get class_create_ages => 'Ages';
+
+  @override
+  String get class_create_what_to_bring => 'What to bring';
+
+  @override
+  String get class_create_coach_bio => 'Coach bio';
+
+  @override
+  String get class_create_next_review => 'Next: review';
+
+  @override
+  String get class_create_review => 'Review';
+
+  @override
+  String get class_create_publish_class => 'Publish class';
+
+  @override
+  String get class_create_publish_course => 'Publish course';
+
+  @override
+  String get class_create_booking => 'Booking';
+
+  @override
+  String get class_create_price => 'Price';
+
+  @override
+  String class_create_up_to_waitlist(int count) {
+    return 'Up to $count, waitlist on';
+  }
+
+  @override
+  String class_create_up_to(int count) {
+    return 'Up to $count, no waitlist';
+  }
+
+  @override
+  String class_create_price_player_value(String price) {
+    return 'AED $price per player';
+  }
+
+  @override
+  String class_create_price_course_value(String price) {
+    return 'AED $price course';
+  }
+
+  @override
+  String class_create_price_session_value(String price) {
+    return 'AED $price session';
+  }
+
+  @override
+  String get class_create_lvl_beginner => 'for beginners';
+
+  @override
+  String get class_create_lvl_intermediate => 'for intermediate players';
+
+  @override
+  String get class_create_lvl_advanced => 'for advanced players';
+
+  @override
+  String class_create_name_level_class(String sport, String level) {
+    return '$sport class $level';
+  }
+
+  @override
+  String class_create_name_level_course(String sport, String level) {
+    return '$sport course $level';
+  }
+
+  @override
+  String class_create_name_at_class(String sport, String place) {
+    return '$sport class at $place';
+  }
+
+  @override
+  String class_create_name_at_course(String sport, String place) {
+    return '$sport course at $place';
+  }
+
+  @override
+  String class_create_name_with_class(String sport, String host) {
+    return '$sport class with $host';
+  }
+
+  @override
+  String class_create_name_with_course(String sport, String host) {
+    return '$sport course with $host';
+  }
+
+  @override
+  String class_create_desc_class(
+    int minutes,
+    String sport,
+    String level,
+    String place,
+    String day,
+    String time,
+    String players,
+  ) {
+    return 'One $minutes-minute $sport class$level at $place. $day at $time, up to $players.';
+  }
+
+  @override
+  String class_create_desc_sessions(int count, String sport) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $sport sessions',
+      one: '1 $sport session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_desc_course(
+    String sessions,
+    String level,
+    String place,
+    String days,
+    String time,
+    String range,
+    String players,
+  ) {
+    return '$sessions$level at $place. $days at $time, from $range, up to $players.';
+  }
+
+  @override
+  String class_create_detail_hint(String field) {
+    return 'Add $field';
+  }
+
+  @override
+  String get profile_upcoming_note_own =>
+      'Games you joined and games you organise';
+
+  @override
+  String get profile_calendar => 'Calendar';
+
+  @override
+  String profile_when_biweekly(String when) {
+    return 'Every 2 weeks, $when';
+  }
+
+  @override
+  String profile_stat_sport_games_meetups(String sport) {
+    return '$sport games & meetups';
+  }
+
+  @override
+  String get profile_attention_title => 'Needs attention';
+
+  @override
+  String get profile_attention_note => 'Only you can see this';
+
+  @override
+  String profile_attention_game(String day, String sport) {
+    return '$day $sport';
+  }
+
+  @override
+  String profile_attention_short(int count, String game) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players',
+      two: 'two players',
+      one: 'one player',
+    );
+    return '$game is $_temp0 short';
+  }
+
+  @override
+  String get profile_attention_invite => 'Invite people you have played with';
+
+  @override
+  String get profile_attention_tag => 'Needs players';
+
+  @override
+  String profile_attention_days(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String profile_attention_hours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String get profile_attention_left => 'left';
+
+  @override
+  String get profile_stat_partners => 'Partners';
+
+  @override
+  String get profile_empty_posts_sub => 'Your first post shows up here.';
+
+  @override
+  String get profile_empty_replies_sub =>
+      'Replies to other players show up here.';
+
+  @override
+  String get profile_empty_liked_sub => 'Posts you like show up here.';
+
+  @override
+  String get profile_empty_reposts_sub =>
+      'Share a post to your followers and it lands here.';
+
+  @override
+  String get profile_empty_activity_sub =>
+      'Follows, joins and game updates appear here.';
+
+  @override
+  String profile_mutual_one(String a) {
+    return 'Followed by $a';
+  }
+
+  @override
+  String profile_mutual_two(String a, String b) {
+    return 'Followed by $a and $b';
+  }
+
+  @override
+  String profile_partner_followers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Followers',
+      one: 'Follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_following => 'Following';
+
+  @override
+  String profile_partner_posts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Posts',
+      one: 'Post',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_tab_posts => 'Posts';
+
+  @override
+  String get profile_partner_tab_replies => 'Replies';
+
+  @override
+  String get profile_partner_tab_liked => 'Liked';
+
+  @override
+  String get profile_partner_tab_reposts => 'Reposts';
+
+  @override
+  String get profile_partner_no_posts => 'No posts yet';
+
+  @override
+  String get profile_partner_no_posts_sub => 'Your first post shows up here.';
+
+  @override
+  String get profile_partner_sports_he_plays => 'Sports they play';
+
+  @override
+  String get profile_partner_follows_note =>
+      'Follows — news and results, no stats';
+
+  @override
+  String get profile_partner_message => 'Message';
+
+  @override
+  String profile_partner_mutual_many(String a, String b, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others you know',
+      one: '$count other you know',
+    );
+    return 'Followed by $a, $b and $_temp0';
+  }
+
+  @override
+  String get profile_partner_venues_own => 'Venues I manage';
+
+  @override
+  String get profile_partner_venues_visitor => 'Venues managed';
+
+  @override
+  String get profile_partner_add_venue => 'Add venue';
+
+  @override
+  String get profile_partner_classes => 'Classes & courses';
+
+  @override
+  String profile_partner_class_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '$count class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_partner_course_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '$count course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_people_booked => 'People booked';
+
+  @override
+  String get profile_partner_games_own => 'Games organised';
+
+  @override
+  String get profile_partner_games_visitor => 'Games organised';
+
+  @override
+  String get profile_partner_upcoming_note => 'Your classes, courses and games';
+
+  @override
+  String get profile_partner_classes_created => 'Classes I created';
+
+  @override
+  String get profile_partner_classes_created_note => 'Classes and courses';
+
+  @override
+  String get profile_partner_create_class => 'Create class';
+
+  @override
+  String get profile_partner_games_organise => 'Games I organise';
+
+  @override
+  String get profile_partner_games_note => 'Recurring and one-off';
+
+  @override
+  String get profile_partner_hosting_own => 'Hosting';
+
+  @override
+  String get profile_partner_hosting_visitor => 'Hosting';
+
+  @override
+  String get profile_partner_organising_own => 'Organising';
+
+  @override
+  String get profile_partner_organising_visitor => 'Organising';
+
+  @override
+  String get profile_partner_open => 'Open';
+
+  @override
+  String get profile_partner_full => 'Full';
+
+  @override
+  String get profile_partner_ended => 'Ended';
+
+  @override
+  String get profile_partner_course => 'Course';
+
+  @override
+  String get profile_partner_booked => 'booked';
+
+  @override
+  String get profile_partner_filled => 'filled';
+
+  @override
+  String get profile_partner_rating => 'rating';
+
+  @override
+  String get profile_partner_unrated => 'New';
+
+  @override
+  String get profile_partner_in_review => 'In review';
+
+  @override
+  String get profile_partner_empty =>
+      'Nothing here yet. Create your first class or add your venue.';
+
+  @override
+  String get profile_partner_load_failed => 'Couldn\'t load the profile';
+
+  @override
+  String profile_partner_weekly(String days, String time) {
+    return 'Weekly, $days $time';
+  }
+
+  @override
+  String profile_partner_on_date(String weekday, String day, String time) {
+    return '$weekday $day, $time';
+  }
+
+  @override
+  String profile_partner_weekday(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'Mon',
+      'd2': 'Tue',
+      'd3': 'Wed',
+      'd4': 'Thu',
+      'd5': 'Fri',
+      'd6': 'Sat',
+      'other': 'Sun',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get history_upcoming => 'Upcoming';
+
+  @override
+  String get history_completed => 'Completed';
+
+  @override
+  String get history_cancelled => 'Cancelled';
+
+  @override
+  String get history_clear_filter => 'Clear filter';
+
+  @override
+  String history_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left',
+      one: '1 spot left',
+      zero: 'Full',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get games_history_all => 'All games';
+
+  @override
+  String get games_history_missed => 'Missed';
+
+  @override
+  String get games_history_tag_missed => 'Missed';
+
+  @override
+  String get games_history_list_organised => 'Games I organised';
+
+  @override
+  String get games_history_list_played => 'Games I played';
+
+  @override
+  String get games_history_list_upcoming => 'Upcoming games';
+
+  @override
+  String get games_history_list_missed => 'Games I missed';
+
+  @override
+  String get games_history_list_completed => 'Completed games';
+
+  @override
+  String get games_history_list_cancelled => 'Cancelled games';
+
+  @override
+  String get games_history_none => 'No games yet';
+
+  @override
+  String get games_history_find => 'Find a game';
+
+  @override
+  String get games_history_create => 'Create game';
+
+  @override
+  String get classes_history_all => 'All classes';
+
+  @override
+  String get classes_history_paid => 'Paid';
+
+  @override
+  String get classes_history_not_paid => 'Not paid';
+
+  @override
+  String get classes_history_everyone_paid => 'Everyone paid';
+
+  @override
+  String get classes_history_payment_missing => 'Payment missing';
+
+  @override
+  String get classes_history_list_upcoming => 'Upcoming classes';
+
+  @override
+  String get classes_history_list_completed => 'Completed classes';
+
+  @override
+  String get classes_history_list_paid => 'Paid classes';
+
+  @override
+  String get classes_history_list_not_paid => 'Classes not paid';
+
+  @override
+  String get classes_history_list_cancelled => 'Cancelled classes';
+
+  @override
+  String classes_history_sessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_history_price(String amount) {
+    return 'AED $amount';
+  }
+
+  @override
+  String get classes_history_none => 'No classes yet';
+
+  @override
+  String get classes_history_browse => 'Browse classes';
+
+  @override
+  String get classes_history_create => 'Create class';
+
+  @override
+  String get profile_stat_played_visitor => 'Played';
+
+  @override
+  String get profile_stat_organised_visitor => 'Organised';
+
+  @override
+  String get profile_stat_minutes_contributor => 'Minutes played';
+
+  @override
+  String get profile_tag_playing_visitor => 'Playing';
+
+  @override
+  String get profile_tag_organising_playing_visitor => 'Organising · Playing';
+
+  @override
+  String profile_sport_level(String level) {
+    return 'Level $level';
+  }
+
+  @override
+  String profile_sport_tier(String tier, String name) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'challenger': 'Challenger',
+      'rookie': 'Rookie',
+      'bronze': 'Bronze',
+      'silver': 'Silver',
+      'gold': 'Gold',
+      'elite': 'Elite',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get showup_rate_counted =>
+      'Only games and meetups where attendance was confirmed. A no-show counts after its 48h review window closes. Cancelled activities and ones that didn\'t happen don\'t count.';
+
+  @override
+  String get classes_see_next => 'See next class';
 }

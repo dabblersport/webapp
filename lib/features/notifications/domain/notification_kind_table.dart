@@ -9,6 +9,7 @@
 
 import 'notification_kind_table_epic.dart';
 import 'notification_kind_table_booking.dart';
+import 'notification_kind_table_class.dart';
 import 'notification_kind_types.dart';
 
 const _gameAmber = ('game', NotifTone.amber);
@@ -239,4 +240,5 @@ const List<NotificationKindClient> notificationKindTable =
       ...notificationLiveKindTable,
       ...notificationEpicKindTable,
       ...notificationBookingKindTable,
+      ...notificationClassKindTable,
     ];

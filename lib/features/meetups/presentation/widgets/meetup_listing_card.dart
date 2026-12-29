@@ -1,4 +1,5 @@
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/features/games/presentation/utils/favourite_toast.dart';
@@ -147,7 +148,8 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
         ref.watch(meetupFavouritesProvider).valueOrNull?[m.id] ??
         (count: 0, mine: false);
     return DabblerCardGame(
-      title: m.title ?? '',
+      // QA RTL: a Latin title in an Arabic layout keeps its own order.
+      title: context.isolate(m.title),
       // `Listings.dc.html:526`: activity in info, then the skill in its tone
       // (the meetup has no setting or requirement fields to tag).
       tags: <Widget>[
@@ -209,13 +211,20 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
         note: l.meetups_free_note,
         free: true,
       ),
-      action: DabblerRsvpCta(
-        state: state,
-        label: rsvpLabel(l, state),
-        size: DabblerRsvpCtaSize.card,
-        loading: _busy,
-        onPressed: action == null ? widget.onOpen : () => _run(action),
-      ),
+      action:
+          !showsItemActions(
+            ref,
+            isOrganiser: false,
+            hasPlace: meetupHasPlace(m.myRsvpStatus),
+          )
+          ? null
+          : DabblerRsvpCta(
+              state: state,
+              label: rsvpLabel(l, state),
+              size: DabblerRsvpCtaSize.card,
+              loading: _busy,
+              onPressed: action == null ? widget.onOpen : () => _run(action),
+            ),
       // The heart is the favourite, with its count; share has no count.
       trailing: DabblerListingSocial(
         favourited: fav.mine,

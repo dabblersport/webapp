@@ -1,3 +1,5 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
+
 /// Configuration for sport-specific filters
 /// Each sport has its own set of filters that are displayed in the filter drawer
 class SportFiltersConfig {
@@ -70,11 +72,25 @@ class SportFiltersConfig {
     'Porcelain',
   ];
 
+  // ==================== KAN-1081 SPORTS ====================
+
+  /// Game types of the sports activated by KAN-1081, by `sports.sport_key`.
+  static const Map<String, List<String>> extraGameTypes = {
+    'badminton': ['All', 'Singles', 'Doubles', 'Mixed Doubles'],
+    'basketball': ['All', '3x3', '5x5', 'Half Court', 'Casual'],
+    'road_cycling': ['All', 'Social Ride', 'Training Ride', 'Group Ride'],
+    'running': ['All', '5K', '10K', 'Long Run', 'Intervals', 'Trail'],
+    'swimming': ['All', 'Pool Training', 'Lane Session', 'Open Water'],
+    'tennis': ['All', 'Singles', 'Doubles', 'Mixed Doubles'],
+    'volleyball': ['All', 'Indoor 6v6', 'Beach 2v2', 'Beach 4v4'],
+    'gym_training': ['All', 'Strength', 'HIIT', 'Circuit', 'Mobility'],
+  };
+
   // ==================== HELPER METHODS ====================
 
   /// Get all game types for a specific sport
   static List<String> getGameTypesForSport(String sport) {
-    switch (sport.toLowerCase()) {
+    switch (canonicalSportKey(sport)) {
       case 'football':
         return footballGameTypes;
       case 'cricket':
@@ -82,13 +98,15 @@ class SportFiltersConfig {
       case 'padel':
         return padelGameTypes;
       default:
-        return ['All'];
+        return extraGameTypes[canonicalSportKey(sport)] ?? const ['All'];
     }
   }
 
   /// Check if a sport has specific filters
   static bool hasSportSpecificFilters(String sport) {
-    return ['football', 'cricket', 'padel'].contains(sport.toLowerCase());
+    final key = canonicalSportKey(sport);
+    return const ['football', 'cricket', 'padel'].contains(key) ||
+        extraGameTypes.containsKey(key);
   }
 
   /// Get filter display name

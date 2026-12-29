@@ -160,9 +160,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_welcome_btn_login => 'لديك حساب بالفعل؟ سجّل دخولك';
 
   @override
-  String get auth_welcome_apple_soon => 'تسجيل الدخول عبر Apple قادم قريبًا.';
-
-  @override
   String auth_welcome_google_error(String error) {
     return 'تعذّر تسجيل الدخول عبر Google: $error';
   }
@@ -378,9 +375,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_welcome_list_title => 'لا تنسَ';
 
   @override
-  String get persona_player_name => 'اللاعب';
-
-  @override
   String get persona_player_headline => 'أنت جاهز. هيّا نلعب.';
 
   @override
@@ -400,6 +394,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get persona_player_cta => 'ابحث عن مباراتي الأولى';
+
+  @override
+  String get persona_label_contributor => 'مساهم';
+
+  @override
+  String get persona_label_partner => 'شريك';
 
   @override
   String get persona_contributor_name => 'المساهم';
@@ -480,9 +480,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get persona_contributor_organise_cta => 'أنشئ مباراتي الأولى';
 
   @override
-  String get persona_organiser_name => 'المنظّم';
-
-  @override
   String get persona_organiser_headline => 'حان وقت تنظيم المباراة.';
 
   @override
@@ -509,25 +506,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get persona_host_name => 'المضيف';
 
   @override
-  String get persona_host_headline => 'ملعبك على الخريطة.';
+  String get persona_host_headline => 'جاهز تستضيف وتدرّب.';
 
   @override
-  String get persona_host_principle => 'الملاعب الرائعة تجعل اللعب سهلًا.';
+  String get persona_host_principle =>
+      'المضيف والمدرب الشاطر بيخلّوا الناس تلعب أكتر.';
 
   @override
-  String get persona_host_list_title => 'ما يتوقعه اللاعبون';
+  String get persona_host_list_title => 'اللاعيبة مستنية منك إيه';
 
   @override
-  String get persona_host_item1 => 'توفّر يطابق الواقع.';
+  String get persona_host_item1 => 'مواعيد وأماكن مظبوطة.';
 
   @override
-  String get persona_host_item2 => 'أسعار ومرافق محدّثة دائمًا.';
+  String get persona_host_item2 => 'أسعار وتفاصيل واضحة ومتحدّثة.';
 
   @override
-  String get persona_host_item3 => 'حجوزات يُوفى بها — وهذا ما يعيدهم.';
+  String get persona_host_item3 => 'ماتشات وحصص بتبدأ في ميعادها.';
 
   @override
-  String get persona_host_cta => 'جهّز ملعبي';
+  String get persona_host_cta => 'استضيف أول ماتش أو حصة';
 
   @override
   String get persona_socialiser_name => 'الاجتماعي';
@@ -669,9 +667,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get email_password_error_otp_failed =>
       'تعذّر إرسال رمز التحقق. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String get email_password_apple_soon => 'تسجيل الدخول عبر Apple قادم قريبًا.';
 
   @override
   String get email_password_google_failed => 'فشل تسجيل الدخول عبر Google.';
@@ -1874,12 +1869,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get post_card_user_fallback => 'مستخدم';
 
   @override
-  String get post_card_persona_organiser => 'منظّم';
-
-  @override
-  String get post_card_persona_player => 'لاعب';
-
-  @override
   String get post_card_near_you => 'قريب منك';
 
   @override
@@ -1988,13 +1977,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_meetups => 'اللقاءات';
 
   @override
-  String get nav_create_post => 'منشور جديد';
+  String get nav_play => 'العب';
+
+  @override
+  String get play_none_title => 'لا شيء للعب الآن';
+
+  @override
+  String get play_none_text =>
+      'لا توجد مباريات أو لقاءات مطابقة. جرّب رياضة أو موعدًا أو مسافة أخرى.';
+
+  @override
+  String get play_load_failed => 'تعذّر تحميل المباريات واللقاءات';
+
+  @override
+  String get play_show_results => 'عرض النتائج';
+
+  @override
+  String get play_group_skill_games => 'المستوى · للمباريات فقط';
+
+  @override
+  String get play_group_setting_meetups => 'داخلي / خارجي · للقاءات فقط';
+
+  @override
+  String get nav_create_post => 'اعمل بوست';
 
   @override
   String get nav_create_game => 'مباراة جديدة';
 
   @override
   String get nav_create_meetup => 'لقاء جديد';
+
+  @override
+  String get nav_create_play => 'أنشئ ماتش أو لقاء';
+
+  @override
+  String get create_play_header => 'ماتش أو لقاء جديد';
+
+  @override
+  String get create_play_title => 'اختار رياضتك';
+
+  @override
+  String get create_play_team_game => 'ماتش جماعي';
+
+  @override
+  String get create_play_meetup => 'لقاء';
+
+  @override
+  String get create_play_swipe_hint => 'اسحب لتغيير الرياضة';
+
+  @override
+  String get create_play_next_game => 'الخطوة الجاية: إعداد الماتش';
+
+  @override
+  String get create_play_next_meetup => 'الخطوة الجاية: إعداد اللقاء';
+
+  @override
+  String create_play_continue(String sport) {
+    return 'كمّل · $sport';
+  }
+
+  @override
+  String get create_play_close => 'إغلاق';
+
+  @override
+  String get create_play_no_sports => 'لا توجد رياضات للاختيار بعد.';
+
+  @override
+  String get create_play_sport_label => 'الرياضة';
+
+  @override
+  String get create_play_change => 'غيّر';
+
+  @override
+  String create_play_change_sport(String sport) {
+    return 'غيّر الرياضة، $sport مختارة';
+  }
 
   @override
   String get nav_meetups_coming_soon => 'اللقاءات قادمة قريبًا!';
@@ -2162,14 +2219,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get account_delete_dialog_warning =>
-      'لا يمكن التراجع عن هذا الإجراء. سيُحذف ملفك الشخصي وبياناتك الشخصية. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، ولم تُحدَّد مدة الاحتفاظ بها بعد.';
+      'لا يمكن التراجع عن هذا الإجراء. سيُحذف ملفك الشخصي وبياناتك الشخصية. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، للمدة اللي القانون بيطلبها.';
 
   @override
   String get account_delete_success_snack => 'تم حذف حسابك وبياناتك الشخصية.';
 
   @override
   String get danger_zone_delete_confirmation_message =>
-      'سيؤدي هذا إلى حذف حسابك وبياناتك الشخصية ولا يمكن التراجع عنه. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، ولم تُحدَّد مدة الاحتفاظ بها بعد.';
+      'سيؤدي هذا إلى حذف حسابك وبياناتك الشخصية ولا يمكن التراجع عنه. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، للمدة اللي القانون بيطلبها.';
 
   @override
   String get settings_version_app_name => 'دابلر';
@@ -2228,12 +2285,6 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return 'سيؤدي هذا إلى تعطيل ملفك بصفة $fromPersona وإنشاء ملف جديد بصفة $toPersona.\n\nستبقى بيانات حسابك (العمر والجنس) كما هي.';
   }
-
-  @override
-  String get persona_label_host => 'مضيف';
-
-  @override
-  String get persona_label_socialiser => 'اجتماعي';
 
   @override
   String get profile_header_fallback => 'الملف الشخصي';
@@ -2312,19 +2363,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_tab_activity => 'النشاط';
 
   @override
-  String get profile_empty_no_activity => 'لا يوجد نشاط بعد';
+  String get profile_empty_no_activity => 'مفيش نشاط لسه';
 
   @override
-  String get profile_empty_no_posts => 'لا توجد منشورات بعد';
+  String get profile_empty_no_posts => 'مفيش منشورات لسه';
 
   @override
-  String get profile_empty_no_replies => 'لا توجد ردود بعد';
+  String get profile_empty_no_replies => 'مفيش ردود لسه';
 
   @override
-  String get profile_empty_no_liked => 'لا توجد منشورات مُعجَب بها بعد';
+  String get profile_empty_no_liked => 'مفيش إعجابات لسه';
 
   @override
-  String get profile_empty_no_reposts => 'لا توجد إعادات نشر بعد';
+  String get profile_empty_no_reposts => 'مفيش مشاركات لسه';
 
   @override
   String get profile_empty_no_sports => 'لم تُضف رياضات بعد';
@@ -2475,6 +2526,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notif_section_today => 'اليوم';
+
+  @override
+  String notif_time_min(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n دقيقة',
+      few: '$n دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notif_time_h(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ساعة',
+      few: '$n ساعات',
+      two: 'ساعتان',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get notif_section_yesterday => 'أمس';
@@ -2959,6 +3036,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get acct_cancel => 'إلغاء';
+
+  @override
+  String get acct_delete_type_label => 'اكتب \"DELETE\" للتأكيد';
 
   @override
   String get acct_delete_type_error => 'اكتب «DELETE» للتأكيد';
@@ -3798,13 +3878,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listing_unit_day => 'يوم';
 
   @override
-  String get listing_unit_days => 'أيام';
+  String get listing_unit_days => 'يوم';
 
   @override
   String get listing_unit_hour => 'ساعة';
 
   @override
-  String get listing_unit_hours => 'ساعات';
+  String get listing_unit_hours => 'ساعة';
 
   @override
   String get listing_unit_min => 'د';
@@ -6118,6 +6198,97 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get sport_trk_tabs => 'أقسام بروفايل الرياضة';
+
+  @override
+  String get sport_trk_min_played => 'دقيقة لعب';
+
+  @override
+  String sport_trk_across(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في $count ماتش محجوز',
+      few: 'في $count ماتشات محجوزة',
+      two: 'في ماتشين محجوزين',
+      one: 'في ماتش واحد محجوز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sport_trk_efficiency => 'الكفاءة';
+
+  @override
+  String get sport_trk_game_stats => 'كل إحصائيات اللعب';
+
+  @override
+  String get sport_trk_player_points => 'نقط اللاعب';
+
+  @override
+  String get sport_trk_open_history => 'افتح سجل الماتشات';
+
+  @override
+  String get sport_trk_completed => 'ماتشات خلصت';
+
+  @override
+  String get sport_trk_recent => 'آخر الماتشات';
+
+  @override
+  String get sport_trk_vs => 'ضد';
+
+  @override
+  String get sport_trk_won => 'كسبت';
+
+  @override
+  String get sport_trk_lost => 'خسرت';
+
+  @override
+  String get sport_trk_draw => 'تعادل';
+
+  @override
+  String get sport_trk_preferences => 'تفضيلاتك';
+
+  @override
+  String get sport_trk_organiser_level => 'مستواك كمنظم';
+
+  @override
+  String get sport_trk_save_failed => 'معرفناش نحفظ. جرّب تاني.';
+
+  @override
+  String get sport_trk_load_failed => 'معرفناش نحمّل بروفايل الرياضة دي.';
+
+  @override
+  String get sport_trk_no_games => 'لسه مفيش ماتشات في الرياضة دي.';
+
+  @override
+  String get sport_trk_history_failed => 'معرفناش نحمّل سجل الماتشات.';
+
+  @override
+  String get sport_trk_no_achievements => 'لسه مفيش إنجازات في الرياضة دي.';
+
+  @override
+  String get sport_trk_milestone => 'إنجاز رياضي';
+
+  @override
+  String get sport_trk_progress => 'تقدّم جديد في الرياضة دي.';
+
+  @override
+  String get sport_trk_activity => 'النشاط في الرياضة دي';
+
+  @override
+  String get sport_trk_no_posts => 'لسه مفيش بوستات عن الرياضة دي.';
+
+  @override
+  String get sport_trk_authored => 'كتبه';
+
+  @override
+  String get sport_trk_commented => 'علّق عليه';
+
+  @override
+  String get sport_trk_reacted => 'اتفاعل معاه';
+
+  @override
   String sport_profile_overall_level(String sport, String level) {
     return '$sport · المستوى العام $level';
   }
@@ -6134,9 +6305,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_stat_games_organised => 'ألعاب نظّمتها';
-
-  @override
-  String get profile_section_games_organised => 'الألعاب التي أنظّمها';
 
   @override
   String get meetups_tab_all => 'الكل';
@@ -6384,9 +6552,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get game_err_paid_space_price =>
       'هذه المساحة مدفوعة. أدخل سعرًا أكبر من 0.';
-
-  @override
-  String get game_create_as => 'الإنشاء بصفة';
 
   @override
   String get meetups_err_create_refused =>
@@ -7317,6 +7482,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String messaging_class_kind_time(String time) {
+    return 'حصة · $time';
+  }
+
+  @override
+  String messaging_course_kind_time(String time) {
+    return 'كورس · $time';
+  }
+
+  @override
+  String get messaging_class_chat_closed =>
+      'الحصة خلصت أو اتلغت. تقدر تقرا الشات بس مش هتقدر تبعت رسايل.';
+
+  @override
+  String get messaging_class_chat_details => 'تفاصيل الحصة';
+
+  @override
+  String get messaging_course_chat_details => 'تفاصيل الكورس';
+
+  @override
+  String get messaging_class_chat_empty => 'قول أهلاً لكل اللي في الحصة.';
+
+  @override
+  String get messaging_course_chat_empty => 'قول أهلاً لكل اللي في الكورس.';
+
+  @override
   String get messaging_meetup_chat_open => 'محادثة اللقاء';
 
   @override
@@ -7811,7 +8002,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sport_overview_posts_label => 'منشورات';
 
   @override
-  String get sport_overview_create_game_or_meetup => 'إنشاء مباراة أو لقاء';
+  String get sport_overview_create_game_or_meetup => 'أنشئ ماتش أو لقاء';
 
   @override
   String sport_overview_follow_note(String sport) {
@@ -8265,7 +8456,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onb_intention_host_games_body =>
-      'رحّب باللاعبين في ملعبك وأماكنك.';
+      'استقبل اللاعيبة في مكانك، أو درّب حصص وكورسات.';
 
   @override
   String get onb_intention_continue => 'المتابعة';
@@ -8354,26 +8545,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_upcoming_empty =>
-      'لا توجد ألعاب بعد. انضم إلى لعبة قريبة منك أو أنشئ لعبتك.';
+      'لسه مفيش ماتشات. انضم لواحد قريب أو اعمل ماتشك.';
 
   @override
-  String get profile_find_a_game => 'ابحث عن لعبة';
+  String get profile_find_a_game => 'دوّر على ماتش';
 
   @override
   String get profile_section_sports_you_play => 'الرياضات التي تلعبها';
 
   @override
-  String get profile_stat_games_meetups => 'الألعاب واللقاءات';
+  String get profile_stat_games_meetups => 'ماتشات ولقاءات';
 
   @override
-  String get profile_stat_new_hero_sub =>
-      'انضم إلى لعبة أو نظّم واحدة لتبدأ قائمتك';
+  String get profile_stat_new_hero_sub => 'انضم أو نظّم واحد عشان تبدأ';
 
   @override
-  String get profile_stat_played => 'لعبت';
+  String get profile_stat_played => 'لعبتها';
 
   @override
-  String get profile_stat_organised => 'نظّمت';
+  String get profile_stat_organised => 'نظمتها';
 
   @override
   String get bench_row_title => 'وضع الاستراحة';
@@ -8874,9 +9064,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurring_cancel_action => 'إلغاء السلسلة';
 
   @override
-  String get profile_visitor_sports_title => 'الرياضات التي يمارسها';
-
-  @override
   String get profile_stat_games_visitor => 'المباريات';
 
   @override
@@ -8885,23 +9072,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profile_stat_as_player_or_organiser => 'لاعبًا أو منظّمًا';
+  String get profile_stat_as_player_or_organiser => 'لاعب أو منظم';
 
   @override
-  String get profile_stat_sport_profiles => 'الملفات الرياضية';
+  String get profile_stat_sport_profiles => 'رياضات';
 
   @override
   String get profile_visitor_upcoming_note =>
-      'المباريات المفتوحة التي يلعب فيها أو ينظّمها';
+      'ماتشات مفتوحة بيلعب فيها أو بينظمها';
 
   @override
-  String get profile_tag_playing => 'يلعب';
+  String get profile_tag_playing => 'بتلعب';
 
   @override
-  String get profile_tag_organising => 'ينظّم';
-
-  @override
-  String get profile_tag_organising_playing => 'ينظّم · يلعب';
+  String get profile_tag_organising_playing => 'بتنظمه وبتلعب';
 
   @override
   String get profile_invite_action_semantic => 'دعوة';
@@ -10540,7 +10724,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showup_rate_not_enough => 'لا توجد مباريات كافية بعد';
 
   @override
-  String get showup_rate_how_counted => 'كيف تُحتسب';
+  String get showup_rate_how_counted => 'بتتحسب إزاي';
 
   @override
   String get showup_rate_rule =>
@@ -11574,12 +11758,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get manage_sports_unfollow_in_my_sports => 'أزلها من رياضاتك أولاً';
 
   @override
-  String get sports_browse_all => 'تصفح كل الرياضات';
-
-  @override
-  String get sports_show_mine => 'اعرض رياضاتي فقط';
-
-  @override
   String get notif_perm_title => 'ابقَ على اطلاع';
 
   @override
@@ -12099,7 +12277,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get venue_sport_running => 'الجري';
 
   @override
-  String get venue_sport_gym => 'الصالة الرياضية';
+  String get venue_sport_gym => 'الجيم';
+
+  @override
+  String get venue_sport_badminton => 'الريشة الطائرة';
+
+  @override
+  String get venue_sport_volleyball => 'الكرة الطائرة';
+
+  @override
+  String get venue_sport_cycling => 'ركوب الدراجات';
 
   @override
   String get venue_sport_yoga => 'اليوغا';
@@ -12311,4 +12498,2699 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get squads_err_has_members => 'أزل الأعضاء الآخرين قبل حذف الفريق.';
+
+  @override
+  String get explore_title => 'الرياضات';
+
+  @override
+  String get explore_sport_all => 'الكل';
+
+  @override
+  String get explore_sport_equestrian => 'الفروسية';
+
+  @override
+  String get explore_sport_shooting => 'الرماية';
+
+  @override
+  String get explore_location_unavailable => 'الموقع غير متاح';
+
+  @override
+  String get explore_library => 'المكتبة';
+
+  @override
+  String get explore_search_games_venues => 'ابحث عن مباريات وملاعب';
+
+  @override
+  String get explore_search_venues => 'ابحث عن ملاعب';
+
+  @override
+  String get explore_sort_soonest => 'الترتيب: الأقرب موعدًا أولًا';
+
+  @override
+  String get explore_sort_latest => 'الترتيب: الأبعد موعدًا أولًا';
+
+  @override
+  String get explore_sort_closest => 'الترتيب: الأقرب مسافة أولًا';
+
+  @override
+  String get explore_sort_farthest => 'الترتيب: الأبعد مسافة أولًا';
+
+  @override
+  String get explore_enable_location => 'تفعيل الموقع';
+
+  @override
+  String explore_no_games(String sport) {
+    return 'لا توجد مباريات $sport';
+  }
+
+  @override
+  String get explore_no_games_hint => 'كن أول من ينشئ مباراة!';
+
+  @override
+  String explore_no_venues(String sport) {
+    return 'لا توجد ملاعب $sport بالقرب منك';
+  }
+
+  @override
+  String get explore_no_venues_hint =>
+      'جرّب موقعًا قريبًا أو أضف ملعبًا جديدًا';
+
+  @override
+  String get explore_filter_title => 'تصفية النتائج';
+
+  @override
+  String get explore_filter_area => 'المنطقة';
+
+  @override
+  String get explore_filter_select_area => 'اختر المنطقة';
+
+  @override
+  String get explore_filter_price => 'نطاق السعر (درهم)';
+
+  @override
+  String explore_filter_price_value(int low, int high) {
+    return '$low - $high درهم';
+  }
+
+  @override
+  String get explore_filter_min_rating => 'الحد الأدنى للتقييم';
+
+  @override
+  String get explore_filter_any_rating => 'أي تقييم';
+
+  @override
+  String explore_filter_rating_value(String rating) {
+    return '$rating+ نجوم';
+  }
+
+  @override
+  String get explore_filter_amenities => 'المرافق';
+
+  @override
+  String get explore_amenity_parking => 'موقف سيارات';
+
+  @override
+  String get explore_amenity_showers => 'دُشّ';
+
+  @override
+  String get explore_amenity_indoor => 'داخلي';
+
+  @override
+  String get explore_amenity_outdoor => 'خارجي';
+
+  @override
+  String get explore_amenity_cafeteria => 'كافتيريا';
+
+  @override
+  String get explore_filter_apply => 'تطبيق الفلاتر';
+
+  @override
+  String get explore_filter_game_type => 'نوع المباراة';
+
+  @override
+  String get explore_filter_surface_type => 'نوع الأرضية';
+
+  @override
+  String get explore_filter_match_format => 'صيغة المباراة';
+
+  @override
+  String get explore_filter_ball_type => 'نوع الكرة';
+
+  @override
+  String get explore_filter_over_format => 'عدد الأوفرات';
+
+  @override
+  String get explore_filter_pitch_type => 'نوع الملعب';
+
+  @override
+  String get explore_filter_court_type => 'نوع الملعب';
+
+  @override
+  String explore_filter_overs(int count) {
+    return '$count أوفر';
+  }
+
+  @override
+  String get sheet_close => 'إغلاق';
+
+  @override
+  String get sheet_dismiss => 'إخفاء';
+
+  @override
+  String get time_picker_hour => 'الساعة';
+
+  @override
+  String get time_picker_minute => 'الدقيقة';
+
+  @override
+  String get time_picker_period => 'صباحًا أو مساءً';
+
+  @override
+  String get explore_opt_futsal => 'فوتسال';
+
+  @override
+  String get explore_opt_competitive => 'تنافسي';
+
+  @override
+  String get explore_opt_casual => 'ودي';
+
+  @override
+  String get explore_opt_grass => 'عشب طبيعي';
+
+  @override
+  String get explore_opt_artificial_turf => 'عشب صناعي';
+
+  @override
+  String get explore_opt_indoor_court => 'ملعب داخلي';
+
+  @override
+  String get explore_opt_concrete => 'خرسانة';
+
+  @override
+  String get explore_opt_test_match => 'مباراة تيست';
+
+  @override
+  String get explore_opt_box_cricket => 'كريكيت صندوقي';
+
+  @override
+  String get explore_opt_tennis_ball => 'كرة تنس';
+
+  @override
+  String get explore_opt_leather_ball => 'كرة جلدية';
+
+  @override
+  String get explore_opt_season_ball => 'كرة موسمية';
+
+  @override
+  String get explore_opt_soft_ball => 'كرة لينة';
+
+  @override
+  String get explore_opt_turf => 'عشب';
+
+  @override
+  String get explore_opt_matting => 'حصيرة';
+
+  @override
+  String get explore_opt_astro_turf => 'عشب أسترو';
+
+  @override
+  String get explore_opt_singles => 'فردي';
+
+  @override
+  String get explore_opt_doubles => 'زوجي';
+
+  @override
+  String get explore_opt_mixed_doubles => 'زوجي مختلط';
+
+  @override
+  String get explore_opt_indoor => 'داخلي';
+
+  @override
+  String get explore_opt_outdoor => 'خارجي';
+
+  @override
+  String get explore_opt_covered => 'مغطى';
+
+  @override
+  String get explore_opt_artificial_grass => 'عشب صناعي';
+
+  @override
+  String get explore_opt_cement => 'أسمنت';
+
+  @override
+  String get explore_opt_porcelain => 'بورسلين';
+
+  @override
+  String get explore_opt_half_court => 'نصف ملعب';
+
+  @override
+  String get explore_opt_social_ride => 'جولة اجتماعية';
+
+  @override
+  String get explore_opt_training_ride => 'جولة تدريبية';
+
+  @override
+  String get explore_opt_group_ride => 'جولة جماعية';
+
+  @override
+  String get explore_opt_long_run => 'جري طويل';
+
+  @override
+  String get explore_opt_intervals => 'فترات متقطعة';
+
+  @override
+  String get explore_opt_trail => 'مسارات طبيعية';
+
+  @override
+  String get explore_opt_pool_training => 'تدريب في المسبح';
+
+  @override
+  String get explore_opt_lane_session => 'حصة في المسار';
+
+  @override
+  String get explore_opt_open_water => 'مياه مفتوحة';
+
+  @override
+  String get explore_opt_indoor_6v6 => 'داخلي 6 ضد 6';
+
+  @override
+  String get explore_opt_beach_2v2 => 'شاطئي 2 ضد 2';
+
+  @override
+  String get explore_opt_beach_4v4 => 'شاطئي 4 ضد 4';
+
+  @override
+  String get explore_opt_strength => 'قوة';
+
+  @override
+  String get explore_opt_circuit => 'دائري';
+
+  @override
+  String get explore_opt_mobility => 'مرونة';
+
+  @override
+  String get inv_invite_player => 'دعوة لاعب';
+
+  @override
+  String get inv_sheet_title => 'دعوة لاعب';
+
+  @override
+  String get inv_search_hint => 'ابحث بالاسم أو اسم المستخدم';
+
+  @override
+  String get inv_search_min => 'اكتب حرفين على الأقل';
+
+  @override
+  String get inv_no_results => 'لم يتم العثور على لاعبين';
+
+  @override
+  String get inv_invite => 'دعوة';
+
+  @override
+  String inv_sent(String name) {
+    return 'تم إرسال الدعوة إلى $name';
+  }
+
+  @override
+  String get inv_failed => 'تعذّر إرسال الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get inv_err_not_player => 'يمكن دعوة اللاعبين فقط.';
+
+  @override
+  String get inv_err_on_roster => 'هذا اللاعب منضم بالفعل.';
+
+  @override
+  String get inv_err_blocked => 'لا يمكنك دعوة هذا الشخص.';
+
+  @override
+  String get inv_err_not_host => 'المنظم فقط يمكنه القيام بذلك.';
+
+  @override
+  String get inv_err_auth => 'سجّل الدخول للمتابعة.';
+
+  @override
+  String get inv_pending_title => 'لديك دعوة';
+
+  @override
+  String inv_pending_body(String name) {
+    return 'دعاك $name للانضمام.';
+  }
+
+  @override
+  String get inv_pending_body_anon => 'تمت دعوتك للانضمام.';
+
+  @override
+  String get inv_accept => 'قبول';
+
+  @override
+  String get inv_decline => 'رفض';
+
+  @override
+  String get inv_joined => 'لقد انضممت!';
+
+  @override
+  String inv_waitlisted(int position) {
+    return 'أنت على قائمة الانتظار (رقم $position).';
+  }
+
+  @override
+  String get inv_waitlisted_plain => 'أنت على قائمة الانتظار.';
+
+  @override
+  String get inv_already_in => 'أنت منضم بالفعل.';
+
+  @override
+  String get inv_declined => 'تم رفض الدعوة.';
+
+  @override
+  String get inv_accept_failed => 'تعذّر الرد على الدعوة. حاول مرة أخرى.';
+
+  @override
+  String get inv_err_not_found => 'هذه الدعوة لم تعد موجودة.';
+
+  @override
+  String get inv_err_declined => 'لقد رفضت هذه الدعوة من قبل.';
+
+  @override
+  String get inv_err_withdrawn => 'قام المنظم بسحب هذه الدعوة.';
+
+  @override
+  String get inv_err_expired => 'انتهت صلاحية هذه الدعوة.';
+
+  @override
+  String get inv_err_accepted_left => 'لقد قبلت هذه الدعوة ثم غادرت.';
+
+  @override
+  String get inv_err_cancelled => 'تم إلغاء هذا النشاط.';
+
+  @override
+  String get inv_err_started => 'لقد بدأ هذا النشاط بالفعل.';
+
+  @override
+  String get inv_err_frozen => 'حسابك مجمّد.';
+
+  @override
+  String get inv_err_not_a_player => 'انتقل إلى ملفك كلاعب لقبول الدعوة.';
+
+  @override
+  String get inv_err_banned => 'لا يمكنك الانضمام إلى هذا.';
+
+  @override
+  String get inv_err_no_profile => 'أنشئ ملفك الشخصي أولاً.';
+
+  @override
+  String get inv_waitlist_title => 'قائمة الانتظار';
+
+  @override
+  String get inv_waitlist_failed => 'تعذّر تحميل قائمة الانتظار.';
+
+  @override
+  String inv_waitlist_position(int position) {
+    return 'رقم $position';
+  }
+
+  @override
+  String get post_delete_confirm_title => 'حذف المنشور؟';
+
+  @override
+  String get post_delete_confirm_body => 'لا يمكن التراجع عن هذا.';
+
+  @override
+  String get post_delete_confirm_action => 'حذف';
+
+  @override
+  String get nav_classes => 'الحصص';
+
+  @override
+  String get nav_create_class => 'اعمل كلاس';
+
+  @override
+  String get classes_title => 'الحصص';
+
+  @override
+  String get classes_view_list => 'قائمة';
+
+  @override
+  String get classes_view_calendar => 'التقويم';
+
+  @override
+  String get classes_all_sports => 'كل الرياضات';
+
+  @override
+  String get classes_tag_class => 'حصة';
+
+  @override
+  String get classes_tag_course => 'كورس';
+
+  @override
+  String get classes_level_beginner => 'مبتدئ';
+
+  @override
+  String get classes_level_intermediate => 'متوسط';
+
+  @override
+  String get classes_level_advanced => 'متقدم';
+
+  @override
+  String get classes_level_all => 'كل المستويات';
+
+  @override
+  String classes_session_of(int index, int count) {
+    return 'الحصة $index من $count';
+  }
+
+  @override
+  String classes_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مكان متبقٍ',
+      many: '$count مكانًا متبقيًا',
+      few: '$count أماكن متبقية',
+      two: 'مكانان متبقيان',
+      one: 'مكان واحد متبقٍ',
+      zero: 'لا أماكن متبقية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_full_waitlist => 'مكتمل · الانتظار متاح';
+
+  @override
+  String get classes_status_booked => 'محجوز';
+
+  @override
+  String classes_status_waitlisted(int position) {
+    return 'قائمة انتظار #$position';
+  }
+
+  @override
+  String get classes_status_cancelled => 'ملغاة';
+
+  @override
+  String classes_price_aed(String price) {
+    return '$price درهم';
+  }
+
+  @override
+  String classes_today(String date) {
+    return 'اليوم · $date';
+  }
+
+  @override
+  String classes_tomorrow(String date) {
+    return 'غدًا · $date';
+  }
+
+  @override
+  String classes_on_day(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة يوم $date',
+      many: '$count حصة يوم $date',
+      few: '$count حصص يوم $date',
+      two: 'حصتان يوم $date',
+      one: 'حصة واحدة يوم $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_day_count(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كلاس',
+      many: '$count كلاس',
+      few: '$count كلاسات',
+      two: 'كلاسين',
+      one: 'كلاس واحد',
+      zero: '0 حصص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_day_booked(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محجوز',
+      many: '$count محجوز',
+      few: '$count محجوز',
+      two: '$count محجوز',
+      one: '$count محجوز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_legend_booked => 'محجوز';
+
+  @override
+  String get classes_legend_sports => 'رياضات اليوم';
+
+  @override
+  String get classes_day_empty_title => 'مفيش حصص في اليوم ده';
+
+  @override
+  String get classes_month_empty_title => 'مفيش حصص في الشهر ده';
+
+  @override
+  String get classes_clear_filters => 'مسح الفلاتر';
+
+  @override
+  String get classes_load_failed => 'تعذّر تحميل الحصص';
+
+  @override
+  String get classes_retry => 'حاول مرة أخرى';
+
+  @override
+  String get classes_hosted_by => 'يقدّمها';
+
+  @override
+  String get classes_view_course => 'عرض الكورس';
+
+  @override
+  String classes_duration_min(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get classes_venue => 'ملعب';
+
+  @override
+  String get classes_open_maps => 'افتح في الخرائط';
+
+  @override
+  String get classes_per_session => 'للحصة';
+
+  @override
+  String get classes_pay_at_venue => 'الدفع في المكان';
+
+  @override
+  String get classes_pay_at_venue_note =>
+      'تدفع للمدرب عند الوصول. لا حاجة لبطاقة في التطبيق.';
+
+  @override
+  String get classes_players => 'اللاعبون';
+
+  @override
+  String classes_booked_of(int booked, int capacity) {
+    return '$booked من $capacity محجوز';
+  }
+
+  @override
+  String get classes_about => 'نبذة';
+
+  @override
+  String get classes_book => 'احجز';
+
+  @override
+  String get classes_join_waitlist => 'انضم لقائمة الانتظار';
+
+  @override
+  String classes_on_waitlist(int position) {
+    return 'أنت رقم $position في قائمة الانتظار';
+  }
+
+  @override
+  String get classes_leave_waitlist => 'مغادرة قائمة الانتظار';
+
+  @override
+  String get classes_booked_title => 'تم حجزك';
+
+  @override
+  String classes_hours_left(int hours) {
+    return 'باقي $hours ساعة للمغادرة';
+  }
+
+  @override
+  String get classes_leave_class => 'مغادرة الحصة';
+
+  @override
+  String get classes_leave_locked_note =>
+      'أقل من 12 ساعة على البداية. راسل المدرب إن لم تستطع الحضور.';
+
+  @override
+  String get classes_leave_locked => 'المغادرة مقفلة';
+
+  @override
+  String get classes_cancelled_title => 'تم إلغاء هذه الحصة';
+
+  @override
+  String get classes_find_another => 'ابحث عن حصة أخرى';
+
+  @override
+  String get classes_started => 'بدأت هذه الحصة';
+
+  @override
+  String get classes_manage => 'إدارة';
+
+  @override
+  String get classes_open_chat => 'افتح الدردشة';
+
+  @override
+  String get classes_chat_after_booking => 'احجز هذه الحصة لتتحدث مع المدرب';
+
+  @override
+  String get classes_filter_sport => 'الرياضة';
+
+  @override
+  String get classes_filter_day => 'اليوم';
+
+  @override
+  String classes_show_classes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عرض $count حصة',
+      many: 'عرض $count حصة',
+      few: 'عرض $count حصص',
+      two: 'عرض حصتين',
+      one: 'عرض حصة واحدة',
+      zero: 'عرض الحصص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_show_classes_plain => 'عرض الحصص';
+
+  @override
+  String get classes_schedule => 'الجدول';
+
+  @override
+  String get classes_course_or_dropin => 'كورس أو حضور فردي';
+
+  @override
+  String get classes_course_only => 'كورس فقط';
+
+  @override
+  String get classes_dropin_only => 'حضور فردي فقط';
+
+  @override
+  String classes_enrolled_left(int enrolled, int left) {
+    return '$enrolled مسجّل · $left متبقية';
+  }
+
+  @override
+  String get classes_full_course => 'الكورس كامل';
+
+  @override
+  String get classes_drop_in => 'حضور فردي';
+
+  @override
+  String classes_save_vs_dropin(String amount) {
+    return 'وفّر $amount درهمًا مقارنة بالحضور الفردي';
+  }
+
+  @override
+  String get classes_sessions => 'الحصص';
+
+  @override
+  String classes_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      many: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتان',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_session_done => 'انتهت';
+
+  @override
+  String get classes_session_next => 'التالية';
+
+  @override
+  String get classes_book_course => 'احجز الكورس كامل';
+
+  @override
+  String get classes_drop_in_session => 'احضر حصة واحدة';
+
+  @override
+  String get classes_leave_course => 'مغادرة الكورس';
+
+  @override
+  String get classes_course_booked => 'أنت مسجّل في هذا الكورس';
+
+  @override
+  String get classes_course_cancelled => 'تم إلغاء هذا الكورس';
+
+  @override
+  String classes_schedule_line(
+    String days,
+    String time,
+    int minutes,
+    String sessions,
+    String date,
+  ) {
+    return '$days · $time · $minutes دقيقة · $sessions من $date';
+  }
+
+  @override
+  String classes_step_of(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get classes_what_running => 'ماذا ستقدم؟';
+
+  @override
+  String get classes_type_single => 'حصة واحدة';
+
+  @override
+  String get classes_type_single_sub => 'جلسة واحدة في تاريخ ووقت محددين.';
+
+  @override
+  String get classes_type_course_sub => 'سلسلة حصص في أيام ثابتة من الأسبوع.';
+
+  @override
+  String get classes_continue => 'متابعة';
+
+  @override
+  String get classes_sport => 'الرياضة';
+
+  @override
+  String get classes_title_label => 'العنوان';
+
+  @override
+  String get classes_title_hint => 'كرة قدم للأطفال، 10–14 سنة';
+
+  @override
+  String get classes_level => 'المستوى';
+
+  @override
+  String get classes_optional => 'اختياري';
+
+  @override
+  String get classes_location => 'الموقع';
+
+  @override
+  String get classes_location_pick => 'اختر مكانًا';
+
+  @override
+  String get classes_location_map => 'اختر على الخريطة';
+
+  @override
+  String get classes_description => 'الوصف';
+
+  @override
+  String get classes_date => 'التاريخ';
+
+  @override
+  String get classes_weekdays => 'أيام الأسبوع';
+
+  @override
+  String get classes_start_time => 'وقت البداية';
+
+  @override
+  String get classes_duration => 'المدة';
+
+  @override
+  String get classes_start_date => 'تاريخ البدء';
+
+  @override
+  String get classes_session_count => 'عدد الحصص';
+
+  @override
+  String classes_last_session(String date) {
+    return 'آخر حصة $date';
+  }
+
+  @override
+  String get classes_capacity => 'السعة';
+
+  @override
+  String get classes_booking_mode => 'طريقة الحجز';
+
+  @override
+  String get classes_prices => 'الأسعار';
+
+  @override
+  String get classes_price => 'سعر الحصة (درهم)';
+
+  @override
+  String get classes_course_price => 'سعر الكورس (درهم)';
+
+  @override
+  String get classes_dropin_price => 'سعر الحضور الفردي (درهم)';
+
+  @override
+  String get classes_pay_note_partner =>
+      'يدفع اللاعبون لك في المكان. وأنت تحدد من دفع.';
+
+  @override
+  String get classes_review => 'مراجعة ونشر';
+
+  @override
+  String get classes_review_changes => 'مراجعة التغييرات';
+
+  @override
+  String classes_players_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لاعب',
+      many: '$count لاعبًا',
+      few: '$count لاعبين',
+      two: 'لاعبان',
+      one: 'لاعب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_edit_class => 'تعديل الحصة';
+
+  @override
+  String get classes_edit_course => 'تعديل الكورس';
+
+  @override
+  String get classes_save_changes => 'حفظ التغييرات';
+
+  @override
+  String get classes_saved => 'تم حفظ التغييرات';
+
+  @override
+  String get classes_locked => 'لا يمكن تغييره بعد النشر';
+
+  @override
+  String get classes_edit => 'تعديل';
+
+  @override
+  String get classes_publish_class => 'نشر الحصة';
+
+  @override
+  String get classes_publish_course => 'نشر الكورس';
+
+  @override
+  String get classes_choose => 'اختر';
+
+  @override
+  String get classes_err_sport => 'اختر رياضة';
+
+  @override
+  String get classes_err_title => 'يجب أن يكون العنوان من 3 إلى 80 حرفًا';
+
+  @override
+  String get classes_err_location => 'اختر الموقع';
+
+  @override
+  String get classes_err_date => 'اختر التاريخ';
+
+  @override
+  String get classes_err_time => 'اختر وقت البداية';
+
+  @override
+  String get classes_err_weekdays => 'اختر يومًا واحدًا على الأقل';
+
+  @override
+  String get classes_err_sessions => 'من 1 إلى 104 حصص';
+
+  @override
+  String get classes_err_capacity => 'من 1 إلى 500 لاعب';
+
+  @override
+  String get classes_err_price => 'أدخل السعر';
+
+  @override
+  String get classes_created => 'تم النشر';
+
+  @override
+  String get classes_manage_class => 'إدارة الحصة';
+
+  @override
+  String get classes_manage_course => 'إدارة الكورس';
+
+  @override
+  String get classes_partner_view => 'عرض الشريك';
+
+  @override
+  String get classes_stat_booked => 'محجوز';
+
+  @override
+  String get classes_stat_paid => 'دفعوا';
+
+  @override
+  String get classes_stat_waitlist => 'قائمة الانتظار';
+
+  @override
+  String get classes_roster => 'قائمة الحضور';
+
+  @override
+  String classes_paid_of(int paid, int booked) {
+    return '$paid من $booked دفعوا';
+  }
+
+  @override
+  String get classes_paid => 'مدفوع';
+
+  @override
+  String get classes_promote => 'ترقية';
+
+  @override
+  String get classes_message_group => 'راسل المجموعة';
+
+  @override
+  String get classes_cancel_class => 'إلغاء الحصة';
+
+  @override
+  String get classes_cancel_course => 'إلغاء الكورس';
+
+  @override
+  String get classes_cancel_title => 'إلغاء هذه الحصة؟';
+
+  @override
+  String get classes_cancel_course_title => 'إلغاء هذا الكورس؟';
+
+  @override
+  String classes_cancel_body(int booked, int waiting) {
+    return 'سيتم إبلاغ $booked لاعبين محجوزين و$waiting في قائمة الانتظار. لا يمكن التراجع.';
+  }
+
+  @override
+  String get classes_cancel_course_body =>
+      'سيتم إبلاغ كل المحجوزين. لا يمكن التراجع.';
+
+  @override
+  String get classes_cancel_reason => 'السبب (يُرسل للاعبين)';
+
+  @override
+  String get classes_keep_class => 'إبقاء الحصة';
+
+  @override
+  String get classes_keep_course => 'إبقاء الكورس';
+
+  @override
+  String get classes_sessions_roster => 'قائمة كل حصة';
+
+  @override
+  String get classes_roster_empty => 'لم يحجز أحد بعد';
+
+  @override
+  String classes_session_label(int index, String date) {
+    return 'الحصة $index · $date';
+  }
+
+  @override
+  String get classes_my => 'حصصي';
+
+  @override
+  String get classes_hosting => 'أستضيفها';
+
+  @override
+  String get classes_booked_tab => 'محجوز';
+
+  @override
+  String get classes_upcoming => 'قادمة';
+
+  @override
+  String get classes_past => 'سابقة';
+
+  @override
+  String get classes_cancelled_by_coach => 'ألغاها المدرب';
+
+  @override
+  String get games_history => 'السجل';
+
+  @override
+  String get games_history_title => 'سجل الماتشات';
+
+  @override
+  String get games_history_organised => 'نظمتها';
+
+  @override
+  String get games_history_played => 'لعبتها';
+
+  @override
+  String get games_history_failed => 'معرفناش نحمّل ماتشاتك السابقة';
+
+  @override
+  String get games_history_per_player => 'للاعب';
+
+  @override
+  String games_history_players(int joined, int total) {
+    return '$joined من $total لاعيبة';
+  }
+
+  @override
+  String get classes_history => 'السجل';
+
+  @override
+  String get classes_history_title => 'سجل الحصص';
+
+  @override
+  String get classes_history_booked => 'محجوز';
+
+  @override
+  String get classes_mine_hosting => 'بتنظمها';
+
+  @override
+  String get classes_mine_booked => 'محجوزة';
+
+  @override
+  String classes_unit_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_unit_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ساعة',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classes_unit_min => 'دقيقة';
+
+  @override
+  String get classes_my_empty => 'لا شيء هنا بعد';
+
+  @override
+  String get classes_toast_booked => 'تم الحجز! أحضر نقدًا أو بطاقة للمدرب.';
+
+  @override
+  String classes_toast_waitlisted(int position) {
+    return 'أنت في قائمة الانتظار · #$position';
+  }
+
+  @override
+  String get classes_toast_left => 'غادرت';
+
+  @override
+  String get classes_leave_confirm_title => 'مغادرة هذه الحصة؟';
+
+  @override
+  String get classes_leave_confirm_body =>
+      'سيذهب مكانك للشخص التالي في قائمة الانتظار.';
+
+  @override
+  String get classes_stay => 'البقاء';
+
+  @override
+  String get classes_leave => 'مغادرة';
+
+  @override
+  String get classes_toast_cancelled => 'تم الإلغاء';
+
+  @override
+  String classes_booked_see_you(String day) {
+    return 'تم الحجز! نراك $day';
+  }
+
+  @override
+  String classes_booked_body(String when) {
+    return 'أحضر نقدًا أو بطاقة للمدرب. يمكنك المغادرة حتى $when.';
+  }
+
+  @override
+  String classes_booked_body_free(String when) {
+    return 'يمكنك المغادرة حتى $when.';
+  }
+
+  @override
+  String get classes_add_to_calendar => 'أضف إلى التقويم';
+
+  @override
+  String get classes_your_position => 'ترتيبك';
+
+  @override
+  String get classes_waitlist_title => 'أنت في قائمة الانتظار';
+
+  @override
+  String get classes_waitlist_body =>
+      'هنبلغك أول ما يفضى مكان. مفيش دفع غير لما تدخل.';
+
+  @override
+  String get classes_waitlist_step_leaves => 'لاعب محجوز يلغي';
+
+  @override
+  String get classes_waitlist_step_notified => 'يوصلك إشعار';
+
+  @override
+  String get classes_waitlist_step_moved => 'تدخل الكلاس على طول';
+
+  @override
+  String get classes_got_it => 'تمام';
+
+  @override
+  String classes_cancelled_by_partner(String name) {
+    return 'ألغى $name هذه الحصة. لا شيء للدفع.';
+  }
+
+  @override
+  String get classes_cancelled_nothing_to_pay =>
+      'أُلغيت هذه الحصة. لا شيء للدفع.';
+
+  @override
+  String get classes_err_generic => 'حدث خطأ. حاول مرة أخرى.';
+
+  @override
+  String get classes_err_not_authenticated => 'سجّل الدخول للمتابعة.';
+
+  @override
+  String get classes_err_profile_not_owned => 'هذا الملف ليس لك.';
+
+  @override
+  String get classes_err_not_partner => 'الشركاء فقط يمكنهم إنشاء الحصص.';
+
+  @override
+  String get classes_err_not_player => 'ملفك لا يسمح بحجز الحصص.';
+
+  @override
+  String get classes_err_not_owner => 'الشريك فقط يمكنه فعل ذلك.';
+
+  @override
+  String get classes_err_sport_not_active => 'هذه الرياضة غير متاحة.';
+
+  @override
+  String get classes_err_invalid_level => 'اختر مستوى صحيحًا.';
+
+  @override
+  String get classes_err_location_venue_space_or_pin => 'اختر موقعًا واحدًا.';
+
+  @override
+  String get classes_err_venue_space_not_found => 'هذا المكان غير متاح.';
+
+  @override
+  String get classes_err_start_in_past => 'يجب أن تكون البداية في المستقبل.';
+
+  @override
+  String get classes_err_price_is_on_course => 'السعر محدد على الكورس.';
+
+  @override
+  String get classes_err_reason_too_long =>
+      'السبب طويل جدًا (500 حرف كحد أقصى).';
+
+  @override
+  String get classes_err_capacity_below_booked =>
+      'لا يمكن أن تقل السعة عن عدد المحجوزين.';
+
+  @override
+  String get classes_err_cancelled => 'تم إلغاء هذه الحصة.';
+
+  @override
+  String get classes_err_started => 'بدأت هذه الحصة بالفعل.';
+
+  @override
+  String get classes_err_own_class => 'لا يمكنك حجز حصتك.';
+
+  @override
+  String get classes_err_course_only => 'هذا الكورس يُحجز كاملاً.';
+
+  @override
+  String get classes_err_drop_in_only => 'هذا الكورس للحضور الفردي فقط.';
+
+  @override
+  String get classes_err_no_future_sessions => 'لا حصص متبقية للحجز.';
+
+  @override
+  String get classes_err_too_late_to_leave =>
+      'أقل من 12 ساعة على البداية: لا يمكنك المغادرة الآن.';
+
+  @override
+  String get classes_err_not_booked => 'أنت غير محجوز.';
+
+  @override
+  String get classes_err_not_on_waitlist => 'لم يعد في قائمة الانتظار.';
+
+  @override
+  String get classes_err_not_found => 'هذه الحصة غير متاحة.';
+
+  @override
+  String get classes_err_course_not_found => 'هذا الكورس غير متاح.';
+
+  @override
+  String get classes_err_class_full => 'الحصة مكتملة.';
+
+  @override
+  String get classes_err_frozen => 'حسابك مجمّد.';
+
+  @override
+  String get classes_err_banned => 'لا يمكنك الانضمام لحصص هذا الشريك.';
+
+  @override
+  String get classes_err_blocked => 'لا يمكنك الحجز مع هذا الشريك.';
+
+  @override
+  String get classes_status_on_waitlist => 'في قائمة الانتظار';
+
+  @override
+  String get classes_legend_today => 'النهارده';
+
+  @override
+  String get classes_share => 'مشاركة';
+
+  @override
+  String get classes_undo => 'تراجع';
+
+  @override
+  String classes_toast_left_named(String title) {
+    return 'غادرت $title';
+  }
+
+  @override
+  String classes_toast_waitlist_added(int position) {
+    return 'أُضفت لقائمة الانتظار · أنت رقم $position';
+  }
+
+  @override
+  String get classes_toast_class_cancelled => 'تم إلغاء الحصة · أُبلغ اللاعبون';
+
+  @override
+  String get classes_price_full_course => 'الكورس كامل';
+
+  @override
+  String get classes_price_drop_in => 'حضور فردي';
+
+  @override
+  String get inv_waitlist_empty => 'لا أحد على قائمة الانتظار بعد.';
+
+  @override
+  String get post_detail_block_done => 'تم حظر المستخدم. أصبح محتواه مخفيًا.';
+
+  @override
+  String get post_detail_block_failed =>
+      'تعذّر حظر هذا المستخدم. حاول مرة أخرى.';
+
+  @override
+  String get post_detail_upload_failed => 'فشل الرفع. حاول مرة أخرى.';
+
+  @override
+  String get play_group_city => 'المدينة';
+
+  @override
+  String get play_city_change => 'تغيير المدينة';
+
+  @override
+  String get play_sort_lowest_price => 'الأقل سعرًا';
+
+  @override
+  String get play_empty_all_title => 'مفيش ماتشات أو لقاءات متاحة';
+
+  @override
+  String play_empty_games_title(String sport) {
+    return 'لسه مفيش ماتشات $sport';
+  }
+
+  @override
+  String play_empty_games_text(String sport) {
+    return 'خليك أول واحد: أنشئ ماتش $sport والناس اللي قريبة هتشوفه.';
+  }
+
+  @override
+  String play_empty_meetups_title(String sport) {
+    return 'لسه مفيش لقاءات $sport';
+  }
+
+  @override
+  String play_empty_meetups_text(String sport) {
+    return 'خليك أول واحد: أنشئ لقاء $sport والناس اللي قريبة هتشوفه.';
+  }
+
+  @override
+  String get play_empty_swim_text =>
+      'خليك أول واحد: أنشئ لقاء سباحة والسباحين اللي قريبين هيشوفوه.';
+
+  @override
+  String get play_badge_team_game => 'ماتش جماعي';
+
+  @override
+  String get play_badge_meetup => 'لقاء';
+
+  @override
+  String get play_filtered_all_title => 'مفيش ماتشات أو لقاءات بالفلاتر دي';
+
+  @override
+  String play_filtered_games_title(String sport) {
+    return 'مفيش ماتشات $sport بالفلاتر دي';
+  }
+
+  @override
+  String play_filtered_meetups_title(String sport) {
+    return 'مفيش لقاءات $sport بالفلاتر دي';
+  }
+
+  @override
+  String get play_filtered_games_text =>
+      'جرّب تغيّر الفلاتر، أو أنشئ ماتش بنفسك.';
+
+  @override
+  String get play_filtered_text => 'جرّب تغيّر الفلاتر، أو أنشئ واحد بنفسك.';
+
+  @override
+  String get play_clear_filters => 'امسح الفلاتر';
+
+  @override
+  String get play_tips_title => 'لحد ما ييجي، جهّز نفسك للعب';
+
+  @override
+  String play_tips_page(String index, String count) {
+    return 'نصيحة $index من $count';
+  }
+
+  @override
+  String get play_tip_level_title => 'اعرف مستواك';
+
+  @override
+  String get play_tip_level_text =>
+      'اختار ماتشات ولقاءات على قد مستواك، المتعة بتبقى للكل.';
+
+  @override
+  String get play_tip_bring_title => 'تجيب إيه معاك';
+
+  @override
+  String get play_tip_bring_text =>
+      'مياه وكوتشي مناسب وفوطة بيكفوا لمعظم الرياضات.';
+
+  @override
+  String get play_tip_warmup_title => 'سخّن 5 دقايق';
+
+  @override
+  String get play_tip_warmup_text =>
+      '5 دقايق حركة خفيفة قبل ما تبدأ بيحموك من الإصابات.';
+
+  @override
+  String get play_tip_start_title => 'ابدأ إنت';
+
+  @override
+  String get play_tip_start_text =>
+      'محدش نزّل حاجة هنا لسه. أنشئ واحد والناس هتنضم.';
+
+  @override
+  String get play_tip_first_title => 'أول مرة مع ناس متعرفهمش';
+
+  @override
+  String get play_tip_first_text =>
+      'اوصل بدري 10 دقايق، وقول مستواك بصراحة، ولو مش جاي بلّغهم بدري.';
+
+  @override
+  String get play_tip_mistake_title => 'غلطة كل المبتدئين';
+
+  @override
+  String get play_tip_padel_rules_title => 'القواعد في دقيقة';
+
+  @override
+  String get play_tip_padel_rules_text =>
+      '2 ضد 2، والعد زي التنس. الكورة لازم تنزل على الأرض عندك الأول، وبعدها عادي تخبط في الإزاز وتكمل لعب.';
+
+  @override
+  String get play_tip_padel_bring_text =>
+      'مضرب، وكوتشي نعله بيمسك في الأرض، ومياه. لو معندكش مضرب، اسأل الملعب، أماكن كتير بتأجره.';
+
+  @override
+  String get play_tip_padel_warmup_text =>
+      'جري خفيف، ولف كتافك ورسغك، وبعدين كام كورة بالراحة قبل ما تبدأوا.';
+
+  @override
+  String get play_tip_padel_mistake_text =>
+      'بتضرب بكل قوتك. البادل لعبة مكان وصبر، فرجّع الكورة صح واستنى الفرصة.';
+
+  @override
+  String get play_tip_swim_rules_title => 'قواعد البيسين';
+
+  @override
+  String get play_tip_swim_rules_text =>
+      'خد دش قبل ما تنزل، والبس كاب، وامشي على سرعة الحارة بتاعتك.';
+
+  @override
+  String get play_tip_swim_bring_text => 'نضارة وكاب وفوطة وشبشب.';
+
+  @override
+  String get play_tip_swim_warmup_text =>
+      'لف دراعاتك شوية، وبعدين كام طول بالراحة قبل ما تضغط.';
+
+  @override
+  String get play_tip_swim_mistake_text =>
+      'بتكتم نفسك. طلّع النفس تحت المية وخده فوقها.';
+
+  @override
+  String get play_tip_football_rules_text =>
+      'ممنوع الإيد، إلا الجون جوه منطقته. في الملاعب الصغيرة غالبًا مفيش أوفسايد، فاتفقوا على القواعد قبل ما تبدأوا.';
+
+  @override
+  String get play_tip_football_bring_text =>
+      'جزمة كورة أو كوتشي مناسب للأرض، وواقي للساق، ومياه. وتيشيرت فاتح وواحد غامق هيسهّلوا تقسيم الفرق.';
+
+  @override
+  String get play_tip_football_warmup_text =>
+      'جري خفيف، ومرجحة للرجلين، وبعدين كام باصة قصيرة.';
+
+  @override
+  String get play_tip_football_mistake_text =>
+      'الكل بيجري ورا الكورة. افردوا الملعب، ودوّر على مساحة، وباصي بدري.';
+
+  @override
+  String get play_tip_basketball_rules_text =>
+      'نطّط الكورة وإنت بتتحرك. أول ما تمسكها، باصي أو شوت، مينفعش تنطّطها تاني. والشوتة من ورا القوس بنقط أكتر.';
+
+  @override
+  String get play_tip_basketball_bring_text =>
+      'كوتشي بيمسك في الأرض، وشورت مريح، ومياه، وفوطة صغيرة.';
+
+  @override
+  String get play_tip_basketball_warmup_text =>
+      'جري خفيف في الملعب، وكام خطوة بالجنب، وبعدين شوتات سهلة من قريب.';
+
+  @override
+  String get play_tip_basketball_mistake_text =>
+      'تنطيط الكورة وعينك عليها. بص قدامك، وباصي للي فاضي.';
+
+  @override
+  String get play_tip_volleyball_rules_text =>
+      'غالبًا 6 ضد 6، ولكل فريق 3 لمسات بالكتير قبل ما الكورة تعدّي الشبكة. ممنوع تمسكها أو تلمسها مرتين ورا بعض.';
+
+  @override
+  String get play_tip_volleyball_bring_text =>
+      'كوتشي بيمسك في الأرض، وواقي ركبة لو عندك، ومياه. هتلعب على الرمل؟ مش هتحتاج الكوتشي.';
+
+  @override
+  String get play_tip_volleyball_warmup_text =>
+      'جري خفيف، ولف دراعاتك، وكام نطة صغيرة، وبعدين باصات سهلة كل اتنين مع بعض.';
+
+  @override
+  String get play_tip_volleyball_mistake_text =>
+      'مرجحة الدراعات على الكورة الواطية. افرد دراعاتك وثبّتها، وخلّي رجليك هي اللي ترفع الكورة.';
+
+  @override
+  String get play_tip_cricket_rules_text =>
+      'فريق بيضرب ويجمّع نقط (رنز)، والتاني بيرمي ويلمّ الكورة، وبعدين بتبدّلوا. اللي يجمّع رنز أكتر يكسب.';
+
+  @override
+  String get play_tip_cricket_bring_text =>
+      'كوتشي بيمسك في الأرض، وكاب، ومياه كتير. هتلعبوا بكورة ناشفة؟ لازم واقي رجل وجوانتي وخوذة.';
+
+  @override
+  String get play_tip_cricket_warmup_text =>
+      'جري خفيف، وفُك كتافك، وبعدين كام رمية ومسكة بالراحة.';
+
+  @override
+  String get play_tip_cricket_mistake_text =>
+      'محاولة ضرب كل كورة لبرّه الملعب. خلّي عينك على الكورة لحد المضرب، وخد الرنز السهلة.';
+
+  @override
+  String get play_tip_tennis_rules_text =>
+      'الإرسال بالورب، والكورة ليها نطة واحدة عندك قبل ما ترجّعها. العد 15 و30 و40 وبعدين الجيم.';
+
+  @override
+  String get play_tip_tennis_bring_text =>
+      'مضرب، وكوتشي تنس، وكام كورة، ومياه. هتلعب في مكان مفتوح؟ هات كاب.';
+
+  @override
+  String get play_tip_tennis_warmup_text =>
+      'جري خفيف، وخطوات بالجنب، ولف دراعاتك، وبعدين كام كورة بالراحة قريب من الشبكة.';
+
+  @override
+  String get play_tip_tennis_mistake_text =>
+      'الاستعجال على الضربة اللي تكسب. خلّي الكورة في الملعب واستنى فرصتك.';
+
+  @override
+  String get play_tip_badminton_rules_text =>
+      'نزّل الريشة في الناحية التانية قبل ما تنزل عندك. كل لعبة بنقطة، مهما كان مين اللي بدأ الإرسال.';
+
+  @override
+  String get play_tip_badminton_bring_text =>
+      'مضرب، وكوتشي صالات مبيعلّمش في الأرض، وكام ريشة، ومياه.';
+
+  @override
+  String get play_tip_badminton_warmup_text =>
+      'خطوات خفيفة وسريعة، وفُك رسغك وكتافك، وبعدين كام ضربة عالية بالراحة.';
+
+  @override
+  String get play_tip_badminton_mistake_text =>
+      'الضرب بالدراع كله. امسك المضرب بإيد مرتاحة وخلّي الساعد هو اللي يشتغل.';
+
+  @override
+  String get play_tip_running_rules_title => 'أصول الجري';
+
+  @override
+  String get play_tip_running_rules_text =>
+      'اجري على الرصيف أو التراك، ولو مفيش، خلّي وشك للعربيات. وبالكتير اتنين جنب بعض عشان غيركم يعدّي.';
+
+  @override
+  String get play_tip_running_bring_text =>
+      'كوتشي جري رجلك متعودة عليه، ولبس خفيف، ومياه. هتجري بالليل؟ البس حاجة بتعكس النور.';
+
+  @override
+  String get play_tip_running_warmup_text =>
+      'مشي سريع، ومرجحة للرجلين، وبعدين ادخل في جري هادي.';
+
+  @override
+  String get play_tip_running_mistake_text =>
+      'البداية السريعة. لو الكلام صعب وإنت بتجري، هدّي شوية.';
+
+  @override
+  String get play_tip_cycling_rules_title => 'أصول ركوب العجل';
+
+  @override
+  String get play_tip_cycling_rules_text =>
+      'البس الخوذة، وامشي مع اتجاه الطريق وفي خط ثابت. شاور على الحفر، ونبّه اللي وراك قبل ما تقف.';
+
+  @override
+  String get play_tip_cycling_bring_text =>
+      'خوذة، ومياه، وكاوتش داخلي احتياطي، ومنفاخ صغير. ونور قدام وورا لو الدنيا ممكن تضلّم.';
+
+  @override
+  String get play_tip_cycling_warmup_text =>
+      'بص على الفرامل والكاوتش، وبعدين ابدأ على غيار خفيف.';
+
+  @override
+  String get play_tip_cycling_mistake_text =>
+      'الضغط على غيار تقيل. خفّف الغيار ولف البدال أسرع، خصوصًا قبل المطالع.';
+
+  @override
+  String get play_tip_gym_rules_title => 'أصول الجيم';
+
+  @override
+  String get play_tip_gym_rules_text =>
+      'امسح الجهاز لما تخلّص، ورجّع الأوزان مكانها، وسيب غيرك يلعب بين مجموعاتك.';
+
+  @override
+  String get play_tip_gym_bring_text =>
+      'كوتشي مقفول، وفوطة، ومياه، ولبس تتحرك فيه براحتك.';
+
+  @override
+  String get play_tip_gym_warmup_text =>
+      'اركب العجلة أو امشي على المشاية، وبعدين مجموعة خفيفة قبل ما تزوّد الوزن.';
+
+  @override
+  String get play_tip_gym_mistake_text =>
+      'شيل أوزان تقيلة بدري. اظبط الحركة الأول، وبعدين زوّد الوزن واحدة واحدة.';
+
+  @override
+  String get play_join_game_or_meetup => 'انضم لماتش أو لقاء';
+
+  @override
+  String play_join_sport_game(String sport) {
+    return 'انضم لماتش $sport';
+  }
+
+  @override
+  String play_join_sport_meetup(String sport) {
+    return 'انضم للقاء $sport';
+  }
+
+  @override
+  String get classes_none_badge => 'حصة';
+
+  @override
+  String classes_none_sport_title(String sport) {
+    return 'لسه مفيش حصص $sport';
+  }
+
+  @override
+  String get classes_none_sport_text => 'أول ما مدرب ينزّل حصة هتظهر هنا.';
+
+  @override
+  String get classes_none_all_title => 'مفيش حصص متاحة دلوقتي';
+
+  @override
+  String get classes_tip_start_text =>
+      'مش لازم تستنى حصة. أنشئ ماتش والناس هتنضم.';
+
+  @override
+  String get classes_filtered_all_title => 'مفيش حصص بالفلاتر دي';
+
+  @override
+  String classes_filtered_sport_title(String sport) {
+    return 'مفيش حصص $sport بالفلاتر دي';
+  }
+
+  @override
+  String get classes_filtered_text =>
+      'جرّب تغيّر الفلاتر، أو امسحها عشان تشوف كل الحصص.';
+
+  @override
+  String get play_create_game_or_meetup => 'أنشئ ماتش أو لقاء';
+
+  @override
+  String play_create_sport_game(String sport) {
+    return 'أنشئ ماتش $sport';
+  }
+
+  @override
+  String play_create_sport_meetup(String sport) {
+    return 'أنشئ لقاء $sport';
+  }
+
+  @override
+  String play_remove_filter(String filter) {
+    return 'إزالة $filter';
+  }
+
+  @override
+  String get city_dubai => 'دبي';
+
+  @override
+  String get city_abu_dhabi => 'أبوظبي';
+
+  @override
+  String get city_sharjah => 'الشارقة';
+
+  @override
+  String get city_ajman => 'عجمان';
+
+  @override
+  String get city_ras_al_khaimah => 'رأس الخيمة';
+
+  @override
+  String get city_fujairah => 'الفجيرة';
+
+  @override
+  String get city_umm_al_quwain => 'أم القيوين';
+
+  @override
+  String get calendar_previous_month => 'الشهر السابق';
+
+  @override
+  String get calendar_next_month => 'الشهر التالي';
+
+  @override
+  String page_dots_label(String page, String count) {
+    return 'الصفحة $page من $count';
+  }
+
+  @override
+  String get classes_close => 'إغلاق';
+
+  @override
+  String get classes_price_short => 'السعر';
+
+  @override
+  String get classes_course_price_short => 'سعر الكورس';
+
+  @override
+  String get classes_dropin_price_short => 'سعر الحضور الفردي';
+
+  @override
+  String get classes_decrease => 'إنقاص';
+
+  @override
+  String get classes_increase => 'زيادة';
+
+  @override
+  String get classes_loc_venue => 'ملعب';
+
+  @override
+  String get classes_loc_pin => 'ضع دبوسًا';
+
+  @override
+  String get classes_weekday_letters => 'إث,ثل,أر,خم,جم,سب,أح';
+
+  @override
+  String classes_paid_ratio(int paid, int booked) {
+    return '$paid/$booked دفعوا';
+  }
+
+  @override
+  String get classes_waitlist_when_full => 'قائمة انتظار عند الاكتمال';
+
+  @override
+  String get notif_t_class_joined => 'حجز جديد';
+
+  @override
+  String get notif_t_class_full => 'الحصة مكتملة';
+
+  @override
+  String get notif_t_class_waitlist_moved => 'قائمة الانتظار';
+
+  @override
+  String get notif_t_class_payments_pending => 'سجّل المدفوعات';
+
+  @override
+  String notif_t_class_left(String actor, String title) {
+    return 'انسحب $actor من $title';
+  }
+
+  @override
+  String notif_t_class_booked(String title) {
+    return 'تم حجزك في $title';
+  }
+
+  @override
+  String notif_t_class_waitlist_promoted(String title) {
+    return 'حصلت على مكان في $title';
+  }
+
+  @override
+  String notif_t_class_cancelled(String title) {
+    return 'تم إلغاء $title';
+  }
+
+  @override
+  String notif_t_class_reminder(String title, String when) {
+    return 'تبدأ $title $when';
+  }
+
+  @override
+  String notif_b_class_joined(
+    String actor,
+    String title,
+    String booked,
+    String capacity,
+  ) {
+    return '$actor حجز $title · $booked/$capacity';
+  }
+
+  @override
+  String notif_b_class_full(String title, int n) {
+    return '$title مكتملة. $n في قائمة الانتظار.';
+  }
+
+  @override
+  String notif_b_class_waitlist_moved(String actor, String moved) {
+    return 'غادر $actor · انتقل $moved من قائمة الانتظار';
+  }
+
+  @override
+  String notif_b_class_payments_pending(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'انتهت الحصة · $n لاعب لم يُسجَّل دفعهم',
+      many: 'انتهت الحصة · $n لاعبًا لم يُسجَّل دفعهم',
+      few: 'انتهت الحصة · $n لاعبين لم يُسجَّل دفعهم',
+      two: 'انتهت الحصة · لاعبان لم يُسجَّل دفعهما',
+      one: 'انتهت الحصة · لاعب واحد لم يُسجَّل دفعه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notif_b_class_left => 'أصبح هناك مكان شاغر في حصتك.';
+
+  @override
+  String get notif_b_class_booked =>
+      'اطّلع على الموعد والمكان. الدفع يتم مع الشريك مباشرةً.';
+
+  @override
+  String get notif_b_class_booked_free => 'شوف الميعاد والمكان.';
+
+  @override
+  String get notif_b_class_waitlist_promoted =>
+      'توفّر مكان وأصبح لك. لا تستطيع الحضور؟ يمكنك الانسحاب حتى 12 ساعة قبل البدء.';
+
+  @override
+  String get notif_b_class_reminder => 'استعد وتحقق من الوقت والمكان.';
+
+  @override
+  String get activities_filter_booking => 'الحجوزات';
+
+  @override
+  String get activities_filter_payment => 'المدفوعات';
+
+  @override
+  String get tab_tracker => 'المتابعة';
+
+  @override
+  String get tab_history => 'السجل';
+
+  @override
+  String get tab_bookmarks => 'المحفوظات';
+
+  @override
+  String get class_create_step0_label => 'أنشئ حصة أو كورس';
+
+  @override
+  String get class_create_choose_sport => 'اختار الرياضة';
+
+  @override
+  String get class_create_swipe_hint => 'اسحب عشان تغيّر الرياضة';
+
+  @override
+  String class_create_continue_sport(String sport) {
+    return 'كمّل · $sport';
+  }
+
+  @override
+  String get class_create_next_type => 'الخطوة الجاية: النوع';
+
+  @override
+  String get class_create_choose_type => 'اختر النوع';
+
+  @override
+  String get class_create_single_title => 'حصة واحدة';
+
+  @override
+  String get class_create_single_line => 'جلسة واحدة في تاريخ ووقت محددين.';
+
+  @override
+  String get class_create_course_title => 'كورس';
+
+  @override
+  String get class_create_course_line => 'سلسلة حصص في أيام ثابتة من الأسبوع.';
+
+  @override
+  String get class_create_next_place => 'التالي: المكان والمستوى';
+
+  @override
+  String class_create_label_class(String sport) {
+    return 'حصة $sport';
+  }
+
+  @override
+  String class_create_label_course(String sport) {
+    return 'كورس $sport';
+  }
+
+  @override
+  String get class_create_place_level => 'المكان والمستوى';
+
+  @override
+  String get class_create_place => 'المكان';
+
+  @override
+  String get class_create_venue => 'ملعب';
+
+  @override
+  String get class_create_venue_line => 'اختر من القائمة';
+
+  @override
+  String get class_create_pin => 'ضع دبوسًا';
+
+  @override
+  String get class_create_pin_line => 'أي مكان على الخريطة';
+
+  @override
+  String get class_create_venue_selected => 'الملعب المختار';
+
+  @override
+  String get class_create_change => 'تغيير';
+
+  @override
+  String get class_create_pin_adjust => 'حرّك الخريطة للضبط';
+
+  @override
+  String get class_create_level => 'المستوى';
+
+  @override
+  String get class_create_optional => 'اختياري';
+
+  @override
+  String get class_create_next_schedule => 'التالي: المواعيد';
+
+  @override
+  String get class_create_schedule => 'المواعيد';
+
+  @override
+  String get class_create_date => 'التاريخ';
+
+  @override
+  String get class_create_start_date => 'تاريخ البداية';
+
+  @override
+  String get class_create_start_time => 'وقت البداية';
+
+  @override
+  String get class_create_duration => 'المدة';
+
+  @override
+  String get class_create_repeats_on => 'تتكرر أيام';
+
+  @override
+  String get class_create_sessions => 'عدد الحصص';
+
+  @override
+  String class_create_pair(String first, String second) {
+    return '$first، $second';
+  }
+
+  @override
+  String get class_create_list_sep => ' و';
+
+  @override
+  String class_create_list_last(String rest, String last) {
+    return '$rest و$last';
+  }
+
+  @override
+  String class_create_range(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String class_create_sessions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتان',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_one_session(int minutes) {
+    return 'حصة واحدة، $minutes دقيقة';
+  }
+
+  @override
+  String get class_create_wd_1 => 'إث';
+
+  @override
+  String get class_create_wd_2 => 'ثل';
+
+  @override
+  String get class_create_wd_3 => 'أر';
+
+  @override
+  String get class_create_wd_4 => 'خم';
+
+  @override
+  String get class_create_wd_5 => 'جم';
+
+  @override
+  String get class_create_wd_6 => 'سب';
+
+  @override
+  String get class_create_wd_7 => 'أح';
+
+  @override
+  String get class_create_days_1 => 'الإثنين';
+
+  @override
+  String get class_create_days_2 => 'الثلاثاء';
+
+  @override
+  String get class_create_days_3 => 'الأربعاء';
+
+  @override
+  String get class_create_days_4 => 'الخميس';
+
+  @override
+  String get class_create_days_5 => 'الجمعة';
+
+  @override
+  String get class_create_days_6 => 'السبت';
+
+  @override
+  String get class_create_days_7 => 'الأحد';
+
+  @override
+  String get class_create_fewer => 'أقل';
+
+  @override
+  String get class_create_more => 'أكثر';
+
+  @override
+  String get class_create_next_price => 'التالي: العدد والسعر';
+
+  @override
+  String get class_create_spots_price => 'العدد والسعر';
+
+  @override
+  String get class_create_players => 'عدد اللاعبين';
+
+  @override
+  String get class_create_waitlist => 'قائمة انتظار عند الاكتمال';
+
+  @override
+  String get class_create_how_book => 'طريقة الحجز';
+
+  @override
+  String get class_create_mode_both_line => 'الكورس كامل أو حصة منه';
+
+  @override
+  String class_create_mode_course_line(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الـ $count حصة معًا',
+      few: 'الـ $count حصص معًا',
+      two: 'الحصتان معًا',
+      one: 'الحصة الواحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get class_create_mode_dropin_line => 'كل حصة على حدة';
+
+  @override
+  String get class_create_price_per_player => 'السعر لكل لاعب';
+
+  @override
+  String get class_create_enter_price => 'أدخل السعر';
+
+  @override
+  String get class_create_currency => 'درهم';
+
+  @override
+  String get class_create_paid_at_venue => 'الدفع في المكان';
+
+  @override
+  String get class_create_full_course => 'الكورس كامل';
+
+  @override
+  String get class_create_one_session_label => 'الحصة الواحدة';
+
+  @override
+  String class_create_session_split(String price, String sessions) {
+    return '$price درهم ÷ $sessions';
+  }
+
+  @override
+  String get class_create_session_from_course => 'يُحسب من سعر الكورس';
+
+  @override
+  String class_create_session_was(String price) {
+    return 'كان $price درهم.';
+  }
+
+  @override
+  String get class_create_reset => 'رجوع';
+
+  @override
+  String get class_create_enter_price_continue => 'أدخل السعر للمتابعة';
+
+  @override
+  String get class_create_next_name => 'التالي: الاسم والوصف';
+
+  @override
+  String get class_create_name_desc => 'الاسم والوصف';
+
+  @override
+  String get class_create_suggested => 'مقترح من بياناتك';
+
+  @override
+  String get class_create_suggest_another => 'اقترح غيره';
+
+  @override
+  String get class_create_name => 'الاسم';
+
+  @override
+  String get class_create_description => 'الوصف';
+
+  @override
+  String get class_create_add_if => 'أضف إن أردت';
+
+  @override
+  String get class_create_ages => 'الأعمار';
+
+  @override
+  String get class_create_what_to_bring => 'ماذا يُحضر اللاعب';
+
+  @override
+  String get class_create_coach_bio => 'نبذة عن المدرب';
+
+  @override
+  String get class_create_next_review => 'التالي: المراجعة';
+
+  @override
+  String get class_create_review => 'المراجعة';
+
+  @override
+  String get class_create_publish_class => 'انشر الحصة';
+
+  @override
+  String get class_create_publish_course => 'انشر الكورس';
+
+  @override
+  String get class_create_booking => 'الحجز';
+
+  @override
+  String get class_create_price => 'السعر';
+
+  @override
+  String class_create_up_to_waitlist(int count) {
+    return 'حتى $count، مع قائمة انتظار';
+  }
+
+  @override
+  String class_create_up_to(int count) {
+    return 'حتى $count، بدون قائمة انتظار';
+  }
+
+  @override
+  String class_create_price_player_value(String price) {
+    return '$price درهم لكل لاعب';
+  }
+
+  @override
+  String class_create_price_course_value(String price) {
+    return '$price درهم للكورس';
+  }
+
+  @override
+  String class_create_price_session_value(String price) {
+    return '$price درهم للحصة';
+  }
+
+  @override
+  String get class_create_lvl_beginner => 'للمبتدئين';
+
+  @override
+  String get class_create_lvl_intermediate => 'للمستوى المتوسط';
+
+  @override
+  String get class_create_lvl_advanced => 'للمتقدمين';
+
+  @override
+  String class_create_name_level_class(String sport, String level) {
+    return 'حصة $sport $level';
+  }
+
+  @override
+  String class_create_name_level_course(String sport, String level) {
+    return 'كورس $sport $level';
+  }
+
+  @override
+  String class_create_name_at_class(String sport, String place) {
+    return 'حصة $sport في $place';
+  }
+
+  @override
+  String class_create_name_at_course(String sport, String place) {
+    return 'كورس $sport في $place';
+  }
+
+  @override
+  String class_create_name_with_class(String sport, String host) {
+    return 'حصة $sport مع $host';
+  }
+
+  @override
+  String class_create_name_with_course(String sport, String host) {
+    return 'كورس $sport مع $host';
+  }
+
+  @override
+  String class_create_desc_class(
+    int minutes,
+    String sport,
+    String level,
+    String place,
+    String day,
+    String time,
+    String players,
+  ) {
+    return 'حصة $sport$level مدتها $minutes دقيقة في $place. $day، $time، حتى $players.';
+  }
+
+  @override
+  String class_create_desc_sessions(int count, String sport) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة $sport',
+      few: '$count حصص $sport',
+      two: 'حصتان $sport',
+      one: 'حصة $sport واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String class_create_desc_course(
+    String sessions,
+    String level,
+    String place,
+    String days,
+    String time,
+    String range,
+    String players,
+  ) {
+    return '$sessions$level في $place. $days $time، $range، حتى $players.';
+  }
+
+  @override
+  String class_create_detail_hint(String field) {
+    return 'أضف $field';
+  }
+
+  @override
+  String get profile_upcoming_note_own => 'ماتشات انضميت لها وماتشات بتنظمها';
+
+  @override
+  String get profile_calendar => 'التقويم';
+
+  @override
+  String profile_when_biweekly(String when) {
+    return 'كل أسبوعين، $when';
+  }
+
+  @override
+  String profile_stat_sport_games_meetups(String sport) {
+    return 'ماتشات ولقاءات $sport';
+  }
+
+  @override
+  String get profile_attention_title => 'محتاجة متابعة';
+
+  @override
+  String get profile_attention_note => 'إنت بس اللي شايف ده';
+
+  @override
+  String profile_attention_game(String day, String sport) {
+    return '$sport $day';
+  }
+
+  @override
+  String profile_attention_short(int count, String game) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لاعب',
+      few: '$count لاعيبة',
+      two: 'لاعبين',
+      one: 'لاعب واحد',
+    );
+    return '$game ناقصها $_temp0';
+  }
+
+  @override
+  String get profile_attention_invite => 'اعزم ناس لعبت معاهم';
+
+  @override
+  String get profile_attention_tag => 'محتاج لاعيبة';
+
+  @override
+  String profile_attention_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_attention_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count س',
+      few: '$count س',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_attention_left => 'فاضل';
+
+  @override
+  String get profile_stat_partners => 'شركاء لعب';
+
+  @override
+  String get profile_empty_posts_sub => 'أول منشور ليك هيظهر هنا.';
+
+  @override
+  String get profile_empty_replies_sub =>
+      'ردودك على اللعيبة التانيين هتظهر هنا.';
+
+  @override
+  String get profile_empty_liked_sub => 'المنشورات اللي تعجبك هتظهر هنا.';
+
+  @override
+  String get profile_empty_reposts_sub => 'شارك منشور مع متابعينك وهيظهر هنا.';
+
+  @override
+  String get profile_empty_activity_sub =>
+      'المتابعات والانضمامات وتحديثات الماتشات هتظهر هنا.';
+
+  @override
+  String profile_mutual_one(String a) {
+    return 'بيتابعه $a';
+  }
+
+  @override
+  String profile_mutual_two(String a, String b) {
+    return 'بيتابعه $a و$b';
+  }
+
+  @override
+  String profile_partner_followers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متابعين',
+      many: 'متابعين',
+      few: 'متابعين',
+      one: 'متابع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_following => 'بيتابع';
+
+  @override
+  String profile_partner_posts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بوستات',
+      many: 'بوستات',
+      few: 'بوستات',
+      one: 'بوست',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_tab_posts => 'بوستات';
+
+  @override
+  String get profile_partner_tab_replies => 'ردود';
+
+  @override
+  String get profile_partner_tab_liked => 'إعجابات';
+
+  @override
+  String get profile_partner_tab_reposts => 'إعادة نشر';
+
+  @override
+  String get profile_partner_no_posts => 'لسه مفيش بوستات';
+
+  @override
+  String get profile_partner_no_posts_sub => 'أول بوست ليك هيظهر هنا.';
+
+  @override
+  String get profile_partner_sports_he_plays => 'الرياضات اللي بيلعبها';
+
+  @override
+  String get profile_partner_follows_note =>
+      'بيتابع: أخبار ونتايج من غير إحصائيات';
+
+  @override
+  String get profile_partner_message => 'رسالة';
+
+  @override
+  String profile_partner_mutual_many(String a, String b, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تانيين تعرفهم',
+      many: '$count تانيين تعرفهم',
+      few: '$count تانيين تعرفهم',
+      two: 'اتنين تانيين تعرفهم',
+      one: 'واحد تاني تعرفه',
+    );
+    return 'بيتابعه $a و$b و$_temp0';
+  }
+
+  @override
+  String get profile_partner_venues_own => 'ملاعب بديرها';
+
+  @override
+  String get profile_partner_venues_visitor => 'ملاعب بيديرها';
+
+  @override
+  String get profile_partner_add_venue => 'ضيف ملعب';
+
+  @override
+  String get profile_partner_classes => 'الحصص والكورسات';
+
+  @override
+  String profile_partner_class_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      many: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتين',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profile_partner_course_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كورس',
+      many: '$count كورس',
+      few: '$count كورسات',
+      two: 'كورسين',
+      one: 'كورس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_partner_people_booked => 'ناس حجزت';
+
+  @override
+  String get profile_partner_games_own => 'ماتشات نظمتها';
+
+  @override
+  String get profile_partner_games_visitor => 'ماتشات نظمها';
+
+  @override
+  String get profile_partner_upcoming_note => 'حصصك وكورساتك وماتشاتك';
+
+  @override
+  String get profile_partner_classes_created => 'الحصص اللي عملتها';
+
+  @override
+  String get profile_partner_classes_created_note => 'حصص وكورسات';
+
+  @override
+  String get profile_partner_create_class => 'اعمل حصة';
+
+  @override
+  String get profile_partner_games_organise => 'الماتشات اللي بنظمها';
+
+  @override
+  String get profile_partner_games_note => 'متكررة ومرة واحدة';
+
+  @override
+  String get profile_partner_hosting_own => 'بتنظمها';
+
+  @override
+  String get profile_partner_hosting_visitor => 'بينظمها';
+
+  @override
+  String get profile_partner_organising_own => 'بتنظمه';
+
+  @override
+  String get profile_partner_organising_visitor => 'بينظمه';
+
+  @override
+  String get profile_partner_open => 'مفتوحة';
+
+  @override
+  String get profile_partner_full => 'كاملة';
+
+  @override
+  String get profile_partner_ended => 'خلصت';
+
+  @override
+  String get profile_partner_course => 'كورس';
+
+  @override
+  String get profile_partner_booked => 'محجوز';
+
+  @override
+  String get profile_partner_filled => 'انضموا';
+
+  @override
+  String get profile_partner_rating => 'تقييم';
+
+  @override
+  String get profile_partner_unrated => 'جديد';
+
+  @override
+  String get profile_partner_in_review => 'بيتراجع';
+
+  @override
+  String get profile_partner_empty =>
+      'لسه مفيش حاجة هنا. اعمل أول حصة أو ضيف ملعبك.';
+
+  @override
+  String get profile_partner_load_failed => 'معرفناش نحمّل البروفايل';
+
+  @override
+  String profile_partner_weekly(String days, String time) {
+    return 'كل $days $time';
+  }
+
+  @override
+  String profile_partner_on_date(String weekday, String day, String time) {
+    return '$weekday $day، $time';
+  }
+
+  @override
+  String profile_partner_weekday(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'إثنين',
+      'd2': 'ثلاثاء',
+      'd3': 'أربع',
+      'd4': 'خميس',
+      'd5': 'جمعة',
+      'd6': 'سبت',
+      'other': 'حد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get history_upcoming => 'القادمة';
+
+  @override
+  String get history_completed => 'خلصت';
+
+  @override
+  String get history_cancelled => 'اتلغت';
+
+  @override
+  String get history_clear_filter => 'امسح الفلتر';
+
+  @override
+  String history_spots_left(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count مكان',
+      few: 'فاضل $count أماكن',
+      two: 'فاضل مكانين',
+      one: 'فاضل مكان واحد',
+      zero: 'كامل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get games_history_all => 'كل الماتشات';
+
+  @override
+  String get games_history_missed => 'فاتتني';
+
+  @override
+  String get games_history_tag_missed => 'فاتتك';
+
+  @override
+  String get games_history_list_organised => 'ماتشات نظمتها';
+
+  @override
+  String get games_history_list_played => 'ماتشات لعبتها';
+
+  @override
+  String get games_history_list_upcoming => 'الماتشات القادمة';
+
+  @override
+  String get games_history_list_missed => 'ماتشات فاتتني';
+
+  @override
+  String get games_history_list_completed => 'ماتشات خلصت';
+
+  @override
+  String get games_history_list_cancelled => 'ماتشات اتلغت';
+
+  @override
+  String get games_history_none => 'لسه مفيش ماتشات';
+
+  @override
+  String get games_history_find => 'شوف الماتشات';
+
+  @override
+  String get games_history_create => 'اعمل ماتش';
+
+  @override
+  String get classes_history_all => 'كل الحصص';
+
+  @override
+  String get classes_history_paid => 'مدفوعة';
+
+  @override
+  String get classes_history_not_paid => 'مش مدفوعة';
+
+  @override
+  String get classes_history_everyone_paid => 'الكل دفع';
+
+  @override
+  String get classes_history_payment_missing => 'ناقص دفع';
+
+  @override
+  String get classes_history_list_upcoming => 'الحصص القادمة';
+
+  @override
+  String get classes_history_list_completed => 'حصص خلصت';
+
+  @override
+  String get classes_history_list_paid => 'حصص مدفوعة';
+
+  @override
+  String get classes_history_list_not_paid => 'حصص مش مدفوعة';
+
+  @override
+  String get classes_history_list_cancelled => 'حصص اتلغت';
+
+  @override
+  String classes_history_sessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصة',
+      few: '$count حصص',
+      two: 'حصتين',
+      one: 'حصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classes_history_price(String amount) {
+    return '$amount درهم';
+  }
+
+  @override
+  String get classes_history_none => 'لسه مفيش حصص';
+
+  @override
+  String get classes_history_browse => 'شوف الحصص';
+
+  @override
+  String get classes_history_create => 'اعمل كلاس';
+
+  @override
+  String get profile_stat_played_visitor => 'لعبها';
+
+  @override
+  String get profile_stat_organised_visitor => 'نظمها';
+
+  @override
+  String get profile_stat_minutes_contributor => 'دقايق لعب';
+
+  @override
+  String get profile_tag_playing_visitor => 'بيلعب';
+
+  @override
+  String get profile_tag_organising_playing_visitor => 'بينظمه وبيلعب';
+
+  @override
+  String profile_sport_level(String level) {
+    return 'المستوى $level';
+  }
+
+  @override
+  String profile_sport_tier(String tier, String name) {
+    String _temp0 = intl.Intl.selectLogic(tier, {
+      'challenger': 'تشالنجر',
+      'rookie': 'روكي',
+      'bronze': 'برونزي',
+      'silver': 'فضي',
+      'gold': 'ذهبي',
+      'elite': 'نخبة',
+      'other': '$name',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get showup_rate_counted =>
+      'بنحسب بس الماتشات واللقاءات اللي الحضور فيها اتأكد. الغياب بيتحسب بعد ما فترة المراجعة (48 ساعة) تخلص. اللي اتلغى أو ماحصلش مش بيتحسب.';
+
+  @override
+  String get classes_see_next => 'شوف أقرب حصة';
 }

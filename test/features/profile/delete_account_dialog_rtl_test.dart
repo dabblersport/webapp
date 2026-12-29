@@ -23,8 +23,8 @@ import '../../support/render_mode.dart';
 
 const _enWarning =
     'This action cannot be undone. Your profile and personal data are deleted. '
-    'Payment and booking records are retained for accounting purposes, for a '
-    'period that is still being finalized.';
+    'Payment and booking records are retained for accounting purposes, for as '
+    'long as the law requires.';
 // Arabic copy is owned by the content review (KAN-435: one MSA register), so
 // the expectation follows the shipped string instead of pinning a draft.
 final _arWarning = lookupAppLocalizations(

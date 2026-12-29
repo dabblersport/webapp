@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/app/app_router.dart' show rootNavigatorKey;
 import 'package:dabbler/app/routes/play_places_routes.dart';
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
@@ -242,7 +243,7 @@ GameSelectPill _pill(WidgetTester tester, String label) =>
 
 /// Sport -> format -> venue -> date + time, the create path's choices.
 Future<DateTime> _fill(WidgetTester tester, AppLocalizations l) async {
-  await _tap(tester, find.text('Padel'));
+  await _tap(tester, find.text(sportLabel(l, 'padel')));
   await _tap(tester, find.text(l.game_select_format));
   await _tap(tester, find.text('Doubles'));
   await _tap(tester, find.text(l.composer_confirm));

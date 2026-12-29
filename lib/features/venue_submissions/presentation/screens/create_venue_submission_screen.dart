@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,11 +126,12 @@ class _CreateVenueSubmissionScreenState
     VenueSubmissionController notifier,
   ) async {
     final organiserIdRes = await ref.read(organiserProfileIdProvider.future);
-    final organiserId = organiserIdRes.fold((_) => null, (id) => id);
-    if (organiserId == null) {
+    if (organiserIdRes.isFailure) {
       _toast(organiserIdRes.requireError.message);
       return;
     }
+    // Null for a Partner, who has no organiser record (KAN-1115).
+    final organiserId = organiserIdRes.requireValue;
 
     final draft = _buildDraft(initialId: initial?.id);
     final saveRes = await notifier.saveDraft(
@@ -191,6 +193,7 @@ class _CreateVenueSubmissionScreenState
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: isEditing ? 'Edit submission' : 'Create submission',
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: ListView(

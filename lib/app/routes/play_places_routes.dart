@@ -1,6 +1,7 @@
 import 'package:dabbler/core/layout/readable_page.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/helpers/deep_links.dart';
+import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_create_guard.dart';
 import 'package:dabbler/features/favourites/presentation/screens/favourites_screen.dart';
 import 'package:dabbler/features/games/presentation/utils/favourite_toast.dart';
@@ -18,8 +19,10 @@ import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/explore/presentation/screens/sports_screen.dart';
 import 'package:dabbler/features/venues/presentation/screens/venue_detail_screen.dart';
+import 'package:dabbler/features/games/presentation/screens/games_history_screen.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_screen.dart';
 import 'package:dabbler/features/sports/presentation/screens/sport_overview_screen.dart';
+import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_create_gate.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_sheet_page.dart';
@@ -64,6 +67,25 @@ RouteBase get sportsGamesGameIdRoute => GoRoute(
       type: SharedAxisType.horizontal,
     );
   },
+);
+
+// /games/history — the viewer's games (KAN-1117, root-level); `?filter=` opens
+// it on a box (KAN-1119, HistoryFilter's names)
+RouteBase get gamesHistoryRoute => GoRoute(
+  path: RoutePaths.gamesHistory,
+  name: RouteNames.gamesHistory,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => SharedAxisTransitionPage(
+    key: state.pageKey,
+    child: BackOrTabScope(
+      child: ReadablePage(
+        child: GamesHistoryScreen(
+          filter: HistoryFilter.parse(state.uri.queryParameters['filter']),
+        ),
+      ),
+    ),
+    type: SharedAxisType.horizontal,
+  ),
 );
 
 // /favourites — the viewer's favourite venues, games and meetups (root-level)
@@ -244,6 +266,19 @@ RouteBase get createGameRoute => GoRoute(
         initialSportId: state.uri.queryParameters['sport'],
       ),
     ),
+  ),
+);
+
+// KAN-1091: Step 0 "Choose your sport", full screen; Continue opens the
+// game or meet-up sheet with the sport chosen.
+RouteBase get createPlayRoute => GoRoute(
+  path: RoutePaths.createPlay,
+  name: RouteNames.createPlay,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (context, state) => SharedAxisTransitionPage(
+    key: state.pageKey,
+    child: CreatePlayScreen(initialSportId: state.uri.queryParameters['sport']),
+    type: SharedAxisType.vertical,
   ),
 );
 

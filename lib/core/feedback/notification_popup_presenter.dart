@@ -19,6 +19,7 @@ import 'package:dabbler/features/notifications/data/notification_realtime_servic
 import 'package:dabbler/features/notifications/domain/notification_kinds.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notification_settings_providers.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notifications_providers.dart';
+import 'package:dabbler/features/notifications/presentation/providers/own_sign_in_notices.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/services/notifications/push_presence.dart';
 
@@ -144,6 +145,22 @@ class _NotificationPopupPresenterState
   /// A row arrived through Realtime.
   void _arrived(AppNotification n) {
     if (!mounted) return;
+    if (isNewSignInNotice(n)) {
+      unawaited(_signInArrived(n));
+      return;
+    }
+    _present(n);
+  }
+
+  /// KAN-1114: the new-sign-in alert waits until this device's own sign-in is
+  /// known, and never pops on the device it is about.
+  Future<void> _signInArrived(AppNotification n) async {
+    final String? userId = _userId;
+    final bool own = await isOwnSignInNotice(ref, n);
+    if (!own && mounted && _userId == userId) _present(n);
+  }
+
+  void _present(AppNotification n) {
     final NotificationPopupDecision d = decideNotificationPopup(
       n: n,
       location: widget.currentLocation(),

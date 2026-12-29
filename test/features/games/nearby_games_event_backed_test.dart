@@ -156,10 +156,16 @@ void main() {
       final fromCalls = RegExp(
         r'\.from\(\s*SupabaseConfig\.vGameCardTable\s*\)\s*\.select\(',
       ).allMatches(datasource);
-      expect(fromCalls.length, 2, reason: 'getAllGames + getMyUpcomingGames');
+      expect(
+        fromCalls.length,
+        4,
+        reason:
+            'getAllGames, getMyUpcomingGames, getMyRecord and the '
+            'KAN-1092 place names',
+      );
       expect(
         _clientFrom.allMatches(datasource).length,
-        2,
+        4,
         reason: 'no other table or view is touched',
       );
     });

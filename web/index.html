@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <!-- KAN-1078: the stored language (shared_preferences "mock_language")
+       sets <html lang> before Flutter starts. -->
+  <script>
+    try {
+      var l = JSON.parse(localStorage.getItem('flutter.mock_language') || 'null');
+      if (l === 'ar' || l === 'en') document.documentElement.lang = l;
+    } catch (e) {}
+  </script>
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.

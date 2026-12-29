@@ -2,23 +2,22 @@ import 'package:flutter/widgets.dart';
 
 import 'package:dabbler/l10n/app_localizations.dart';
 
-/// Returns the locale-appropriate display label for a persona type.
+/// Returns the locale-appropriate label for a persona type.
 ///
-/// Accepts the lowercase string forms used across the codebase
-/// (`player`, `organiser`, `host`, `socialiser`) and falls back to a
-/// capitalised version of the raw input when no specific key matches.
+/// The user only ever sees Contributor or Partner (KAN-1084). Legacy values
+/// still found in old rows (`player`, `organiser`, `socialiser`, for example
+/// in `posts.persona_type_snapshot`) read as Contributor, and the legacy
+/// `host` reads as Partner. An empty or null type has no label.
 String personaLabel(BuildContext context, String? type) {
-  final l10n = AppLocalizations.of(context);
-  switch (type?.toLowerCase()) {
-    case 'player':
-      return l10n.post_card_persona_player;
-    case 'organiser':
-      return l10n.post_card_persona_organiser;
-    case 'host':
-      return l10n.persona_label_host;
-    case 'socialiser':
-      return l10n.persona_label_socialiser;
-  }
   if (type == null || type.isEmpty) return '';
-  return type[0].toUpperCase() + type.substring(1);
+  final l10n = AppLocalizations.of(context);
+  return isPartnerPersona(type)
+      ? l10n.persona_label_partner
+      : l10n.persona_label_contributor;
+}
+
+/// True for the Partner persona and its legacy name, `host`.
+bool isPartnerPersona(String? type) {
+  final t = type?.toLowerCase();
+  return t == 'partner' || t == 'host';
 }

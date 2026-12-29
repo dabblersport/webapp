@@ -274,6 +274,10 @@ Future<void> pumpSquads(
           routes: [
             GoRoute(path: '/', builder: (_, __) => home),
             GoRoute(
+              path: '/squads',
+              builder: (_, __) => const Text('squads-list'),
+            ),
+            GoRoute(
               path: '/squads/:id',
               builder: (_, s) => Text('pushed:${s.pathParameters['id']}'),
             ),

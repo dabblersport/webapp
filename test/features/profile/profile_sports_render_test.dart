@@ -152,7 +152,7 @@ void main() {
       expect(find.byType(DabblerChip), findsNWidgets(3));
       expect(find.byType(DabblerSelect<String>), findsOneWidget);
       expect(find.byType(DabblerSportIcon), findsNWidgets(3));
-      expect(find.text(l10n.sports_prefs_create_game), findsOneWidget);
+      expect(find.text(l10n.nav_create_play), findsOneWidget);
       await _shoot(tester, 'profile-sports-$dir');
     });
 

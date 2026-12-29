@@ -32,6 +32,18 @@ class MeetupRepositoryImpl implements MeetupRepository {
   });
 
   @override
+  Future<Result<List<MeetupListItem>, Failure>> fetchMyUpcomingMeetups({
+    String? sportId,
+    int limit = 50,
+  }) => _guard(() async {
+    final rows = await _ds.fetchMyUpcomingMeetupList(
+      sportId: sportId,
+      limit: limit,
+    );
+    return rows.map(MeetupMappers.listItem).toList();
+  });
+
+  @override
   Future<Result<List<NearbyMeetup>, Failure>> nearbyMeetups({
     required double lat,
     required double lng,

@@ -29,6 +29,24 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     : _repository = repository,
       super(const OnboardingState());
 
+  /// Raised by [markCompleted]; a resume check started before it is out of
+  /// date and its answer is dropped.
+  int _generation = 0;
+
+  /// KAN-1105: the account was just created. A step resolved earlier in the
+  /// session (e.g. "collecting basic info", from zero profiles) must not send
+  /// the new user back into onboarding.
+  void markCompleted() {
+    _generation++;
+    state = state.copyWith(
+      step: OnboardingStep.completed,
+      existingProfileCount: 1,
+      hasIncompleteOnboarding: false,
+      isLoading: false,
+      error: null,
+    );
+  }
+
   /// ═══════════════════════════════════════════════════════════════
   /// RESUME CHECK (Called on app start after auth)
   /// ═══════════════════════════════════════════════════════════════
@@ -41,10 +59,12 @@ class OnboardingController extends StateNotifier<OnboardingState> {
   /// - 1 profile with onboard=true → onboarding complete
   /// - 2 profiles → go to profile switcher
   Future<void> checkResumeState() async {
+    final generation = _generation;
     state = state.setLoading(true);
     routerRefreshNotifier.notifyAuthStateChanged();
 
     final result = await _repository.getUserProfiles();
+    if (generation != _generation) return;
 
     result.fold(
       // Error loading profiles
@@ -99,6 +119,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
 
   /// Resume onboarding from existing incomplete profile
   Future<void> _resumeFromProfile(Map<String, dynamic> profile) async {
+    final generation = _generation;
     final profileId = profile['id'] as String;
     // Nullable: `persona_type` is NULL on legacy damaged rows (T-038
     // Decision 5). A non-nullable cast here threw inside this `unawaited`
@@ -139,6 +160,7 @@ class OnboardingController extends StateNotifier<OnboardingState> {
       profileId: profileId,
     );
     final hasSportProfile = sportExists.fold((_) => false, (exists) => exists);
+    if (generation != _generation) return;
 
     // Resume logic — branches on facts (persona-extension and sport-profile
     // existence), not `profile_completion`, which is NULL on every production

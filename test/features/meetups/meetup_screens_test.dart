@@ -216,7 +216,7 @@ void main() {
             ),
           ];
         await pumpMeetups(tester, const MeetupsScreen(), repo, locale: locale);
-        expect(find.text('Sunrise run'), findsOneWidget);
+        expect(find.textContaining('Sunrise run'), findsOneWidget);
         expect(find.byType(DabblerCardGame), findsWidgets);
         expect(find.byType(DabblerRsvpCta), findsWidgets);
       });

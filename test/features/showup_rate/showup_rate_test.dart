@@ -119,7 +119,7 @@ void main() {
           find.text(ar ? 'من 14 مباراة مؤكدة' : 'from 14 confirmed games'),
           findsOneWidget,
         );
-        final how = ar ? 'كيف تُحتسب' : "How it's counted";
+        final how = ar ? 'بتتحسب إزاي' : "How it's counted";
         expect(find.text(how), findsOneWidget);
         await t.tap(find.text(how));
         await t.pump();
@@ -147,7 +147,7 @@ void main() {
           find.text(ar ? 'من 14 مباراة مؤكدة' : 'from 14 confirmed games'),
           findsOneWidget,
         );
-        expect(find.text(ar ? 'كيف تُحتسب' : "How it's counted"), findsNothing);
+        expect(find.text(ar ? 'بتتحسب إزاي' : "How it's counted"), findsNothing);
       });
     });
   }

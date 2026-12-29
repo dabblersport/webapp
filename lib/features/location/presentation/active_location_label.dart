@@ -1,3 +1,4 @@
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/data/models/active_location.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -17,9 +18,9 @@ String activeLocationLabel(AppLocalizations l, ActiveLocationState? s) {
       );
     }
     if (saved != null && saved.trim().isNotEmpty) return saved.trim();
-    if (place.isNotEmpty) return place;
+    if (place.isNotEmpty) return localizedCityName(l, place);
     final String city = s.location.area.city.trim();
-    if (city.isNotEmpty) return city;
+    if (city.isNotEmpty) return localizedCityName(l, city);
     final String? shown = s.location.displayName?.trim();
     if (shown != null && shown.isNotEmpty) return shown;
     // A device fix with no resolved name: "Current location" stays a fallback.
@@ -27,7 +28,7 @@ String activeLocationLabel(AppLocalizations l, ActiveLocationState? s) {
         ? l.location_current_label
         : l.location_point_selected;
   }
-  if (s is ActiveLocationCityOnly) return s.city;
+  if (s is ActiveLocationCityOnly) return localizedCityName(l, s.city);
   return l.listing_set_location;
 }
 

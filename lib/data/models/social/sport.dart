@@ -1,3 +1,5 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
 /// Lightweight model for a sport from the `sports` table.
@@ -32,14 +34,13 @@ class Sport {
 
   /// Returns the locale-appropriate display name. Falls back to English when
   /// the Arabic translation is missing.
-  String localizedName(BuildContext context) {
-    final code = Localizations.localeOf(context).languageCode;
-    if (code == 'ar') {
-      final ar = nameAr?.trim();
-      if (ar != null && ar.isNotEmpty) return ar;
-    }
-    return nameEn;
-  }
+  String localizedName(BuildContext context) => localizedSportName(
+    AppLocalizations.of(context),
+    languageCode: Localizations.localeOf(context).languageCode,
+    key: sportKey,
+    nameEn: nameEn,
+    nameAr: nameAr,
+  );
 
   factory Sport.fromMap(Map<String, dynamic> map) {
     return Sport(

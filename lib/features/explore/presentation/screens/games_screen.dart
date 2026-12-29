@@ -19,7 +19,7 @@ import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chi
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
-import 'package:dabbler/features/sports/presentation/widgets/browse_all_sports.dart';
+import 'package:dabbler/features/explore/presentation/widgets/upcoming_rail.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/providers.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -27,7 +27,6 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 // =============================================================================
 // SCREEN — outer shell; waits for country-filtered sport list
@@ -54,18 +53,10 @@ class GamesScreen extends ConsumerWidget {
         ),
       ),
       data: (catalogue) {
-        // KAN-1052: tabs for the viewer's challenge sports only, unless
-        // "Browse all sports" is on (or they have none).
+        // KAN-1052: tabs for the viewer's challenge sports only, or every
+        // sport when they have none.
         final mine = ref.watch(mySportsNowProvider);
-        final browseAll = ref.watch(
-          browseAllSportsProvider(SportSection.games),
-        );
-        final sports = mine.scope(
-          catalogue,
-          SportSection.games,
-          (s) => s.id,
-          browseAll: browseAll,
-        );
+        final sports = mine.scope(catalogue, SportSection.games, (s) => s.id);
         final scoped = sports.length < catalogue.length;
         return _GamesTabScreen(
           key: ValueKey(sports.map((s) => s.id).join()),
@@ -73,11 +64,6 @@ class GamesScreen extends ConsumerWidget {
           scopeNames: scoped
               ? {for (final s in sports) s.nameEn.toLowerCase()}
               : null,
-          hasMoreSports: mine.hasMore(
-            catalogue,
-            SportSection.games,
-            (s) => s.id,
-          ),
         );
       },
     );
@@ -121,21 +107,13 @@ bool _passes(WidgetRef ref, NearbyGameModel g, DateTime now) {
 // =============================================================================
 
 class _GamesTabScreen extends ConsumerStatefulWidget {
-  const _GamesTabScreen({
-    super.key,
-    required this.sports,
-    this.scopeNames,
-    this.hasMoreSports = false,
-  });
+  const _GamesTabScreen({super.key, required this.sports, this.scopeNames});
 
   final List<Sport> sports;
 
   /// KAN-1052: the "All" tab's sports (English names, lower case) while the
   /// viewer's sports narrow the list; null shows every sport.
   final Set<String>? scopeNames;
-
-  /// Whether sports outside the viewer's list exist ("Browse all sports").
-  final bool hasMoreSports;
 
   @override
   ConsumerState<_GamesTabScreen> createState() => _GamesTabScreenState();
@@ -205,18 +183,6 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
     final skillFilter = ref.watch(gamesSkillFilterProvider);
     final sortOrder = ref.watch(nearbyGameSortProvider);
     final locState = ref.watch(activeLocationProvider).valueOrNull;
-
-    final browseAllChip = browseAllSportsRailItem(
-      context,
-      ref,
-      SportSection.games,
-    );
-    final browseAllAction = browseAllSportsAction(
-      context,
-      ref,
-      SportSection.games,
-      hasMore: widget.hasMoreSports,
-    );
     final active = <DabblerFilterRailItem>[
       if (nearby)
         DabblerFilterRailItem(
@@ -256,6 +222,7 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
           // (`gamesHead: 'tint'` with `sectionThemes`, `Listings.dc.html:2085-2088`);
           // under the sport theme that is the sport pastel green, dark-resolved by the DS.
           head: DabblerListingHead.tint,
+          mutedTabs: true,
           header: DabblerPageHeader(
             safeArea: false,
             contentPadding: DabblerPageHeader.listingPadding,
@@ -265,7 +232,12 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
                 ? showSetLocationDrawer(context)
                 : HomeLocationPickerSheet.show(context),
             actions: <DabblerPageHeaderAction>[
-              ?browseAllAction,
+              // KAN-1117: the viewer's past games.
+              DabblerPageHeaderAction(
+                icon: 'clock',
+                semanticLabel: l.games_history,
+                onPressed: () => context.push(RoutePaths.gamesHistory),
+              ),
               // The Favourites entry (`Listings.2026-10-08b.dc.html:96-98`).
               DabblerPageHeaderAction(
                 icon: 'heart',
@@ -299,7 +271,7 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
             for (final sport in widget.sports)
               DabblerTabItem(id: sport.id, label: sport.localizedName(context)),
           ],
-          filters: [?browseAllChip, ...active],
+          filters: active,
           clearAllLabel: l.listing_clear_all,
           onClearAll: _resetFilters,
           // The whole rail opens the sheet (`Listings.2026-10-08.dc.html:111`).
@@ -601,15 +573,22 @@ class _GameTabBody extends ConsumerWidget {
             ),
             children: [
               if (pinned.isNotEmpty) ...[
-                Padding(
-                  padding: gutter,
-                  child: DabblerText(
-                    l.listing_upcoming,
-                    style: DabblerType.displayLabel,
-                  ),
+                UpcomingRow(
+                  now: now,
+                  items: <UpcomingEvent>[
+                    for (final (i, g) in pinned.indexed)
+                      UpcomingEvent(
+                        id: g.id,
+                        title: g.title,
+                        toneIndex: i,
+                        startAt: g.scheduledAt,
+                        endAt: g.endAt,
+                        place: g.venueName,
+                        distanceMeters: g.distanceMeters,
+                        onTap: () => context.push(RoutePaths.gameDetail(g.id)),
+                      ),
+                  ],
                 ),
-                const DabblerGap.v(ListingLayout.upcomingGap),
-                _UpcomingRail(games: pinned),
                 const DabblerGap.v(ListingLayout.cardGap),
               ],
               for (var i = 0; i < others.length; i++) ...[
@@ -626,103 +605,6 @@ class _GameTabBody extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-// =============================================================================
-// UPCOMING RAIL — the viewer's own games, counting down
-// =============================================================================
-
-class _UpcomingRail extends StatelessWidget {
-  const _UpcomingRail({required this.games});
-
-  final List<NearbyGameModel> games;
-
-  /// The design's gauge window: the three days before the start.
-  static const int _countdownWindowMinutes = 3 * 24 * 60;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final single = games.length == 1;
-    final tiles = <Widget>[
-      for (var i = 0; i < games.length; i++)
-        _tile(context, games[i], i, locale, single),
-    ];
-    if (single) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: ListingLayout.gutter,
-        ),
-        child: tiles.first,
-      );
-    }
-    // `Listings.dc.html:141`: the rail scrolls edge to edge, tiles 9 apart,
-    // each hugging its content.
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: ListingLayout.gutter,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: DabblerSpacing.space3,
-        children: tiles,
-      ),
-    );
-  }
-
-  Widget _tile(
-    BuildContext context,
-    NearbyGameModel g,
-    int i,
-    String locale,
-    bool single,
-  ) {
-    final l = AppLocalizations.of(context);
-    final at = g.scheduledAt;
-    final left = at?.difference(DateTime.now());
-    final remaining = left == null || left.isNegative ? Duration.zero : left;
-    final String value;
-    final String unit;
-    if (remaining.inDays > 0) {
-      value = '${remaining.inDays}';
-      unit = remaining.inDays == 1 ? l.listing_unit_day : l.listing_unit_days;
-    } else if (remaining.inHours > 0) {
-      value = '${remaining.inHours}';
-      unit = remaining.inHours == 1
-          ? l.listing_unit_hour
-          : l.listing_unit_hours;
-    } else {
-      value = '${remaining.inMinutes}';
-      unit = l.listing_unit_min;
-    }
-    // Single: the date-first tile (`Listings.dc.html:119-137`), "venue ·
-    // time" beside the date block. Several: the ring-first rail tile
-    // (`:143-167`), date and time over the venue and its distance.
-    return DabblerCardUpcoming(
-      rail: !single,
-      month: single && at != null
-          ? DateFormat.MMM(locale).format(at).toUpperCase()
-          : null,
-      day: single && at != null ? '${at.day}' : null,
-      tone: DabblerCardUpcomingTone
-          .values[i % DabblerCardUpcomingTone.values.length],
-      fraction: at == null
-          ? 0
-          : 1 - (remaining.inMinutes / _countdownWindowMinutes).clamp(0.0, 1.0),
-      countdownValue: value,
-      countdownUnit: unit,
-      title: g.title,
-      when: at == null
-          ? null
-          : single
-          ? DateFormat.jm(locale).format(at)
-          : '${DateFormat.MMMd(locale).format(at)} · ${DateFormat.jm(locale).format(at)}',
-      place: g.venueName,
-      distance: !single && g.distanceMeters > 0 ? g.distanceLabel : null,
-      onTap: () => context.push(RoutePaths.gameDetail(g.id)),
     );
   }
 }

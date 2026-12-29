@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -19,22 +20,34 @@ const Map<String, String> sportBackgroundAssets = <String, String>{
   'volleyball': 'assets/images/sport_background/volleyball.webp',
 };
 
+/// The design-system sport for any spelling of a sport key (KAN-1081:
+/// `road_cycling` and `gym_training` included).
+DabblerSport? _dsSport(String? key) {
+  final ds = designSportKey(key);
+  return ds == null ? null : DabblerSport.fromKey(ds);
+}
+
 /// The background asset for a design-system sport [key], or null (no key,
 /// unknown key, or a sport without a background).
 String? sportBackgroundAsset(String? key) {
   if (key == null) return null;
-  final sport = DabblerSport.fromKey(key.trim().toLowerCase());
+  final sport = _dsSport(key);
   return sport == null ? null : sportBackgroundAssets[sport.key];
 }
 
 /// The cover-fit background for [key], or null when the sport has none.
-Widget? sportBackgroundWidget(String? key, {Key? widgetKey}) {
+Widget? sportBackgroundWidget(
+  String? key, {
+  Key? widgetKey,
+  Alignment alignment = Alignment.center,
+}) {
   final asset = sportBackgroundAsset(key);
   if (asset == null) return null;
   return DabblerSportBackground.maybe(
-    DabblerSport.fromKey(key!.trim().toLowerCase())!,
+    _dsSport(key)!,
     key: widgetKey ?? ValueKey<String>('sport-background-$asset'),
     artwork: DabblerSportArtwork.asset(asset),
+    alignment: alignment,
   );
 }
 
@@ -58,7 +71,7 @@ const Map<String, String> sportCardAssets = <String, String>{
 /// The card photo asset for a design-system sport [key], or null.
 String? sportCardAsset(String? key) {
   if (key == null) return null;
-  final sport = DabblerSport.fromKey(key.trim().toLowerCase());
+  final sport = _dsSport(key);
   return sport == null ? null : sportCardAssets[sport.key];
 }
 
@@ -67,7 +80,7 @@ Widget? sportCardWidget(String? key, {Key? widgetKey}) {
   final asset = sportCardAsset(key);
   if (asset == null) return null;
   return DabblerSportBackground.maybe(
-    DabblerSport.fromKey(key!.trim().toLowerCase())!,
+    _dsSport(key)!,
     key: widgetKey ?? ValueKey<String>('sport-card-$asset'),
     artwork: DabblerSportArtwork.asset(asset),
   );

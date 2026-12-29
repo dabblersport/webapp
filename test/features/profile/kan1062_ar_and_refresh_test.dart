@@ -30,6 +30,9 @@ const _sports = <Sport>[_football, _padel];
 class _Profile extends StateNotifier<ProfileState>
     implements ProfileController {
   _Profile(super.state);
+  // KAN-1077: the sheet re-reads the profile on open.
+  @override
+  Future<void> refreshProfile() async {}
   void set(ProfileState s) => state = s;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

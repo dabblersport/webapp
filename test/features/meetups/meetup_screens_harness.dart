@@ -71,6 +71,21 @@ class FakeMeetupRepository implements MeetupRepository {
     return Ok(list);
   }
 
+  /// The viewer's own coming meetups, and their read's failure.
+  List<MeetupListItem> mine = <MeetupListItem>[];
+  Failure? mineFailure;
+
+  @override
+  Future<Result<List<MeetupListItem>, Failure>> fetchMyUpcomingMeetups({
+    String? sportId,
+    int limit = 50,
+  }) async => mineFailure != null
+      ? Err(mineFailure!)
+      : Ok(<MeetupListItem>[
+          for (final m in mine)
+            if (sportId == null || m.sportId == sportId) m,
+        ]);
+
   @override
   Future<Result<List<NearbyMeetup>, Failure>> nearbyMeetups({
     required double lat,

@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +33,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     // not a DS component; the app shell owns wide navigation.
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: Navigator.of(context).canPop()
             ? () => Navigator.of(context).maybePop()
             : null,

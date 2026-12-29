@@ -13,9 +13,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
 import 'package:dabbler/core/utils/instant.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
+import 'package:dabbler/core/widgets/fitted_emoji_tile.dart';
 import 'package:dabbler/features/games/domain/models/game_recurrence.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show activePersonaProvider;
@@ -31,6 +34,8 @@ import 'package:dabbler/features/games/presentation/widgets/game_create_gate.dar
 import 'package:dabbler/features/games/presentation/widgets/game_create_guard.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_sheets.dart';
 import 'package:dabbler/core/widgets/sport_selection_sheet.dart';
+import 'package:dabbler/core/utils/search_fold.dart';
+import 'package:dabbler/features/create_play/presentation/widgets/create_play_sport_summary.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show activeChallengeSportsByProfileCountryProvider;
@@ -55,6 +60,7 @@ export 'package:dabbler/features/games/presentation/widgets/game_composer_error.
 Future<bool?> showGameComposerSheet(
   BuildContext context, {
   String? editGameId,
+  String? initialSportId,
 }) {
   final l = AppLocalizations.of(context);
   final editing = editGameId != null;
@@ -84,7 +90,9 @@ Future<bool?> showGameComposerSheet(
     ),
     builder: (_) => editing
         ? GameComposerScreen(editGameId: editGameId)
-        : const GameCreateGate(child: GameComposerScreen()),
+        : GameCreateGate(
+            child: GameComposerScreen(initialSportId: initialSportId),
+          ),
   );
 }
 
@@ -116,7 +124,6 @@ class _ComposerState {
     this.venueGeoLocationId,
     this.venueAreaId,
     this.venueJoiningRule,
-    this.actorChoice,
     this.repeat = GameRepeat.none,
     this.repeatEnd,
     this.repeatSwitchedOffForPrice = false,
@@ -180,10 +187,6 @@ class _ComposerState {
   /// KAN-934: the chosen space's `venue_spaces.joining_rule` ('paid' / 'free').
   /// At a paid space the price must be above 0.
   final String? venueJoiningRule;
-
-  /// KAN-934: the actor a Contributor picked ('player' / 'organiser'); null
-  /// until picked. A one-capability persona never sets it.
-  final String? actorChoice;
 
   /// KAN-697: how the game repeats, and the optional last date of the series.
   final GameRepeat repeat;
@@ -261,7 +264,6 @@ class _ComposerState {
     String? venueGeoLocationId,
     String? venueAreaId,
     String? venueJoiningRule,
-    String? actorChoice,
     GameRepeat? repeat,
     DateTime? repeatEnd,
     bool? repeatSwitchedOffForPrice,
@@ -320,7 +322,6 @@ class _ComposerState {
       venueJoiningRule: clearVenue
           ? null
           : venueJoiningRule ?? this.venueJoiningRule,
-      actorChoice: actorChoice ?? this.actorChoice,
       repeat: repeat ?? this.repeat,
       repeatEnd: clearRepeatEnd ? null : repeatEnd ?? this.repeatEnd,
       repeatSwitchedOffForPrice:
@@ -663,9 +664,6 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
     return true;
   }
 
-  void setActorChoice(String actor) =>
-      state = state.copyWith(actorChoice: actor);
-
   void setRepeat(GameRepeat v) {
     if (v != GameRepeat.none && state.isPaid) return;
     state = state.copyWith(
@@ -957,6 +955,12 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
 
   bool get _isEditing => widget.editGameId != null;
 
+  /// Opened with a sport (Step 0, a sport page) that is now selected.
+  bool _sportFromStep0(_ComposerState s) =>
+      !_isEditing &&
+      widget.initialSportId != null &&
+      s.sportId == widget.initialSportId;
+
   @override
   void initState() {
     super.initState();
@@ -1024,7 +1028,6 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     s.minPlayers,
     s.maxPlayers,
     s.priceText,
-    s.actorChoice,
   ];
 
   /// The signed-in profile's saved place for a series (KAN-697): the primary
@@ -1083,17 +1086,14 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
         .submit(
           requestId: requestId,
           profileLocation: _profileSeriesLocation,
-          actorType: gameComposerActorFor(
-            ref.read(activePersonaProvider),
-            ref.read(_gameComposerProvider).actorChoice,
-          ),
+          actorType: gameComposerActorFor(ref.read(activePersonaProvider)),
         );
     if (ok && !_isEditing) {
       _requestId.clear();
     }
     if (!mounted) return;
     if (ok) {
-      Navigator.of(context).pop(true);
+      closeComposerRoute<bool>(context, true);
     } else {
       final err = ref.read(_gameComposerProvider).error;
       DabblerToastProvider.of(context).show(
@@ -1117,12 +1117,6 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     final state = ref.watch(_gameComposerProvider);
     final notifier = ref.read(_gameComposerProvider.notifier);
     final l = AppLocalizations.of(context);
-    final persona = ref.watch(activePersonaProvider);
-    // KAN-934: only a persona that can create as both picks the actor.
-    final picksActor =
-        !_isEditing &&
-        (persona?.hasPlayerCapabilities ?? false) &&
-        (persona?.hasOrganiserCapabilities ?? false);
 
     // The Create game frame's scroller (`Home Feed.dc.html:934-1061`): one
     // column, `gap:12px`; the DS sheet supplies the 18 gutters and the 18 at
@@ -1136,30 +1130,29 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
       child: Builder(
         builder: (context) => DabblerSheetBody(
           children: <Widget>[
-            if (picksActor) ...<Widget>[
-              GameSectionLabel(l.game_create_as, first: true),
-              GameOptionPills<String>(
-                key: const ValueKey<String>('game-composer-actor'),
-                options: <(String, String)>[
-                  ('player', l.persona_player_name),
-                  ('organiser', l.persona_organiser_name),
-                ],
-                selected: gameComposerActorFor(persona, state.actorChoice),
-                onSelect: notifier.setActorChoice,
+            // KAN-1091: a sport chosen on Step 0 is not asked again; the
+            // picker stays for an entry that brought no sport (or one the
+            // composer does not offer).
+            // KAN-1091 QA (D1): the chosen sport, with Change back to Step 0.
+            if (_sportFromStep0(state))
+              _ChosenSportSummary(
+                state: state,
+                onChange: () => changeSportFromComposer(context, state.sportId),
+              ),
+            if (!_sportFromStep0(state)) ...<Widget>[
+              GameSectionLabel(l.game_sport, first: true),
+              // Sport is locked in edit mode — capacity and the roster derive
+              // from the sport/format chosen at creation.
+              DabblerInert(
+                inert: _isEditing,
+                child: _SportTiles(
+                  sports: state.sports,
+                  loaded: state.sportsLoaded,
+                  selectedSportId: state.sportId,
+                  onSelect: notifier.selectSport,
+                ),
               ),
             ],
-            GameSectionLabel(l.game_sport, first: !picksActor),
-            // Sport is locked in edit mode — capacity and the roster derive from
-            // the sport/format chosen at creation.
-            DabblerInert(
-              inert: _isEditing,
-              child: _SportTiles(
-                sports: state.sports,
-                loaded: state.sportsLoaded,
-                selectedSportId: state.sportId,
-                onSelect: notifier.selectSport,
-              ),
-            ),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1511,15 +1504,12 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
         date.day == tomorrow.day) {
       return AppLocalizations.of(context).game_tomorrow;
     }
-    return DateFormat(
-      'MMM d',
-      Localizations.localeOf(context).toString(),
-    ).format(date);
+    return localeDateChip(context, date);
   }
 
   String _formatTimeChip(BuildContext context, TimeOfDay? time) {
     if (time == null) return AppLocalizations.of(context).game_time;
-    return DabblerTimeFormat.format(time);
+    return localeTimeChip(context, time);
   }
 
   String _formatDurationChip(int minutes) {
@@ -1577,7 +1567,13 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     );
     await showGamePickSheet<void>(
       context,
-      title: l.composer_format_title(state.sportNameEn ?? ''),
+      title: l.composer_format_title(
+        composerSportName(
+          context,
+          state.sports.where((s) => s['id'] == state.sportId).firstOrNull ??
+              <String, dynamic>{'name_en': state.sportNameEn},
+        ),
+      ),
       confirm: ComposerSheetConfirm(
         label: l.composer_confirm,
         onTap: () {
@@ -1808,12 +1804,8 @@ class _SportTiles extends StatelessWidget {
     AppLocalizations l,
     Map<String, dynamic> sport,
   ) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final nameAr = (sport['name_ar'] as String?)?.trim();
-    final name = ar && nameAr != null && nameAr.isNotEmpty
-        ? nameAr
-        : sport['name_en'] as String? ?? l.game_sport;
-    return DabblerEmojiTile(
+    final name = composerSportName(context, sport);
+    return FittedEmojiTile(
       emoji: sport['emoji'] as String? ?? '',
       label: name,
       semanticLabel: l.game_sport_tile_semantic(name),
@@ -1912,6 +1904,12 @@ class _ComposerDateSheetState extends State<ComposerDateSheet> {
       minimum: widget.first,
       maximum: widget.last,
       showActions: false,
+      monthLabels: calendarLabelsOf(context).months,
+      weekdayLabels: calendarLabelsOf(context).weekdays,
+
+      previousMonthLabel: calendarActionLabelsOf(context).previous,
+
+      nextMonthLabel: calendarActionLabelsOf(context).next,
       onSelect: (d) => setState(() => widget.pending.value = d),
       onMonthChanged: (m) => setState(() => _month = m),
     );
@@ -1930,8 +1928,18 @@ class ComposerTimeSheet extends StatefulWidget {
 class _ComposerTimeSheetState extends State<ComposerTimeSheet> {
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final meridiem = localeMeridiem(context);
     return DabblerTimePicker(
       value: widget.pending.value,
+      // KAN-1095: the readout and AM/PM toggle match the time chip.
+      amLabel: meridiem.am,
+      pmLabel: meridiem.pm,
+      formatter: (t) => localeTimeChip(context, t),
+      // KAN-1095: the columns' screen-reader names in the viewer's language.
+      hourColumnLabel: l.time_picker_hour,
+      minuteColumnLabel: l.time_picker_minute,
+      periodLabel: l.time_picker_period,
       showActions: false,
       onChanged: (t) => setState(() => widget.pending.value = t),
     );
@@ -1971,13 +1979,11 @@ class _VenuePickerSheetState extends State<_VenuePickerSheet> {
 
   List<Map<String, dynamic>> _filtered() {
     if (_query.isEmpty) return widget.spaces;
-    final q = _query.toLowerCase();
     return widget.spaces.where((sp) {
       final venue = sp['venue'] as Map<String, dynamic>? ?? const {};
-      final area = (venue['area'] as String? ?? '').toLowerCase();
-      return gameRowNameMatches(venue, q) ||
-          gameRowNameMatches(sp, q) ||
-          area.contains(q);
+      return gameRowNameMatches(venue, _query) ||
+          gameRowNameMatches(sp, _query) ||
+          searchMatches(_query, [venue['area'] as String?]);
     }).toList();
   }
 
@@ -2160,3 +2166,34 @@ String _skillText(AppLocalizations l, String? key) => switch (key) {
   'Advanced' => l.listing_skill_advanced,
   _ => key ?? l.game_any_level,
 };
+
+/// A `sports` row's name in the viewer's language (KAN-1081 D3/D5).
+String composerSportName(BuildContext context, Map<String, dynamic> sport) =>
+    localizedSportName(
+      AppLocalizations.of(context),
+      languageCode: Localizations.localeOf(context).languageCode,
+      key: sport['sport_key'] as String?,
+      nameEn: sport['name_en'] as String?,
+      nameAr: sport['name_ar'] as String?,
+    );
+
+/// The sport Step 0 chose, as the Creation design's summary row.
+class _ChosenSportSummary extends StatelessWidget {
+  const _ChosenSportSummary({required this.state, required this.onChange});
+
+  final _ComposerState state;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    Map<String, dynamic> row = <String, dynamic>{'name_en': state.sportNameEn};
+    for (final s in state.sports) {
+      if (s['id'] == state.sportId) row = s;
+    }
+    return CreatePlaySportSummary(
+      name: composerSportName(context, row),
+      sportKey: row['sport_key'] as String?,
+      onChange: onChange,
+    );
+  }
+}

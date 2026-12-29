@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -325,15 +326,75 @@ void main() {
       h.rpcResult = () => [row];
       final r = await h.repo.listMyConversations(limit: 20);
       expect(h.rpcCalls.single.$1, SupabaseConfig.msgMyConversationsRpc);
-      expect(h.rpcCalls.single.$2, {'p_limit': 20});
+      expect(h.rpcCalls.single.$2, {'p_limit': 20, 'p_include_classes': true});
       expect(r.requireValue.single.conversationId, 'c1');
       expect(h.requests, isEmpty);
     });
 
-    test('no limit -> no p_limit', () async {
+    test('no limit -> no p_limit; class rows always opted in', () async {
       final h = _Harness((_) async => _json(500, null));
       await h.repo.listMyConversations();
-      expect(h.rpcCalls.single.$2, isEmpty);
+      expect(h.rpcCalls.single.$2, {'p_include_classes': true});
+    });
+
+    test('KAN-1093: an older server (PGRST202) is asked again without the '
+        'opt-in', () async {
+      final h = _Harness((_) async => _json(500, null));
+      var first = true;
+      h.rpcResult = () {
+        if (first) {
+          first = false;
+          throw const PostgrestException(
+            message: 'Could not find the function',
+            code: 'PGRST202',
+          );
+        }
+        return [row];
+      };
+      final r = await h.repo.listMyConversations(limit: 20);
+      expect(h.rpcCalls.map((c) => c.$2), [
+        {'p_limit': 20, 'p_include_classes': true},
+        {'p_limit': 20},
+      ]);
+      expect(r.requireValue.single.conversationId, 'c1');
+    });
+
+    test(
+      'KAN-1093: any other Postgrest error is a Failure, no retry',
+      () async {
+        final h = _Harness((_) async => _json(500, null));
+        h.rpcResult = () =>
+            throw const PostgrestException(message: 'denied', code: '42501');
+        expect((await h.repo.listMyConversations()).isFailure, isTrue);
+        expect(h.rpcCalls, hasLength(1));
+      },
+    );
+
+    test('KAN-1093: class, course and unknown rows', () async {
+      final h = _Harness((_) async => _json(500, null));
+      h.rpcResult = () => [
+        row,
+        {
+          'conversation_id': 'k1',
+          'game_id': 'cls1',
+          'state': 'send',
+          'kind': 'class',
+        },
+        {
+          'conversation_id': 'k2',
+          'game_id': 'crs1',
+          'state': 'send',
+          'kind': 'course',
+        },
+        {
+          'conversation_id': 'k3',
+          'game_id': 'x',
+          'state': 'send',
+          'kind': 'tournament',
+        },
+      ];
+      final list = (await h.repo.listMyConversations()).requireValue;
+      expect(list.map((c) => c.conversationId), ['c1', 'k1', 'k2']);
     });
 
     test('malformed rows -> Failure', () async {

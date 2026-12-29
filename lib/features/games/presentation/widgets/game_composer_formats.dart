@@ -21,12 +21,11 @@ List<Map<String, dynamic>> withVenueSpaces(
   return kept.isEmpty ? variants : kept;
 }
 
-/// KAN-934: the actor Create game sends as `p_actor_type`. A persona with one
-/// capability creates as that one; a Contributor (both) as the one picked in
-/// "Create as", player until picked.
-String gameComposerActorFor(PersonaType? persona, String? choice) {
+/// KAN-934: the actor Create game sends as `p_actor_type`: 'player' for a
+/// persona that can play, else 'organiser'. There is no "Create as" choice.
+String gameComposerActorFor(PersonaType? persona) {
   final canPlay = persona?.hasPlayerCapabilities ?? false;
   final canOrganise = persona?.hasOrganiserCapabilities ?? false;
-  if (canPlay && canOrganise) return choice ?? 'player';
+  if (canPlay) return 'player';
   return canOrganise ? 'organiser' : 'player';
 }

@@ -63,6 +63,15 @@ String? gameSportName(BuildContext context, WidgetRef ref, GameView g) {
   return g.sportNameEn;
 }
 
+/// KAN-1077: the game's title, else its sport's name, else "Game" in the
+/// app's language (never the English "Untitled Game").
+String gameTitle(BuildContext context, WidgetRef ref, GameView g) {
+  final t = g.title.trim();
+  if (t.isNotEmpty) return t;
+  return gameSportName(context, ref, g) ??
+      AppLocalizations.of(context).gd_untitled_game;
+}
+
 /// The format (`Doubles` / `زوجي`), Arabic when the view carries it.
 String? gameVariantName(BuildContext context, GameView g) {
   final ar = g.variantNameAr?.trim();

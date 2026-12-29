@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 
@@ -128,21 +129,18 @@ class UsernameRepositoryImpl implements UsernameRepository {
     }
     final trimmed = username.trim();
     try {
-      final profileRow = await _client
-          .from(SupabaseConfig.usersTable)
-          .select('id')
-          .eq('user_id', uid)
-          .eq('profile_type', profileType)
-          .maybeSingle();
-      if (profileRow == null) {
+      final profileId = await ActiveProfileIdResolver.instance.resolve(
+        profileType: profileType,
+        userId: uid,
+        client: _client,
+      );
+      if (profileId == null) {
         return Err(
           NotFoundFailure(
             message: 'Profile of type $profileType not found for current user',
           ),
         );
       }
-      final profileMap = Map<String, dynamic>.from(profileRow);
-      final profileId = profileMap['id'] as String;
       final row = await _client
           .from(SupabaseConfig.usersTable)
           .update({'username': trimmed})

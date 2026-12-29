@@ -8,6 +8,10 @@ import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
+import 'package:dabbler/data/models/profile/user_profile.dart';
+import 'package:dabbler/features/profile/presentation/controllers/profile_controller.dart';
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/features/venues/data/models/nearby_venue_model.dart';
 import 'package:dabbler/features/venues/data/models/venue_with_sport_model.dart';
 import 'package:dabbler/features/venues/domain/venue_listing_filters.dart';
@@ -147,6 +151,25 @@ const List<VenueWithSportModel> _venues = <VenueWithSportModel>[
   ),
 ];
 
+class _Profile extends StateNotifier<ProfileState>
+    implements ProfileController {
+  _Profile(String persona)
+    : super(
+        ProfileState(
+          profile: UserProfile(
+            id: 'p1',
+            userId: 'u1',
+            displayName: 'Moataz',
+            personaType: persona,
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        ),
+      );
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Future<void> _pump(
   WidgetTester tester,
   Locale locale, {
@@ -154,6 +177,8 @@ Future<void> _pump(
   List<VenueWithSportModel> venues = _venues,
   bool locationReady = true,
   List<NearbyVenueModel>? nearby,
+  MySports? mine,
+  String? persona,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -164,6 +189,9 @@ Future<void> _pump(
         activeLocationProvider.overrideWith(
           locationReady ? _Location.new : _NoLocation.new,
         ),
+        if (persona != null)
+          profileControllerProvider.overrideWith((ref) => _Profile(persona)),
+        if (mine != null) mySportsNowProvider.overrideWith((ref) => mine),
         if (nearby != null) ...[
           nearbyVenuesFilterEnabledProvider.overrideWith((ref) => true),
           nearbyVenuesProvider.overrideWith((ref, p) async => nearby),
@@ -210,6 +238,17 @@ void main() {
     await initHomeTestSupabase();
     await loadRenderFonts();
   });
+
+  // KAN-1115: a Partner adds venues too, under the design's own label.
+  for (final Locale locale in const <Locale>[Locale('en'), Locale('ar')]) {
+    testWidgets('Add venue for a Partner ($locale)', (tester) async {
+      final Finder add = find.bySemanticsLabel(
+        lookupAppLocalizations(locale).profile_partner_add_venue,
+      );
+      await _pump(tester, locale, filters: false, persona: 'partner');
+      expect(add, findsOneWidget);
+    });
+  }
 
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
   final String mode = _dark ? 'dark' : 'light';
@@ -333,6 +372,22 @@ void main() {
       await _shoot(tester, const Key('shot'), 'venues-$dir-empty');
     }, variant: desktop);
   }
+
+  // CEO 2026-12-24: no "Browse all sports" globe, even when the viewer's own
+  // sports leave others out.
+  testWidgets('scoped viewer: no globe action in the header', (tester) async {
+    await _pump(
+      tester,
+      const Locale('en'),
+      filters: false,
+      mine: MySports(<Sport>[_sports.first]),
+    );
+    final header = tester.widget<DabblerPageHeader>(
+      find.byType(DabblerPageHeader),
+    );
+    expect(header.actions.map((a) => a.icon), isNot(contains('global')));
+    expect(find.bySemanticsLabel('Browse all sports'), findsNothing);
+  });
 
   testWidgets('filter sheet lists the five venue groups', (tester) async {
     await _pump(tester, const Locale('en'), filters: false);

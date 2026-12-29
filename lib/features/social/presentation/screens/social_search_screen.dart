@@ -118,6 +118,7 @@ class _SocialSearchScreenState extends ConsumerState<SocialSearchScreen> {
 
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: _onBack,
         border: !hasQuery,
         titleWidget: DabblerSearchField(

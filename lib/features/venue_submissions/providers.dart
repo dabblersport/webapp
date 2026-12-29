@@ -55,10 +55,12 @@ final getVenueSubmissionByIdUseCaseProvider =
       ),
     );
 
-/// Resolves the current user's organiser profile id (`organiser.id`).
+/// Resolves the current user's organiser profile id (`organiser.id`); null
+/// when there is none (Partners, and Contributors whose profile type is not
+/// the old `organiser`), who submit under their own user (KAN-1115).
 ///
 /// Note: `venue_submissions.organiser_profile_id` is a FK to `organiser`.
-final organiserProfileIdProvider = FutureProvider<Result<String>>((ref) async {
+final organiserProfileIdProvider = FutureProvider<Result<String?>>((ref) async {
   final profileResult = await ref.watch(myProfileProvider.future);
 
   if (profileResult is Err<Profile, Failure>) {
@@ -68,11 +70,7 @@ final organiserProfileIdProvider = FutureProvider<Result<String>>((ref) async {
   final profile = (profileResult as Ok<Profile, Failure>).value;
 
   if (profile.profileType.toLowerCase() != 'organiser') {
-    return Err(
-      const ForbiddenFailure(
-        message: 'Only organiser accounts can submit venues.',
-      ),
-    );
+    return const Ok(null);
   }
 
   final svc = ref.watch(supabaseServiceProvider);
@@ -124,16 +122,7 @@ final organiserProfileIdProvider = FutureProvider<Result<String>>((ref) async {
         .eq('profile_id', profile.id)
         .maybeSingle();
 
-    if (row == null || row['id'] == null) {
-      return Err(
-        const ValidationFailure(
-          message:
-              'No organiser profile found. Please complete organiser setup before submitting venues.',
-        ),
-      );
-    }
-
-    return Ok(row['id'] as String);
+    return Ok(row?['id'] as String?);
   } catch (e, st) {
     return Err(
       svc.mapPostgrestError(

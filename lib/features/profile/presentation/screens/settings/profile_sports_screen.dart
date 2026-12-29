@@ -1,4 +1,4 @@
-import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
+import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
 import 'package:dabbler/utils/enums/game_enums.dart'
     show kSkillBandWriteValues, skillBandIndexForValue;
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_sports_view.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/sports/data/my_sports_rpc.dart';
@@ -209,6 +210,10 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
   }
 
   String _formatSportName(String sportType) {
+    // KAN-1081: an active sport shows its localized name (Cycling, Gym).
+    if (kActiveSportKeys.contains(canonicalSportKey(sportType))) {
+      return sportLabel(AppLocalizations.of(context), sportType);
+    }
     return sportType
         .split('_')
         .map((word) => word[0].toUpperCase() + word.substring(1).toLowerCase())
@@ -216,6 +221,8 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
   }
 
   String _getSportEmoji(String sportKey) {
+    final shared = sportEmoji(sportKey); // KAN-1081: one emoji per sport.
+    if (shared != null) return shared;
     switch (sportKey) {
       case 'football':
         return '⚽';
@@ -295,7 +302,7 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
       positionsFor: _getPositionsForSport,
       onBack: () => context.pop(),
       onSave: _savePreferences,
-      onCreateGame: () => showGameComposerSheet(context),
+      onCreateGame: () => openCreatePlay(context),
       onToggleExpanded: (key) => setState(() {
         if (!_expanded.remove(key)) _expanded.add(key);
       }),
@@ -334,7 +341,8 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
   }
 
   List<String> _getPositionsForSport(String sport) {
-    switch (sport) {
+    // Positions only for team sports; racket, solo and gym sports have none.
+    switch (canonicalSportKey(sport)) {
       case 'football':
         return ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'];
       case 'basketball':

@@ -123,6 +123,10 @@ String? notifEntityId(AppNotification n, [String? alt]) =>
     (alt == null ? null : _s(n.payload, alt)) ??
     _s(n.args, 'entity_id');
 
+/// The sign-in a `security.new_signin` row is about (KAN-1003 / KAN-1102).
+String? notifSignInId(AppNotification n) =>
+    _s(n.args, 'sign_in_id') ?? notifEntityId(n);
+
 String? _arg(AppNotification n, String k) => _s(n.payload, k) ?? _s(n.args, k);
 
 /// The event a post-activity / attendance row is about. The server writes
@@ -302,7 +306,7 @@ class SupabaseNotifActionHandler implements NotifActionHandler {
     AppNotification n, {
     required bool notMe,
   }) async {
-    final id = _s(n.args, 'sign_in_id') ?? notifEntityId(n);
+    final id = notifSignInId(n);
     if (id == null) {
       return const NotifActionOutcome(NotifActionStatus.refused, 'no_target');
     }

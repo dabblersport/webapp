@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'dart:io';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide StorageException;
@@ -348,6 +349,7 @@ class SupabaseProfileDataSource implements ProfileRemoteDataSource {
   @override
   Future<void> deleteProfile(String userId) async {
     try {
+      ActiveProfileIdResolver.instance.clear();
       // Delete in order: sport_profiles, then profile
       // Note: Statistics feature disabled for MVP1
       // await _client.from(_statisticsTable).delete().eq('user_id', userId);

@@ -1,3 +1,5 @@
+import 'package:dabbler/features/profile/utils/persona_label.dart';
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/sync/settings_sync.dart';
 import 'package:dabbler/core/sync/settings_sync_handlers.dart';
@@ -528,6 +530,11 @@ final initializeProfileDataProvider = FutureProvider<bool>((ref) async {
       final profile = profileState.profile;
       if (profile != null) {
         final effectiveType = profile.personaType ?? profile.profileType;
+        // KAN-1077 D4/D7: the user-id load answers from the on-device copy
+        // (KAN-607), which can predate a follow (Meetups missing) or a
+        // language switch. Re-read the row by id now, so Home, the nav and
+        // the locale follow the server without a visit to Profile.
+        unawaited(profileController.refreshProfile());
 
         // Seed the active persona so myProfileIdProvider returns the right
         // profile from the very first app launch.
@@ -699,19 +706,8 @@ final myProfileIdProvider = FutureProvider<String?>((ref) async {
 
   final activeType = ref.watch(activeProfileTypeProvider);
 
-  var query = Supabase.instance.client
-      .from(SupabaseConfig.usersTable)
-      .select('id')
-      .eq('user_id', userId)
-      .eq('is_active', true);
-
-  if (activeType != null) {
-    query = query.eq('persona_type', activeType);
-  }
-
-  final response = await query.order('created_at', ascending: true).limit(1);
-  if ((response as List).isEmpty) return null;
-  return response.first['id'] as String?;
+  // KAN-1078: one shared, de-duplicated lookup per persona per session.
+  return ActiveProfileIdResolver.instance.resolve(personaType: activeType);
 });
 
 /// Look up a profile ID from an auth user_id.
@@ -721,15 +717,7 @@ final profileIdByUserIdProvider = FutureProvider.family<String?, String>((
   ref,
   userId,
 ) async {
-  final response = await Supabase.instance.client
-      .from(SupabaseConfig.usersTable)
-      .select('id')
-      .eq('user_id', userId)
-      .eq('is_active', true)
-      .order('created_at', ascending: true)
-      .limit(1);
-  if ((response as List).isEmpty) return null;
-  return response.first['id'] as String?;
+  return ActiveProfileIdResolver.instance.resolve(userId: userId);
 });
 
 // =============================================================================
@@ -773,7 +761,7 @@ final followersCountProvider = FutureProvider.autoDispose.family<int, String>((
 });
 
 /// Following list: full profile data for profiles this user follows.
-/// Excludes host profiles and blocked users (via unified user_blocks).
+/// Excludes blocked users (via unified user_blocks); partners show (KAN-1084).
 final followingListProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, String>((ref, profileId) async {
       final supabase = Supabase.instance.client;
@@ -852,7 +840,8 @@ final isBlockedProvider = FutureProvider.autoDispose
     });
 
 /// Search profiles by display name or username (for People / discover tab).
-/// Excludes hosts, blocked users, and current profile.
+/// Excludes blocked users and the current profile. Partners show (KAN-1084);
+/// use [searchPlayerProfilesProvider] where only players can act.
 final searchProfilesProvider = FutureProvider.autoDispose
     .family<
       List<Map<String, dynamic>>,
@@ -879,7 +868,6 @@ final searchProfilesProvider = FutureProvider.autoDispose
       final List<Map<String, dynamic>> results = [];
       for (final row in (response as List)) {
         final profile = Map<String, dynamic>.from(row);
-        if (profile['persona_type'] == 'host') continue;
         final userId = profile['user_id'] as String?;
         if (userId != null && blockedUserIds.contains(userId)) continue;
         results.add(profile);
@@ -887,8 +875,23 @@ final searchProfilesProvider = FutureProvider.autoDispose
       return results;
     });
 
+/// [searchProfilesProvider] without partners (and legacy hosts), for
+/// surfaces where the result must be able to play, e.g. inviting a player:
+/// the backend refuses a partner invitee (`invitee_not_player`).
+final searchPlayerProfilesProvider = FutureProvider.autoDispose
+    .family<
+      List<Map<String, dynamic>>,
+      ({String query, String currentProfileId})
+    >((ref, params) async {
+      final all = await ref.watch(searchProfilesProvider(params).future);
+      return [
+        for (final p in all)
+          if (!isPartnerPersona(p['persona_type'] as String?)) p,
+      ];
+    });
+
 /// Followers list: full profile data for profiles following this user.
-/// Excludes host profiles and blocked users (via unified user_blocks).
+/// Excludes blocked users (via unified user_blocks); partners show (KAN-1084).
 final followersListProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, String>((ref, profileId) async {
       final supabase = Supabase.instance.client;
@@ -908,7 +911,6 @@ final followersListProvider = FutureProvider.autoDispose
         final profile = row['profiles'] as Map<String, dynamic>?;
         if (profile == null) continue;
         if (profile['is_active'] != true) continue;
-        if (profile['persona_type'] == 'host') continue;
         final userId = profile['user_id'] as String?;
         if (userId != null && blockedUserIds.contains(userId)) continue;
         profiles.add(profile);

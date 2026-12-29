@@ -15,6 +15,7 @@ class RewardsScreen extends StatelessWidget {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).notif_chip_rewards,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: Navigator.of(context).canPop()
             ? () => Navigator.of(context).pop()
             : null,

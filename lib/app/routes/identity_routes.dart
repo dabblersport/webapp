@@ -10,6 +10,7 @@ import 'package:dabbler/features/auth_onboarding/presentation/screens/landing_sc
 import 'package:dabbler/features/auth_onboarding/presentation/screens/auth_welcome_screen.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/email_input_screen.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/otp_verification_screen.dart';
+import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler/core/utils/identifier_detector.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/create_user_information.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/intent_selection_screen.dart';
@@ -250,23 +251,22 @@ RouteBase get welcomeRoute => GoRoute(
     return null;
   },
   pageBuilder: (context, state) {
+    // KAN-1105: a redirect to Welcome carries no extra. The sign-up that just
+    // finished is remembered; anyone else arriving without one is returning.
     final extra = state.extra;
-    final displayName = extra is Map
-        ? extra['displayName'] as String?
-        : 'Player';
-    final personaType = extra is Map
-        ? extra['personaType'] as String?
-        : 'player';
-    final isFirstTime = extra is Map ? extra['isFirstTime'] as bool? : true;
+    final Map<Object?, Object?>? data = extra is Map
+        ? extra
+        : routerRefreshNotifier.signUpWelcomeFor(
+            AuthService().getCurrentUserId(),
+          );
     return ScaleTransitionPage(
       key: state.pageKey,
       child: WelcomeScreen(
-        displayName: displayName ?? 'Player',
-        personaType: personaType ?? 'player',
-        isFirstTime: isFirstTime ?? true,
-        primarySportKey: extra is Map
-            ? extra['primarySportKey'] as String?
-            : null,
+        displayName: data?['displayName'] as String? ?? '',
+        personaType: data?['personaType'] as String?,
+        isFirstTime: data?['isFirstTime'] as bool? ?? false,
+        primarySportKey: data?['primarySportKey'] as String?,
+        onboardingIntention: data?['onboardingIntention'] as String?,
       ),
     );
   },
@@ -320,62 +320,6 @@ RouteBase get onboardingPrimarySportRoute => GoRoute(
     key: state.pageKey,
     child: const PrimarySportSelectionScreen(),
   ),
-);
-
-// Add Persona Flow Routes (from Settings)
-RouteBase get addPersonaInterestsRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaInterests,
-  name: RouteNames.addPersonaInterests,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const InterestsSelectionScreen(
-      mode: InterestsSelectionMode.addPersona,
-    ),
-    type: SharedAxisType.horizontal,
-  ),
-);
-
-RouteBase get addPersonaPrimarySportRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaPrimarySport,
-  name: RouteNames.addPersonaPrimarySport,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const PrimarySportSelectionScreen(
-      mode: PrimarySportSelectionMode.addPersona,
-    ),
-    type: SharedAxisType.horizontal,
-  ),
-);
-
-RouteBase get addPersonaUsernameRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaUsername,
-  name: RouteNames.addPersonaUsername,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const SetUsernameScreen(mode: SetUsernameMode.addPersona),
-    type: SharedAxisType.horizontal,
-  ),
-);
-
-RouteBase get addPersonaWelcomeRoute => GoRoute(
-  parentNavigatorKey: rootNavigatorKey,
-  path: RoutePaths.addPersonaWelcome,
-  name: RouteNames.addPersonaWelcome,
-  pageBuilder: (context, state) {
-    final extra = state.extra as Map<String, dynamic>?;
-    return FadeTransitionPage(
-      key: state.pageKey,
-      child: WelcomeScreen(
-        displayName: extra?['displayName'] as String? ?? '',
-        personaType: extra?['personaType'] as String? ?? 'player',
-        isFirstTime: extra?['isFirstTime'] as bool? ?? false,
-        isConversion: extra?['isConversion'] as bool? ?? false,
-      ),
-    );
-  },
 );
 
 RouteBase get settingsLanguageRoute => GoRoute(

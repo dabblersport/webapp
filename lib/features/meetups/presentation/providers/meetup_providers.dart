@@ -89,6 +89,7 @@ class MeetupRefresher {
     if (_disposed || _ref.read(cacheAccountIdProvider) != accountId) return;
     // invalidate() only refetches the instances someone is watching, once each.
     _ref.invalidate(meetupListProvider);
+    _ref.invalidate(myUpcomingMeetupsProvider);
     _ref.invalidate(nearbyMeetupsProvider);
     _ref.invalidate(meetupCardProvider);
   }
@@ -157,6 +158,24 @@ final meetupListProvider = FutureProvider.autoDispose
             limit: meetupListPageSize * pages,
           ),
         ),
+        encode: (items) => [for (final i in items) i.toJson()],
+        decode: (json) => [
+          for (final j in (json as List))
+            MeetupListItem.fromJson(Map<String, dynamic>.from(j as Map)),
+        ],
+      );
+    });
+
+/// The coming meetups the viewer hosts or is going to, soonest first,
+/// optionally per sport id (Play's Upcoming row, KAN-1117).
+final myUpcomingMeetupsProvider = FutureProvider.autoDispose
+    .family<List<MeetupListItem>, String?>((ref, sportId) {
+      ref.watch(meetupRefreshProvider);
+      final repo = ref.watch(meetupRepositoryProvider);
+      return swrFetch<List<MeetupListItem>>(
+        ref,
+        key: 'meetups.mine.$sportId',
+        fetch: () => _unwrap(repo.fetchMyUpcomingMeetups(sportId: sportId)),
         encode: (items) => [for (final i in items) i.toJson()],
         decode: (json) => [
           for (final j in (json as List))
@@ -260,6 +279,7 @@ class MeetupActionsController {
 
   void _refresh([String? meetupId]) {
     _ref.invalidate(meetupListProvider);
+    _ref.invalidate(myUpcomingMeetupsProvider);
     _ref.invalidate(nearbyMeetupsProvider);
     if (meetupId != null) {
       _ref.invalidate(meetupCardProvider(meetupId));

@@ -28,9 +28,31 @@ class GameCountRow {
     this.participation,
     this.title,
     this.sportId,
+    this.venueName,
+    this.capacity,
+    this.rosterCount,
+    this.seriesFrequency,
+    this.endAt,
   });
 
   final String id;
+
+  /// KAN-1100: the venue (or area) name the profile game cards print.
+  final String? venueName;
+
+  /// KAN-1100: the game's places, for the `filled` figure; null is unknown.
+  final int? capacity;
+
+  /// KAN-1100: active players on the roster.
+  final int? rosterCount;
+
+  /// KAN-1100: `weekly` or `biweekly` for a series game, null for a one-off.
+  final String? seriesFrequency;
+
+  /// Places left, or null when the capacity or roster is unknown.
+  int? get spotsLeft => capacity == null || rosterCount == null
+      ? null
+      : (capacity! - rosterCount!).clamp(0, capacity!);
 
   /// KAN-1074 D16a: the sport, so a row with no title can name its sport.
   final String? sportId;
@@ -38,6 +60,13 @@ class GameCountRow {
   /// The game's title, for rows that list it.
   final String? title;
   final DateTime startAt;
+
+  /// KAN-1119: when it ends, so a game being played is not listed as ended;
+  /// null is unknown.
+  final DateTime? endAt;
+
+  /// Over at [now]; the start stands for an unknown end.
+  bool endedAt(DateTime now) => (endAt ?? startAt).isBefore(now);
   final bool isCancelled;
 
   /// The user created the game.
@@ -85,7 +114,12 @@ GameCounts computeGameCounts(Iterable<GameCountRow> rows, {DateTime? now}) {
             id: r.id,
             title: seen.title ?? r.title,
             sportId: seen.sportId ?? r.sportId,
+            venueName: seen.venueName ?? r.venueName,
+            capacity: seen.capacity ?? r.capacity,
+            rosterCount: seen.rosterCount ?? r.rosterCount,
+            seriesFrequency: seen.seriesFrequency ?? r.seriesFrequency,
             startAt: seen.startAt,
+            endAt: seen.endAt ?? r.endAt,
             isCancelled: false,
             isOrganiser: seen.isOrganiser || r.isOrganiser,
             participation: (seen.participation?.takesPart ?? false)
@@ -113,4 +147,45 @@ GameCounts computeGameCounts(Iterable<GameCountRow> rows, {DateTime? now}) {
     upcomingGames: upcoming,
     organisedGames: organised,
   );
+}
+
+/// KAN-1101: how close an unfilled game must be to ask for its organiser's
+/// attention. `Profiles.dc.html` states no number: it lists the game two days
+/// away that is two short and leaves out the one four days away that is one
+/// short.
+const Duration needsPlayersWindow = Duration(days: 3);
+
+/// The organised games of [rows] that start within [needsPlayersWindow] of
+/// [now] and still have places, soonest first. A game whose capacity or
+/// headcount is unknown is never listed.
+List<GameCountRow> gamesNeedingPlayers(
+  Iterable<GameCountRow> rows, {
+  required DateTime now,
+}) =>
+    rows
+        .where(
+          (GameCountRow r) =>
+              r.isOrganiser &&
+              !r.isCancelled &&
+              r.startAt.isAfter(now) &&
+              r.startAt.difference(now) < needsPlayersWindow &&
+              (r.spotsLeft ?? 0) > 0,
+        )
+        .toList()
+      ..sort(
+        (GameCountRow a, GameCountRow b) => a.startAt.compareTo(b.startAt),
+      );
+
+/// The rows an owner's profile list shows before View all (KAN-1119).
+const int profileShortList = 3;
+
+/// [rows] as the profile lists them: the ones not over yet, soonest first,
+/// then the ended ones, most recent first.
+List<GameCountRow> organisedOrder(List<GameCountRow> rows, DateTime now) {
+  int byStart(GameCountRow a, GameCountRow b) => a.startAt.compareTo(b.startAt);
+  return <GameCountRow>[
+    ...rows.where((GameCountRow r) => !r.endedAt(now)).toList()..sort(byStart),
+    ...(rows.where((GameCountRow r) => r.endedAt(now)).toList()..sort(byStart))
+        .reversed,
+  ];
 }

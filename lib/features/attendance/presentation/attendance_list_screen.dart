@@ -85,7 +85,8 @@ class AttendanceListScreen extends ConsumerStatefulWidget {
   final VoidCallback? onBack;
 
   @override
-  ConsumerState<AttendanceListScreen> createState() => _AttendanceListScreenState();
+  ConsumerState<AttendanceListScreen> createState() =>
+      _AttendanceListScreenState();
 }
 
 /// Every open reads the server again (KAN-999): a state kept from an earlier
@@ -110,7 +111,11 @@ class _AttendanceListScreenState extends ConsumerState<AttendanceListScreen> {
 }
 
 class _AttendanceListScreenBody extends ConsumerWidget {
-  const _AttendanceListScreenBody({required this.eventId, this.title, this.onBack});
+  const _AttendanceListScreenBody({
+    required this.eventId,
+    this.title,
+    this.onBack,
+  });
 
   final String eventId;
   final String? title;
@@ -123,6 +128,7 @@ class _AttendanceListScreenBody extends ConsumerWidget {
     final ctrl = ref.read(attendanceListProvider(eventId).notifier);
     final topBar = DabblerNavigationTopBar.titled(
       title: l.g05_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: onBack ?? () => backOrTab(context),
     );
     final list = state.list;

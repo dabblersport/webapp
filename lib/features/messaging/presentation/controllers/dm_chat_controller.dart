@@ -21,7 +21,8 @@ import 'package:dabbler/features/social/block_providers.dart';
 ///   resolved from the caller's own row of `listMyConversations` (kind,
 ///   counterpart name and avatar, muted, read-only); its messages then come
 ///   from the shared `listMessages` by conversation id. A conversation that is
-///   not one of the caller's DMs is not found: the unavailable state.
+///   not one of the caller's rows is not found: the unavailable state. A
+///   non-DM row (class, course, meetup, game; KAN-1093) opens as a group chat.
 /// * **Mute** goes through `DmRepository.setMuted`, optimistically, and rolls
 ///   back when refused.
 /// * **Read-only** carries its cause: you blocked them, they blocked you, or
@@ -36,7 +37,7 @@ class DmChatController extends GameChatController {
       return failureFor(list.error);
     }
     final row = list.requireValue
-        .where((c) => c.isDm && c.conversationId == arg)
+        .where((c) => c.conversationId == arg)
         .firstOrNull;
     if (row == null) {
       return const GameChatViewState(
@@ -44,6 +45,7 @@ class DmChatController extends GameChatController {
         reason: MessagingReason.notFound,
       );
     }
+    if (!row.isDm) return _openGroup(row);
     final readOnly = row.isDmReadOnly
         ? await _classify(row.counterpartUserId)
         : null;
@@ -62,6 +64,37 @@ class DmChatController extends GameChatController {
         counterpartName: row.counterpartName,
         counterpartAvatar: row.counterpartAvatar,
         readOnly: readOnly,
+      ),
+    );
+  }
+
+  /// KAN-1093: a class, course, meetup or game chat opened by conversation id
+  /// (the class screens, the Messages list, a notification). The row's state says whether it
+  /// can be written to; the header names the class and links to it.
+  Future<GameChatViewState> _openGroup(MyConversation row) {
+    final writable = row.state == MyConversationState.send;
+    return openConversation(
+      Conversation(
+        id: row.conversationId,
+        gameId: '',
+        writable: writable,
+        muted: row.muted,
+        lastSeq: 0,
+        readOnlyReason: switch (row.state) {
+          MyConversationState.send => null,
+          MyConversationState.left => MessagingReason.leftReadOnly,
+          MyConversationState.readOnly => MessagingReason.gameEnded,
+        },
+      ),
+      group: GroupThreadInfo(
+        kind: switch (row.kind) {
+          MyConversationKind.classChat => GroupThreadKind.classChat,
+          MyConversationKind.courseChat => GroupThreadKind.courseChat,
+          MyConversationKind.meetup => GroupThreadKind.meetup,
+          _ => GroupThreadKind.game,
+        },
+        entityId: row.classId ?? row.courseId ?? row.meetupId ?? row.gameId,
+        title: row.title,
       ),
     );
   }

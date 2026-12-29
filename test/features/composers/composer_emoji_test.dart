@@ -169,7 +169,7 @@ void main() {
 
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
-  test('mapping: all 119 design vibes, 9 design sports, unknown is null', () {
+  test('mapping: all 119 design vibes, 11 sports, unknown is null', () {
     expect(composerVibeEmojiByKey.length, 119);
     for (final DabblerVibe v in DabblerVibe.values) {
       expect(composerVibeEmoji(v.key), isNotNull, reason: v.key);
@@ -179,8 +179,9 @@ void main() {
     expect(composerVibeEmoji("Let's Rally"), '🙌');
     expect(composerVibeEmoji('not-in-design'), isNull);
     expect(composerVibeEmoji(null), isNull);
-    expect(composerSportEmojiByKey.length, 9);
+    expect(composerSportEmojiByKey.length, 11);
     expect(composerSportEmoji('padel'), '🎾');
+    expect(composerSportEmoji('tennis'), '🎾');
     expect(composerSportEmoji('Football'), '⚽️');
     expect(composerSportEmoji('yoga'), isNull);
     expect(composerSportEmoji('table_tennis'), isNull);

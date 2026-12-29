@@ -10,21 +10,41 @@ class ContributorEntity {
     required this.kind,
     required this.id,
     required this.startAt,
+    this.endAt,
     this.title,
     this.sportId,
     this.isOrganiser = false,
     this.takesPart = false,
     this.isCancelled = false,
+    this.venueName,
+    this.capacity,
+    this.rosterCount,
+    this.seriesFrequency,
   });
 
   final ContributorEntityKind kind;
   final String id;
   final String? title;
   final DateTime startAt;
+
+  /// KAN-1113: when it ends; null when the source has none (a meetup).
+  final DateTime? endAt;
   final String? sportId;
   final bool isOrganiser;
   final bool takesPart;
   final bool isCancelled;
+
+  /// KAN-1100: the venue (or area) name; null when the source has none.
+  final String? venueName;
+
+  /// KAN-1100: the game's places; null for a meetup or an unknown capacity.
+  final int? capacity;
+
+  /// KAN-1100: active players on the roster.
+  final int? rosterCount;
+
+  /// KAN-1100: `weekly` or `biweekly` for a series game.
+  final String? seriesFrequency;
 
   String get key => '${kind.name}:$id';
 
@@ -33,10 +53,15 @@ class ContributorEntity {
     id: id,
     title: title ?? other.title,
     startAt: startAt,
+    endAt: endAt ?? other.endAt,
     sportId: sportId ?? other.sportId,
     isOrganiser: isOrganiser || other.isOrganiser,
     takesPart: takesPart || other.takesPart,
     isCancelled: isCancelled && other.isCancelled,
+    venueName: venueName ?? other.venueName,
+    capacity: capacity ?? other.capacity,
+    rosterCount: rosterCount ?? other.rosterCount,
+    seriesFrequency: seriesFrequency ?? other.seriesFrequency,
   );
 }
 
@@ -88,18 +113,12 @@ abstract final class ContributorGaps {
         'sport_profiles.attendance_rate defaults to 1 and is not measured.',
   );
   static const ContributorGap minutesPlayed = ContributorGap(
-    'attendance-record',
-    'Minutes played needs a record of who attended; '
-        'game_roster holds joined/left only.',
+    'minutes-not-read',
+    'Set per scope by ContributorScope.minutesPlayed (KAN-1113), not here.',
   );
   static const ContributorGap partners = ContributorGap(
     'partners-source',
     'No query returns the people a Contributor has played with.',
-  );
-  static const ContributorGap needsAttention = ContributorGap(
-    'needs-attention-source',
-    'No query returns pending items for the organiser (requests, unpaid, '
-        'unconfirmed).',
   );
   static const ContributorGap mutuals = ContributorGap(
     'mutuals-source',
@@ -124,6 +143,7 @@ class ContributorScope {
     required this.activity,
     required this.upcoming,
     required this.organisedGames,
+    this.minutesPlayed,
   });
 
   final String? sportId;
@@ -140,6 +160,10 @@ class ContributorScope {
 
   /// Games the Contributor organises, soonest first.
   final List<ContributorEntity> organisedGames;
+
+  /// KAN-1113: the scheduled minutes of the finished, non-cancelled games the
+  /// Contributor took part in. Null when one of them has no end time.
+  final int? minutesPlayed;
 
   /// The Contributor has no history at all in this scope.
   bool get hasNoHistory => activity.isEmpty;
@@ -167,7 +191,6 @@ class ContributorProfileData {
     this.minutesPlayed = const SourceGap<int>(ContributorGaps.minutesPlayed),
     this.partners = const SourceGap<int>(ContributorGaps.partners),
     this.mutuals = const SourceGap<int>(ContributorGaps.mutuals),
-    this.needsAttention = const SourceGap<int>(ContributorGaps.needsAttention),
     this.sportTiers = const SourceGap<Object>(ContributorGaps.sportTiers),
   });
 
@@ -186,9 +209,6 @@ class ContributorProfileData {
   /// Never derived from the reliability heuristic.
   final SourceState<double> showUpRate;
   final SourceState<int> minutesPlayed;
-
-  /// Owner-private: pending organiser work, never shown to a visitor.
-  final SourceState<int> needsAttention;
 
   /// Visitor-facing connection facts.
   final SourceState<int> partners;
@@ -245,7 +265,12 @@ ContributorScope buildContributorScope({
             id: e.id,
             title: e.title,
             sportId: e.sportId,
+            venueName: e.venueName,
+            capacity: e.capacity,
+            rosterCount: e.rosterCount,
+            seriesFrequency: e.seriesFrequency,
             startAt: e.startAt,
+            endAt: e.endAt,
             isCancelled: false,
             isOrganiser: e.isOrganiser,
             participation: e.takesPart ? GameParticipation.joined : null,
@@ -284,5 +309,28 @@ ContributorScope buildContributorScope({
     activity: activity,
     upcoming: upcoming,
     organisedGames: organised,
+    minutesPlayed: minutesPlayedOf(live, now: at),
   );
+}
+
+/// The scheduled minutes of the finished games in [entities] the Contributor
+/// took part in; null when a past one has no usable end time.
+int? minutesPlayedOf(
+  Iterable<ContributorEntity> entities, {
+  required DateTime now,
+}) {
+  int total = 0;
+  for (final ContributorEntity e in entities) {
+    if (e.kind != ContributorEntityKind.game ||
+        e.isCancelled ||
+        !e.takesPart ||
+        e.startAt.isAfter(now)) {
+      continue;
+    }
+    final DateTime? end = e.endAt;
+    if (end == null || !end.isAfter(e.startAt)) return null;
+    if (end.isAfter(now)) continue;
+    total += end.difference(e.startAt).inMinutes;
+  }
+  return total;
 }

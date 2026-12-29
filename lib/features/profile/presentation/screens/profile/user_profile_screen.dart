@@ -6,7 +6,6 @@ import '../../controllers/sports_profile_controller.dart';
 import '../../providers/profile_providers.dart';
 import '../../providers/visited_profile_providers.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
-import 'package:dabbler/data/models/social/sport.dart';
 import '../../../../../utils/constants/route_constants.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile/user_profile_actions.dart';
@@ -14,11 +13,14 @@ import 'package:dabbler/features/profile/presentation/widgets/profile/own_profil
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_stats.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/partner/partner_profile_body.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_mutuals.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_sections.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/ratings/presentation/widgets/rating_summary.dart';
 import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_section.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
-import '../../models/sport_profile_route_args.dart';
+import 'open_sport_profile.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_message_action.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
@@ -127,9 +129,25 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       ref.invalidate(visitedFollowersCountProvider(profileId));
       ref.invalidate(visitedFollowingCountProvider(profileId));
       ref.invalidate(visitedPostsCountProvider(profileId));
+      final visited = ref.read(visitedProfileControllerProvider(visitedKey));
+      final String? userId = visited.profile?.userId;
+      if (userId != null && _isPartner(visited.profile)) {
+        invalidatePartnerProfile(ref, userId: userId, profileId: profileId);
+      }
     }
     await _loadProfileData();
   }
+
+  static bool _isPartner(UserProfile? p) =>
+      isPartnerPersona(p?.personaType ?? p?.profileType);
+
+  static bool _isContributor(UserProfile? p) =>
+      personaTypeOrNull(p?.personaType ?? p?.profileType) ==
+      PersonaType.contributor;
+
+  /// The agreed frames: no persona badge, a Posts counter, copy link and
+  /// mutuals, a body of their own and the frames' Arabic.
+  static bool _hasFrame(UserProfile? p) => _isPartner(p) || _isContributor(p);
 
   ProfileCounterState _stateOf(AsyncValue<int>? v) {
     if (v == null || v.isLoading && !v.hasValue) {
@@ -191,10 +209,11 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         ? null
         : ref.watch(visitedFollowersCountProvider(profileId));
 
-    final isContributor =
-        personaTypeOrNull(profile?.personaType ?? profile?.profileType) ==
-        PersonaType.contributor;
+    final isContributor = _isContributor(profile);
+    final isPartner = _isPartner(profile);
+    final hasFrame = _hasFrame(profile);
 
+    final myId = ref.watch(myProfileIdProvider).valueOrNull;
     final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
     final byId = {for (final s in allSports) s.id: s};
     final mySports = [
@@ -207,10 +226,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         title: (username != null && username.isNotEmpty) ? '‎@$username' : null,
         scrollController: _scroll,
         heroTint: true,
+        metrics: DabblerFeedMetrics.drawn,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         actions: [
           DabblerNavigationAction(
-            icon: 'more',
+            // The frame's web `more` is iconsax_flutter's `more-2`.
+            icon: 'more-2',
             label: 'More',
             onPressed: showMoreOptions,
           ),
@@ -238,13 +260,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                       ref.invalidate(visitedFollowingCountProvider(profileId));
                       ref.invalidate(visitedFollowersCountProvider(profileId));
                     },
-              // The Contributor frame's third counter is Posts; the other
+              // The agreed frames' third counter is Posts; the other
               // personas keep their Sports counter.
-              sportsCount: isContributor ? null : mySports.length,
+              sportsCount: hasFrame ? null : mySports.length,
               sportsLabel: l10n.user_profile_stat_sports,
-              location: _formatLocation(profile?.city, profile?.country),
-              showPersonaBadge: !isContributor,
-              onCopyLink: isContributor && profileId != null
+              partner: hasFrame,
+              showPersonaBadge: !hasFrame,
+              onCopyLink: hasFrame && profileId != null
                   ? () => copyProfileLink(confirmInPlace: true)
                   : null,
               linkCopied: linkCopied,
@@ -262,16 +284,31 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                       pathParameters: {'profileId': profileId},
                     ),
               actions: _buildActionButtons(context),
+              mutuals: hasFrame && profileId != null && myId != null
+                  ? ContributorVisitorMutuals(
+                      profileId: profileId,
+                      myProfileId: myId,
+                    )
+                  : null,
             ),
             const DabblerGap.v(DabblerSpacing.space8),
-            ShowUpRateSection(userId: authUserId),
+            if (!hasFrame) ShowUpRateSection(userId: authUserId),
             if (isContributor && profileId != null && authUserId != null)
               ContributorVisitorSections(
                 userId: authUserId,
                 profileId: profileId,
                 primarySportId: profile?.primarySport,
-                onOpenSport: (sport) => _openSportProfile(profile, sport),
-                onOpenAllSports: () => context.push(RoutePaths.activities),
+                interests: mySports,
+                onOpenSport: (sport) =>
+                    openSportProfile(context, profile, sport),
+              )
+            else if (isPartner && profileId != null && authUserId != null)
+              PartnerProfileBody(
+                userId: authUserId,
+                profileId: profileId,
+                own: false,
+                primarySportId: profile?.primarySport,
+                interests: mySports,
               )
             else ...[
               if (profile != null) _buildStats(profile, sportsState),
@@ -285,7 +322,8 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                   primaryId: profile?.primarySport,
                   onSelect: (id) {
                     if (id == null) return;
-                    _openSportProfile(
+                    openSportProfile(
+                      context,
                       profile,
                       mySports.firstWhere((s) => s.id == id),
                     );
@@ -297,7 +335,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
             if (profileId != null)
               KeyedSubtree(
                 key: _activitiesKey,
-                child: OwnProfileFeed(profileId: profileId),
+                child: OwnProfileFeed(profileId: profileId, partner: hasFrame),
               ),
           ],
         ),
@@ -314,39 +352,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         curve: DabblerMotion.standardInOut,
       );
     }
-  }
-
-  void _openSportProfile(UserProfile? profile, Sport sport) {
-    final profileId = profile?.id;
-    final userId = profile?.userId;
-    final personaType = profile?.personaType ?? profile?.profileType ?? '';
-    if (profileId == null ||
-        userId == null ||
-        (personaType != 'player' &&
-            personaType != 'organiser' &&
-            personaType != 'contributor')) {
-      return;
-    }
-    final args = SportProfileRouteArgs(
-      profileId: profileId,
-      userId: userId,
-      displayName: profile?.displayName ?? '',
-      personaType: personaType,
-      sportId: sport.id,
-      sportKey: OwnProfileSportPicker.sportKeyOf(sport),
-      sportName: sport.nameEn,
-      avatarUrl: profile?.avatarUrl,
-      sportEmoji: sport.emoji,
-    );
-    // Query params keep the route alive across web refresh; extra stays as
-    // the fast path.
-    context.push(
-      Uri(
-        path: RoutePaths.sportProfile,
-        queryParameters: args.toQueryParameters(),
-      ).toString(),
-      extra: args,
-    );
   }
 
   /// The legacy (non-Contributor) bento: Player and Organiser figures from
@@ -393,6 +398,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     return ProfileActionButtons(
       follow: (myProfileId == null || targetProfileId == null)
           ? DabblerButton(
+              metrics: DabblerFeedMetrics.drawn,
               label: AppLocalizations.of(context).user_profile_btn_loading,
               tone: DabblerButtonTone.outlined,
               loading: true,
@@ -406,7 +412,12 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       // KAN-557: the Message action draws nothing unless the messaging and
       // direct-message flags are on, so the gap goes with it.
       message: messageOn
-          ? ProfileMessageAction(targetAuthUserId: targetAuthUserId)
+          ? ProfileMessageAction(
+              targetAuthUserId: targetAuthUserId,
+              label: _hasFrame(visited.profile)
+                  ? AppLocalizations.of(context).profile_partner_message
+                  : null,
+            )
           : null,
       // KAN-688 (cxo ruling, same as KAN-689): icon-only, starts nothing.
       invite: const ProfileInviteAction(),
@@ -429,6 +440,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
 
     if (isBlocked) {
       return DabblerButton(
+        metrics: DabblerFeedMetrics.drawn,
         label: l10n.user_profile_btn_unblock,
         icon: 'slash',
         tone: DabblerButtonTone.destructive,
@@ -443,6 +455,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
 
     if (isFollowing) {
       return DabblerButton(
+        metrics: DabblerFeedMetrics.drawn,
         label: l10n.user_profile_btn_following,
         icon: 'user-tick',
         tone: DabblerButtonTone.outlined,
@@ -456,6 +469,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     }
 
     return DabblerButton(
+      metrics: DabblerFeedMetrics.drawn,
       label: l10n.user_profile_btn_follow,
       leadingWidget: const DabblerIcon(
         'add',
@@ -470,21 +484,5 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         currentlyFollowing: false,
       ),
     );
-  }
-
-  String _formatLocation(String? city, String? country) {
-    final cityStr = city?.trim();
-    final countryStr = country?.trim();
-    if (cityStr != null &&
-        cityStr.isNotEmpty &&
-        countryStr != null &&
-        countryStr.isNotEmpty) {
-      return '$cityStr, $countryStr';
-    } else if (cityStr != null && cityStr.isNotEmpty) {
-      return cityStr;
-    } else if (countryStr != null && countryStr.isNotEmpty) {
-      return countryStr;
-    }
-    return '';
   }
 }

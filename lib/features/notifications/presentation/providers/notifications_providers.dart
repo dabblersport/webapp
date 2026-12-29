@@ -8,6 +8,7 @@ import '../../data/notification_realtime_service.dart';
 import '../../data/notifications_repository.dart';
 import '../../data/notifications_repository_impl.dart';
 import '../controllers/notifications_controller.dart';
+import 'own_sign_in_notices.dart';
 
 // ════════════════════════════════════════════════════════════════════════════
 // Data-layer providers
@@ -77,10 +78,10 @@ final notificationsControllerProvider =
 /// Usage: `ref.watch(unreadNotificationCountProvider)` (the Home header and
 /// [NotificationBadge] read it). KAN-987: it follows the auth user, so it
 /// changes on sign-in, sign-out and account switch without a reload, and
-/// with every Realtime row and read. `0` when signed out.
+/// with every Realtime row and read. `0` when signed out. KAN-1114: without
+/// the alert about this device's own sign-in.
 final unreadNotificationCountProvider = Provider<int>((ref) {
   final userId = ref.watch(notificationUserIdProvider);
   if (userId == null) return 0;
-  final state = ref.watch(notificationsControllerProvider(userId));
-  return state.unreadCount;
+  return ref.watch(visibleNotificationsProvider(userId)).unreadCount;
 });

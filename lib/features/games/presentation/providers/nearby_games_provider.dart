@@ -5,6 +5,7 @@ import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/fp/result.dart';
 
 import 'package:dabbler/features/location/domain/models/nearby_sort_order.dart';
+import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/core/data/supabase_remote_data_source.dart';
 import 'package:dabbler/features/games/data/datasources/nearby_games_datasource.dart';
@@ -175,7 +176,8 @@ typedef NearbyGamesParams = ({
 
 /// Fetches games. When lat/lng are null, returns the public upcoming games of
 /// the selected city ([NearbyGamesParams.city]; all of them when there is none).
-/// When lat/lng are provided, uses the PostGIS RPC for proximity filtering.
+/// When lat/lng and a radius are provided, uses the PostGIS RPC for proximity
+/// filtering; lat/lng without a radius keep the city list with distances.
 final nearbyGamesProvider = FutureProvider.autoDispose
     .family<List<NearbyGameModel>, NearbyGamesParams>((ref, params) {
       final repo = ref.read(nearbyGamesRepositoryProvider);
@@ -194,21 +196,26 @@ final nearbyGamesProvider = FutureProvider.autoDispose
         fetch: () async {
           // The Areas of the city, resolved before the query so a city change
           // never serves the previous city's rows (KAN-588).
-          final List<String>? areaIds =
-              (lat == null || lng == null) && city != null
+          // A location with no radius (Play's "Nearest" at any distance):
+          // the city's list, each game with its distance from there.
+          final radius = params.radiusMeters;
+          final useRpc = lat != null && lng != null && radius != null;
+          final List<String>? areaIds = !useRpc && city != null
               ? await ref.read(listingCityAreaIdsProvider(city).future)
               : null;
-          final result = (lat != null && lng != null)
+          final result = useRpc
               ? await repo.getNearbyGames(
                   lat: lat,
                   lng: lng,
-                  radiusMeters: params.radiusMeters ?? 10000,
+                  radiusMeters: radius,
                   sportId: params.sportId,
                   sortOrder: params.sortOrder,
                 )
               : await repo.getAllGames(
                   sportId: params.sportId,
                   areaIds: areaIds,
+                  originLat: lat,
+                  originLng: lng,
                 );
           return result.fold((f) => throw Exception(f.message), (g) => g);
         },
@@ -232,12 +239,25 @@ final myPinnedGamesProvider = FutureProvider.autoDispose
         return Future.value(const <NearbyGameModel>[]);
       }
 
+      // The tiles say how far each game is, when there is a location.
+      final from = ref.watch(
+        activeLocationProvider.select((v) {
+          final at = v.valueOrNull;
+          return at is ActiveLocationReady
+              ? (lat: at.location.lat, lng: at.location.lng)
+              : null;
+        }),
+      );
       final repo = ref.read(nearbyGamesRepositoryProvider);
       return swrFetch<List<NearbyGameModel>>(
         ref,
-        key: 'games.mine.$sportId',
+        key: 'games.mine.$sportId.${_geo(from?.lat)}.${_geo(from?.lng)}',
         fetch: () async {
-          final result = await repo.getMyUpcomingGames(sportId: sportId);
+          final result = await repo.getMyUpcomingGames(
+            sportId: sportId,
+            originLat: from?.lat,
+            originLng: from?.lng,
+          );
           return result.fold((f) => throw Exception(f.message), (g) => g);
         },
         encode: (games) => [for (final g in games) g.toJson()],

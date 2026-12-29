@@ -1,7 +1,11 @@
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/providers/contributor_profile_provider.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/contributor_bento.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_followed_sports.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/sport_profiles_sheet.dart';
+import 'package:dabbler/features/showup_rate/providers/showup_rate_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -11,7 +15,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'contributor_visitor_bento.dart';
 import 'contributor_visitor_upcoming.dart';
 
 /// The body of a Contributor's profile as another user sees it, between the
@@ -31,8 +34,8 @@ class ContributorVisitorSections extends ConsumerStatefulWidget {
     required this.userId,
     required this.profileId,
     this.primarySportId,
+    this.interests = const <Sport>[],
     this.onOpenSport,
-    this.onOpenAllSports,
     this.onOpenEntity,
     this.now,
   });
@@ -46,11 +49,12 @@ class ContributorVisitorSections extends ConsumerStatefulWidget {
   /// The profile's Primary sport; dotted only when it is also practiced.
   final String? primarySportId;
 
-  /// Opens the chosen sport's profile from the hero; null leaves it inert.
-  final ValueChanged<Sport>? onOpenSport;
+  /// The sports the profile follows; the ones it also plays are dropped.
+  final List<Sport> interests;
 
-  /// The All-sports hero link (KAN-688 ruling: opens /activities).
-  final VoidCallback? onOpenAllSports;
+  /// Opens a sport's profile from the Sport profiles sheet; null leaves that
+  /// box, the only one that opens anything here, inert (KAN-1119).
+  final ValueChanged<Sport>? onOpenSport;
 
   /// Opens an Upcoming row; defaults to the game or meetup detail route.
   final ValueChanged<ContributorEntity>? onOpenEntity;
@@ -100,11 +104,10 @@ class _ContributorVisitorSectionsState
       error: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          ContributorVisitorBento(
-            games: SourceFailed<List<ContributorEntity>>(
-              StateError('contributor profile unavailable'),
-            ),
+          ContributorBento(
             scope: null,
+            failed: true,
+            showUpRate: null,
             selected: null,
             sportsCount: null,
             onRetry: _retry,
@@ -142,33 +145,61 @@ class _ContributorVisitorSectionsState
     final List<ContributorEntity> upcoming =
         scope?.upcoming ?? const <ContributorEntity>[];
     final ValueChanged<Sport>? openSport = widget.onOpenSport;
+    final List<Sport> followed = practicing == null
+        ? const <Sport>[]
+        : OwnProfileFollowedSports.onlyFollowed(widget.interests, <String>[
+            for (final ContributorSport p in practicing) p.sportId,
+          ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (sports.isNotEmpty) ...<Widget>[
           OwnProfileSportPicker(
-            title: l10n.profile_visitor_sports_title,
+            title: l10n.profile_partner_sports_he_plays,
             sports: sports,
             selectedId: selected?.id,
             primaryId: primary,
             onSelect: (String? id) => setState(() => _selectedSportId = id),
           ),
-          const DabblerGap.v(DabblerSpacing.space6),
+          const DabblerGap.v(DabblerSpacing.space8),
         ],
-        ContributorVisitorBento(
-          games: data.games,
+        ContributorBento(
           scope: scope,
+          // Either source missing makes the hero's sum wrong.
+          failed: !eventsKnown,
+          showUpRate: ref
+              .watch(showUpRateProvider(widget.userId))
+              .valueOrNull
+              ?.rate,
           selected: selected,
           sportsCount: practicing?.length,
           onRetry: _retry,
-          onOpenSport: selected == null
-              ? widget.onOpenAllSports
-              : openSport != null
-              ? () => openSport(selected)
-              : null,
+          visitor: true,
+          onSports: openSport == null || sports.isEmpty
+              ? null
+              : () => showSportProfilesSheet(
+                  context,
+                  userId: widget.userId,
+                  profileId: widget.profileId,
+                  sports: sports,
+                  onOpen: openSport,
+                ),
         ),
         const DabblerGap.v(DabblerSpacing.space8),
+        // KAN-1101. Which sports it plays must be known, or a played sport
+        // would be listed as only followed.
+        if (followed.isNotEmpty) ...<Widget>[
+          OwnProfileFollowedSports(
+            sports: followed,
+            note: l10n.profile_partner_follows_note,
+          ),
+          DabblerGap.v(
+            eventsKnown && upcoming.isEmpty
+                ? DabblerSpacing.space8
+                : DabblerSpacing.space4,
+          ),
+        ],
         if (!eventsKnown) ...<Widget>[
           ContributorVisitorUpcomingFailed(onRetry: _retry),
           const DabblerGap.v(DabblerSpacing.space8),

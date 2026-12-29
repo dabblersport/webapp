@@ -114,13 +114,6 @@ abstract class GamesRemoteDataSource {
   /// Updates game status
   Future<bool> updateGameStatus(String gameId, String status);
 
-  /// Invites players to a game
-  Future<bool> invitePlayersToGame(
-    String gameId,
-    List<String> playerIds,
-    String? message,
-  );
-
   /// Responds to a game invitation
   Future<bool> respondToGameInvitation(
     String gameId,

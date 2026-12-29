@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,7 @@ class MyVenueSubmissionsScreen extends ConsumerWidget {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: 'Venue submissions',
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
         actions: [
           DabblerNavigationAction(

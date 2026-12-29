@@ -5,7 +5,6 @@ import 'package:dabbler/data/models/profile/profile_statistics.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
 import 'package:dabbler/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/controllers/sports_profile_controller.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
@@ -23,7 +22,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../home/home_test_harness.dart';
 import '../../support/render_mode.dart';
@@ -64,14 +62,6 @@ class _Sports extends StateNotifier<SportsProfileState>
   void set(SportsProfileState next) => state = next;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Persona extends PersonaServiceNotifier {
-  _Persona(PersonaState initial) : super(Supabase.instance.client) {
-    state = initial;
-  }
-  @override
-  Future<void> fetchUserPersonas() async {}
 }
 
 class _Acts extends StateNotifier<PublicActivitiesState>
@@ -131,7 +121,6 @@ Future<void> _pump(
   Locale locale = const Locale('en'),
   bool takedown = false,
   bool postsError = false,
-  PersonaState personaState = const PersonaState(),
   List<UserProfile> available = const [],
   List<SportProfile>? cards,
   _Sports? sports,
@@ -205,7 +194,6 @@ Future<void> _pump(
           (ref) => profileState.profile?.personaType,
         ),
         availableProfilesProvider.overrideWith((ref) async => available),
-        personaServiceProvider.overrideWith((ref) => _Persona(personaState)),
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
@@ -418,7 +406,7 @@ void main() {
     });
 
     testWidgets(
-      'profile tabs switch; owner has no Activity tab (KAN-852) - $dir',
+      'profile tabs switch; all five as the frame draws (KAN-1113) - $dir',
       (tester) async {
         await _pump(
           tester,
@@ -428,13 +416,27 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(ProfileScreen)),
         );
-        // The owner's personal activity moved to Home bell -> Activity log.
-        expect(find.text(l10n.profile_tab_activity), findsNothing);
+        for (final String tab in <String>[
+          l10n.profile_tab_posts,
+          l10n.profile_tab_replies,
+          l10n.profile_tab_liked,
+          l10n.profile_tab_reposts,
+          l10n.profile_tab_activity,
+        ]) {
+          expect(
+            find.descendant(
+              of: find.byType(DabblerTabs),
+              matching: find.text(tab),
+            ),
+            findsOneWidget,
+          );
+        }
         await tester.ensureVisible(find.text(l10n.profile_tab_replies));
         await tester.tap(find.text(l10n.profile_tab_replies));
         await _settle(tester);
         expect(tester.takeException(), isNull);
         expect(find.text(l10n.profile_empty_no_replies), findsOneWidget);
+        expect(find.text(l10n.profile_empty_replies_sub), findsOneWidget);
       },
     );
 

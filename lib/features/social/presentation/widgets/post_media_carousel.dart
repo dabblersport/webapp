@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -190,7 +191,12 @@ class _MediaViewerState extends State<MediaViewer>
         child: DabblerNavigationTopBar.titled(
           title: many ? '${_index + 1}/${widget.urls.length}' : null,
           onBack: () => Navigator.of(context).maybePop(),
-          backLabel: 'Close',
+          backLabel:
+              Localizations.of<AppLocalizations>(
+                context,
+                AppLocalizations,
+              )?.sheet_close ??
+              DabblerSheet.defaultCloseLabel,
         ),
       ),
       body: GestureDetector(

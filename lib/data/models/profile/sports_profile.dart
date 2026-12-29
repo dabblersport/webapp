@@ -271,6 +271,14 @@ class SportProfile {
         return 'Golf';
       case 'padel':
         return 'Padel';
+      case 'running':
+        return 'Running';
+      case 'road_cycling':
+      case 'cycling':
+        return 'Cycling';
+      case 'gym_training':
+      case 'gym':
+        return 'Gym';
       default:
         // Capitalize first letter as fallback
         return sportKey.isEmpty

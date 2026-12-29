@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_enums.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
@@ -68,6 +69,7 @@ Future<void> _shoot(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        activePersonaProvider.overrideWithValue(PersonaType.player),
         noCheckInOverride,
         meetupRepositoryProvider.overrideWithValue(repo),
         // KAN-753: the meetup reads listen for reconnects; no plugin here.

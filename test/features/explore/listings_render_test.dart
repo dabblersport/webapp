@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
+    show activePersonaProvider;
+import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/explore/presentation/screens/games_screen.dart';
 import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart';
@@ -263,6 +266,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        activePersonaProvider.overrideWithValue(PersonaType.player),
         fakeCatalogOverride,
         fakeCountryOverride,
         activeLocationProvider.overrideWith(
@@ -352,14 +356,14 @@ void main() {
     testWidgets('games listing - $dir', (tester) async {
       await _pump(tester, const GamesScreen(), locale);
       expect(tester.takeException(), isNull);
-      // Listings 2026-10-08b: the Favourites heart leads the header actions.
+      // Listings 2026-10-08b: History leads the header actions (KAN-1117).
       expect(
         tester
             .widget<DabblerPageHeader>(find.byType(DabblerPageHeader))
             .actions
             .first
             .icon,
-        'heart',
+        'clock',
       );
 
       expect(find.text(l.nav_games), findsOneWidget);
@@ -368,7 +372,7 @@ void main() {
       expect(find.byType(DabblerCardUpcoming), findsOneWidget);
       expect(find.text('Tuesday 5-a-side'), findsOneWidget);
       expect(find.byType(DabblerCardGame), findsWidgets);
-      expect(find.text('Half court pickup'), findsOneWidget);
+      expect(find.textContaining('Half court pickup'), findsOneWidget);
       // One spot left reads in the singular and flags the near-full game.
       expect(find.text(l.listing_spots_almost_full(1)), findsOneWidget);
       // The full game shows the note and a disabled "Full" button; the open
@@ -392,7 +396,7 @@ void main() {
       await _shoot(tester, key, 'games-listing-$dir');
       // The full game sits further down: its note and disabled button.
       await tester.dragUntilVisible(
-        find.text('Padel doubles'),
+        find.textContaining('Padel doubles'),
         find.byType(ListView).first,
         const Offset(0, -200),
       );

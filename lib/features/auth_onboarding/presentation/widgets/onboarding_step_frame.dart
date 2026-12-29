@@ -1,6 +1,7 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/onboarding_tone.dart';
 import 'package:dabbler/features/sports/presentation/widgets/sport_artwork.dart';
@@ -55,7 +56,10 @@ DabblerSport? dsSportFromKeys(String? sportKey, String? nameEn) {
   for (final raw in <String?>[sportKey, nameEn]) {
     if (raw == null || raw.trim().isEmpty) continue;
     final key = norm(raw);
-    final found = DabblerSport.fromKey(key) ?? aliases[key];
+    final found =
+        DabblerSport.fromKey(key) ??
+        aliases[key] ??
+        DabblerSport.fromKey(designSportKey(raw) ?? '');
     if (found != null) return found;
   }
   return null;

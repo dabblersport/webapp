@@ -1,7 +1,22 @@
+import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+/// Closes the routed composer. Reached directly (a cold load of
+/// `/create-game`, a bookmark, a reload) it is the only route and `maybePop`
+/// does nothing, so it goes home instead (KAN-1094, as Step 0 does).
+void closeComposerRoute<T>(BuildContext context, [T? result]) {
+  final navigator = Navigator.of(context);
+  final router = GoRouter.maybeOf(context);
+  if (navigator.canPop() || router == null) {
+    navigator.pop<T>(result);
+  } else {
+    router.go(RoutePaths.home);
+  }
+}
 
 /// The Create game routes' page (KAN-472, Orchestrator ruling D-035): the
 /// route presents the composer exactly as Create meet-up's
@@ -34,8 +49,9 @@ class GameComposerSheetPage extends Page<void> {
     pageBackground: true,
     showCloseButton: false,
     titleWidget: GameComposerSheetTitle(editing: editing),
+    onClose: closeComposerRoute,
     headerActionBuilder: (sheetContext) => GameComposerCancel(
-      onPressed: () => Navigator.of(sheetContext).maybePop(),
+      onPressed: () => closeComposerRoute<void>(sheetContext),
     ),
     builder: (_) => child,
   );

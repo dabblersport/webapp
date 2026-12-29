@@ -12,6 +12,12 @@ abstract class MeetupRepository {
     int offset = 0,
   });
 
+  /// The coming meetups the viewer hosts or is going to, soonest first.
+  Future<Result<List<MeetupListItem>, Failure>> fetchMyUpcomingMeetups({
+    String? sportId,
+    int limit = 50,
+  });
+
   Future<Result<List<NearbyMeetup>, Failure>> nearbyMeetups({
     required double lat,
     required double lng,

@@ -10,6 +10,7 @@ import 'package:dabbler/features/explore/presentation/screens/sports_history_scr
     show PastGame, pastGamesProvider;
 import 'package:dabbler/features/explore/presentation/screens/sports_library_screen.dart';
 import 'package:dabbler/features/explore/presentation/screens/sports_screen.dart';
+import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:dabbler/features/games/presentation/controllers/venues_controller.dart';
 import 'package:dabbler/features/games/providers/games_providers.dart';
 import 'package:dabbler/features/home/presentation/screens/main_navigation_screen.dart'
@@ -57,7 +58,21 @@ Future<void> _shoot(WidgetTester tester, Key key, String name) async {
 
 class _Profile extends StateNotifier<ProfileState>
     implements ProfileController {
-  _Profile() : super(const ProfileState());
+  _Profile([String? persona])
+    : super(
+        ProfileState(
+          profile: persona == null
+              ? null
+              : UserProfile(
+                  id: 'p1',
+                  userId: 'u1',
+                  displayName: 'Moataz',
+                  personaType: persona,
+                  createdAt: DateTime(2026),
+                  updatedAt: DateTime(2026),
+                ),
+        ),
+      );
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -182,6 +197,7 @@ Future<void> _pump(
   Key key,
   Widget home, {
   int subTab = 1,
+  String? persona,
 }) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
@@ -190,7 +206,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        profileControllerProvider.overrideWith((ref) => _Profile()),
+        profileControllerProvider.overrideWith((ref) => _Profile(persona)),
         venuesControllerProvider.overrideWith((ref) => _Venues()),
         sportsSubTabProvider.overrideWith((ref) => subTab),
         activeAreasProvider.overrideWith((ref) async => []),
@@ -258,12 +274,34 @@ void main() {
     testWidgets('explore venues — $dir', (tester) async {
       await _pump(tester, locale, key, const ExploreScreen());
       expect(tester.takeException(), isNull);
-      expect(find.text('Sports'), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).explore_title),
+        findsOneWidget,
+      );
       expect(find.byType(DabblerSearchField), findsOneWidget);
       expect(find.byType(DabblerSportIcon), findsWidgets);
       expect(find.text('Al Quoz Sports Hub'), findsOneWidget);
       expect(find.byType(DabblerCardVenue), findsNWidgets(2));
       await _shoot(tester, key, 'explore-$dir');
+      _restoreOnError();
+    });
+
+    // KAN-1115: a Partner adds venues too.
+    testWidgets('explore: Add venue for a Partner — $dir', (tester) async {
+      final Finder add = find.bySemanticsLabel(
+        lookupAppLocalizations(locale).profile_partner_add_venue,
+      );
+      await _pump(tester, locale, key, const ExploreScreen());
+      expect(add, findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(
+        tester,
+        locale,
+        key,
+        const ExploreScreen(),
+        persona: 'partner',
+      );
+      expect(add, findsOneWidget);
       _restoreOnError();
     });
 
@@ -286,7 +324,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(tester.takeException(), isNull);
-      expect(find.text('Apply Filters'), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).explore_filter_apply),
+        findsOneWidget,
+      );
       await _shoot(tester, key, 'explore-filters-$dir');
       _restoreOnError();
     });

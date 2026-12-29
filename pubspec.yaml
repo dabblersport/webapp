@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.7.16+187
+version: 1.8.0+196
 
 environment:
   sdk: ^3.8.1
@@ -216,6 +216,10 @@ flutter:
     # assets/images/ ("Retro ... .png") stay unchanged and are not bundled.
     - assets/images/sport_background/
     - assets/images/card/
+    # KAN-1113: the Contributor hero illustration (Profiles.dc.html).
+    - assets/images/profile/
+    # KAN-1093: the class and course creation artwork.
+    - assets/classes/
     # KAN-591: the supplied sport artwork, unchanged (case-sensitive names).
     - assets/sport-icon/
     - assets/images/logoTypo.svg

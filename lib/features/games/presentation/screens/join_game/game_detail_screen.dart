@@ -1,6 +1,7 @@
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/attendance/presentation/check_in_bar.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
@@ -16,6 +17,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dabbler/features/games/presentation/controllers/game_view_controller.dart';
+import 'package:dabbler/features/invites/presentation/game_invite_sections.dart';
 import 'package:dabbler/features/games/presentation/controllers/join_action_toast.dart';
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_content.dart';
 import 'package:dabbler/features/games/data/repositories/game_host_repository.dart';
@@ -185,6 +187,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             defaultTargetPlatform == TargetPlatform.android);
 
     final where = gameWhereSection(context, game);
+    final showActions = showsItemActions(
+      ref,
+      isOrganiser: ctrl.isHost,
+      hasPlace: ctrl.isOnRoster || ctrl.isOnWaitlist || state.hasPendingRequest,
+    );
     return DabblerDetailPage(
       controller: _scroll,
       banner: showBanner ? _openInAppBanner(game.id) : null,
@@ -209,22 +216,24 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             ?gameVariantName(context, game),
             ?gameSkillChip(l, game),
           ],
-          title: game.title,
+          title: gameTitle(context, ref, game),
           place: [
             game.venueName,
             game.areaName,
           ].whereType<String>().join(' · '),
         ),
       ),
-      bottomBar: _actionBar(state, ctrl),
+      bottomBar: showActions ? _actionBar(state, ctrl) : null,
       children: [
         gameHeadcount(context, state),
+        if (showActions)
+          ...gameInviteTop(game, isHost: ctrl.isHost, onAnswered: ctrl.refresh),
         ?gameCheckInEntry(game, show: ctrl.isOnRoster && !ctrl.isHost),
         AttendanceListEntry(eventId: game.id, show: ctrl.isHost),
         gameLifecycleCard(game),
         PostActivityEntry(
           eventId: game.id,
-          title: game.title,
+          title: gameTitle(context, ref, game),
           endAt: game.endAt,
         ),
         // KAN-516: the one flag-gated game-chat entry; absent while any
@@ -260,6 +269,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
           ctrl: ctrl,
           sectionKey: _playersKey,
           onRemove: (p) => _confirmRemove(ctrl, p),
+        ),
+        GameWaitlistSection(
+          gameId: game.id,
+          show: ctrl.isHost,
+          enabled: game.allowsWaitlist,
         ),
         ?where,
       ],
@@ -304,7 +318,10 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
 
   Widget _error(String message) {
     return DabblerPage(
-      topBar: DabblerNavigationTopBar.titled(onBack: () => backOrTab(context)),
+      topBar: DabblerNavigationTopBar.titled(
+        backLabel: AppLocalizations.of(context).auth_back,
+        onBack: () => backOrTab(context),
+      ),
       body: DabblerEmptyState.error(
         icon: 'warning-2',
         title: message,

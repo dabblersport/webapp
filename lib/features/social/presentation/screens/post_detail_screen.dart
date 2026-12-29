@@ -1,3 +1,5 @@
+import 'package:dabbler/features/social/presentation/widgets/post_delete_confirm.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -218,7 +220,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     result.fold(
       (err) {
         setState(() => _isUploading = false);
-        _toast('Upload failed: ${err.message}', tone: DabblerToastTone.error);
+        _toast(
+          AppLocalizations.of(context).post_detail_upload_failed,
+          tone: DabblerToastTone.error,
+        );
       },
       (url) => setState(() {
         _attachedImageUrl = url;
@@ -330,7 +335,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         else ...[
           _sheetButton(
             ctx,
-            'Report post',
+            AppLocalizations.of(context).home_post_report,
             'flag',
             () => showReportDialog(
               context,
@@ -342,7 +347,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           ),
           _sheetButton(
             ctx,
-            'Block user',
+            AppLocalizations.of(context).home_post_block,
             'user-remove',
             () => _blockAuthor(post.authorUserId),
             destructive: true,
@@ -358,39 +363,21 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         .blockUser(targetUserId);
     if (!mounted) return;
     result.fold(
-      (failure) => _toast('Failed to block user: ${failure.message}'),
+      (_) => _toast(AppLocalizations.of(context).post_detail_block_failed),
       (_) {
         ref.invalidate(blockedUserIdsProvider);
         ref
             .read(feedNotifierProvider.notifier)
             .removePostsByAuthor(targetUserId);
-        _toast('User blocked. Their content is now hidden.');
+        _toast(AppLocalizations.of(context).post_detail_block_done);
       },
     );
   }
 
   Future<void> _confirmDeletePost(String postId) async {
-    final confirmed = await showDabblerDialog<bool>(
-      context: context,
-      builder: (ctx) => DabblerDialog(
-        title: 'Delete post?',
-        description: 'This cannot be undone.',
-        destructive: true,
-        onClose: () => Navigator.pop(ctx, false),
-        secondaryAction: DabblerDialogAction(
-          label: AppLocalizations.of(context).composer_cancel,
-          onPressed: () => Navigator.pop(ctx, false),
-        ),
-        primaryAction: DabblerDialogAction(
-          label: 'Delete',
-          onPressed: () => Navigator.pop(ctx, true),
-        ),
-      ),
-    );
-    if (confirmed == true && mounted) {
-      await ref.read(postActionsProvider.notifier).deletePost(postId);
-      if (mounted) Navigator.of(context).pop();
-    }
+    if (!await confirmDeletePost(context) || !mounted) return;
+    await ref.read(postActionsProvider.notifier).deletePost(postId);
+    if (mounted) Navigator.of(context).pop();
   }
 
   void _showCommentMenu(PostComment comment, String? myProfileId) {
@@ -465,6 +452,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).post_detail_title,
         onBack: () => context.pop(),
+        backLabel: AppLocalizations.of(context).auth_back,
         actions: [
           if (post != null)
             DabblerNavigationAction(
@@ -586,11 +574,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       badgeLabel: post.postType == PostType.dab
           ? AppLocalizations.of(context).composer_type_dab
           : null,
-      roleLabel: post.personaTypeSnapshot == null
+      roleLabel: (post.personaTypeSnapshot ?? '').isEmpty
           ? null
-          : (post.personaTypeSnapshot == 'organiser'
-                ? AppLocalizations.of(context).post_detail_org
-                : AppLocalizations.of(context).post_detail_player),
+          : personaLabel(context, post.personaTypeSnapshot),
       handle: (post.authorUsername ?? '').isEmpty
           ? null
           : '@${post.authorUsername}',
@@ -656,6 +642,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       ),
       onComment: () => _commentFocusNode.requestFocus(),
       onShare: () => _copyLink(post),
+      // KAN-1077: the action names in the app's language.
+      likeSemanticLabel: AppLocalizations.of(context).home_post_action_like,
+      vibeSemanticLabel: AppLocalizations.of(context).home_post_action_vibe,
+      commentSemanticLabel: AppLocalizations.of(context).home_post_action_reply,
+      shareSemanticLabel: AppLocalizations.of(context).home_post_action_share,
     );
   }
 

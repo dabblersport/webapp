@@ -216,7 +216,8 @@ class GameView {
     final endAt = parseInstantLocal(j['end_at']);
     return GameView(
       id: j['id'] as String,
-      title: j['title'] as String? ?? 'Untitled Game',
+      // KAN-1077: no English fallback here; `gameTitle` names it in the UI.
+      title: j['title'] as String? ?? '',
       gameType: j['game_type'] as String? ?? 'casual',
       startAt: startAt,
       // KAN-749: an events-backed row may carry no end yet.

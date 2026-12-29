@@ -10,20 +10,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 typedef ContributorProfileArgs = ({String userId, String profileId});
 
 const String _gameColumns =
-    'id, title, start_at, is_cancelled, is_creator, is_joined, '
-    'creator_profile_id, sport_id';
+    'id, title, start_at, end_at, is_cancelled, is_creator, is_joined, '
+    'creator_profile_id, sport_id, venue_name, area_name, capacity, '
+    'roster_count, series_frequency';
 
 /// Columns of `v_meetup_list`; the view has no `creator_user_id`.
 const String meetupColumns =
     'id, title, start_at, is_cancelled, creator_profile_id, sport_id';
 
 const String _meetupColumns = meetupColumns;
-
-const ContributorGap _ownerPrivate = ContributorGap(
-  'owner-private',
-  'Organiser work queue is private to the owner and is never read for a '
-      'visitor.',
-);
 
 /// The Contributor read model for [args]. One implementation serves the owner
 /// and a visitor; the viewer is whoever is signed in.
@@ -70,9 +65,6 @@ Future<ContributorProfileData> loadContributorProfile(
     games: read[0] as SourceState<List<ContributorEntity>>,
     meetups: read[1] as SourceState<List<ContributorEntity>>,
     sports: read[2] as SourceState<List<ContributorSport>>,
-    needsAttention: isOwn
-        ? const SourceGap<int>(ContributorGaps.needsAttention)
-        : const SourceGap<int>(_ownerPrivate),
   );
 }
 
@@ -182,16 +174,26 @@ List<ContributorEntity> gameRowsToEntities(
         id: id,
         title: row['title'] as String?,
         startAt: start,
+        endAt: parseInstantLocal(row['end_at']),
         sportId: row['sport_id'] as String?,
         isCancelled: row['is_cancelled'] == true,
         isOrganiser: isOwn
             ? row['is_creator'] == true
             : row['creator_profile_id'] == profileId,
         takesPart: isOwn ? row['is_joined'] == true : rostered.contains(id),
+        venueName: _text(row['venue_name']) ?? _text(row['area_name']),
+        capacity: (row['capacity'] as num?)?.toInt(),
+        rosterCount: (row['roster_count'] as num?)?.toInt(),
+        seriesFrequency: row['series_frequency'] as String?,
       ),
     );
   }
   return out;
+}
+
+String? _text(Object? v) {
+  final String t = v is String ? v.trim() : '';
+  return t.isEmpty ? null : t;
 }
 
 /// Maps `v_meetup_list` rows. Hosting a meetup is organising; saying "going"

@@ -61,6 +61,7 @@ class SecuritySignIn {
     this.platform,
     this.city,
     this.country,
+    this.notificationId,
     this.isNewDevice = false,
     this.isCurrent = false,
     this.isActive = false,
@@ -83,6 +84,7 @@ class SecuritySignIn {
       platform: s('platform'),
       city: s('place_city'),
       country: s('place_country'),
+      notificationId: s('notification_id'),
       isNewDevice: j['is_new_device'] == true,
       isCurrent: j['is_current'] == true,
       isActive: j['is_active'] == true,
@@ -97,6 +99,9 @@ class SecuritySignIn {
   final String? platform;
   final String? city;
   final String? country;
+
+  /// The notification sent about it; null when none was.
+  final String? notificationId;
   final bool isNewDevice;
 
   /// The session this app is signed in with.
@@ -124,6 +129,7 @@ class SecuritySignIn {
         platform: platform,
         city: city,
         country: country,
+        notificationId: notificationId,
         isNewDevice: isNewDevice,
         isCurrent: isCurrent,
         isActive: isActive ?? this.isActive,

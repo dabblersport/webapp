@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -57,19 +58,19 @@ class OrganiserProfileController extends StateNotifier<OrganiserProfileState> {
 
       // If profileId not provided, resolve the organiser profile.id for this auth user
       if (resolvedProfileId == null) {
-        final profileRow = await client
-            .from(SupabaseConfig.usersTable)
-            .select('id')
-            .eq('user_id', userId)
-            .eq('profile_type', 'organiser')
-            .maybeSingle();
+        // KAN-1078: shared, de-duplicated session lookup.
+        final profileRowId = await ActiveProfileIdResolver.instance.resolve(
+          profileType: 'organiser',
+          userId: userId,
+          client: client,
+        );
 
-        if (profileRow == null) {
+        if (profileRowId == null) {
           state = state.copyWith(isLoading: false, profiles: const []);
           return;
         }
 
-        resolvedProfileId = profileRow['id'] as String;
+        resolvedProfileId = profileRowId;
       }
 
       // Load organiser profiles from organiser table

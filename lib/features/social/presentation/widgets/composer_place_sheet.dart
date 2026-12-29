@@ -178,6 +178,11 @@ class _ComposerPlaceSheetState extends ConsumerState<ComposerPlaceSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the auto-dispose composer state alive while the sheet is open.
+    // Opened from the meetup or class composer nothing else listens to it, so
+    // "Use current location" read a notifier that was disposed during the GPS
+    // fix and always reported the location as unavailable (KAN-1086 QA).
+    ref.listen(postComposerProvider, (_, __) {});
     final l = AppLocalizations.of(context);
     final typed = _query.trim();
     return Column(

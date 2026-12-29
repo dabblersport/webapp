@@ -156,6 +156,11 @@ Future<void> _pump(
           initialLocation: '/c',
           routes: <RouteBase>[
             GoRoute(
+              path: '/create-play',
+              builder: (context, state) =>
+                  Text('step0:${state.uri.queryParameters['sport']}'),
+            ),
+            GoRoute(
               path: '/',
               builder: (context, state) => const SizedBox.shrink(),
               routes: <RouteBase>[
@@ -216,5 +221,22 @@ void main() {
   testWidgets('an unknown initialSportId preselects nothing', (tester) async {
     await _pump(tester, const GameComposerScreen(initialSportId: 's-unknown'));
     expect(find.text(l.game_select_format), findsNothing);
+  });
+
+  // KAN-1091 QA (D1): the picker is replaced by the sport summary, and
+  // Change closes the sheet and opens Step 0 on the same sport.
+  testWidgets('a preselected sport shows Sport · Padel · Change', (
+    tester,
+  ) async {
+    await _pump(tester, const GameComposerScreen(initialSportId: 's-padel'));
+    expect(find.text(l.create_play_sport_label), findsOneWidget);
+    expect(find.text('Padel'), findsWidgets);
+    await _tap(tester, find.text(l.create_play_change));
+    expect(find.text('step0:s-padel'), findsOneWidget);
+  });
+
+  testWidgets('no summary without a preselected sport', (tester) async {
+    await _pump(tester, const GameComposerScreen());
+    expect(find.text(l.create_play_change), findsNothing);
   });
 }

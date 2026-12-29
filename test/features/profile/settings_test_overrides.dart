@@ -5,16 +5,15 @@ library;
 
 import 'dart:convert';
 
+import 'package:dabbler/core/services/app_version_provider.dart';
 import 'package:dabbler/data/models/profile/privacy_settings.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/selected_country_provider.dart';
 import 'package:dabbler/features/notifications/data/models/notification_settings.dart';
 import 'package:dabbler/features/notifications/presentation/controllers/notification_settings_controller.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notification_settings_providers.dart';
-import 'package:dabbler/features/profile/domain/services/persona_service.dart';
 import 'package:dabbler/features/profile/presentation/controllers/privacy_controller.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/block_providers.dart';
-import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -45,25 +44,10 @@ class _FakeCountry extends StateNotifier<AsyncValue<String>>
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-class _FakePersona extends PersonaServiceNotifier {
-  _FakePersona(super.client) {
-    state = const PersonaState(
-      activeProfiles: [
-        ActivePersonaProfile(
-          profileId: 'p1',
-          personaType: PersonaType.player,
-          displayName: 'Dabbler',
-        ),
-      ],
-    );
-  }
-
-  @override
-  Future<void> fetchUserPersonas() async {}
-}
-
 /// All the overrides, with the country the tile shows.
 List<Override> settingsDataOverrides({String country = 'Egypt'}) => [
+  // KAN-1078: the version shown is the build's (package_info_plus).
+  appVersionProvider.overrideWith((ref) async => '1.7.18'),
   privacyControllerProvider.overrideWith((ref) => _FakePrivacy()),
   notificationSettingsControllerProvider.overrideWith(
     (ref) => FakeNotificationSettings(
@@ -84,9 +68,6 @@ List<Override> settingsDataOverrides({String country = 'Egypt'}) => [
     ],
   ),
   selectedCountryProvider.overrideWith((ref) => _FakeCountry(country)),
-  personaServiceProvider.overrideWith(
-    (ref) => _FakePersona(Supabase.instance.client),
-  ),
 ];
 
 /// Signs a fake user into the test Supabase client (no network: the session is

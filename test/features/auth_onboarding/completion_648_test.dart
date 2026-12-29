@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/auth_onboarding/data/onboarding_intention_store.dart';
@@ -52,6 +53,14 @@ class _FakeLocation extends StateNotifier<AsyncValue<LocationState>>
 
   @override
   dynamic noSuchMethod(Invocation i) => null;
+}
+
+/// The signed-in user's id is all the screen asks of it.
+class _AuthService implements AuthService {
+  @override
+  String? getCurrentUserId() => 'u1';
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
 class _Gateway implements OnboardingCompletionGateway {
@@ -109,7 +118,9 @@ RegistrationOnboardingData _data(
   username: 'sam',
   age: 30,
   gender: 'male',
-  intention: intention == OnboardingIntention.hostGames ? 'host' : 'player',
+  intention: intention == OnboardingIntention.hostGames
+      ? 'partner'
+      : 'contributor',
   onboardingIntention: intention,
   preferredSport: primary,
   interests: interests,
@@ -210,12 +221,12 @@ void main() {
       );
     });
 
-    test('legacy persona: first three are the same, host_games is Host', () {
+    test('legacy persona: first three are the same, host_games is Partner', () {
       expect(
         OnboardingIntention.values.map(
-          (i) => i == OnboardingIntention.hostGames ? 'host' : 'player',
+          (i) => i == OnboardingIntention.hostGames ? 'partner' : 'contributor',
         ),
-        ['player', 'player', 'player', 'host'],
+        ['contributor', 'contributor', 'contributor', 'partner'],
       );
     });
   });
@@ -283,7 +294,7 @@ void main() {
         expect(data.onboardingIntention, i);
         expect(
           data.intention,
-          i == OnboardingIntention.hostGames ? 'host' : 'player',
+          i == OnboardingIntention.hostGames ? 'partner' : 'contributor',
         );
         expect(find.text('interests-step'), findsOneWidget);
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -357,6 +368,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           onboardingCompletionGatewayProvider.overrideWithValue(gateway),
+          authServiceProvider.overrideWithValue(_AuthService()),
           simpleAuthProvider.overrideWith((ref) => auth),
           sportsForSelectedCountryProvider.overrideWith(
             (ref) async => const <Sport>[],
@@ -433,7 +445,7 @@ void main() {
         final extra = welcomeExtra as Map;
         expect(
           extra['personaType'],
-          i == OnboardingIntention.hostGames ? 'host' : 'player',
+          i == OnboardingIntention.hostGames ? 'partner' : 'contributor',
         );
         await tester.pumpWidget(const SizedBox());
       }
@@ -553,7 +565,7 @@ void main() {
         data: _data(OnboardingIntention.organise),
         legacyResume: true,
       );
-      expect(gateway.calls, ['legacy:player']);
+      expect(gateway.calls, ['legacy:contributor']);
       expect(gateway.inputs, isEmpty);
     });
 

@@ -52,7 +52,7 @@ class VenueSubmissionController
   final GetVenueSubmissionByIdUseCase _getByIdUseCase;
 
   Future<Result<VenueSubmissionModel>> saveDraft({
-    required String organiserProfileId,
+    required String? organiserProfileId,
     required VenueSubmissionDraft draft,
     VenueSubmissionModel? existing,
   }) async {

@@ -5,22 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
-import 'package:dabbler/features/profile/presentation/providers/add_persona_provider.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/onboarding_step_frame.dart';
 
-enum PrimarySportSelectionMode { onboarding, addPersona }
-
 class PrimarySportSelectionScreen extends ConsumerStatefulWidget {
-  final PrimarySportSelectionMode mode;
-
-  const PrimarySportSelectionScreen({
-    super.key,
-    this.mode = PrimarySportSelectionMode.onboarding,
-  });
+  const PrimarySportSelectionScreen({super.key});
 
   @override
   ConsumerState<PrimarySportSelectionScreen> createState() =>
@@ -32,12 +24,7 @@ class _PrimarySportSelectionScreenState
   String? _selectedSportId;
   bool _isLoading = false;
 
-  bool get _isOnboarding => widget.mode == PrimarySportSelectionMode.onboarding;
-
   List<String> _getInterestIds() {
-    if (widget.mode == PrimarySportSelectionMode.addPersona) {
-      return ref.read(addPersonaDataProvider)?.interests ?? [];
-    }
     return ref.read(onboardingDataProvider)?.interests ?? [];
   }
 
@@ -67,20 +54,13 @@ class _PrimarySportSelectionScreenState
     setState(() => _isLoading = true);
 
     try {
-      if (widget.mode == PrimarySportSelectionMode.addPersona) {
-        ref
-            .read(addPersonaDataProvider.notifier)
-            .setPrimarySport(_selectedSportId!);
-        if (mounted) context.push(RoutePaths.addPersonaUsername);
-      } else {
-        ref
-            .read(onboardingDataProvider.notifier)
-            .setSports(
-              preferredSport: _selectedSportId!,
-              interests: ref.read(onboardingDataProvider)?.interests,
-            );
-        if (mounted) context.push(RoutePaths.setUsername);
-      }
+      ref
+          .read(onboardingDataProvider.notifier)
+          .setSports(
+            preferredSport: _selectedSportId!,
+            interests: ref.read(onboardingDataProvider)?.interests,
+          );
+      if (mounted) context.push(RoutePaths.setUsername);
     } catch (e) {
       if (mounted) {
         showOnboardingError(context, 'Error: $e');
@@ -93,12 +73,12 @@ class _PrimarySportSelectionScreenState
   /// The title and subtitle the design writes for the chosen persona; the
   /// add-persona flow keeps its own copy.
   (String, String) _copy(AppLocalizations l10n) {
-    if (!_isOnboarding) {
-      return (l10n.primary_sport_title, l10n.primary_sport_subtitle);
-    }
     // The design writes one Contributor copy for every intention but Host.
     return switch (ref.read(onboardingDataProvider)?.intention) {
-      'host' => (l10n.onb_primary_title_host, l10n.onb_primary_subtitle_host),
+      'host' || 'partner' => (
+        l10n.onb_primary_title_host,
+        l10n.onb_primary_subtitle_host,
+      ),
       _ => (
         l10n.onb_primary_title_contributor,
         l10n.onb_primary_subtitle_contributor,
@@ -115,9 +95,9 @@ class _PrimarySportSelectionScreenState
     return DabblerFlowPage(
       onBack: () => context.pop(),
       backLabel: l10n.onb_back,
-      stepCount: _isOnboarding ? 5 : null,
-      stepIndex: _isOnboarding ? 3 : null,
-      stepLabel: _isOnboarding ? l10n.onb_step_label(4, 5) : null,
+      stepCount: 5,
+      stepIndex: 3,
+      stepLabel: l10n.onb_step_label(4, 5),
       title: title,
       subtitle: subtitle,
       titleStyle: DabblerType.displayStep,

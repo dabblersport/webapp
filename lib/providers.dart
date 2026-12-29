@@ -25,8 +25,10 @@ export 'features/app_boot/schema_guard.dart';
 export 'features/app_boot/min_build/min_build_providers.dart';
 export 'features/app_boot/min_build/min_build_repository.dart';
 export 'features/app_boot/min_build/min_build_gate.dart';
+export 'features/profile/presentation/providers/sport_profile_view_provider.dart';
 export 'features/profile/providers.dart';
 export 'features/profile/presentation/providers/sport_profiles_providers.dart';
+export 'features/profile/presentation/providers/partner_profile_provider.dart';
 export 'features/profile/presentation/providers/visited_profile_providers.dart';
 export 'features/venues/providers.dart';
 export 'features/venue_submissions/providers.dart';
@@ -62,11 +64,13 @@ export 'features/explore/providers/feed_providers.dart';
 
 // Games
 export 'features/games/providers/game_history_providers.dart';
+export 'features/games/providers/games_history_provider.dart';
 export 'features/games/data/repositories/game_series_repository.dart';
 export 'features/games/data/repositories/game_host_repository.dart';
 
 // News
 export 'features/meetups/presentation/providers/meetup_providers.dart';
+export 'features/play/presentation/providers/play_upcoming.dart';
 export 'features/news/providers/news_providers.dart';
 export 'features/news/providers/news_actions_provider.dart';
 export 'features/news/providers/news_comments_provider.dart';
@@ -75,6 +79,9 @@ export 'features/news/providers/news_comments_provider.dart';
 export 'features/messaging/presentation/providers/meetup_chat_providers.dart';
 export 'features/messaging/presentation/providers/messaging_providers.dart';
 export 'features/messaging/presentation/providers/messaging_realtime_providers.dart';
+
+// Classes: the Upcoming row and the history (KAN-1116)
+export 'features/classes/presentation/providers/class_history_providers.dart';
 
 // Feedback (Action Area semantic layer)
 export 'core/feedback/feedback_center.dart';

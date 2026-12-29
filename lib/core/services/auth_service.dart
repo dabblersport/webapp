@@ -1,3 +1,5 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
+import 'package:dabbler/app/profile_existence_cache.dart';
 import 'package:dabbler/core/sync/pending_settings_store.dart';
 import 'package:dabbler/core/cache/offline_cache.dart';
 import 'dart:convert';
@@ -111,6 +113,7 @@ class AuthService {
           .maybeSingle();
 
       if (existingProfile != null) {
+        ProfileExistenceCache.instance.markHasProfile(userId);
         return;
       }
 
@@ -138,6 +141,7 @@ class AuthService {
           .insert(profileData)
           .select('id, profile_type, preferred_sport')
           .single();
+      ProfileExistenceCache.instance.markHasProfile(userId);
 
       // Extract values from inserted profile
       final profileId = insertedProfile['id'] as String;
@@ -351,6 +355,9 @@ class AuthService {
   /// KAN-51 — the sink is server-authoritative via `rpc_track_event`, so
   /// local event batching had nothing to do.)
   Future<void> signOut() async {
+    // KAN-1077: the router's profile answer belongs to the signed-in user.
+    ProfileExistenceCache.instance.reset();
+    ActiveProfileIdResolver.instance.clear();
     try {
       // Bounded (KAN-603): a dead network must not hold sign-out.
       await PushNotificationService.instance.revokeToken().timeout(
@@ -1029,6 +1036,7 @@ class AuthService {
           profileType = 'business';
           break;
         case 'host':
+        case 'partner':
           profileType = 'venue';
           break;
         case 'socialiser':
@@ -1236,7 +1244,7 @@ class AuthService {
           // Log but don't fail completely
           debugPrint('Warning: Failed to create organiser record: $e');
         }
-      } else if (personaType == 'host') {
+      } else if (personaType == 'host' || personaType == 'partner') {
         // Create host_profiles table for hosts
         try {
           final hostProfileData = {
@@ -1364,6 +1372,8 @@ class AuthService {
               },
             )
             as String;
+    // KAN-1105: the router may still remember "no profile" for this user.
+    ProfileExistenceCache.instance.markHasProfile(user.id);
 
     await DefaultAvatarService(
       client: _supabase,
@@ -1378,11 +1388,17 @@ class AuthService {
   /// passes the same [input], so the intention key is unchanged.
   Future<Result<String, UnifiedOnboardingFailure>> onboardUnifiedProfile(
     UnifiedOnboardingInput input,
-  ) {
-    return UnifiedOnboardingClient(
+  ) async {
+    final userId = _supabase.auth.currentUser?.id;
+    final result = await UnifiedOnboardingClient(
       _supabase,
       resolveCountryCode: _resolveCountryCode,
     ).onboard(input);
+    // KAN-1105: the router may still remember "no profile" for this user.
+    if (result.isSuccess && userId != null) {
+      ProfileExistenceCache.instance.markHasProfile(userId);
+    }
+    return result;
   }
 
   /// KAN-648: the auth-metadata half of onboarding, run before the unified

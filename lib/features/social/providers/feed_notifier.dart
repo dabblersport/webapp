@@ -4,6 +4,8 @@ import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerMotion;
 
 import 'package:dabbler/core/cache/cache_providers.dart';
 import 'package:dabbler/core/cache/news_item_codec.dart';
@@ -277,6 +279,12 @@ class FeedNotifier extends StateNotifier<FeedState> {
   void _onPostDeleted(PostgresChangePayload payload) {
     final postId = payload.oldRecord['id'] as String?;
     if (postId == null || !mounted) return;
+    removePost(postId);
+  }
+
+  /// Drops [postId] from the loaded feed at once, e.g. after its author
+  /// deletes it (KAN-1084).
+  void removePost(String postId) {
     final data = state;
     if (data is! FeedData) return;
     state = data.copyWith(
@@ -509,6 +517,9 @@ class FeedNotifier extends StateNotifier<FeedState> {
       return await _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
     } on PostgrestException catch (e) {
       if (e.code != '57014') rethrow;
+      // KAN-1077: one retry only, after a short pause so a stalled database
+      // is not hit again at once.
+      await Future<void>.delayed(DabblerMotion.delayRetryLong);
       return _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
     }
   }

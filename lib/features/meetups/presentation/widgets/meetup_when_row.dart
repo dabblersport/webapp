@@ -1,9 +1,9 @@
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 
 /// The "When" block of the create and edit drawers (`Home Feed.dc.html:1163`):
 /// the label and its caption, then the date, start and End pills on one wrap
@@ -26,14 +26,14 @@ class MeetupWhenRow extends StatelessWidget {
   final VoidCallback onStart;
   final VoidCallback onEnd;
 
-  String _date(AppLocalizations l) {
+  String _date(BuildContext context, AppLocalizations l) {
     final d = date;
     if (d == null) return l.game_date;
     final now = DateTime.now();
     if (d.year == now.year && d.month == now.month && d.day == now.day) {
       return l.game_today;
     }
-    return DateFormat('MMM d').format(d);
+    return localeDateChip(context, d);
   }
 
   @override
@@ -54,7 +54,7 @@ class MeetupWhenRow extends StatelessWidget {
         spacing: DabblerSpacing.space2,
         children: <Widget>[
           DabblerChip(
-            label: _date(l),
+            label: _date(context, l),
             dense: true,
             selected: today,
             onTap: onDate,
@@ -62,12 +62,12 @@ class MeetupWhenRow extends StatelessWidget {
           DabblerChip(
             label: start == null
                 ? l.game_time
-                : DabblerTimeFormat.format(start!),
+                : localeTimeChip(context, start!),
             dense: true,
             onTap: onStart,
           ),
           DabblerChip(
-            label: end == null ? l.meetups_end : DabblerTimeFormat.format(end!),
+            label: end == null ? l.meetups_end : localeTimeChip(context, end!),
             dense: true,
             onTap: onEnd,
           ),
@@ -112,7 +112,7 @@ class MeetupWhenPills extends StatelessWidget {
         ? l.game_date
         : today
         ? l.game_today
-        : DateFormat.MMMd(Localizations.localeOf(context).toString()).format(d);
+        : localeDateChip(context, d);
     Widget pill(String label, VoidCallback onTap, {bool selected = false}) =>
         DabblerChip(
           label: label,
@@ -127,11 +127,11 @@ class MeetupWhenPills extends StatelessWidget {
       children: <Widget>[
         pill(dateLabel, onDate, selected: today),
         pill(
-          start == null ? l.game_time : DabblerTimeFormat.format(start!),
+          start == null ? l.game_time : localeTimeChip(context, start!),
           onStart,
         ),
         pill(
-          end == null ? l.meetups_end : DabblerTimeFormat.format(end!),
+          end == null ? l.meetups_end : localeTimeChip(context, end!),
           onEnd,
         ),
       ],

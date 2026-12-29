@@ -234,7 +234,7 @@ void main() {
       'sport_key': null,
     });
     expect(view.id, _gameId);
-    expect(view.title, 'Untitled Game');
+    expect(view.title, isEmpty);
     expect(view.endAt, view.startAt);
     expect(view.sportId, isNull);
     expect(view.sportKey, isNull);

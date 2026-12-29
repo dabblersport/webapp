@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -48,6 +49,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: 'Moderation Queue',
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: Navigator.of(context).canPop()
             ? () => Navigator.of(context).maybePop()
             : null,

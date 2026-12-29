@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/core/utils/calendar_labels.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_parts.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_sheet_page.dart';
@@ -412,10 +414,15 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _gameSheet(const GameComposerScreen()), locale);
-      await _tap(tester, find.text('Padel'));
+      await _tap(tester, find.text(sportLabel(l, 'padel')));
       await _tapPill(tester, l.game_select_format);
       expect(tester.takeException(), isNull);
-      _expectHeader(tester, l, l.composer_format_title('Padel'), tag: 'format');
+      _expectHeader(
+        tester,
+        l,
+        l.composer_format_title(sportLabel(l, 'padel')),
+        tag: 'format',
+      );
       _expectFoot(tester, l.composer_confirm, 'format');
       // Rows: label 15/20, "{n} players" 13/18 muted, hairline under each.
       final Finder rows = find.descendant(
@@ -546,7 +553,8 @@ void main() {
       await _tap(tester, find.text(l.composer_confirm));
       expect(find.byType(DabblerSheet), findsOneWidget);
       // The main form now shows the date ("Tomorrow") and 6:00 PM, chosen.
-      final String time = DabblerTimeFormat.format(
+      final String time = localeTimeChip(
+        tester.element(find.byType(GameComposerScreen)),
         const TimeOfDay(hour: 18, minute: 0),
       );
       expect(_pillOf(tester, time).state, GamePillState.chosen);
@@ -582,7 +590,10 @@ void main() {
       expect(
         _pillOf(
           tester,
-          DabblerTimeFormat.format(const TimeOfDay(hour: 18, minute: 0)),
+          localeTimeChip(
+            tester.element(find.byType(GameComposerScreen)),
+            const TimeOfDay(hour: 18, minute: 0),
+          ),
         ).state,
         GamePillState.chosen,
       );
@@ -592,7 +603,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _gameSheet(const GameComposerScreen()), locale);
-      await _tap(tester, find.text('Padel'));
+      await _tap(tester, find.text(sportLabel(l, 'padel')));
       expect(_pillOf(tester, l.composer_select).state, GamePillState.locked);
       await _tapPill(tester, l.composer_select);
       expect(find.text(l.game_select_venue), findsNothing);
@@ -685,7 +696,7 @@ void main() {
     testWidgets('venue header Clear: stored only, clears; Cancel discards - '
         '$dir', (tester) async {
       await _pump(tester, _gameSheet(const GameComposerScreen()), locale);
-      await _tap(tester, find.text('Padel'));
+      await _tap(tester, find.text(sportLabel(l, 'padel')));
       await _tapPill(tester, l.game_select_format);
       await _tap(tester, find.text('Doubles'));
       await _tap(tester, find.text(l.composer_confirm));

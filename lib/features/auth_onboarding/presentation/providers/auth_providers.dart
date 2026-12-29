@@ -47,10 +47,27 @@ class RouterRefreshNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// KAN-1105: the words of a sign-up that just finished (persona, name, sport,
+  /// intention), for [_signUpUserId]. A redirect to Welcome drops the route's
+  /// extra, so the route reads these when it carries none. Only a finished
+  /// sign-up sets them, so without them Welcome greets a returning user.
+  Map<String, Object?>? _signUpWelcome;
+  String? _signUpUserId;
+
+  void rememberSignUpWelcome(String? userId, Map<String, Object?> data) {
+    _signUpUserId = userId;
+    _signUpWelcome = data;
+  }
+
+  Map<String, Object?>? signUpWelcomeFor(String? userId) =>
+      _signUpUserId == userId ? _signUpWelcome : null;
+
   /// [notify] false: the caller navigates itself right after (Welcome ->
   /// Continue), so the router must not re-run the welcome redirect (-> Home)
   /// in between and undo the destination.
   void clearPostLoginWelcome({bool notify = true}) {
+    _signUpWelcome = null;
+    _signUpUserId = null;
     if (!_needsPostLoginWelcome) return;
     _needsPostLoginWelcome = false;
     if (notify) notifyListeners();

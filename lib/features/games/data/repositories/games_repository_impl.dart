@@ -408,24 +408,6 @@ class GamesRepositoryImpl implements GamesRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> invitePlayersToGame(
-    String gameId,
-    List<String> playerIds,
-    String? message,
-  ) async {
-    try {
-      final result = await remoteDataSource.invitePlayersToGame(
-        gameId,
-        playerIds,
-        message,
-      );
-      return Right(result);
-    } catch (e) {
-      return Left(UnknownFailure('Failed to invite players: ${e.toString()}'));
-    }
-  }
-
-  @override
   Future<Either<Failure, bool>> respondToGameInvitation(
     String gameId,
     String playerId,

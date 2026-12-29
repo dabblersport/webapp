@@ -2,6 +2,7 @@
 // change is the removal of the leading underscore, because a private class
 // cannot be reached from a sibling module file.
 
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -19,6 +20,7 @@ class PlaceholderScreen extends StatelessWidget {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: title,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).pop(),
       ),
       body: Center(
@@ -26,7 +28,7 @@ class PlaceholderScreen extends StatelessWidget {
           icon: 'setting-2',
           title: '$title\nComing Soon',
           action: DabblerButton(
-            label: 'Go Back',
+            label: AppLocalizations.of(context).gd_go_back,
             tone: DabblerButtonTone.secondary,
             onPressed: () => Navigator.of(context).pop(),
           ),

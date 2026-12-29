@@ -205,7 +205,6 @@ void main() {
       expect(d.minutesPlayed.valueOrNull, isNull);
       expect(d.partners.valueOrNull, isNull);
       expect(d.mutuals.valueOrNull, isNull);
-      expect(d.needsAttention.valueOrNull, isNull);
       expect(
         (d.showUpRate as SourceGap<double>).gap.id,
         ContributorGaps.showUpRate.id,
@@ -326,13 +325,6 @@ void main() {
         expect(v.isOwner, isFalse);
       },
     );
-
-    test('visitor: owner-private organiser queue is never read', () async {
-      final ContributorProfileData v = await load(target: _other);
-      final SourceState<int> n = v.needsAttention;
-      expect(n, isA<SourceGap<int>>());
-      expect((n as SourceGap<int>).gap.id, 'owner-private');
-    });
 
     test('visitor: roster is read for the target user, active only', () async {
       await load(target: _other);

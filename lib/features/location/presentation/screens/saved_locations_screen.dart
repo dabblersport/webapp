@@ -30,6 +30,7 @@ class SavedLocationsScreen extends ConsumerWidget {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_tile_location,
+        backLabel: AppLocalizations.of(context).auth_back,
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
       ),
       bottomOverlay: DabblerButton(

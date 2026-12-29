@@ -193,6 +193,11 @@ class FeatureFlags {
     'baseball',
     'rugby',
     'hockey',
+    // KAN-1081
+    'gym_training',
+    'road_cycling',
+    'running',
+    'swimming',
   ];
 
   /// All sports (for future enablement)

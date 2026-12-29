@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -385,12 +382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already have an account? Log in'**
   String get auth_welcome_btn_login;
-
-  /// No description provided for @auth_welcome_apple_soon.
-  ///
-  /// In en, this message translates to:
-  /// **'Apple sign-in is coming soon.'**
-  String get auth_welcome_apple_soon;
 
   /// No description provided for @auth_welcome_google_error.
   ///
@@ -776,12 +767,6 @@ abstract class AppLocalizations {
   /// **'Don’t forget'**
   String get auth_welcome_list_title;
 
-  /// No description provided for @persona_player_name.
-  ///
-  /// In en, this message translates to:
-  /// **'Player'**
-  String get persona_player_name;
-
   /// No description provided for @persona_player_headline.
   ///
   /// In en, this message translates to:
@@ -823,6 +808,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find my first game'**
   String get persona_player_cta;
+
+  /// No description provided for @persona_label_contributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Contributor'**
+  String get persona_label_contributor;
+
+  /// No description provided for @persona_label_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get persona_label_partner;
 
   /// No description provided for @persona_contributor_name.
   ///
@@ -956,12 +953,6 @@ abstract class AppLocalizations {
   /// **'Create my first game'**
   String get persona_contributor_organise_cta;
 
-  /// No description provided for @persona_organiser_name.
-  ///
-  /// In en, this message translates to:
-  /// **'Organiser'**
-  String get persona_organiser_name;
-
   /// No description provided for @persona_organiser_headline.
   ///
   /// In en, this message translates to:
@@ -1013,13 +1004,13 @@ abstract class AppLocalizations {
   /// No description provided for @persona_host_headline.
   ///
   /// In en, this message translates to:
-  /// **'Your venue’s on the map.'**
+  /// **'You’re ready to host and coach.'**
   String get persona_host_headline;
 
   /// No description provided for @persona_host_principle.
   ///
   /// In en, this message translates to:
-  /// **'Great venues make playing easy.'**
+  /// **'Great hosts and coaches keep people playing.'**
   String get persona_host_principle;
 
   /// No description provided for @persona_host_list_title.
@@ -1031,25 +1022,25 @@ abstract class AppLocalizations {
   /// No description provided for @persona_host_item1.
   ///
   /// In en, this message translates to:
-  /// **'Availability that matches reality.'**
+  /// **'Times and places that match reality.'**
   String get persona_host_item1;
 
   /// No description provided for @persona_host_item2.
   ///
   /// In en, this message translates to:
-  /// **'Pricing and facilities kept current.'**
+  /// **'Clear prices and details, kept up to date.'**
   String get persona_host_item2;
 
   /// No description provided for @persona_host_item3.
   ///
   /// In en, this message translates to:
-  /// **'Bookings honoured — that’s what brings them back.'**
+  /// **'Games and classes that start as promised.'**
   String get persona_host_item3;
 
   /// No description provided for @persona_host_cta.
   ///
   /// In en, this message translates to:
-  /// **'Set up my venue'**
+  /// **'Host your first game or class'**
   String get persona_host_cta;
 
   /// No description provided for @persona_socialiser_name.
@@ -1309,12 +1300,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to send OTP. Please try again.'**
   String get email_password_error_otp_failed;
-
-  /// No description provided for @email_password_apple_soon.
-  ///
-  /// In en, this message translates to:
-  /// **'Apple sign-in is coming soon.'**
-  String get email_password_apple_soon;
 
   /// No description provided for @email_password_google_failed.
   ///
@@ -3410,18 +3395,6 @@ abstract class AppLocalizations {
   /// **'User'**
   String get post_card_user_fallback;
 
-  /// No description provided for @post_card_persona_organiser.
-  ///
-  /// In en, this message translates to:
-  /// **'Organiser'**
-  String get post_card_persona_organiser;
-
-  /// No description provided for @post_card_persona_player.
-  ///
-  /// In en, this message translates to:
-  /// **'Player'**
-  String get post_card_persona_player;
-
   /// No description provided for @post_card_near_you.
   ///
   /// In en, this message translates to:
@@ -3626,6 +3599,48 @@ abstract class AppLocalizations {
   /// **'Meetups'**
   String get nav_meetups;
 
+  /// No description provided for @nav_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get nav_play;
+
+  /// No description provided for @play_none_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to play yet'**
+  String get play_none_title;
+
+  /// No description provided for @play_none_text.
+  ///
+  /// In en, this message translates to:
+  /// **'No games or meetups match. Try another sport, date or distance.'**
+  String get play_none_text;
+
+  /// No description provided for @play_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load games and meetups'**
+  String get play_load_failed;
+
+  /// No description provided for @play_show_results.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get play_show_results;
+
+  /// No description provided for @play_group_skill_games.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill level · games only'**
+  String get play_group_skill_games;
+
+  /// No description provided for @play_group_setting_meetups.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor / outdoor · meetups only'**
+  String get play_group_setting_meetups;
+
   /// No description provided for @nav_create_post.
   ///
   /// In en, this message translates to:
@@ -3643,6 +3658,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create meetup'**
   String get nav_create_meetup;
+
+  /// No description provided for @nav_create_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Create game or meetup'**
+  String get nav_create_play;
+
+  /// No description provided for @create_play_header.
+  ///
+  /// In en, this message translates to:
+  /// **'New game or meetup'**
+  String get create_play_header;
+
+  /// No description provided for @create_play_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your sport'**
+  String get create_play_title;
+
+  /// No description provided for @create_play_team_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Team game'**
+  String get create_play_team_game;
+
+  /// No description provided for @create_play_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup'**
+  String get create_play_meetup;
+
+  /// No description provided for @create_play_swipe_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to change sport'**
+  String get create_play_swipe_hint;
+
+  /// No description provided for @create_play_next_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: game setup'**
+  String get create_play_next_game;
+
+  /// No description provided for @create_play_next_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: meetup setup'**
+  String get create_play_next_meetup;
+
+  /// No description provided for @create_play_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {sport}'**
+  String create_play_continue(String sport);
+
+  /// No description provided for @create_play_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get create_play_close;
+
+  /// No description provided for @create_play_no_sports.
+  ///
+  /// In en, this message translates to:
+  /// **'No sports to choose from yet.'**
+  String get create_play_no_sports;
+
+  /// KAN-1091 composer sport summary label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get create_play_sport_label;
+
+  /// No description provided for @create_play_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get create_play_change;
+
+  /// No description provided for @create_play_change_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Change sport, {sport} selected'**
+  String create_play_change_sport(String sport);
 
   /// No description provided for @nav_meetups_coming_soon.
   ///
@@ -3959,7 +4058,7 @@ abstract class AppLocalizations {
   /// No description provided for @account_delete_dialog_warning.
   ///
   /// In en, this message translates to:
-  /// **'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.'**
+  /// **'This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for as long as the law requires.'**
   String get account_delete_dialog_warning;
 
   /// No description provided for @account_delete_success_snack.
@@ -3971,7 +4070,7 @@ abstract class AppLocalizations {
   /// No description provided for @danger_zone_delete_confirmation_message.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for a period that is still being finalized.'**
+  /// **'This deletes your account and personal data and cannot be undone. Payment and booking records are retained for accounting purposes, for as long as the law requires.'**
   String get danger_zone_delete_confirmation_message;
 
   /// No description provided for @settings_version_app_name.
@@ -4066,18 +4165,6 @@ abstract class AppLocalizations {
     String fromPersona,
     String toPersona,
   );
-
-  /// No description provided for @persona_label_host.
-  ///
-  /// In en, this message translates to:
-  /// **'Host'**
-  String get persona_label_host;
-
-  /// No description provided for @persona_label_socialiser.
-  ///
-  /// In en, this message translates to:
-  /// **'Socialiser'**
-  String get persona_label_socialiser;
 
   /// No description provided for @profile_header_fallback.
   ///
@@ -4238,7 +4325,7 @@ abstract class AppLocalizations {
   /// No description provided for @profile_empty_no_liked.
   ///
   /// In en, this message translates to:
-  /// **'No liked posts yet'**
+  /// **'Nothing liked yet'**
   String get profile_empty_no_liked;
 
   /// No description provided for @profile_empty_no_reposts.
@@ -4492,6 +4579,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get notif_section_today;
+
+  /// KAN-1118 frame 5D: the age of a Partner class notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String notif_time_min(int n);
+
+  /// KAN-1118 frame 5D: the age of a Partner class notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h'**
+  String notif_time_h(int n);
 
   /// No description provided for @notif_section_yesterday.
   ///
@@ -5290,6 +5389,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get acct_cancel;
+
+  /// No description provided for @acct_delete_type_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Type \"DELETE\" to confirm'**
+  String get acct_delete_type_label;
 
   /// No description provided for @acct_delete_type_error.
   ///
@@ -10466,7 +10571,7 @@ abstract class AppLocalizations {
   /// No description provided for @composer_players_count.
   ///
   /// In en, this message translates to:
-  /// **'{count} players'**
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
   String composer_players_count(int count);
 
   /// Vibe sheet subtitle: how many vibes are available for the selected post kind. {kind} is the localized post-kind name (composer_type_moment, composer_type_dab or composer_type_kickin); in English the caller lowercases it (design: 'dab'), in Arabic pass it as is.
@@ -10907,6 +11012,168 @@ abstract class AppLocalizations {
   /// **'Create {persona} profile'**
   String profile_create_persona_profile(String persona);
 
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Sport profile sections'**
+  String get sport_trk_tabs;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'MIN PLAYED'**
+  String get sport_trk_min_played;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{across 1 booked game} other{across {count} booked games}}'**
+  String sport_trk_across(int count);
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'efficiency'**
+  String get sport_trk_efficiency;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Complete game stats'**
+  String get sport_trk_game_stats;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Player points'**
+  String get sport_trk_player_points;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Open match history'**
+  String get sport_trk_open_history;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed matches'**
+  String get sport_trk_completed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Recent matches'**
+  String get sport_trk_recent;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'VS'**
+  String get sport_trk_vs;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get sport_trk_won;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get sport_trk_lost;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get sport_trk_draw;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get sport_trk_preferences;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Organiser level'**
+  String get sport_trk_organiser_level;
+
+  /// KAN-1113 sport profile preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get sport_trk_save_failed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this sport profile.'**
+  String get sport_trk_load_failed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No games for this sport yet.'**
+  String get sport_trk_no_games;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load game history.'**
+  String get sport_trk_history_failed;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No sport achievements yet.'**
+  String get sport_trk_no_achievements;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Sport milestone'**
+  String get sport_trk_milestone;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Recent progress in this sport.'**
+  String get sport_trk_progress;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Sport activity'**
+  String get sport_trk_activity;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'No sport-related posts yet.'**
+  String get sport_trk_no_posts;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Authored'**
+  String get sport_trk_authored;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Commented'**
+  String get sport_trk_commented;
+
+  /// KAN-1113 sport profile (Sport Profile v2.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Reacted'**
+  String get sport_trk_reacted;
+
   /// No description provided for @sport_profile_overall_level.
   ///
   /// In en, this message translates to:
@@ -10936,12 +11203,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Games organised'**
   String get profile_stat_games_organised;
-
-  /// No description provided for @profile_section_games_organised.
-  ///
-  /// In en, this message translates to:
-  /// **'Games I organise'**
-  String get profile_section_games_organised;
 
   /// No description provided for @meetups_tab_all.
   ///
@@ -11350,12 +11611,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This venue space is paid. Enter a price above 0.'**
   String get game_err_paid_space_price;
-
-  /// No description provided for @game_create_as.
-  ///
-  /// In en, this message translates to:
-  /// **'Create as'**
-  String get game_create_as;
 
   /// No description provided for @meetups_err_create_refused.
   ///
@@ -13025,6 +13280,48 @@ abstract class AppLocalizations {
   /// **'Meetup · {time}'**
   String messaging_meetup_kind_time(String time);
 
+  /// KAN-1093 Messages list: a class chat row's kind label with its start date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Class · {time}'**
+  String messaging_class_kind_time(String time);
+
+  /// KAN-1093 Messages list: a course chat row's kind label with its first session's date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Course · {time}'**
+  String messaging_course_kind_time(String time);
+
+  /// KAN-1093 class or course chat: the composer notice once the class or course has ended or was cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This class is over or was cancelled. You can read the chat but not send messages.'**
+  String get messaging_class_chat_closed;
+
+  /// KAN-1093 class chat header: the action that opens the class detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Class details'**
+  String get messaging_class_chat_details;
+
+  /// KAN-1093 course chat header: the action that opens the course detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Course details'**
+  String get messaging_course_chat_details;
+
+  /// KAN-1093 class chat: the empty state text before anyone has written.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to everyone in this class.'**
+  String get messaging_class_chat_empty;
+
+  /// KAN-1093 course chat: the empty state text before anyone has written.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to everyone in this course.'**
+  String get messaging_course_chat_empty;
+
   /// KAN-559 meetup detail: the meetup chat entry (open). Arabic is PROVISIONAL pending content review.
   ///
   /// In en, this message translates to:
@@ -14540,7 +14837,7 @@ abstract class AppLocalizations {
   /// KAN-681 step 2 card helper text, from Auth and Onboarding.dc.html INTENTIONS.
   ///
   /// In en, this message translates to:
-  /// **'Welcome players to your venue and spots.'**
+  /// **'Host players at your venue, or coach classes and courses.'**
   String get onb_intention_host_games_body;
 
   /// KAN-650 onboarding intention copy. AR pending content review unless reused.
@@ -15479,12 +15776,6 @@ abstract class AppLocalizations {
   /// **'Cancel series'**
   String get recurring_cancel_action;
 
-  /// No description provided for @profile_visitor_sports_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Sports they play'**
-  String get profile_visitor_sports_title;
-
   /// No description provided for @profile_stat_games_visitor.
   ///
   /// In en, this message translates to:
@@ -15520,12 +15811,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playing'**
   String get profile_tag_playing;
-
-  /// No description provided for @profile_tag_organising.
-  ///
-  /// In en, this message translates to:
-  /// **'Organising'**
-  String get profile_tag_organising;
 
   /// No description provided for @profile_tag_organising_playing.
   ///
@@ -19795,18 +20080,6 @@ abstract class AppLocalizations {
   /// **'Remove it from your sports first'**
   String get manage_sports_unfollow_in_my_sports;
 
-  /// KAN-1052: header action and rail chip that shows sports outside the viewer's own list
-  ///
-  /// In en, this message translates to:
-  /// **'Browse all sports'**
-  String get sports_browse_all;
-
-  /// KAN-1052: removes the Browse all sports chip, back to the viewer's sports
-  ///
-  /// In en, this message translates to:
-  /// **'Show only my sports'**
-  String get sports_show_mine;
-
   /// KAN-1062 notification-permission sheet (Home).
   ///
   /// In en, this message translates to:
@@ -20719,6 +20992,24 @@ abstract class AppLocalizations {
   /// **'Gym'**
   String get venue_sport_gym;
 
+  /// KAN-1081 sport name.
+  ///
+  /// In en, this message translates to:
+  /// **'Badminton'**
+  String get venue_sport_badminton;
+
+  /// KAN-1081 sport name.
+  ///
+  /// In en, this message translates to:
+  /// **'Volleyball'**
+  String get venue_sport_volleyball;
+
+  /// KAN-1081 sport name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling'**
+  String get venue_sport_cycling;
+
   /// KAN-1073 venue detail.
   ///
   /// In en, this message translates to:
@@ -21018,6 +21309,4341 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove the other members before deleting the squad.'**
   String get squads_err_has_members;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get explore_title;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get explore_sport_all;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Equestrian'**
+  String get explore_sport_equestrian;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting'**
+  String get explore_sport_shooting;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not available'**
+  String get explore_location_unavailable;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get explore_library;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Search games and venues'**
+  String get explore_search_games_venues;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Search venues'**
+  String get explore_search_venues;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Soonest first'**
+  String get explore_sort_soonest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Latest first'**
+  String get explore_sort_latest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Closest first'**
+  String get explore_sort_closest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Farthest first'**
+  String get explore_sort_farthest;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Location'**
+  String get explore_enable_location;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} games found'**
+  String explore_no_games(String sport);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to create one!'**
+  String get explore_no_games_hint;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} venues found around you'**
+  String explore_no_venues(String sport);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a nearby location or add a new venue'**
+  String get explore_no_venues_hint;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Results'**
+  String get explore_filter_title;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get explore_filter_area;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Area'**
+  String get explore_filter_select_area;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Range (AED)'**
+  String get explore_filter_price;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'AED {low} - AED {high}'**
+  String explore_filter_price_value(int low, int high);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum Rating'**
+  String get explore_filter_min_rating;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Any rating'**
+  String get explore_filter_any_rating;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating}+ stars'**
+  String explore_filter_rating_value(String rating);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Amenities'**
+  String get explore_filter_amenities;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get explore_amenity_parking;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Showers'**
+  String get explore_amenity_showers;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor'**
+  String get explore_amenity_indoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoor'**
+  String get explore_amenity_outdoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Cafeteria'**
+  String get explore_amenity_cafeteria;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get explore_filter_apply;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Game Type'**
+  String get explore_filter_game_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Type'**
+  String get explore_filter_surface_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Match Format'**
+  String get explore_filter_match_format;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Ball Type'**
+  String get explore_filter_ball_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Over Format'**
+  String get explore_filter_over_format;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch Type'**
+  String get explore_filter_pitch_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Court Type'**
+  String get explore_filter_court_type;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Overs'**
+  String explore_filter_overs(int count);
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get sheet_close;
+
+  /// No description provided for @sheet_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get sheet_dismiss;
+
+  /// No description provided for @time_picker_hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get time_picker_hour;
+
+  /// No description provided for @time_picker_minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Minute'**
+  String get time_picker_minute;
+
+  /// No description provided for @time_picker_period.
+  ///
+  /// In en, this message translates to:
+  /// **'AM or PM'**
+  String get time_picker_period;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Futsal'**
+  String get explore_opt_futsal;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Competitive'**
+  String get explore_opt_competitive;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual'**
+  String get explore_opt_casual;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Grass'**
+  String get explore_opt_grass;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Artificial Turf'**
+  String get explore_opt_artificial_turf;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor Court'**
+  String get explore_opt_indoor_court;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Concrete'**
+  String get explore_opt_concrete;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Match'**
+  String get explore_opt_test_match;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Box Cricket'**
+  String get explore_opt_box_cricket;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tennis Ball'**
+  String get explore_opt_tennis_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Leather Ball'**
+  String get explore_opt_leather_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Season Ball'**
+  String get explore_opt_season_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft Ball'**
+  String get explore_opt_soft_ball;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Turf'**
+  String get explore_opt_turf;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Matting'**
+  String get explore_opt_matting;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Astro Turf'**
+  String get explore_opt_astro_turf;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Singles'**
+  String get explore_opt_singles;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubles'**
+  String get explore_opt_doubles;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed Doubles'**
+  String get explore_opt_mixed_doubles;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor'**
+  String get explore_opt_indoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoor'**
+  String get explore_opt_outdoor;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered'**
+  String get explore_opt_covered;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Artificial Grass'**
+  String get explore_opt_artificial_grass;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Cement'**
+  String get explore_opt_cement;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Porcelain'**
+  String get explore_opt_porcelain;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Half Court'**
+  String get explore_opt_half_court;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Ride'**
+  String get explore_opt_social_ride;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Training Ride'**
+  String get explore_opt_training_ride;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Group Ride'**
+  String get explore_opt_group_ride;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Long Run'**
+  String get explore_opt_long_run;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals'**
+  String get explore_opt_intervals;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail'**
+  String get explore_opt_trail;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool Training'**
+  String get explore_opt_pool_training;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Lane Session'**
+  String get explore_opt_lane_session;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Water'**
+  String get explore_opt_open_water;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor 6v6'**
+  String get explore_opt_indoor_6v6;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Beach 2v2'**
+  String get explore_opt_beach_2v2;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Beach 4v4'**
+  String get explore_opt_beach_4v4;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get explore_opt_strength;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Circuit'**
+  String get explore_opt_circuit;
+
+  /// KAN-1081 QA: Explore / sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get explore_opt_mobility;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite player'**
+  String get inv_invite_player;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a player'**
+  String get inv_sheet_title;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or username'**
+  String get inv_search_hint;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters'**
+  String get inv_search_min;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'No players found'**
+  String get inv_no_results;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get inv_invite;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent to {name}'**
+  String inv_sent(String name);
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the invite. Try again.'**
+  String get inv_failed;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only players can be invited.'**
+  String get inv_err_not_player;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'re already in.'**
+  String get inv_err_on_roster;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t invite this person.'**
+  String get inv_err_blocked;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the organiser can do this.'**
+  String get inv_err_not_host;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue.'**
+  String get inv_err_auth;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re invited'**
+  String get inv_pending_title;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to join.'**
+  String inv_pending_body(String name);
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been invited to join.'**
+  String get inv_pending_body_anon;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get inv_accept;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get inv_decline;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in!'**
+  String get inv_joined;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist (#{position}).'**
+  String inv_waitlisted(int position);
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist.'**
+  String get inv_waitlisted_plain;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in.'**
+  String get inv_already_in;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite declined.'**
+  String get inv_declined;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t answer the invite. Try again.'**
+  String get inv_accept_failed;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite no longer exists.'**
+  String get inv_err_not_found;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You already declined this invite.'**
+  String get inv_err_declined;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'The organiser withdrew this invite.'**
+  String get inv_err_withdrawn;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has expired.'**
+  String get inv_err_expired;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You accepted this invite and later left.'**
+  String get inv_err_accepted_left;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This was cancelled.'**
+  String get inv_err_cancelled;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'This has already started.'**
+  String get inv_err_started;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is frozen.'**
+  String get inv_err_frozen;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to your player profile to accept.'**
+  String get inv_err_not_a_player;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this.'**
+  String get inv_err_banned;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your profile first.'**
+  String get inv_err_no_profile;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist'**
+  String get inv_waitlist_title;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the waitlist.'**
+  String get inv_waitlist_failed;
+
+  /// KAN-1085 invites and waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'#{position}'**
+  String inv_waitlist_position(int position);
+
+  /// KAN-1084 confirm deleting own post.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post?'**
+  String get post_delete_confirm_title;
+
+  /// No description provided for @post_delete_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get post_delete_confirm_body;
+
+  /// No description provided for @post_delete_confirm_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get post_delete_confirm_action;
+
+  /// No description provided for @nav_classes.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get nav_classes;
+
+  /// No description provided for @nav_create_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Create class'**
+  String get nav_create_class;
+
+  /// No description provided for @classes_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get classes_title;
+
+  /// No description provided for @classes_view_list.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get classes_view_list;
+
+  /// No description provided for @classes_view_calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get classes_view_calendar;
+
+  /// No description provided for @classes_all_sports.
+  ///
+  /// In en, this message translates to:
+  /// **'All sports'**
+  String get classes_all_sports;
+
+  /// No description provided for @classes_tag_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get classes_tag_class;
+
+  /// No description provided for @classes_tag_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get classes_tag_course;
+
+  /// No description provided for @classes_level_beginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get classes_level_beginner;
+
+  /// No description provided for @classes_level_intermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get classes_level_intermediate;
+
+  /// No description provided for @classes_level_advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get classes_level_advanced;
+
+  /// No description provided for @classes_level_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All levels'**
+  String get classes_level_all;
+
+  /// No description provided for @classes_session_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {index} of {count}'**
+  String classes_session_of(int index, int count);
+
+  /// No description provided for @classes_spots_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot left} other{{count} spots left}}'**
+  String classes_spots_left(int count);
+
+  /// No description provided for @classes_full_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Full · waitlist open'**
+  String get classes_full_waitlist;
+
+  /// No description provided for @classes_status_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_status_booked;
+
+  /// No description provided for @classes_status_waitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlisted #{position}'**
+  String classes_status_waitlisted(int position);
+
+  /// No description provided for @classes_status_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get classes_status_cancelled;
+
+  /// No description provided for @classes_price_aed.
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price}'**
+  String classes_price_aed(String price);
+
+  /// No description provided for @classes_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {date}'**
+  String classes_today(String date);
+
+  /// No description provided for @classes_tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow · {date}'**
+  String classes_tomorrow(String date);
+
+  /// No description provided for @classes_on_day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class on {date}} other{{count} classes on {date}}}'**
+  String classes_on_day(int count, String date);
+
+  /// No description provided for @classes_day_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class} other{{count} classes}}'**
+  String classes_day_count(num count);
+
+  /// No description provided for @classes_day_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} booked}}'**
+  String classes_day_booked(num count);
+
+  /// No description provided for @classes_legend_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_legend_booked;
+
+  /// No description provided for @classes_legend_sports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports that day'**
+  String get classes_legend_sports;
+
+  /// No description provided for @classes_day_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes on this day'**
+  String get classes_day_empty_title;
+
+  /// No description provided for @classes_month_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes this month'**
+  String get classes_month_empty_title;
+
+  /// No description provided for @classes_clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get classes_clear_filters;
+
+  /// No description provided for @classes_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load classes'**
+  String get classes_load_failed;
+
+  /// No description provided for @classes_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get classes_retry;
+
+  /// No description provided for @classes_hosted_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted by'**
+  String get classes_hosted_by;
+
+  /// No description provided for @classes_view_course.
+  ///
+  /// In en, this message translates to:
+  /// **'View course'**
+  String get classes_view_course;
+
+  /// No description provided for @classes_duration_min.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String classes_duration_min(int minutes);
+
+  /// No description provided for @classes_venue.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get classes_venue;
+
+  /// No description provided for @classes_open_maps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get classes_open_maps;
+
+  /// No description provided for @classes_per_session.
+  ///
+  /// In en, this message translates to:
+  /// **'per session'**
+  String get classes_per_session;
+
+  /// No description provided for @classes_pay_at_venue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at venue'**
+  String get classes_pay_at_venue;
+
+  /// No description provided for @classes_pay_at_venue_note.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the coach on arrival. No card needed in the app.'**
+  String get classes_pay_at_venue_note;
+
+  /// No description provided for @classes_players.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get classes_players;
+
+  /// No description provided for @classes_booked_of.
+  ///
+  /// In en, this message translates to:
+  /// **'{booked} of {capacity} booked'**
+  String classes_booked_of(int booked, int capacity);
+
+  /// No description provided for @classes_about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get classes_about;
+
+  /// No description provided for @classes_book.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get classes_book;
+
+  /// No description provided for @classes_join_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Join waitlist'**
+  String get classes_join_waitlist;
+
+  /// No description provided for @classes_on_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re #{position} on the waitlist'**
+  String classes_on_waitlist(int position);
+
+  /// No description provided for @classes_leave_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave waitlist'**
+  String get classes_leave_waitlist;
+
+  /// No description provided for @classes_booked_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re booked'**
+  String get classes_booked_title;
+
+  /// No description provided for @classes_hours_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h left to leave'**
+  String classes_hours_left(int hours);
+
+  /// No description provided for @classes_leave_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave class'**
+  String get classes_leave_class;
+
+  /// No description provided for @classes_leave_locked_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than 12 hours to start. Message the coach if you can\'t make it.'**
+  String get classes_leave_locked_note;
+
+  /// No description provided for @classes_leave_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave locked'**
+  String get classes_leave_locked;
+
+  /// No description provided for @classes_cancelled_title.
+  ///
+  /// In en, this message translates to:
+  /// **'This class was cancelled'**
+  String get classes_cancelled_title;
+
+  /// No description provided for @classes_find_another.
+  ///
+  /// In en, this message translates to:
+  /// **'Find another class'**
+  String get classes_find_another;
+
+  /// No description provided for @classes_started.
+  ///
+  /// In en, this message translates to:
+  /// **'This class has started'**
+  String get classes_started;
+
+  /// No description provided for @classes_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get classes_manage;
+
+  /// No description provided for @classes_open_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get classes_open_chat;
+
+  /// No description provided for @classes_chat_after_booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Book this class to chat with the coach'**
+  String get classes_chat_after_booking;
+
+  /// No description provided for @classes_filter_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get classes_filter_sport;
+
+  /// No description provided for @classes_filter_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get classes_filter_day;
+
+  /// No description provided for @classes_show_classes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 class} other{Show {count} classes}}'**
+  String classes_show_classes(int count);
+
+  /// No description provided for @classes_show_classes_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Show classes'**
+  String get classes_show_classes_plain;
+
+  /// No description provided for @classes_schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get classes_schedule;
+
+  /// No description provided for @classes_course_or_dropin.
+  ///
+  /// In en, this message translates to:
+  /// **'Course or drop-in'**
+  String get classes_course_or_dropin;
+
+  /// No description provided for @classes_course_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Course only'**
+  String get classes_course_only;
+
+  /// No description provided for @classes_dropin_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-in only'**
+  String get classes_dropin_only;
+
+  /// No description provided for @classes_enrolled_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{enrolled} enrolled · {left} left'**
+  String classes_enrolled_left(int enrolled, int left);
+
+  /// No description provided for @classes_full_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Full course'**
+  String get classes_full_course;
+
+  /// No description provided for @classes_drop_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-in'**
+  String get classes_drop_in;
+
+  /// No description provided for @classes_save_vs_dropin.
+  ///
+  /// In en, this message translates to:
+  /// **'Save AED {amount} vs drop-in'**
+  String classes_save_vs_dropin(String amount);
+
+  /// No description provided for @classes_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get classes_sessions;
+
+  /// No description provided for @classes_sessions_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String classes_sessions_count(int count);
+
+  /// No description provided for @classes_session_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get classes_session_done;
+
+  /// No description provided for @classes_session_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get classes_session_next;
+
+  /// No description provided for @classes_book_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Book full course'**
+  String get classes_book_course;
+
+  /// No description provided for @classes_drop_in_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop in to a session'**
+  String get classes_drop_in_session;
+
+  /// No description provided for @classes_leave_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave course'**
+  String get classes_leave_course;
+
+  /// No description provided for @classes_course_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re enrolled in this course'**
+  String get classes_course_booked;
+
+  /// No description provided for @classes_course_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This course was cancelled'**
+  String get classes_course_cancelled;
+
+  /// No description provided for @classes_schedule_line.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} · {time} · {minutes} min · {sessions} from {date}'**
+  String classes_schedule_line(
+    String days,
+    String time,
+    int minutes,
+    String sessions,
+    String date,
+  );
+
+  /// No description provided for @classes_step_of.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String classes_step_of(int step, int total);
+
+  /// No description provided for @classes_what_running.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you running?'**
+  String get classes_what_running;
+
+  /// No description provided for @classes_type_single.
+  ///
+  /// In en, this message translates to:
+  /// **'Single class'**
+  String get classes_type_single;
+
+  /// No description provided for @classes_type_single_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'One session at a set date and time.'**
+  String get classes_type_single_sub;
+
+  /// No description provided for @classes_type_course_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A series of sessions on fixed weekdays.'**
+  String get classes_type_course_sub;
+
+  /// No description provided for @classes_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get classes_continue;
+
+  /// No description provided for @classes_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get classes_sport;
+
+  /// No description provided for @classes_title_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get classes_title_label;
+
+  /// No description provided for @classes_title_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kids football, ages 10–14'**
+  String get classes_title_hint;
+
+  /// No description provided for @classes_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get classes_level;
+
+  /// No description provided for @classes_optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get classes_optional;
+
+  /// No description provided for @classes_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get classes_location;
+
+  /// No description provided for @classes_location_pick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a place'**
+  String get classes_location_pick;
+
+  /// No description provided for @classes_location_map.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on map'**
+  String get classes_location_map;
+
+  /// No description provided for @classes_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get classes_description;
+
+  /// No description provided for @classes_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get classes_date;
+
+  /// No description provided for @classes_weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get classes_weekdays;
+
+  /// No description provided for @classes_start_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get classes_start_time;
+
+  /// No description provided for @classes_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get classes_duration;
+
+  /// No description provided for @classes_start_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get classes_start_date;
+
+  /// No description provided for @classes_session_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of sessions'**
+  String get classes_session_count;
+
+  /// No description provided for @classes_last_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Last session {date}'**
+  String classes_last_session(String date);
+
+  /// No description provided for @classes_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get classes_capacity;
+
+  /// No description provided for @classes_booking_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking mode'**
+  String get classes_booking_mode;
+
+  /// No description provided for @classes_prices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get classes_prices;
+
+  /// No description provided for @classes_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per session (AED)'**
+  String get classes_price;
+
+  /// No description provided for @classes_course_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Course price (AED)'**
+  String get classes_course_price;
+
+  /// No description provided for @classes_dropin_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-in price (AED)'**
+  String get classes_dropin_price;
+
+  /// No description provided for @classes_pay_note_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Players pay you at the venue. You mark who paid.'**
+  String get classes_pay_note_partner;
+
+  /// No description provided for @classes_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & publish'**
+  String get classes_review;
+
+  /// No description provided for @classes_review_changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get classes_review_changes;
+
+  /// No description provided for @classes_players_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player} other{{count} players}}'**
+  String classes_players_count(int count);
+
+  /// No description provided for @classes_edit_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit class'**
+  String get classes_edit_class;
+
+  /// No description provided for @classes_edit_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit course'**
+  String get classes_edit_course;
+
+  /// No description provided for @classes_save_changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get classes_save_changes;
+
+  /// No description provided for @classes_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get classes_saved;
+
+  /// No description provided for @classes_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be changed after publishing'**
+  String get classes_locked;
+
+  /// No description provided for @classes_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get classes_edit;
+
+  /// No description provided for @classes_publish_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish class'**
+  String get classes_publish_class;
+
+  /// No description provided for @classes_publish_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish course'**
+  String get classes_publish_course;
+
+  /// No description provided for @classes_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get classes_choose;
+
+  /// No description provided for @classes_err_sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a sport'**
+  String get classes_err_sport;
+
+  /// No description provided for @classes_err_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title must be 3 to 80 characters'**
+  String get classes_err_title;
+
+  /// No description provided for @classes_err_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a location'**
+  String get classes_err_location;
+
+  /// No description provided for @classes_err_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get classes_err_date;
+
+  /// No description provided for @classes_err_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a start time'**
+  String get classes_err_time;
+
+  /// No description provided for @classes_err_weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one weekday'**
+  String get classes_err_weekdays;
+
+  /// No description provided for @classes_err_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 104 sessions'**
+  String get classes_err_sessions;
+
+  /// No description provided for @classes_err_capacity.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 500 players'**
+  String get classes_err_capacity;
+
+  /// No description provided for @classes_err_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price'**
+  String get classes_err_price;
+
+  /// No description provided for @classes_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get classes_created;
+
+  /// No description provided for @classes_manage_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage class'**
+  String get classes_manage_class;
+
+  /// No description provided for @classes_manage_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage course'**
+  String get classes_manage_course;
+
+  /// No description provided for @classes_partner_view.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner view'**
+  String get classes_partner_view;
+
+  /// No description provided for @classes_stat_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_stat_booked;
+
+  /// No description provided for @classes_stat_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get classes_stat_paid;
+
+  /// No description provided for @classes_stat_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist'**
+  String get classes_stat_waitlist;
+
+  /// No description provided for @classes_roster.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster'**
+  String get classes_roster;
+
+  /// No description provided for @classes_paid_of.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {booked} paid'**
+  String classes_paid_of(int paid, int booked);
+
+  /// No description provided for @classes_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get classes_paid;
+
+  /// No description provided for @classes_promote.
+  ///
+  /// In en, this message translates to:
+  /// **'Promote'**
+  String get classes_promote;
+
+  /// No description provided for @classes_message_group.
+  ///
+  /// In en, this message translates to:
+  /// **'Message group'**
+  String get classes_message_group;
+
+  /// No description provided for @classes_cancel_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel class'**
+  String get classes_cancel_class;
+
+  /// No description provided for @classes_cancel_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel course'**
+  String get classes_cancel_course;
+
+  /// No description provided for @classes_cancel_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this class?'**
+  String get classes_cancel_title;
+
+  /// No description provided for @classes_cancel_course_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this course?'**
+  String get classes_cancel_course_title;
+
+  /// No description provided for @classes_cancel_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{booked} booked players and {waiting} on the waitlist will be notified. This can\'t be undone.'**
+  String classes_cancel_body(int booked, int waiting);
+
+  /// No description provided for @classes_cancel_course_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone booked will be notified. This can\'t be undone.'**
+  String get classes_cancel_course_body;
+
+  /// No description provided for @classes_cancel_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (shared with players)'**
+  String get classes_cancel_reason;
+
+  /// No description provided for @classes_keep_class.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep class'**
+  String get classes_keep_class;
+
+  /// No description provided for @classes_keep_course.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep course'**
+  String get classes_keep_course;
+
+  /// No description provided for @classes_sessions_roster.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions roster'**
+  String get classes_sessions_roster;
+
+  /// No description provided for @classes_roster_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody booked yet'**
+  String get classes_roster_empty;
+
+  /// No description provided for @classes_session_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {index} · {date}'**
+  String classes_session_label(int index, String date);
+
+  /// No description provided for @classes_my.
+  ///
+  /// In en, this message translates to:
+  /// **'My classes'**
+  String get classes_my;
+
+  /// No description provided for @classes_hosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get classes_hosting;
+
+  /// No description provided for @classes_booked_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_booked_tab;
+
+  /// No description provided for @classes_upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get classes_upcoming;
+
+  /// No description provided for @classes_past.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get classes_past;
+
+  /// No description provided for @classes_cancelled_by_coach.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by coach'**
+  String get classes_cancelled_by_coach;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get games_history;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Games history'**
+  String get games_history_title;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Organised'**
+  String get games_history_organised;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get games_history_played;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your past games'**
+  String get games_history_failed;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'per player'**
+  String get games_history_per_player;
+
+  /// KAN-1117 Games history (Listings design).
+  ///
+  /// In en, this message translates to:
+  /// **'{joined} of {total} players'**
+  String games_history_players(int joined, int total);
+
+  /// No description provided for @classes_history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get classes_history;
+
+  /// No description provided for @classes_history_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes history'**
+  String get classes_history_title;
+
+  /// No description provided for @classes_history_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'booked'**
+  String get classes_history_booked;
+
+  /// No description provided for @classes_mine_hosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get classes_mine_hosting;
+
+  /// No description provided for @classes_mine_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get classes_mine_booked;
+
+  /// No description provided for @classes_unit_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{days}}'**
+  String classes_unit_days(int count);
+
+  /// No description provided for @classes_unit_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{hour} other{hours}}'**
+  String classes_unit_hours(int count);
+
+  /// No description provided for @classes_unit_min.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get classes_unit_min;
+
+  /// No description provided for @classes_my_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get classes_my_empty;
+
+  /// No description provided for @classes_toast_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked! Bring cash or card for the coach.'**
+  String get classes_toast_booked;
+
+  /// No description provided for @classes_toast_waitlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist · #{position}'**
+  String classes_toast_waitlisted(int position);
+
+  /// No description provided for @classes_toast_left.
+  ///
+  /// In en, this message translates to:
+  /// **'You left'**
+  String get classes_toast_left;
+
+  /// No description provided for @classes_leave_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this class?'**
+  String get classes_leave_confirm_title;
+
+  /// No description provided for @classes_leave_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spot goes to the next person on the waitlist.'**
+  String get classes_leave_confirm_body;
+
+  /// No description provided for @classes_stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get classes_stay;
+
+  /// No description provided for @classes_leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get classes_leave;
+
+  /// No description provided for @classes_toast_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get classes_toast_cancelled;
+
+  /// No description provided for @classes_booked_see_you.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked! See you {day}'**
+  String classes_booked_see_you(String day);
+
+  /// No description provided for @classes_booked_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring cash or card for the coach. You can leave until {when}.'**
+  String classes_booked_body(String when);
+
+  /// No description provided for @classes_booked_body_free.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave until {when}.'**
+  String classes_booked_body_free(String when);
+
+  /// No description provided for @classes_add_to_calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get classes_add_to_calendar;
+
+  /// No description provided for @classes_your_position.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position'**
+  String get classes_your_position;
+
+  /// No description provided for @classes_waitlist_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist'**
+  String get classes_waitlist_title;
+
+  /// No description provided for @classes_waitlist_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you the moment a spot opens. Nothing to pay until you\'re in.'**
+  String get classes_waitlist_body;
+
+  /// No description provided for @classes_waitlist_step_leaves.
+  ///
+  /// In en, this message translates to:
+  /// **'A booked player leaves'**
+  String get classes_waitlist_step_leaves;
+
+  /// No description provided for @classes_waitlist_step_notified.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a notification'**
+  String get classes_waitlist_step_notified;
+
+  /// No description provided for @classes_waitlist_step_moved.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re moved in automatically'**
+  String get classes_waitlist_step_moved;
+
+  /// No description provided for @classes_got_it.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get classes_got_it;
+
+  /// No description provided for @classes_cancelled_by_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cancelled this class. Nothing to pay.'**
+  String classes_cancelled_by_partner(String name);
+
+  /// No description provided for @classes_cancelled_nothing_to_pay.
+  ///
+  /// In en, this message translates to:
+  /// **'This class was cancelled. Nothing to pay.'**
+  String get classes_cancelled_nothing_to_pay;
+
+  /// No description provided for @classes_err_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get classes_err_generic;
+
+  /// No description provided for @classes_err_not_authenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue.'**
+  String get classes_err_not_authenticated;
+
+  /// No description provided for @classes_err_profile_not_owned.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile isn\'t yours.'**
+  String get classes_err_profile_not_owned;
+
+  /// No description provided for @classes_err_not_partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only partners can create classes.'**
+  String get classes_err_not_partner;
+
+  /// No description provided for @classes_err_not_player.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile can\'t book classes.'**
+  String get classes_err_not_player;
+
+  /// No description provided for @classes_err_not_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the partner can do this.'**
+  String get classes_err_not_owner;
+
+  /// No description provided for @classes_err_sport_not_active.
+  ///
+  /// In en, this message translates to:
+  /// **'This sport isn\'t available.'**
+  String get classes_err_sport_not_active;
+
+  /// No description provided for @classes_err_invalid_level.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid level.'**
+  String get classes_err_invalid_level;
+
+  /// No description provided for @classes_err_location_venue_space_or_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one location.'**
+  String get classes_err_location_venue_space_or_pin;
+
+  /// No description provided for @classes_err_venue_space_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'That venue isn\'t available.'**
+  String get classes_err_venue_space_not_found;
+
+  /// No description provided for @classes_err_start_in_past.
+  ///
+  /// In en, this message translates to:
+  /// **'The start must be in the future.'**
+  String get classes_err_start_in_past;
+
+  /// No description provided for @classes_err_price_is_on_course.
+  ///
+  /// In en, this message translates to:
+  /// **'The price is set on the course.'**
+  String get classes_err_price_is_on_course;
+
+  /// No description provided for @classes_err_reason_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'The reason is too long (500 characters max).'**
+  String get classes_err_reason_too_long;
+
+  /// No description provided for @classes_err_capacity_below_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity can\'t go below the players already booked.'**
+  String get classes_err_capacity_below_booked;
+
+  /// No description provided for @classes_err_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This class was cancelled.'**
+  String get classes_err_cancelled;
+
+  /// No description provided for @classes_err_started.
+  ///
+  /// In en, this message translates to:
+  /// **'This class has already started.'**
+  String get classes_err_started;
+
+  /// No description provided for @classes_err_own_class.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t book your own class.'**
+  String get classes_err_own_class;
+
+  /// No description provided for @classes_err_course_only.
+  ///
+  /// In en, this message translates to:
+  /// **'This course is booked as a whole.'**
+  String get classes_err_course_only;
+
+  /// No description provided for @classes_err_drop_in_only.
+  ///
+  /// In en, this message translates to:
+  /// **'This course is drop-in only.'**
+  String get classes_err_drop_in_only;
+
+  /// No description provided for @classes_err_no_future_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions left to book.'**
+  String get classes_err_no_future_sessions;
+
+  /// No description provided for @classes_err_too_late_to_leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than 12 hours to start: you can\'t leave now.'**
+  String get classes_err_too_late_to_leave;
+
+  /// No description provided for @classes_err_not_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not booked.'**
+  String get classes_err_not_booked;
+
+  /// No description provided for @classes_err_not_on_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'re no longer on the waitlist.'**
+  String get classes_err_not_on_waitlist;
+
+  /// No description provided for @classes_err_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This class isn\'t available.'**
+  String get classes_err_not_found;
+
+  /// No description provided for @classes_err_course_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This course isn\'t available.'**
+  String get classes_err_course_not_found;
+
+  /// No description provided for @classes_err_class_full.
+  ///
+  /// In en, this message translates to:
+  /// **'The class is full.'**
+  String get classes_err_class_full;
+
+  /// No description provided for @classes_err_frozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is frozen.'**
+  String get classes_err_frozen;
+
+  /// No description provided for @classes_err_banned.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t join this partner\'s classes.'**
+  String get classes_err_banned;
+
+  /// No description provided for @classes_err_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t book with this partner.'**
+  String get classes_err_blocked;
+
+  /// No description provided for @classes_status_on_waitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'On the waitlist'**
+  String get classes_status_on_waitlist;
+
+  /// No description provided for @classes_legend_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get classes_legend_today;
+
+  /// No description provided for @classes_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get classes_share;
+
+  /// No description provided for @classes_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get classes_undo;
+
+  /// No description provided for @classes_toast_left_named.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {title}'**
+  String classes_toast_left_named(String title);
+
+  /// No description provided for @classes_toast_waitlist_added.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to waitlist · you\'re #{position}'**
+  String classes_toast_waitlist_added(int position);
+
+  /// No description provided for @classes_toast_class_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Class cancelled · players notified'**
+  String get classes_toast_class_cancelled;
+
+  /// No description provided for @classes_price_full_course.
+  ///
+  /// In en, this message translates to:
+  /// **'full course'**
+  String get classes_price_full_course;
+
+  /// No description provided for @classes_price_drop_in.
+  ///
+  /// In en, this message translates to:
+  /// **'drop-in'**
+  String get classes_price_drop_in;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is on the waitlist yet.'**
+  String get inv_waitlist_empty;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked. Their content is now hidden.'**
+  String get post_detail_block_done;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t block this user. Try again.'**
+  String get post_detail_block_failed;
+
+  /// QA KAN-1090 rework.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Try again.'**
+  String get post_detail_upload_failed;
+
+  /// No description provided for @play_group_city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get play_group_city;
+
+  /// No description provided for @play_city_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change city'**
+  String get play_city_change;
+
+  /// No description provided for @play_sort_lowest_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get play_sort_lowest_price;
+
+  /// No description provided for @play_empty_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No games or meetups available'**
+  String get play_empty_all_title;
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} games yet'**
+  String play_empty_games_title(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first: create a {sport} game and players nearby will see it.'**
+  String play_empty_games_text(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} meetups yet'**
+  String play_empty_meetups_title(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first: create a {sport} meetup and people nearby will see it.'**
+  String play_empty_meetups_text(String sport);
+
+  /// No description provided for @play_empty_swim_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first: create a swimming meetup and swimmers nearby will see it.'**
+  String get play_empty_swim_text;
+
+  /// No description provided for @play_badge_team_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Team game'**
+  String get play_badge_team_game;
+
+  /// No description provided for @play_badge_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetup'**
+  String get play_badge_meetup;
+
+  /// No description provided for @play_filtered_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No games or meetups with these filters'**
+  String get play_filtered_all_title;
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} games with these filters'**
+  String play_filtered_games_title(String sport);
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} meetups with these filters'**
+  String play_filtered_meetups_title(String sport);
+
+  /// No description provided for @play_filtered_games_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the filters, or create a game yourself.'**
+  String get play_filtered_games_text;
+
+  /// No description provided for @play_filtered_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the filters, or create one yourself.'**
+  String get play_filtered_text;
+
+  /// No description provided for @play_clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get play_clear_filters;
+
+  /// No description provided for @play_tips_title.
+  ///
+  /// In en, this message translates to:
+  /// **'While you wait, get ready to play'**
+  String get play_tips_title;
+
+  /// KAN-1092 Play listing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip {index} of {count}'**
+  String play_tips_page(String index, String count);
+
+  /// No description provided for @play_tip_level_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your level'**
+  String get play_tip_level_title;
+
+  /// No description provided for @play_tip_level_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick games and meetups that match your level. It is more fun for everyone.'**
+  String get play_tip_level_text;
+
+  /// No description provided for @play_tip_bring_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What to bring'**
+  String get play_tip_bring_title;
+
+  /// No description provided for @play_tip_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Water, the right shoes and a towel cover most sports.'**
+  String get play_tip_bring_text;
+
+  /// No description provided for @play_tip_warmup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm up'**
+  String get play_tip_warmup_title;
+
+  /// No description provided for @play_tip_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes of light movement before you start helps avoid injuries.'**
+  String get play_tip_warmup_text;
+
+  /// No description provided for @play_tip_start_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start something'**
+  String get play_tip_start_title;
+
+  /// No description provided for @play_tip_start_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has posted here yet. Create one and people will join.'**
+  String get play_tip_start_text;
+
+  /// No description provided for @play_tip_first_title.
+  ///
+  /// In en, this message translates to:
+  /// **'First time with new people'**
+  String get play_tip_first_title;
+
+  /// No description provided for @play_tip_first_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive 10 minutes early, be honest about your level, and tell them early if you can\'t come.'**
+  String get play_tip_first_text;
+
+  /// No description provided for @play_tip_mistake_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Common beginner mistake'**
+  String get play_tip_mistake_title;
+
+  /// No description provided for @play_tip_padel_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules in a minute'**
+  String get play_tip_padel_rules_title;
+
+  /// No description provided for @play_tip_padel_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Two against two, scored like tennis. The ball must bounce on your floor first; after that it can hit the glass and stay in play.'**
+  String get play_tip_padel_rules_text;
+
+  /// No description provided for @play_tip_padel_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A racket, shoes with good grip and water. No racket? Ask the venue, many rent them.'**
+  String get play_tip_padel_bring_text;
+
+  /// No description provided for @play_tip_padel_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, loosen your shoulders and wrists, then a few easy shots.'**
+  String get play_tip_padel_warmup_text;
+
+  /// No description provided for @play_tip_padel_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Hitting everything hard. Padel rewards position and patience.'**
+  String get play_tip_padel_mistake_text;
+
+  /// No description provided for @play_tip_swim_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool rules'**
+  String get play_tip_swim_rules_title;
+
+  /// No description provided for @play_tip_swim_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shower before you swim, wear a cap, and keep to the pace of your lane.'**
+  String get play_tip_swim_rules_text;
+
+  /// No description provided for @play_tip_swim_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Goggles, a cap, a towel and flip-flops.'**
+  String get play_tip_swim_bring_text;
+
+  /// No description provided for @play_tip_swim_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A few minutes of arm circles, then some easy lengths before you push.'**
+  String get play_tip_swim_warmup_text;
+
+  /// No description provided for @play_tip_swim_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding your breath. Breathe out under water and in above it.'**
+  String get play_tip_swim_mistake_text;
+
+  /// No description provided for @play_tip_football_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'No hands, except the goalkeeper inside their own area. Small-sided games often skip offside, so agree on the rules before you start.'**
+  String get play_tip_football_rules_text;
+
+  /// No description provided for @play_tip_football_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Boots or trainers that suit the pitch, shin pads and water. A light and a dark shirt make it easy to split the teams.'**
+  String get play_tip_football_bring_text;
+
+  /// No description provided for @play_tip_football_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, a few leg swings, then some short passes.'**
+  String get play_tip_football_warmup_text;
+
+  /// No description provided for @play_tip_football_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone chasing the ball. Spread out, find space and pass early.'**
+  String get play_tip_football_mistake_text;
+
+  /// No description provided for @play_tip_basketball_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce the ball while you move. Once you hold it, pass or shoot; you can\'t dribble again. Shots from behind the arc are worth more.'**
+  String get play_tip_basketball_rules_text;
+
+  /// No description provided for @play_tip_basketball_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoes with good grip, comfortable shorts, water and a small towel.'**
+  String get play_tip_basketball_bring_text;
+
+  /// No description provided for @play_tip_basketball_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: jog the court, a few side steps, then easy shots from close in.'**
+  String get play_tip_basketball_warmup_text;
+
+  /// No description provided for @play_tip_basketball_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Dribbling with your eyes on the ball. Look up, and pass when someone is free.'**
+  String get play_tip_basketball_mistake_text;
+
+  /// No description provided for @play_tip_volleyball_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually six against six, with up to three touches before the ball goes back over the net. No catching, and no hitting it twice in a row.'**
+  String get play_tip_volleyball_rules_text;
+
+  /// No description provided for @play_tip_volleyball_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoes with good grip, knee pads if you have them, and water. Playing on sand? Leave the shoes.'**
+  String get play_tip_volleyball_bring_text;
+
+  /// No description provided for @play_tip_volleyball_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, arm circles and a few small jumps, then easy passes in pairs.'**
+  String get play_tip_volleyball_warmup_text;
+
+  /// No description provided for @play_tip_volleyball_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Swinging your arms at a low ball. Keep them straight and still, and let your legs lift it.'**
+  String get play_tip_volleyball_mistake_text;
+
+  /// No description provided for @play_tip_cricket_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'One team bats for runs while the other bowls and fields, then you swap. The team with more runs wins.'**
+  String get play_tip_cricket_rules_text;
+
+  /// No description provided for @play_tip_cricket_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoes with good grip, a cap and plenty of water. Playing with a hard ball? You need pads, gloves and a helmet.'**
+  String get play_tip_cricket_bring_text;
+
+  /// No description provided for @play_tip_cricket_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, loosen your shoulders, then a few easy throws and catches.'**
+  String get play_tip_cricket_warmup_text;
+
+  /// No description provided for @play_tip_cricket_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying to smash every ball. Watch it all the way onto the bat and take the easy runs.'**
+  String get play_tip_cricket_mistake_text;
+
+  /// No description provided for @play_tip_tennis_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve diagonally. The ball can bounce once on your side before you hit it back. Points go 15, 30, 40, then game.'**
+  String get play_tip_tennis_rules_text;
+
+  /// No description provided for @play_tip_tennis_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A racket, tennis shoes, a few balls and water. Playing outdoors? Add a cap.'**
+  String get play_tip_tennis_bring_text;
+
+  /// No description provided for @play_tip_tennis_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: a light jog, side steps and arm circles, then easy shots close to the net.'**
+  String get play_tip_tennis_warmup_text;
+
+  /// No description provided for @play_tip_tennis_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Going for the winning shot too soon. Keep the ball in play and wait for your chance.'**
+  String get play_tip_tennis_mistake_text;
+
+  /// No description provided for @play_tip_badminton_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Land the shuttle on the other side before it lands on yours. Every rally is worth a point, whoever served.'**
+  String get play_tip_badminton_rules_text;
+
+  /// No description provided for @play_tip_badminton_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A racket, indoor shoes that don\'t mark the floor, a few shuttles and water.'**
+  String get play_tip_badminton_bring_text;
+
+  /// No description provided for @play_tip_badminton_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: quick light steps, loosen your wrists and shoulders, then some easy high shots.'**
+  String get play_tip_badminton_warmup_text;
+
+  /// No description provided for @play_tip_badminton_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Hitting with your whole arm. Hold the racket loosely and let your forearm do the work.'**
+  String get play_tip_badminton_mistake_text;
+
+  /// No description provided for @play_tip_running_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Running etiquette'**
+  String get play_tip_running_rules_title;
+
+  /// No description provided for @play_tip_running_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep to the path. If there isn\'t one, run facing the traffic. Go two across at most, so others can pass.'**
+  String get play_tip_running_rules_text;
+
+  /// No description provided for @play_tip_running_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Running shoes you have already worn in, light clothes and water. Running after dark? Wear something reflective.'**
+  String get play_tip_running_bring_text;
+
+  /// No description provided for @play_tip_running_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes: walk briskly, add a few leg swings, then ease into a slow jog.'**
+  String get play_tip_running_warmup_text;
+
+  /// No description provided for @play_tip_running_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting too fast. If you can\'t chat while you run, slow down.'**
+  String get play_tip_running_mistake_text;
+
+  /// No description provided for @play_tip_cycling_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Riding etiquette'**
+  String get play_tip_cycling_rules_title;
+
+  /// No description provided for @play_tip_cycling_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear a helmet, ride with the traffic and hold a steady line. Point out holes, and call out before you stop.'**
+  String get play_tip_cycling_rules_text;
+
+  /// No description provided for @play_tip_cycling_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'A helmet, water, a spare tube and a small pump. Add front and back lights if it might get dark.'**
+  String get play_tip_cycling_bring_text;
+
+  /// No description provided for @play_tip_cycling_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your brakes and tyres, then ride the first ten minutes in an easy gear.'**
+  String get play_tip_cycling_warmup_text;
+
+  /// No description provided for @play_tip_cycling_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pushing a heavy gear. Shift down and pedal lighter and quicker, especially before a climb.'**
+  String get play_tip_cycling_mistake_text;
+
+  /// No description provided for @play_tip_gym_rules_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym etiquette'**
+  String get play_tip_gym_rules_title;
+
+  /// No description provided for @play_tip_gym_rules_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe the equipment when you finish, put the weights back, and share the machine between your sets.'**
+  String get play_tip_gym_rules_text;
+
+  /// No description provided for @play_tip_gym_bring_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed training shoes, a towel, water and clothes you can move in.'**
+  String get play_tip_gym_bring_text;
+
+  /// No description provided for @play_tip_gym_warmup_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes on a bike or treadmill, then a light set before you add weight.'**
+  String get play_tip_gym_warmup_text;
+
+  /// No description provided for @play_tip_gym_mistake_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifting too heavy too soon. Get the movement right first, then add weight little by little.'**
+  String get play_tip_gym_mistake_text;
+
+  /// No description provided for @play_join_game_or_meetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a game or meetup'**
+  String get play_join_game_or_meetup;
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a {sport} game'**
+  String play_join_sport_game(String sport);
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a {sport} meetup'**
+  String play_join_sport_meetup(String sport);
+
+  /// No description provided for @classes_none_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get classes_none_badge;
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} classes yet'**
+  String classes_none_sport_title(String sport);
+
+  /// No description provided for @classes_none_sport_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes show up here as soon as a coach posts one.'**
+  String get classes_none_sport_text;
+
+  /// No description provided for @classes_none_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes available'**
+  String get classes_none_all_title;
+
+  /// No description provided for @classes_tip_start_text.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have to wait for a class. Create a game and people will join.'**
+  String get classes_tip_start_text;
+
+  /// No description provided for @classes_filtered_all_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes with these filters'**
+  String get classes_filtered_all_title;
+
+  /// KAN-1103 shared Play and Classes empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No {sport} classes with these filters'**
+  String classes_filtered_sport_title(String sport);
+
+  /// No description provided for @classes_filtered_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the filters, or clear them to see every class.'**
+  String get classes_filtered_text;
+
+  /// KAN-1092 Play empty state: opens Step 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Create game or meetup'**
+  String get play_create_game_or_meetup;
+
+  /// KAN-1092 Play empty sport tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a {sport} game'**
+  String play_create_sport_game(String sport);
+
+  /// KAN-1092 Play empty sport tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a {sport} meetup'**
+  String play_create_sport_meetup(String sport);
+
+  /// KAN-1092 Screen-reader label of a filter chip's remove button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {filter}'**
+  String play_remove_filter(String filter);
+
+  /// No description provided for @city_dubai.
+  ///
+  /// In en, this message translates to:
+  /// **'Dubai'**
+  String get city_dubai;
+
+  /// No description provided for @city_abu_dhabi.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dhabi'**
+  String get city_abu_dhabi;
+
+  /// No description provided for @city_sharjah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharjah'**
+  String get city_sharjah;
+
+  /// No description provided for @city_ajman.
+  ///
+  /// In en, this message translates to:
+  /// **'Ajman'**
+  String get city_ajman;
+
+  /// No description provided for @city_ras_al_khaimah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ras Al Khaimah'**
+  String get city_ras_al_khaimah;
+
+  /// No description provided for @city_fujairah.
+  ///
+  /// In en, this message translates to:
+  /// **'Fujairah'**
+  String get city_fujairah;
+
+  /// No description provided for @city_umm_al_quwain.
+  ///
+  /// In en, this message translates to:
+  /// **'Umm Al Quwain'**
+  String get city_umm_al_quwain;
+
+  /// No description provided for @calendar_previous_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calendar_previous_month;
+
+  /// No description provided for @calendar_next_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calendar_next_month;
+
+  /// No description provided for @page_dots_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String page_dots_label(String page, String count);
+
+  /// No description provided for @classes_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get classes_close;
+
+  /// No description provided for @classes_price_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get classes_price_short;
+
+  /// No description provided for @classes_course_price_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Course price'**
+  String get classes_course_price_short;
+
+  /// No description provided for @classes_dropin_price_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-in price'**
+  String get classes_dropin_price_short;
+
+  /// No description provided for @classes_decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get classes_decrease;
+
+  /// No description provided for @classes_increase.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get classes_increase;
+
+  /// No description provided for @classes_loc_venue.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get classes_loc_venue;
+
+  /// No description provided for @classes_loc_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a pin'**
+  String get classes_loc_pin;
+
+  /// No description provided for @classes_weekday_letters.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon,Tue,Wed,Thu,Fri,Sat,Sun'**
+  String get classes_weekday_letters;
+
+  /// No description provided for @classes_paid_ratio.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid}/{booked} paid'**
+  String classes_paid_ratio(int paid, int booked);
+
+  /// No description provided for @classes_waitlist_when_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist when full'**
+  String get classes_waitlist_when_full;
+
+  /// No description provided for @notif_t_class_joined.
+  ///
+  /// In en, this message translates to:
+  /// **'New booking'**
+  String get notif_t_class_joined;
+
+  /// No description provided for @notif_t_class_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Class is full'**
+  String get notif_t_class_full;
+
+  /// No description provided for @notif_t_class_waitlist_moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist'**
+  String get notif_t_class_waitlist_moved;
+
+  /// No description provided for @notif_t_class_payments_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark payments'**
+  String get notif_t_class_payments_pending;
+
+  /// No description provided for @notif_t_class_left.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} left {title}'**
+  String notif_t_class_left(String actor, String title);
+
+  /// No description provided for @notif_t_class_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re booked for {title}'**
+  String notif_t_class_booked(String title);
+
+  /// No description provided for @notif_t_class_waitlist_promoted.
+  ///
+  /// In en, this message translates to:
+  /// **'You got a place in {title}'**
+  String notif_t_class_waitlist_promoted(String title);
+
+  /// No description provided for @notif_t_class_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was cancelled'**
+  String notif_t_class_cancelled(String title);
+
+  /// No description provided for @notif_t_class_reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} starts {when}'**
+  String notif_t_class_reminder(String title, String when);
+
+  /// No description provided for @notif_b_class_joined.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} booked {title} · {booked}/{capacity}'**
+  String notif_b_class_joined(
+    String actor,
+    String title,
+    String booked,
+    String capacity,
+  );
+
+  /// No description provided for @notif_b_class_full.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is full. {n} on the waitlist.'**
+  String notif_b_class_full(String title, int n);
+
+  /// No description provided for @notif_b_class_waitlist_moved.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} left · {moved} moved in from waitlist'**
+  String notif_b_class_waitlist_moved(String actor, String moved);
+
+  /// No description provided for @notif_b_class_payments_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Session ended · 1 player not marked paid} other{Session ended · {n} players not marked paid}}'**
+  String notif_b_class_payments_pending(int n);
+
+  /// No description provided for @notif_b_class_left.
+  ///
+  /// In en, this message translates to:
+  /// **'A place is open in your class.'**
+  String get notif_b_class_left;
+
+  /// No description provided for @notif_b_class_booked.
+  ///
+  /// In en, this message translates to:
+  /// **'See the time and place. Payment is arranged with the partner.'**
+  String get notif_b_class_booked;
+
+  /// No description provided for @notif_b_class_booked_free.
+  ///
+  /// In en, this message translates to:
+  /// **'See the time and place.'**
+  String get notif_b_class_booked_free;
+
+  /// No description provided for @notif_b_class_waitlist_promoted.
+  ///
+  /// In en, this message translates to:
+  /// **'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.'**
+  String get notif_b_class_waitlist_promoted;
+
+  /// No description provided for @notif_b_class_reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready and check the time and place.'**
+  String get notif_b_class_reminder;
+
+  /// KAN-1098 Activities filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get activities_filter_booking;
+
+  /// KAN-1098 Activities filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get activities_filter_payment;
+
+  /// KAN-1098 tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get tab_tracker;
+
+  /// KAN-1098 tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get tab_history;
+
+  /// KAN-1098 tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get tab_bookmarks;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Create class or course'**
+  String get class_create_step0_label;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sport'**
+  String get class_create_choose_sport;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to change sport'**
+  String get class_create_swipe_hint;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {sport}'**
+  String class_create_continue_sport(String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: type'**
+  String get class_create_next_type;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose type'**
+  String get class_create_choose_type;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Single class'**
+  String get class_create_single_title;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session at a set date and time.'**
+  String get class_create_single_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get class_create_course_title;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'A series of sessions on fixed weekdays.'**
+  String get class_create_course_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: place and level'**
+  String get class_create_next_place;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class'**
+  String class_create_label_class(String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course'**
+  String class_create_label_course(String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Place and level'**
+  String get class_create_place_level;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get class_create_place;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Venue'**
+  String get class_create_venue;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from the list'**
+  String get class_create_venue_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a pin'**
+  String get class_create_pin;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Anywhere on the map'**
+  String get class_create_pin_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Selected venue'**
+  String get class_create_venue_selected;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get class_create_change;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to adjust'**
+  String get class_create_pin_adjust;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get class_create_level;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get class_create_optional;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: schedule'**
+  String get class_create_next_schedule;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get class_create_schedule;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get class_create_date;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get class_create_start_date;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get class_create_start_time;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get class_create_duration;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats on'**
+  String get class_create_repeats_on;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get class_create_sessions;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second}'**
+  String class_create_pair(String first, String second);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get class_create_list_sep;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{rest} and {last}'**
+  String class_create_list_last(String rest, String last);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String class_create_range(String from, String to);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String class_create_sessions_count(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session, {minutes} min'**
+  String class_create_one_session(int minutes);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get class_create_wd_1;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get class_create_wd_2;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get class_create_wd_3;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get class_create_wd_4;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get class_create_wd_5;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get class_create_wd_6;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get class_create_wd_7;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Mondays'**
+  String get class_create_days_1;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesdays'**
+  String get class_create_days_2;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesdays'**
+  String get class_create_days_3;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Thursdays'**
+  String get class_create_days_4;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Fridays'**
+  String get class_create_days_5;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Saturdays'**
+  String get class_create_days_6;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Sundays'**
+  String get class_create_days_7;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get class_create_fewer;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get class_create_more;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: spots and price'**
+  String get class_create_next_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Spots and price'**
+  String get class_create_spots_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get class_create_players;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Waitlist when full'**
+  String get class_create_waitlist;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'How players book'**
+  String get class_create_how_book;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'The full course or a single session'**
+  String get class_create_mode_both_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The 1 session} other{All {count} sessions together}}'**
+  String class_create_mode_course_line(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session at a time'**
+  String get class_create_mode_dropin_line;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Price per player'**
+  String get class_create_price_per_player;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your price'**
+  String get class_create_enter_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED'**
+  String get class_create_currency;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at the venue'**
+  String get class_create_paid_at_venue;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Full course'**
+  String get class_create_full_course;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One session'**
+  String get class_create_one_session_label;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} ÷ {sessions}'**
+  String class_create_session_split(String price, String sessions);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'From the course price'**
+  String get class_create_session_from_course;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Was AED {price}.'**
+  String class_create_session_was(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get class_create_reset;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price to continue'**
+  String get class_create_enter_price_continue;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: name and description'**
+  String get class_create_next_name;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Name and description'**
+  String get class_create_name_desc;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from your details'**
+  String get class_create_suggested;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest another'**
+  String get class_create_suggest_another;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get class_create_name;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get class_create_description;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Add if you like'**
+  String get class_create_add_if;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Ages'**
+  String get class_create_ages;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'What to bring'**
+  String get class_create_what_to_bring;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Coach bio'**
+  String get class_create_coach_bio;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Next: review'**
+  String get class_create_next_review;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get class_create_review;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Publish class'**
+  String get class_create_publish_class;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Publish course'**
+  String get class_create_publish_course;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get class_create_booking;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get class_create_price;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count}, waitlist on'**
+  String class_create_up_to_waitlist(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count}, no waitlist'**
+  String class_create_up_to(int count);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} per player'**
+  String class_create_price_player_value(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} course'**
+  String class_create_price_course_value(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {price} session'**
+  String class_create_price_session_value(String price);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'for beginners'**
+  String get class_create_lvl_beginner;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'for intermediate players'**
+  String get class_create_lvl_intermediate;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'for advanced players'**
+  String get class_create_lvl_advanced;
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class {level}'**
+  String class_create_name_level_class(String sport, String level);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course {level}'**
+  String class_create_name_level_course(String sport, String level);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class at {place}'**
+  String class_create_name_at_class(String sport, String place);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course at {place}'**
+  String class_create_name_at_course(String sport, String place);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} class with {host}'**
+  String class_create_name_with_class(String sport, String host);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} course with {host}'**
+  String class_create_name_with_course(String sport, String host);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'One {minutes}-minute {sport} class{level} at {place}. {day} at {time}, up to {players}.'**
+  String class_create_desc_class(
+    int minutes,
+    String sport,
+    String level,
+    String place,
+    String day,
+    String time,
+    String players,
+  );
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 {sport} session} other{{count} {sport} sessions}}'**
+  String class_create_desc_sessions(int count, String sport);
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'{sessions}{level} at {place}. {days} at {time}, from {range}, up to {players}.'**
+  String class_create_desc_course(
+    String sessions,
+    String level,
+    String place,
+    String days,
+    String time,
+    String range,
+    String players,
+  );
+
+  /// KAN-1093 class and course creation flow (Creation design).
+  ///
+  /// In en, this message translates to:
+  /// **'Add {field}'**
+  String class_create_detail_hint(String field);
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games you joined and games you organise'**
+  String get profile_upcoming_note_own;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get profile_calendar;
+
+  /// KAN-1100 profile games sections (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks, {when}'**
+  String profile_when_biweekly(String when);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{sport} games & meetups'**
+  String profile_stat_sport_games_meetups(String sport);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get profile_attention_title;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this'**
+  String get profile_attention_note;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{day} {sport}'**
+  String profile_attention_game(String day, String sport);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{game} is {count, plural, =1{one player} =2{two players} other{{count} players}} short'**
+  String profile_attention_short(int count, String game);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Invite people you have played with'**
+  String get profile_attention_invite;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Needs players'**
+  String get profile_attention_tag;
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String profile_attention_days(int count);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h'**
+  String profile_attention_hours(int count);
+
+  /// KAN-1101 Contributor profile (Profiles.dc.html contributor frames).
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get profile_attention_left;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Partners'**
+  String get profile_stat_partners;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Your first post shows up here.'**
+  String get profile_empty_posts_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Replies to other players show up here.'**
+  String get profile_empty_replies_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Posts you like show up here.'**
+  String get profile_empty_liked_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Share a post to your followers and it lands here.'**
+  String get profile_empty_reposts_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Follows, joins and game updates appear here.'**
+  String get profile_empty_activity_sub;
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by {a}'**
+  String profile_mutual_one(String a);
+
+  /// KAN-1113 Contributor profile (Profiles.dc.html).
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by {a} and {b}'**
+  String profile_mutual_two(String a, String b);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Follower} other{Followers}}'**
+  String profile_partner_followers(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get profile_partner_following;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Post} other{Posts}}'**
+  String profile_partner_posts(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get profile_partner_tab_posts;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get profile_partner_tab_replies;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Liked'**
+  String get profile_partner_tab_liked;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Reposts'**
+  String get profile_partner_tab_reposts;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet'**
+  String get profile_partner_no_posts;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Your first post shows up here.'**
+  String get profile_partner_no_posts_sub;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Sports they play'**
+  String get profile_partner_sports_he_plays;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Follows — news and results, no stats'**
+  String get profile_partner_follows_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get profile_partner_message;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Followed by {a}, {b} and {count, plural, one{{count} other you know} other{{count} others you know}}'**
+  String profile_partner_mutual_many(String a, String b, int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Venues I manage'**
+  String get profile_partner_venues_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Venues managed'**
+  String get profile_partner_venues_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Add venue'**
+  String get profile_partner_add_venue;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes & courses'**
+  String get profile_partner_classes;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} class} other{{count} classes}}'**
+  String profile_partner_class_count(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} course} other{{count} courses}}'**
+  String profile_partner_course_count(int count);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'People booked'**
+  String get profile_partner_people_booked;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games organised'**
+  String get profile_partner_games_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games organised'**
+  String get profile_partner_games_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Your classes, courses and games'**
+  String get profile_partner_upcoming_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes I created'**
+  String get profile_partner_classes_created;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes and courses'**
+  String get profile_partner_classes_created_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Create class'**
+  String get profile_partner_create_class;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I organise'**
+  String get profile_partner_games_organise;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring and one-off'**
+  String get profile_partner_games_note;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get profile_partner_hosting_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get profile_partner_hosting_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Organising'**
+  String get profile_partner_organising_own;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Organising'**
+  String get profile_partner_organising_visitor;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get profile_partner_open;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get profile_partner_full;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get profile_partner_ended;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get profile_partner_course;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'booked'**
+  String get profile_partner_booked;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'filled'**
+  String get profile_partner_filled;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'rating'**
+  String get profile_partner_rating;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get profile_partner_unrated;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get profile_partner_in_review;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Create your first class or add your venue.'**
+  String get profile_partner_empty;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the profile'**
+  String get profile_partner_load_failed;
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly, {days} {time}'**
+  String profile_partner_weekly(String days, String time);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday} {day}, {time}'**
+  String profile_partner_on_date(String weekday, String day, String time);
+
+  /// KAN-1115 Partner profile (Profiles.dc.html, partner frames).
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} other{Sun}}'**
+  String profile_partner_weekday(String day);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get history_upcoming;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get history_completed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get history_cancelled;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filter'**
+  String get history_clear_filter;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Full} =1{1 spot left} other{{count} spots left}}'**
+  String history_spots_left(int count);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'All games'**
+  String get games_history_all;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get games_history_missed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get games_history_tag_missed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I organised'**
+  String get games_history_list_organised;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I played'**
+  String get games_history_list_played;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming games'**
+  String get games_history_list_upcoming;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Games I missed'**
+  String get games_history_list_missed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed games'**
+  String get games_history_list_completed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled games'**
+  String get games_history_list_cancelled;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'No games yet'**
+  String get games_history_none;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Find a game'**
+  String get games_history_find;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Create game'**
+  String get games_history_create;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get classes_history_all;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get classes_history_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get classes_history_not_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone paid'**
+  String get classes_history_everyone_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment missing'**
+  String get classes_history_payment_missing;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming classes'**
+  String get classes_history_list_upcoming;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Completed classes'**
+  String get classes_history_list_completed;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid classes'**
+  String get classes_history_list_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Classes not paid'**
+  String get classes_history_list_not_paid;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled classes'**
+  String get classes_history_list_cancelled;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String classes_history_sessions(int count);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'AED {amount}'**
+  String classes_history_price(String amount);
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'No classes yet'**
+  String get classes_history_none;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Browse classes'**
+  String get classes_history_browse;
+
+  /// KAN-1119 history (Listings, Classes & Courses designs).
+  ///
+  /// In en, this message translates to:
+  /// **'Create class'**
+  String get classes_history_create;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get profile_stat_played_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Organised'**
+  String get profile_stat_organised_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes played'**
+  String get profile_stat_minutes_contributor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get profile_tag_playing_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Organising · Playing'**
+  String get profile_tag_organising_playing_visitor;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String profile_sport_level(String level);
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'{tier, select, challenger{Challenger} rookie{Rookie} bronze{Bronze} silver{Silver} gold{Gold} elite{Elite} other{{name}}}'**
+  String profile_sport_tier(String tier, String name);
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'Only games and meetups where attendance was confirmed. A no-show counts after its 48h review window closes. Cancelled activities and ones that didn\'t happen don\'t count.'**
+  String get showup_rate_counted;
+
+  /// KAN-1119 profile boxes, sheets and lists; calendar empty states.
+  ///
+  /// In en, this message translates to:
+  /// **'See next class'**
+  String get classes_see_next;
 }
 
 class _AppLocalizationsDelegate

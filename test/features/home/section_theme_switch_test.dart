@@ -105,9 +105,9 @@ void main() {
   ) async {
     // The shell's own mapping (KAN-454): Games sport, Venues main (no
     // override), Meetups active.
-    expect(sectionThemeFor(NavigationBranch.games), DabblerTheme.sport);
+    expect(sectionThemeFor(NavigationBranch.play), DabblerTheme.sport);
     expect(sectionThemeFor(NavigationBranch.venues), isNull);
-    expect(sectionThemeFor(NavigationBranch.meetups), DabblerTheme.active);
+    // KAN-1090: Play (games and meetups) takes the sport palette.
     expect(sectionThemeFor(NavigationBranch.home), isNull);
     final home = await _pump(tester, 'home', null);
     final venues = await _pump(
@@ -118,13 +118,9 @@ void main() {
     final games = await _pump(
       tester,
       'games',
-      sectionThemeFor(NavigationBranch.games),
+      sectionThemeFor(NavigationBranch.play),
     );
-    final meetups = await _pump(
-      tester,
-      'meetups',
-      sectionThemeFor(NavigationBranch.meetups),
-    );
+    final meetups = await _pump(tester, 'meetups', DabblerTheme.active);
     final Brightness b = renderThemeBase().brightness;
     DabblerColors tokens(DabblerTheme t) =>
         DabblerColors.resolve(theme: t, brightness: b);
@@ -133,13 +129,13 @@ void main() {
 
     // Games -> Venues -> Meetups -> Games: each pump takes its own palette,
     // nothing of the previous section stays.
-    for (final (id, branch, want) in <(String, NavigationBranch, DabblerTheme)>[
-      ('games', NavigationBranch.games, DabblerTheme.sport),
-      ('venues', NavigationBranch.venues, DabblerTheme.main),
-      ('meetups', NavigationBranch.meetups, DabblerTheme.active),
-      ('games', NavigationBranch.games, DabblerTheme.sport),
+    for (final (id, branch, want) in <(String, DabblerTheme?, DabblerTheme)>[
+      ('games', sectionThemeFor(NavigationBranch.play), DabblerTheme.sport),
+      ('venues', sectionThemeFor(NavigationBranch.venues), DabblerTheme.main),
+      ('meetups', DabblerTheme.active, DabblerTheme.active),
+      ('games', sectionThemeFor(NavigationBranch.play), DabblerTheme.sport),
     ]) {
-      final c = await _pump(tester, id, sectionThemeFor(branch));
+      final c = await _pump(tester, id, branch);
       expect(c.brandPrimary, tokens(want).brandPrimary, reason: id);
     }
     expect(games.brandPrimary, isNot(home.brandPrimary));

@@ -1,3 +1,5 @@
+import 'package:dabbler/core/utils/bidi_isolate.dart';
+import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'dart:async';
@@ -44,6 +46,92 @@ Future<void> _toggleFavourite(
   );
 }
 
+/// The sport, format and skill tags of a game's card.
+List<Widget> gameCardTags(
+  BuildContext context,
+  NearbyGameModel game, {
+  String? sportLabel,
+}) {
+  final l = AppLocalizations.of(context);
+  final format = game.formatName(Localizations.localeOf(context).languageCode);
+  final skill = gamesSkillTierFor(game.minSkill, game.maxSkill);
+  return <Widget>[
+    if (game.sportName?.isNotEmpty == true)
+      DabblerListingTag(label: sportLabel ?? game.sportName!),
+    if (format != null)
+      DabblerListingTag(label: format, tone: DabblerListingTagTone.brandTint),
+    if (skill != null)
+      DabblerListingTag(
+        label: gamesSkillTierLabel(l, skill),
+        tone: switch (skill) {
+          GamesSkillFilter.beginner => DabblerListingTagTone.success,
+          GamesSkillFilter.intermediate => DabblerListingTagTone.warning,
+          _ => DabblerListingTagTone.error,
+        },
+      )
+    else
+      // No skill range: open to every level, so every card keeps the
+      // design's skill tag (`Listings.2026-10-08.dc.html:2147`).
+      DabblerListingTag(
+        label: l.listing_skill_all_levels,
+        tone: DabblerListingTagTone.neutral,
+      ),
+  ];
+}
+
+/// The favourite heart with its count and the share action (no count) of a
+/// game's card.
+class GameCardCounts extends ConsumerWidget {
+  const GameCardCounts({super.key, required this.game});
+
+  final NearbyGameModel game;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      // `gap: 15px` (`Listings.dc.html`).
+      spacing: DabblerSpacing.space5,
+      children: [
+        DabblerFeedAction(
+          icon: 'heart',
+          metrics: DabblerFeedMetrics.drawn,
+          count: game.favoriteCount,
+          countWeight: DabblerType.semibold,
+          weight: game.favouritedByMe
+              ? DabblerIconWeight.bold
+              : DabblerIconWeight.linear,
+          color: game.favouritedByMe
+              ? DabblerColors.of(context).error.base
+              : null,
+          semanticLabel: game.favouritedByMe
+              ? l.listing_favourite_remove
+              : l.listing_favourite_add,
+          onTap: () => _toggleFavourite(context, game),
+        ),
+        DabblerFeedAction(
+          icon: 'share',
+          metrics: DabblerFeedMetrics.drawn,
+          semanticLabel: l.listing_share_game,
+          onTap: () => SharePlus.instance.share(
+            ShareParams(
+              uri: Uri.parse(
+                RoutePaths.gameLink(
+                  game.id,
+                  sharerProfileId: ref.read(myProfileIdProvider).valueOrNull,
+                ),
+              ),
+              title: game.title,
+              subject: game.title,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A game on the design system's game card (`Listings.2026-10-08.dc.html:
 /// 207-279`): verified tick, sport / format / skill tags, day and time, the
 /// place line (venue · distance · duration), players, price, the "Join game"
@@ -65,13 +153,9 @@ class GamesListingCard extends ConsumerWidget {
       ref.watch(gameFavouriteOverridesProvider),
       this.game,
     );
-    final format = game.formatName(
-      Localizations.localeOf(context).languageCode,
-    );
     final minutes = game.durationMinutes;
     final price = gamesPrice(l, game.priceAed);
     final at = game.scheduledAt;
-    final skill = gamesSkillTierFor(game.minSkill, game.maxSkill);
     final status = gamesCardStatus(
       spotsRemaining: game.spotsRemaining ?? 0,
       startsAt: at,
@@ -79,34 +163,13 @@ class GamesListingCard extends ConsumerWidget {
     );
 
     return DabblerCardGame(
-      title: game.title,
+      // QA RTL: a Latin title in an Arabic layout keeps its own order.
+      title: context.isolate(game.title),
       verified: game.hostVerified,
       verifiedLabel: l.listing_verified_host,
       // `Listings.dc.html:220`: sport in info, skill in its tone.
       tags: [
-        if (game.sportName?.isNotEmpty == true)
-          DabblerListingTag(label: sportLabel ?? game.sportName!),
-        if (format != null)
-          DabblerListingTag(
-            label: format,
-            tone: DabblerListingTagTone.brandTint,
-          ),
-        if (skill != null)
-          DabblerListingTag(
-            label: gamesSkillTierLabel(l, skill),
-            tone: switch (skill) {
-              GamesSkillFilter.beginner => DabblerListingTagTone.success,
-              GamesSkillFilter.intermediate => DabblerListingTagTone.warning,
-              _ => DabblerListingTagTone.error,
-            },
-          )
-        else
-          // No skill range: open to every level, so every card keeps the
-          // design's skill tag (`Listings.2026-10-08.dc.html:2147`).
-          DabblerListingTag(
-            label: l.listing_skill_all_levels,
-            tone: DabblerListingTagTone.neutral,
-          ),
+        ...gameCardTags(context, game, sportLabel: sportLabel),
         if (game.isMine)
           DabblerListingTag(
             label: game.isCreated ? l.listing_created : l.listing_joined,
@@ -143,45 +206,15 @@ class GamesListingCard extends ConsumerWidget {
         note: price.note,
         free: price.free,
       ),
-      action: _JoinAction(game: game),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: DabblerSpacing.space3,
-        children: [
-          DabblerFeedAction(
-            icon: 'heart',
-            metrics: DabblerFeedMetrics.drawn,
-            count: game.favoriteCount,
-            weight: game.favouritedByMe
-                ? DabblerIconWeight.bold
-                : DabblerIconWeight.linear,
-            color: game.favouritedByMe
-                ? DabblerColors.of(context).error.base
-                : null,
-            semanticLabel: game.favouritedByMe
-                ? l.listing_favourite_remove
-                : l.listing_favourite_add,
-            onTap: () => _toggleFavourite(context, game),
-          ),
-          DabblerFeedAction(
-            icon: 'share',
-            metrics: DabblerFeedMetrics.drawn,
-            semanticLabel: l.listing_share_game,
-            onTap: () => SharePlus.instance.share(
-              ShareParams(
-                uri: Uri.parse(
-                  RoutePaths.gameLink(
-                    game.id,
-                    sharerProfileId: ref.read(myProfileIdProvider).valueOrNull,
-                  ),
-                ),
-                title: game.title,
-                subject: game.title,
-              ),
-            ),
-          ),
-        ],
-      ),
+      action:
+          !showsItemActions(
+            ref,
+            isOrganiser: game.isCreated,
+            hasPlace: game.isMine,
+          )
+          ? null
+          : _JoinAction(game: game),
+      trailing: GameCardCounts(game: game),
       onTap: () => context.push(RoutePaths.gameDetail(game.id)),
       semanticLabel: game.title,
     );

@@ -90,13 +90,6 @@ abstract class GamesRepository {
     GameStatus status,
   );
 
-  /// Invites players to a game
-  Future<Either<Failure, bool>> invitePlayersToGame(
-    String gameId,
-    List<String> playerIds,
-    String? message,
-  );
-
   /// Responds to a game invitation
   Future<Either<Failure, bool>> respondToGameInvitation(
     String gameId,

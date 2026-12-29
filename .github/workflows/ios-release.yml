@@ -9,6 +9,13 @@
 #   mode=status   read-only: report the distinct stages of an uploaded build
 #   mode=submit   attach an uploaded build to the App Store version and submit it for review.
 #                 A DRY RUN unless dry_run=false AND the production approval matches exactly.
+#   mode=availability  set App Store territory availability: every territory except
+#                 exclude_territories, and availableInNewTerritories=false. No build, no version.
+#                 A DRY RUN unless dry_run=false.
+#   mode=screenshots  replace an App Store version's screenshot sets from PNGs in the checkout
+#   mode=assets   place asset-library images (product page Header, Search Results) on the
+#                 App Store version version_name, creating that version if it is missing.
+#                 Never attaches a build or submits. A DRY RUN unless dry_run=false.
 #
 # Credentials are repository secrets, used only by the steps that need them, never echoed:
 #   IOS_DISTRIBUTION_CERT_P12_BASE64  IOS_DISTRIBUTION_CERT_PASSWORD  IOS_PROVISIONING_PROFILE_BASE64
@@ -36,7 +43,7 @@ on:
       mode:
         description: "release = build, verify and upload if a target is chosen; status = read-only report; submit = App Review submission (dry run unless dry_run is false)"
         type: choice
-        options: [release, status, submit]
+        options: [release, status, submit, availability, assets, screenshots]
         default: release
       ref:
         description: "Branch, tag or commit to build. Resolved to a commit and recorded. A real App Review submission needs the full 40-character commit."
@@ -44,9 +51,9 @@ on:
         required: true
         default: Alpha
       version_name:
-        description: "CFBundleShortVersionString, for example 1.7.9"
+        description: "CFBundleShortVersionString, for example 1.7.9 (not used by mode=availability; required by mode=assets and screenshots)"
         type: string
-        required: true
+        required: false
       build_number:
         description: "CFBundleVersion, an integer higher than every build in App Store Connect. Leave empty to use the next unused number read from App Store Connect (it is recorded in the run summary)"
         type: string
@@ -67,9 +74,33 @@ on:
         options: [production, development]
         default: production
       dry_run:
-        description: "mode=submit only. true = report what would happen and change nothing"
+        description: "mode=submit, availability, assets and screenshots. true = report what would happen and change nothing"
         type: boolean
         default: true
+      exclude_territories:
+        description: "mode=availability only. Territory codes kept unavailable (space-separated); every other territory is made available"
+        type: string
+        required: false
+        default: "CHN AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE"
+      asset_placements:
+        description: "mode=assets only. locale:header|search:assetLibraryImageId, space-separated"
+        type: string
+        required: false
+        default: "en-GB:header:28c00019-4168-824a-8030-edd9e3d452b4 en-GB:search:d4800019-4168-824a-802c-656731a07fb2 ar-SA:header:5b400019-4168-824a-8020-33b29a8d546b ar-SA:search:df800019-4168-824a-8002-c33a548951cb"
+      screenshot_sets:
+        description: "mode=screenshots only. locale:displayType:dir (dir in the checkout), space-separated, e.g. en-GB:APP_IPAD_PRO_3GEN_129:store/ios/en-GB/ipad (iPhone: store/ios/en-GB/iphone)"
+        type: string
+        required: false
+        default: ""
+      release_type:
+        description: "mode=submit only. keep = leave the version's setting; AFTER_APPROVAL = public as soon as Apple approves; MANUAL = held until released by hand"
+        type: choice
+        options: [keep, AFTER_APPROVAL, MANUAL]
+        default: keep
+      replace_notes:
+        description: "mode=submit only. true = replace What's New text that differs from store/ios; false = only fill empty text"
+        type: boolean
+        default: false
       production_approval:
         description: "mode=submit with dry_run=false only. Must be exactly: APPROVE <40-character commit> <versionName>+<buildNumber>"
         type: string
@@ -149,7 +180,36 @@ jobs:
           fi
 
           fail() { echo "::error::$1"; exit 1; }
-          [[ "$MODE" == "release" || "$MODE" == "status" || "$MODE" == "submit" ]] || fail "mode must be release, status or submit"
+          [[ "$MODE" == "release" || "$MODE" == "status" || "$MODE" == "submit" || "$MODE" == "availability" || "$MODE" == "assets" || "$MODE" == "screenshots" ]] || fail "mode must be release, status, submit, availability, assets or screenshots"
+          if [[ "$MODE" == "availability" ]]; then
+            # No build and no version: only the App Store territory availability changes.
+            {
+              echo "sha=$SHA"; echo "mode=$MODE"; echo "target=none"; echo "version_name="; echo "build_number="
+              echo "app_environment=$APPENV"; echo "confirm_submit=false"
+            } >> "$GITHUB_OUTPUT"
+            echo "### Availability request (dry_run=$DRY) by \`$GITHUB_ACTOR\` at \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$MODE" == "assets" ]]; then
+            # No build: only the App Store version record and its asset placements change.
+            [[ "$VNAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version_name must look like 1.8.0"
+            {
+              echo "sha=$SHA"; echo "mode=$MODE"; echo "target=none"; echo "version_name=$VNAME"; echo "build_number="
+              echo "app_environment=$APPENV"; echo "confirm_submit=false"
+            } >> "$GITHUB_OUTPUT"
+            echo "### Asset placement request for $VNAME (dry_run=$DRY) by \`$GITHUB_ACTOR\` at \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$MODE" == "screenshots" ]]; then
+            # No build: only the version's screenshot sets change, from PNGs in this checkout.
+            [[ "$VNAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version_name must look like 1.8.0"
+            {
+              echo "sha=$SHA"; echo "mode=$MODE"; echo "target=none"; echo "version_name=$VNAME"; echo "build_number="
+              echo "app_environment=$APPENV"; echo "confirm_submit=false"
+            } >> "$GITHUB_OUTPUT"
+            echo "### Screenshot request for $VNAME (dry_run=$DRY) by \`$GITHUB_ACTOR\` at \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           [[ "$VNAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version_name must look like 1.7.9"
           [[ "$TARGET" == "none" || "$TARGET" == "testflight" ]] || fail "target must be none or testflight"
           [[ "$APPENV" == "production" || "$APPENV" == "development" ]] || fail "app_environment must be production or development"
@@ -513,6 +573,163 @@ jobs:
         run: rm -f "$RUNNER_TEMP/asc.p8" || true
 
   # ---------------------------------------------------------------------------------------
+  availability:
+    name: App Store territory availability (${{ inputs.dry_run && 'dry run' || 'REAL' }})
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'availability'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (release tooling)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - name: Set up Python tooling
+        run: python3 -m pip install --disable-pip-version-check -r scripts/ios/requirements.txt
+
+      - name: Write the App Store Connect API key (runner only)
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n "$ASC_KEY" ]] || { echo "::error::APP_STORE_CONNECT_API_KEY_P8 is empty"; exit 1; }
+          printf '%s' "$ASC_KEY" > "$RUNNER_TEMP/asc.p8"
+
+      - name: Set territory availability (dry run unless dry_run is false)
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          EXCLUDE: ${{ inputs.exclude_territories }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          [[ "$EXCLUDE" =~ ^[A-Za-z]{3}([[:space:],]+[A-Za-z]{3})*[[:space:]]*$ ]] || { echo "::error::exclude_territories must be 3-letter territory codes"; exit 1; }
+          ARGS=(--bundle-id "$BUNDLE_ID" --exclude "$EXCLUDE" --key-file "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID")
+          [[ "$DRY" == "true" ]] || ARGS+=(--confirm)
+          rc=0
+          python3 scripts/ios/asc_release.py availability "${ARGS[@]}" > "$RUNNER_TEMP/availability.json" || rc=$?
+          cat "$RUNNER_TEMP/availability.json"
+          {
+            echo "### App Store territory availability (dry_run=$DRY)"
+            echo '```json'
+            cat "$RUNNER_TEMP/availability.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8" || true
+
+  # ---------------------------------------------------------------------------------------
+  assets:
+    name: App Store product page assets (${{ inputs.dry_run && 'dry run' || 'REAL' }})
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'assets'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (release tooling)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - name: Set up Python tooling
+        run: python3 -m pip install --disable-pip-version-check -r scripts/ios/requirements.txt
+
+      - name: Write the App Store Connect API key (runner only)
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n "$ASC_KEY" ]] || { echo "::error::APP_STORE_CONNECT_API_KEY_P8 is empty"; exit 1; }
+          printf '%s' "$ASC_KEY" > "$RUNNER_TEMP/asc.p8"
+
+      - name: Place header and search-result images (dry run unless dry_run is false)
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          VNAME: ${{ needs.prepare.outputs.version_name }}
+          PLACEMENTS: ${{ inputs.asset_placements }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          [[ "$PLACEMENTS" =~ ^[A-Za-z0-9:._[:space:]-]+$ ]] || { echo "::error::asset_placements has unexpected characters"; exit 1; }
+          ARGS=(--bundle-id "$BUNDLE_ID" --version-name "$VNAME" --placements "$PLACEMENTS" --key-file "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID")
+          [[ "$DRY" == "true" ]] || ARGS+=(--confirm)
+          rc=0
+          python3 scripts/ios/asc_release.py assets "${ARGS[@]}" > "$RUNNER_TEMP/assets.json" || rc=$?
+          cat "$RUNNER_TEMP/assets.json"
+          {
+            echo "### App Store product page assets for $VNAME (dry_run=$DRY)"
+            echo '```json'
+            cat "$RUNNER_TEMP/assets.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8" || true
+
+  # ---------------------------------------------------------------------------------------
+  screenshots:
+    name: App Store screenshots (${{ inputs.dry_run && 'dry run' || 'REAL' }})
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'screenshots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (release tooling and screenshot files)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - name: Set up Python tooling
+        run: python3 -m pip install --disable-pip-version-check -r scripts/ios/requirements.txt
+
+      - name: Write the App Store Connect API key (runner only)
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n "$ASC_KEY" ]] || { echo "::error::APP_STORE_CONNECT_API_KEY_P8 is empty"; exit 1; }
+          printf '%s' "$ASC_KEY" > "$RUNNER_TEMP/asc.p8"
+
+      - name: Replace screenshots (dry run unless dry_run is false)
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          VNAME: ${{ needs.prepare.outputs.version_name }}
+          SETS: ${{ inputs.screenshot_sets }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          [[ -n "$SETS" ]] || { echo "::error::screenshot_sets is required for mode=screenshots"; exit 1; }
+          [[ "$SETS" =~ ^[A-Za-z0-9:._/[:space:]-]+$ ]] || { echo "::error::screenshot_sets has unexpected characters"; exit 1; }
+          [[ "$SETS" != *..* ]] || { echo "::error::screenshot_sets must not contain .."; exit 1; }
+          ARGS=(--bundle-id "$BUNDLE_ID" --version-name "$VNAME" --sets "$SETS" --key-file "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID")
+          [[ "$DRY" == "true" ]] || ARGS+=(--confirm)
+          rc=0
+          python3 scripts/ios/asc_release.py screenshots "${ARGS[@]}" > "$RUNNER_TEMP/screenshots.json" || rc=$?
+          cat "$RUNNER_TEMP/screenshots.json"
+          {
+            echo "### App Store screenshots for $VNAME (dry_run=$DRY)"
+            echo '```json'
+            cat "$RUNNER_TEMP/screenshots.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8" || true
+
+  # ---------------------------------------------------------------------------------------
   submit:
     name: App Review submission (${{ needs.prepare.outputs.confirm_submit == 'true' && 'REAL' || 'dry run' }})
     needs: prepare
@@ -544,9 +761,13 @@ jobs:
           VNAME: ${{ needs.prepare.outputs.version_name }}
           BUILD: ${{ needs.prepare.outputs.build_number }}
           CONFIRM: ${{ needs.prepare.outputs.confirm_submit }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          REPLACE_NOTES: ${{ inputs.replace_notes }}
         run: |
           set -euo pipefail
           ARGS=(--bundle-id "$BUNDLE_ID" --version-name "$VNAME" --build-number "$BUILD" --key-file "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER_ID")
+          [[ -z "$RELEASE_TYPE" || "$RELEASE_TYPE" == "keep" ]] || ARGS+=(--release-type "$RELEASE_TYPE")
+          [[ "$REPLACE_NOTES" != "true" ]] || ARGS+=(--replace-notes)
           [[ "$CONFIRM" != "true" ]] || ARGS+=(--confirm)
           python3 scripts/ios/asc_release.py submit "${ARGS[@]}" | tee "$RUNNER_TEMP/submit.json"
           {

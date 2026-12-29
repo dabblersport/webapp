@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 import 'package:dabbler/core/fp/result.dart';
+import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/messaging/domain/models/my_conversation.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
 import 'package:dabbler/features/messaging/presentation/messages_list_route.dart';
@@ -47,6 +48,9 @@ class MessagesListScreen extends ConsumerStatefulWidget {
 
   static ValueKey<String> meetupRowKey(String conversationId) =>
       ValueKey<String>('messages-list-meetup-row-$conversationId');
+
+  static ValueKey<String> classRowKey(String conversationId) =>
+      ValueKey<String>('messages-list-class-row-$conversationId');
 
   @override
   ConsumerState<MessagesListScreen> createState() => _MessagesListScreenState();
@@ -174,6 +178,9 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
         if (c.isDm) {
           return _dmRow(context, l10n, c, now, locale, i < chats.length - 1);
         }
+        if (c.isClassOrCourse) {
+          return _classRow(context, l10n, c, now, locale, i < chats.length - 1);
+        }
         if (c.isMeetup) {
           final time = messagesListGameTime(c.startAt, locale);
           return MessagesListMeetupRow(
@@ -213,6 +220,42 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// KAN-1093: a class or course chat, shown like a meetup row (title, sport,
+  /// start time); it opens the shared chat by conversation id.
+  Widget _classRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    MyConversation c,
+    DateTime now,
+    String locale,
+    bool divider,
+  ) {
+    final time = messagesListClassTime(c.startAt, locale) ?? '';
+    final isCourse = c.kind == MyConversationKind.courseChat;
+    final mark = isCourse ? l10n.classes_tag_course : l10n.classes_tag_class;
+    return DabblerConversationRow(
+      key: MessagesListScreen.classRowKey(c.conversationId),
+      kind: DabblerConversationKind.game,
+      sport: messagesListSport(c.sport),
+      seed: c.conversationId,
+      title: messagesListTitle(l10n, c),
+      timestamp: messagesListRelative(c.lastActivityAt, now, locale),
+      kindLabel: time.isEmpty
+          ? mark
+          : isCourse
+          ? l10n.messaging_course_kind_time(time)
+          : l10n.messaging_class_kind_time(time),
+      state: DabblerConversationState(
+        label: messagesListStateLabel(l10n, c.state),
+      ),
+      divider: divider,
+      onTap: () => context.pushNamed(
+        messagesListDmRouteName,
+        pathParameters: {messagesListDmRouteParam: c.conversationId},
+      ),
     );
   }
 
@@ -288,6 +331,13 @@ String messagesListStateLabel(
 String? messagesListGameTime(DateTime? start, String locale) => start == null
     ? null
     : DateFormat.MMMEd(locale).add_jm().format(start.toLocal());
+
+/// A class or course session's date and time on the class's own clock
+/// ([ClassZone.current], the zone Classes shows), not the device's, so the
+/// Messages row and the class screens agree (KAN-1102); null when unknown.
+String? messagesListClassTime(DateTime? start, String locale) => start == null
+    ? null
+    : DateFormat.MMMEd(locale).add_jm().format(ClassZone.current.wall(start));
 
 bool _arRegistered = false;
 

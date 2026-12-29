@@ -47,6 +47,7 @@ class ResultApprovalScreen extends ConsumerWidget {
       title: title != null && title!.isNotEmpty
           ? context.isolate(title)
           : l.g03_title,
+      backLabel: AppLocalizations.of(context).auth_back,
       onBack: onBack ?? () => context.pop(),
     );
     final t = state.tally;

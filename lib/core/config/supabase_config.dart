@@ -34,6 +34,10 @@ class SupabaseConfig {
   /// Messaging (KAN-547/KAN-550): the signed-in user's game chats.
   static const String msgMyConversationsRpc = 'msg_my_conversations';
 
+  /// KAN-1093: opt-in for class and course rows of [msgMyConversationsRpc].
+  static const String msgMyConversationsIncludeClassesParam =
+      'p_include_classes';
+
   /// KAN-551: admin-only list of message reports (ids, reason, status, time).
   static const String msgListMessageReportsRpc = 'msg_list_message_reports';
 
@@ -104,13 +108,20 @@ class SupabaseConfig {
   static const double defaultRating = 4.5;
   static const List<String> defaultAmenities = ['Parking', 'Equipment'];
 
-  // Sports configuration
+  // Sports configuration (KAN-1081: every active sport, by sports.sport_key)
   static const Map<String, List<String>> sportFormats = {
     'football': ['Futsal', 'Competitive', 'Substitutional', 'Association'],
     'basketball': ['3 vs 3', '5 vs 5'],
     'tennis': ['Singles', 'Doubles'],
     'padel': ['Singles', 'Doubles'],
     'squash': ['Singles', 'Doubles'],
+    'cricket': ['Box Cricket', 'T10', 'T20'],
+    'badminton': ['Singles', 'Doubles'],
+    'volleyball': ['Indoor 6 vs 6', 'Beach 2 vs 2'],
+    'gym_training': ['Strength', 'HIIT', 'Circuit'],
+    'road_cycling': ['Social Ride', 'Training Ride', 'Group Ride'],
+    'running': ['Social Run', 'Tempo', 'Long Run'],
+    'swimming': ['Pool Training', 'Lane Session', 'Open Water'],
   };
 
   static const Map<String, int> sportDefaultDurations = {
@@ -119,6 +130,13 @@ class SupabaseConfig {
     'tennis': 120,
     'padel': 90,
     'squash': 60,
+    'cricket': 180,
+    'badminton': 60,
+    'volleyball': 90,
+    'gym_training': 60,
+    'road_cycling': 120,
+    'running': 60,
+    'swimming': 60,
   };
 
   static const Map<String, int> sportMaxParticipants = {
@@ -127,6 +145,13 @@ class SupabaseConfig {
     'tennis': 4,
     'padel': 4,
     'squash': 4,
+    'cricket': 22,
+    'badminton': 4,
+    'volleyball': 12,
+    'gym_training': 10,
+    'road_cycling': 30,
+    'running': 30,
+    'swimming': 12,
   };
 
   // ---- P4-1: table name constants (auto-generated from call sites) ----
@@ -217,6 +242,27 @@ class SupabaseConfig {
   static const String rpcMeetupDecideRequestFn = 'rpc_meetup_decide_request';
   static const String rpcMeetupRemoveAttendeeFn = 'rpc_meetup_remove_attendee';
   static const String getNearbyMeetupsFn = 'getnearbymeetups';
+  // Classes and courses (KAN-1082).
+  static const String rpcListClassesFn = 'rpc_list_classes';
+  static const String rpcGetClassFn = 'rpc_get_class';
+  static const String rpcGetCourseFn = 'rpc_get_course';
+  static const String rpcCreateClassFn = 'rpc_create_class';
+  static const String rpcCreateCourseFn = 'rpc_create_course';
+  static const String rpcUpdateClassFn = 'rpc_update_class';
+  static const String rpcUpdateCourseFn = 'rpc_update_course';
+  static const String rpcCancelClassFn = 'rpc_cancel_class';
+  static const String rpcCancelCourseFn = 'rpc_cancel_course';
+  static const String rpcBookClassFn = 'rpc_book_class';
+  static const String rpcBookCourseFn = 'rpc_book_course';
+  static const String rpcLeaveClassFn = 'rpc_leave_class';
+  static const String rpcLeaveCourseFn = 'rpc_leave_course';
+  static const String rpcClassMarkPaidFn = 'rpc_class_mark_paid';
+  static const String rpcClassRosterFn = 'rpc_class_roster';
+  static const String rpcClassPromoteWaitlistFn = 'rpc_class_promote_waitlist';
+  static const String rpcMyClassesFn = 'rpc_my_classes';
+  // KAN-1115: the Partner profile page (counts, venues, classes, next sessions).
+  static const String rpcPartnerProfileFn = 'rpc_partner_profile';
+  static const String rpcToggleClassFavouriteFn = 'rpc_toggle_class_favourite';
   static const String canCreateMeetupFn = 'can_create_meetup';
   static const String canCurrentUserRsvpMeetupFn =
       'can_current_user_rsvp_meetup';
@@ -486,6 +532,16 @@ class SupabaseConfig {
   /// KAN-982: gives up a waitlist-promoted place with no penalty; the push's
   /// Cancel my place action (KAN-992).
   static const String rpcCancelWaitlistPlace = 'rpc_cancel_waitlist_place';
+
+  // KAN-1085: invites. Errors are raised as P0001 with the code as message.
+  static const String rpcInviteUserFn = 'rpc_invite_user';
+  static const String rpcMeetupInviteUserFn = 'rpc_meetup_invite_user';
+  static const String rpcAcceptGameInviteFn = 'rpc_accept_game_invite';
+  static const String rpcAcceptMeetupInviteFn = 'rpc_accept_meetup_invite';
+  static const String rpcDeclineGameInviteFn = 'rpc_decline_game_invite';
+  static const String rpcDeclineMeetupInviteFn = 'rpc_decline_meetup_invite';
+  static const String rpcMyPendingInvitesFn = 'rpc_my_pending_invites';
+  static const String rpcGameWaitlistFn = 'rpc_game_waitlist';
 
   /// KAN-1001: a user's show-up rate from settled attendance (KAN-994).
   static const String rpcShowUpRate = 'rpc_showup_rate';

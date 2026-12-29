@@ -9,7 +9,7 @@ class GetMyVenueSubmissionsUseCase {
   const GetMyVenueSubmissionsUseCase(this._repository);
 
   Future<Result<List<VenueSubmissionModel>, Failure>> call({
-    required String organiserProfileId,
+    required String? organiserProfileId,
     int limit = 200,
   }) {
     return _repository.listMine(

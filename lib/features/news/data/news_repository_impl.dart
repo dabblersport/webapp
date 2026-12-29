@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
@@ -108,14 +109,12 @@ class NewsRepositoryImpl extends BaseRepository implements NewsRepository {
 
   Future<String> _profileId() async {
     final uid = svc.authUserId()!;
-    final rows = await svc.client
-        .from(SupabaseConfig.usersTable)
-        .select('id')
-        .eq('user_id', uid)
-        .limit(1);
-    final list = rows as List<dynamic>;
-    if (list.isEmpty) throw Exception('profile not found for user $uid');
-    return (list.first as Map<String, dynamic>)['id'] as String;
+    final id = await ActiveProfileIdResolver.instance.resolve(
+      userId: uid,
+      client: svc.client,
+    );
+    if (id == null) throw Exception('profile not found for user $uid');
+    return id;
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────

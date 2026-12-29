@@ -1,9 +1,9 @@
 import 'dart:math' as math;
-import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/core/constants/timing/play_timing.dart';
 import 'package:dabbler/core/feedback/feedback_center.dart';
 import 'package:dabbler/core/feedback/feedback_intent.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart';
@@ -12,13 +12,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
-import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
-import 'package:dabbler/features/meetups/presentation/screens/meetup_composer_screen.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
+import 'package:dabbler/features/sports/presentation/providers/play_tab_provider.dart';
 import 'package:dabbler/core/services/app_lifecycle_manager.dart';
 import 'package:dabbler/features/rewards/controllers/check_in_controller.dart';
 import 'package:dabbler/features/rewards/presentation/widgets/early_bird_check_in_modal.dart';
@@ -35,8 +35,12 @@ enum NavigationBranch {
   home,
   community,
   venues,
-  games,
-  meetups;
+
+  /// KAN-1090: games and meetups in one list.
+  play,
+
+  /// KAN-1087: always visible, always last.
+  classes;
 
   int get shellIndex => index;
 }
@@ -52,13 +56,13 @@ class MainNavigationScreen extends ConsumerStatefulWidget {
       _MainNavigationScreenState();
 }
 
-/// The section theme the shell takes for [branch]: Games the sport palette
-/// (KAN-454, superseding the design file's `gamesTheme: 'main'` adopted in
-/// 76880f6f), Meetups the active palette, every other branch (Venues
+/// The section theme the shell takes for [branch]: Play the sport palette
+/// (KAN-454's Games palette, kept by KAN-1090), Classes the pink `active`
+/// theme its frames are drawn in (KAN-1093), every other branch (Venues
 /// included) the app's own main theme.
 DabblerTheme? sectionThemeFor(NavigationBranch branch) => switch (branch) {
-  NavigationBranch.games => DabblerTheme.sport,
-  NavigationBranch.meetups => DabblerTheme.active,
+  NavigationBranch.play => DabblerTheme.sport,
+  NavigationBranch.classes => classesSectionTheme,
   _ => null,
 };
 
@@ -226,12 +230,14 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   static const String _idHome = 'home';
   static const String _idCommunity = 'community';
   static const String _idVenues = 'venues';
-  static const String _idGames = 'games';
-  static const String _idMeetups = 'meetups';
+  static const String _idPlay = 'play';
+  static const String _idClasses = 'classes';
 
   static const String _createPost = 'post';
-  static const String _createGame = 'game';
-  static const String _createMeetup = 'meetup';
+
+  /// KAN-1091: one entry for Create game and Create meet-up (Step 0).
+  static const String _createPlay = 'play';
+  static const String _createClass = 'class';
 
   String get _activeId {
     switch (NavigationBranch.values[_currentIndex]) {
@@ -241,10 +247,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         return FeatureFlags.enableCommunityMobileNav ? _idCommunity : _idHome;
       case NavigationBranch.venues:
         return _idVenues;
-      case NavigationBranch.games:
-        return _idGames;
-      case NavigationBranch.meetups:
-        return _idMeetups;
+      case NavigationBranch.play:
+        return _idPlay;
+      case NavigationBranch.classes:
+        return _idClasses;
     }
   }
 
@@ -256,10 +262,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         _goBranch(NavigationBranch.community);
       case _idVenues:
         _goBranch(NavigationBranch.venues);
-      case _idGames:
-        _goBranch(NavigationBranch.games);
-      case _idMeetups:
-        _goBranch(NavigationBranch.meetups);
+      case _idPlay:
+        _goBranch(NavigationBranch.play);
+      case _idClasses:
+        _goBranch(NavigationBranch.classes);
     }
   }
 
@@ -276,10 +282,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         if (result == true && mounted) {
           feedNotifier.clearNewPostsBadge();
         }
-      case _createGame:
-        showGameComposerSheet(context);
-      case _createMeetup:
-        showMeetupComposerSheet(context);
+      case _createPlay:
+        router.push(RoutePaths.createPlay);
+      case _createClass:
+        router.push(RoutePaths.createClass);
     }
   }
 
@@ -365,21 +371,28 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     ref.watch(initializeProfileDataProvider);
 
     final l = AppLocalizations.of(context);
-    // KAN-1052: Games and Meetups follow the viewer's sports; a hidden branch
+    // KAN-1052: Play follows the viewer's sports (KAN-1090: shown when they
+    // show games or meetups); a hidden branch
     // that is current (e.g. its last sport was just removed) falls back Home.
-    // KAN-1056: null while loading; the gated tabs wait for the data.
+    // KAN-1097: the tab shows from the first frame; only loaded data (or the
+    // saved last answer) removes it, and only loaded data sends Play Home.
     final mySports = ref.watch(mySportsNavProvider);
     final branch = NavigationBranch.values[_currentIndex];
+    final showsPlay = ref.watch(playTabVisibleProvider);
     if (mySports != null &&
-        ((branch == NavigationBranch.games && !mySports.showsGames) ||
-            (branch == NavigationBranch.meetups && !mySports.showsMeetups))) {
+        branch == NavigationBranch.play &&
+        !playShownFor(mySports)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _goBranch(NavigationBranch.home);
       });
     }
-    final canCreateMeetup = ref.watch(canOfferCreateMeetupProvider);
-    // Create game follows the persona rule alone (unknown persona: hidden).
-    final canCreateGame = canCreateGameOrMeetup(
+    // KAN-1086: Create class is for partners only.
+    final canCreateClass = isPartnerPersona(
+      ref.watch(activePersonaProvider)?.name,
+    );
+    // Create game or meetup follows the persona rule alone (unknown persona:
+    // hidden); partners see it too (CEO 2026-12-24, KAN-1093 B3).
+    final canCreatePlay = canCreateGameOrMeetup(
       ref.watch(activePersonaProvider),
     );
 
@@ -416,7 +429,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           // what is left of the 24 (nothing on a phone with a home indicator,
           // the full 24 where there is no inset). It added 24 on top of the
           // inset: 24 + 34 = 58 pt on an iPhone.
-          overlayFade: false,
+          // KAN-1093: the Classes tab keeps the fade (frames 1A).
+          overlayFade: branch == NavigationBranch.classes,
           overlayPadding: EdgeInsetsDirectional.only(
             start: DabblerSpacing.space6,
             end: DabblerSpacing.space6,
@@ -462,31 +476,25 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                   icon: 'location',
                   label: l.nav_venues,
                 ),
-                if (mySports?.showsGames ?? false)
+                if (showsPlay)
                   DabblerNavigationItem(
-                    id: _idGames,
+                    id: _idPlay,
                     icon: 'game',
-                    label: l.nav_games,
+                    label: l.nav_play,
                   ),
-                if (FeatureFlags.enableMeetups &&
-                    (mySports?.showsMeetups ?? false))
-                  DabblerNavigationItem(
-                    id: _idMeetups,
-                    icon: 'calendar-1',
-                    label: l.nav_meetups,
-                  ),
+                DabblerNavigationItem(
+                  id: _idClasses,
+                  icon: 'calendar',
+                  label: l.nav_classes,
+                ),
               ],
               active: _activeId,
               onSelect: _onSelect,
               menuOpen: _createMenuOpen,
-              // The Home Feed frame swaps the action's "+" for `close-circle`
-              // while the menu is open (`fabIcon: createMenuOpen ? 'close-circle'
-              // : 'add'`; the CEO's `ceo-design-menu.png`: a light disc carrying a
-              // brand x), upright rather than turned, and draws the Arabic bar
-              // unmirrored: pill on the physical left, action on the right
-              // (`Home_feed_—_Arabic.png`).
-              rotateActionOnOpen: false,
-              actionOpenIcon: 'close-circle',
+              // KAN-1093 (CEO, Classes/Creation frames): the action's "+" turns
+              // 45 degrees into an x while the menu is open (the package
+              // default). The Arabic bar is drawn unmirrored: pill on the
+              // physical left, action on the right (`Home_feed_—_Arabic.png`).
               mirrorInRtl: false,
               onAction: (open) => setState(() => _createMenuOpen = open),
               // KAN-1074 D14: the action's accessible names, localised.
@@ -495,28 +503,27 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               createItems: <DabblerNavigationCreateItem>[
                 DabblerNavigationCreateItem(
                   id: _createPost,
-                  icon: 'edit',
+                  icon: 'edit-2',
                   label: l.nav_create_post,
-                  iconTone: DabblerNavigationIconTone.info,
+                  // "+" menu tiles take their theme's pastel and ink: post =
+                  // main, game/meetup = sport, class = activity (Classes &
+                  // Courses design, 1D).
+                  iconTone: DabblerNavigationIconTone.themeMain,
                 ),
-                if (canCreateGame)
+                // "+ menu · New · player / partner" (Creation design).
+                if (canCreatePlay)
                   DabblerNavigationCreateItem(
-                    id: _createGame,
-                    icon: 'game',
-                    label: l.nav_create_game,
-                    iconTone: DabblerNavigationIconTone.success,
+                    id: _createPlay,
+                    icon: 'add-square',
+                    label: l.nav_create_play,
+                    iconTone: DabblerNavigationIconTone.themeSport,
                   ),
-                if (canCreateMeetup)
+                if (canCreateClass)
                   DabblerNavigationCreateItem(
-                    id: _createMeetup,
-                    // The frame's dot-grid calendar. In iconsax_flutter that glyph
-                    // is `calendar-1`; plain `calendar` draws a day number (the
-                    // DS icon audit, `foundations/icons.md`).
-                    icon: 'calendar-1',
-                    label: l.nav_create_meetup,
-                    // `--tile-accent-surface` (`[role="menu"] > button:nth-child(3)`
-                    // in the frame's page CSS).
-                    iconTone: DabblerNavigationIconTone.accent,
+                    id: _createClass,
+                    icon: 'calendar-tick',
+                    label: l.nav_create_class,
+                    iconTone: DabblerNavigationIconTone.themeActive,
                   ),
               ],
               onCreate: _onCreate,

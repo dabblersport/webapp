@@ -164,9 +164,7 @@ Widget _playerRow(
               if (isMe && (isHost || tag != null))
                 const DabblerGap.h(DabblerSpacing.space2),
               if (isHost)
-                DabblerBadge(
-                  label: AppLocalizations.of(context).persona_label_host,
-                ),
+                DabblerBadge(label: AppLocalizations.of(context).gd_host),
               if (!isHost && tag != null)
                 DabblerBadge(label: tag, tone: DabblerBadgeTone.withIcon),
               if (onRemove != null) ...[
@@ -350,7 +348,11 @@ Widget? gameWhereSection(BuildContext context, GameView game) {
 }
 
 /// KAN-1002 (W2-F5): the lifecycle card; the server's is_organiser gates the controls.
-Widget gameLifecycleCard(GameView game) => EventLifecycleCard(eventId: game.id);
+/// QA KAN-1090: a cancelled game already carries its Cancelled badge, so the
+/// lifecycle card ("Scheduled until …") is left out.
+Widget gameLifecycleCard(GameView game) => game.isCancelled
+    ? const SizedBox.shrink()
+    : EventLifecycleCard(eventId: game.id);
 
 /// The "Leave game?" confirm; true when the player confirms.
 Future<bool> confirmLeaveGame(BuildContext context) async {
