@@ -240,5 +240,70 @@ class ListingImages(unittest.TestCase):
         self.assertEqual(pp.main(["listing-images", "--package", "x", "--dir", self.root, "--dry-run"]), 0)
 
 
+class _Call:
+    def __init__(self, result=None):
+        self.result = result or {}
+
+    def execute(self):
+        return self.result
+
+
+class FakeDetailsApi:
+    """edits() with insert/details/commit/delete, recording every write."""
+
+    def __init__(self, email):
+        self.email, self.writes = email, []
+
+    def edits(self):
+        return self
+
+    def details(self):
+        return self
+
+    def insert(self, **_):
+        return _Call({"id": "e1"})
+
+    def get(self, **_):
+        return _Call({"contactEmail": self.email, "contactWebsite": "w"})
+
+    def patch(self, **kw):
+        self.writes.append(("patch", kw["body"]))
+        return _Call()
+
+    def commit(self, **_):
+        self.writes.append(("commit", None))
+        return _Call()
+
+    def delete(self, **_):
+        self.writes.append(("delete", None))
+        return _Call()
+
+
+class ContactEmail(unittest.TestCase):
+    ARGS = ["contact-email", "--package", "x", "--credentials", "c", "--file"]
+
+    def run_with(self, live, text="contact@dabbler.pro\n"):
+        api, real = FakeDetailsApi(live), pp.service
+        self.addCleanup(setattr, pp, "service", real)
+        pp.service = lambda *_: api
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "email.txt")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            self.assertEqual(pp.main(self.ARGS + [path]), 0)
+        return api.writes
+
+    def test_only_the_email_is_patched_then_committed(self):
+        self.assertEqual(self.run_with("old@x.com"),
+                         [("patch", {"contactEmail": "contact@dabbler.pro"}), ("commit", None)])
+
+    def test_the_same_email_changes_nothing(self):
+        self.assertEqual(self.run_with("contact@dabbler.pro"), [("delete", None)])
+
+    def test_a_file_without_one_address_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.run_with("old@x.com", "a@b.co c@d.co")
+
+
 if __name__ == "__main__":
     unittest.main()

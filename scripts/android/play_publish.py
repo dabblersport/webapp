@@ -15,6 +15,8 @@ Commands (each prints one JSON object; exit code 0 = the stated condition holds)
       Upload the bundle, put it on the track, commit the edit, then READ BACK to verify.
   status  --package P --version-code N [--version-name V] [--track T]
       Read-only. Reports the distinct stages below; never writes.
+  contact-email --package P --credentials F [--file store/contact_email.txt]
+      Set the listing's public contact email; nothing else on the listing changes.
   listing-images --package P --credentials F [--dir store/play] [--dry-run]
       Replace the store-listing phone screenshots and feature graphic for every language
       folder under --dir (<lang>/images/phoneScreenshots/*.png, <lang>/images/featureGraphic.png).
@@ -236,6 +238,40 @@ def cmd_listing_images(args):
         report[lang] = {"uploaded": counts, "files": summary[lang]}
     print(json.dumps({"command": "listing-images", "ok": True, "package": args.package,
                       "languages": report}, indent=2))
+    return 0
+
+
+# ---- listing contact email --------------------------------------------------------------
+
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
+
+
+def read_contact_email(path):
+    with open(path, encoding="utf-8") as fh:
+        email = fh.read().strip()
+    if not EMAIL_RE.fullmatch(email):
+        raise ValueError("%s does not hold one email address" % path)
+    return email
+
+
+def cmd_contact_email(args):
+    """Only contactEmail changes: patch leaves the website, phone and default language as they are."""
+    email = read_contact_email(args.file)
+    api = service(args.credentials)
+    edit_id = api.edits().insert(packageName=args.package, body={}).execute()["id"]
+    committed = False
+    try:
+        before = api.edits().details().get(packageName=args.package, editId=edit_id).execute().get("contactEmail")
+        if before != email:
+            api.edits().details().patch(packageName=args.package, editId=edit_id,
+                                        body={"contactEmail": email}).execute()
+            api.edits().commit(packageName=args.package, editId=edit_id).execute()
+            committed = True
+    finally:
+        if not committed:
+            discard_edit(api, args.package, edit_id)
+    print(json.dumps({"command": "contact-email", "ok": True, "before": before, "after": email,
+                      "changed": committed}, indent=2))
     return 0
 
 
@@ -506,11 +542,15 @@ def main(argv=None):
     p.add_argument("--credentials", help="path to the service-account JSON file (not needed with --dry-run)")
     p.add_argument("--dir", default="store/play")
     p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("contact-email")
+    p.add_argument("--package", required=True)
+    p.add_argument("--credentials", required=True, help="path to the service-account JSON file")
+    p.add_argument("--file", default="store/contact_email.txt")
     args = ap.parse_args(argv)
     if args.command == "listing-images" and not args.dry_run and not args.credentials:
         ap.error("--credentials is required unless --dry-run")
     return {"check": cmd_check, "upload": cmd_upload, "status": cmd_status,
-            "listing-images": cmd_listing_images}[args.command](args)
+            "listing-images": cmd_listing_images, "contact-email": cmd_contact_email}[args.command](args)
 
 
 if __name__ == "__main__":

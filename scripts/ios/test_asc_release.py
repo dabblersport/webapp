@@ -22,6 +22,7 @@ class FakeClient:
     def __init__(self, builds, versions, beta=None, locs=()):
         self.builds, self.versions, self.beta, self.writes = builds, versions, beta, []
         self.locs, self.bodies = list(locs), []
+        self.review_detail = None
 
     def get(self, path, params=None):
         if path == "/v1/apps":
@@ -34,6 +35,8 @@ class FakeClient:
             return {"data": self.versions}
         if path.endswith("/appStoreVersionLocalizations"):
             return {"data": self.locs}
+        if path.endswith("/appStoreReviewDetail"):
+            return {"data": self.review_detail}
         raise AssertionError("unexpected GET " + path)
 
     def request(self, method, path, params=None, body=None):
@@ -216,6 +219,20 @@ class SubmitTextAndReleaseType(unittest.TestCase):
             c = self.client(ar_SA=None)
             code, _ = self.run_cmd(self.ARGS + ["--text-dir", d, "--confirm"], c)
         self.assertEqual((code, c.writes), (1, []))
+
+    def test_the_review_contact_is_replaced_only_when_it_differs_and_never_printed(self):
+        for live, state, writes in (("old@x.com", "differs", 1), ("contact@dabbler.pro", "matches", 0)):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "email.txt")
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write("contact@dabbler.pro\n")
+                c = self.client()
+                c.review_detail = {"id": "R1", "attributes": {"contactEmail": live, "contactPhone": "+1"}}
+                code, rep = self.run_cmd(self.ARGS + ["--contact-file", path, "--confirm"], c)
+            self.assertEqual((code, rep["reviewContactEmail"]), (0, state))
+            self.assertNotIn("old@x.com", str(rep))
+            hits = [b for w, b in zip(c.writes, c.bodies) if w == ("PATCH", "/v1/appStoreReviewDetails/R1")]
+            self.assertEqual([h["data"]["attributes"] for h in hits], [{"contactEmail": "contact@dabbler.pro"}] * writes)
 
     def test_a_dry_run_writes_nothing(self):
         c = self.client(ar_SA=None, en_GB=None)

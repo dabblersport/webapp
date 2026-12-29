@@ -447,6 +447,20 @@ def whats_new_plan(locs, text_dir, replace=False):
     return fill, report
 
 
+def review_contact_plan(client, version_id, path):
+    """(detail id to patch or None, email, state). Only states are printed: the record also holds a person's name
+    and phone, and these logs are public."""
+    if not path or not os.path.isfile(path):
+        return None, None, "no file"
+    with open(path, encoding="utf-8") as fh:
+        email = fh.read().strip()
+    data = client.get("/v1/appStoreVersions/%s/appStoreReviewDetail" % version_id).get("data")
+    if not data:
+        return None, email, "missing"
+    same = (data.get("attributes") or {}).get("contactEmail") == email
+    return (None if same else data["id"]), email, "matches" if same else "differs"
+
+
 def cmd_submit(args, client):
     rep = read_report(client, args)
     plan = {"command": "submit", "dryRun": not args.confirm, "ok": False}
@@ -477,6 +491,9 @@ def cmd_submit(args, client):
         plan["reason"] = "What's New is empty for %s and there is no text for it under %s" % (", ".join(unfilled), args.text_dir)
         print(json.dumps(plan))
         return 1
+    contact_id, contact_email, plan["reviewContactEmail"] = review_contact_plan(client, vid, args.contact_file)
+    plan["supportUrl"] = {loc: (l.get("attributes") or {}).get("supportUrl")
+                          for loc, l in version_localizations(client, vid).items()}
     plan.update({"ok": True, "wouldAttachBuild": args.build_number, "wouldSubmitVersion": args.version_name})
     if not args.confirm:
         plan["note"] = "dry run: nothing was changed"
@@ -489,6 +506,9 @@ def cmd_submit(args, client):
     if args.release_type and args.release_type != current_type:
         client.request("PATCH", "/v1/appStoreVersions/%s" % vid, body={"data": {
             "type": "appStoreVersions", "id": vid, "attributes": {"releaseType": args.release_type}}})
+    if contact_id:
+        client.request("PATCH", "/v1/appStoreReviewDetails/%s" % contact_id, body={"data": {
+            "type": "appStoreReviewDetails", "id": contact_id, "attributes": {"contactEmail": contact_email}}})
     builds = list_builds(client, app_id)
     build = find_build(builds, args.build_number, args.version_name)
     client.request("PATCH", "/v1/appStoreVersions/%s/relationships/build" % versions[0]["id"],
@@ -894,6 +914,8 @@ def main(argv=None, client=None):
             p.add_argument("--replace-notes", action="store_true",
                            help="replace What's New text that differs from ours (default: only fill empty text)")
             p.add_argument("--text-dir", default="store/ios", help="<dir>/<locale>/text/whats_new.txt")
+            p.add_argument("--contact-file", default="store/contact_email.txt",
+                           help="App Review contact email; the version's own is replaced when it differs")
         if name == "availability":
             p.add_argument("--exclude", required=True, help="space- or comma-separated territory codes to keep unavailable")
         if name == "assets":

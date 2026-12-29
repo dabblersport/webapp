@@ -34,3 +34,5 @@ Text: `title.txt`, `short_description.txt`, `full_description.txt`, `changelogs/
 - Don't rename folders under `play/<lang>/images`: `scripts/android/play_publish.py` reads them.
 - Images are RGB PNG without alpha, numbered in upload order.
 - After a change, update `catalogue.html` and this file.
+
+Contact email for both stores: `contact_email.txt`. Google Play: "Android release" workflow, `mode=contact`. App Store: the App Review contact is set by the next `mode=submit`.
