@@ -39,7 +39,7 @@ class NewsTabState {
   final bool isLoadingMore;
   final bool hasMore;
   final bool loaded;
-  final String? error;
+  final Object? error;
 
   /// The items newest first. KAN-962: the tab's tags filter on the server, so
   /// nothing is filtered here.
@@ -59,7 +59,7 @@ class NewsTabState {
     isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     hasMore: hasMore ?? this.hasMore,
     loaded: loaded ?? this.loaded,
-    error: error == _sentinel ? this.error : error as String?,
+    error: error == _sentinel ? this.error : error,
   );
 
   static const Object _sentinel = Object();
@@ -112,7 +112,7 @@ class NewsTabNotifier extends StateNotifier<NewsTabState> {
     );
     if (!mounted || generation != _generation) return;
     result.fold(
-      (err) => state = state.copyWith(isLoading: false, error: err.message),
+      (err) => state = state.copyWith(isLoading: false, error: err),
       (items) => state = state.copyWith(
         isLoading: false,
         items: items,
@@ -144,7 +144,7 @@ class NewsTabNotifier extends StateNotifier<NewsTabState> {
     );
     if (!mounted || generation != _generation) return;
     result.fold(
-      (err) => state = state.copyWith(isLoadingMore: false, error: err.message),
+      (err) => state = state.copyWith(isLoadingMore: false, error: err),
       (newItems) => state = state.copyWith(
         isLoadingMore: false,
         items: [...state.items, ...newItems],

@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/widgets.dart';
@@ -176,9 +178,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       setState(() {
         _successMessage = AppLocalizations.of(context).email_verify_spam_note;
       });
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('resendEmail failed', e, st);
       setState(() {
-        _errorMessage = 'Failed to resend confirmation email: $e';
+        _errorMessage = errorText(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).email_verify_resend_failed,
+        );
       });
     } finally {
       if (mounted) {
@@ -283,10 +290,15 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         } catch (e) {
           // Non-critical: profile can remain unverified even if email is confirmed
         }
-      } catch (e) {
+      } catch (e, st) {
+        Logger.error('Creating the profile after verification failed', e, st);
+        if (!mounted) return;
         setState(() {
-          _errorMessage =
-              'Email confirmed but failed to create your profile: $e';
+          _errorMessage = errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).email_verify_profile_failed,
+          );
         });
         return;
       }
@@ -295,9 +307,15 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       // Email confirmed and profile created - navigate to home
       context.go(RoutePaths.home);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Checking the email status failed', e, st);
+      if (!mounted) return;
       setState(() {
-        _errorMessage = 'Failed to check email status: $e';
+        _errorMessage = errorText(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).email_verify_check_failed,
+        );
       });
     } finally {
       if (mounted) {

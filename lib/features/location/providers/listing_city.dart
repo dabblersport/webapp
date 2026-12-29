@@ -117,10 +117,7 @@ final listingCityAreaIdsProvider = FutureProvider.autoDispose
       final repo = ref.watch(areaRepositoryProvider);
       final result = await repo.getActiveAreas();
       // A failed load is an error, never an empty city.
-      final List<Area> all = result.fold(
-        (err) => throw Exception(err.message),
-        (a) => a,
-      );
+      final List<Area> all = result.fold((err) => throw err, (a) => a);
       final ids = <String>[for (final a in areasOfCity(all, city)) a.id]
         ..sort();
       return ids;

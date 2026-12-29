@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -80,7 +81,11 @@ class HomeReactionSheet extends ConsumerWidget {
       },
       loading: () => const Center(child: DabblerSpinner()),
       error: (e, _) => DabblerText(
-        'Failed to load vibes: $e',
+        errorText(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).composer_vibe_failed,
+        ),
         style: DabblerType.body,
         tone: DabblerTextTone.secondary,
       ),

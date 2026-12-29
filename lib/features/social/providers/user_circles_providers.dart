@@ -40,7 +40,7 @@ class UserCirclesNotifier extends StateNotifier<AsyncValue<List<UserCircle>>> {
 
     final result = await _repo.listCircles(ownerProfileId: myProfileId);
     state = result.fold(
-      (failure) => AsyncError(failure.message, StackTrace.current),
+      (failure) => AsyncError(failure, StackTrace.current),
       (circles) => AsyncData(circles),
     );
   }
@@ -121,7 +121,7 @@ class CircleMembersNotifier
     state = const AsyncLoading();
     final result = await _repo.getCircleMembers(_circleId);
     state = result.fold(
-      (f) => AsyncError(f.message, StackTrace.current),
+      (f) => AsyncError(f, StackTrace.current),
       (members) => AsyncData(members),
     );
   }
@@ -161,5 +161,5 @@ final circleFollowersProvider =
       }
 
       final result = await repo.getFollowers(ownerProfileId: myProfileId);
-      return result.fold((f) => throw Exception(f.message), (rows) => rows);
+      return result.fold((f) => throw f, (rows) => rows);
     });

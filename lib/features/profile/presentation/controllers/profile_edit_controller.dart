@@ -6,19 +6,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/upload_avatar_usecase.dart';
-import 'package:dabbler/core/fp/failure.dart';
 
 /// State for profile editing form
 class ProfileEditState {
   final bool isLoading;
   final bool isSaving;
   final bool hasChanges;
-  final String? errorMessage;
+
+  /// The caught error or Failure, or a rule the app states itself. The screen
+  /// picks the words (`errorText`); this is never shown as it is.
+  final Object? errorMessage;
   final Map<String, String?> fieldErrors;
   final Map<String, dynamic> formData;
   final double avatarUploadProgress;
   final bool isUploadingAvatar;
-  final String? avatarUploadError;
+  final Object? avatarUploadError;
 
   const ProfileEditState({
     this.isLoading = false,
@@ -36,12 +38,12 @@ class ProfileEditState {
     bool? isLoading,
     bool? isSaving,
     bool? hasChanges,
-    String? errorMessage,
+    Object? errorMessage,
     Map<String, String?>? fieldErrors,
     Map<String, dynamic>? formData,
     double? avatarUploadProgress,
     bool? isUploadingAvatar,
-    String? avatarUploadError,
+    Object? avatarUploadError,
   }) {
     return ProfileEditState(
       isLoading: isLoading ?? this.isLoading,
@@ -212,7 +214,7 @@ class ProfileEditController extends StateNotifier<ProfileEditState> {
         (failure) {
           state = state.copyWith(
             isUploadingAvatar: false,
-            avatarUploadError: _getFailureMessage(failure),
+            avatarUploadError: failure,
             avatarUploadProgress: 0.0,
           );
           return false;
@@ -236,7 +238,7 @@ class ProfileEditController extends StateNotifier<ProfileEditState> {
     } catch (error) {
       state = state.copyWith(
         isUploadingAvatar: false,
-        avatarUploadError: _getErrorMessage(error),
+        avatarUploadError: error,
         avatarUploadProgress: 0.0,
       );
       return false;
@@ -278,10 +280,7 @@ class ProfileEditController extends StateNotifier<ProfileEditState> {
 
       return await result.fold(
         (failure) {
-          state = state.copyWith(
-            isSaving: false,
-            errorMessage: _getFailureMessage(failure),
-          );
+          state = state.copyWith(isSaving: false, errorMessage: failure);
           return false;
         },
         (updateResult) {
@@ -300,10 +299,7 @@ class ProfileEditController extends StateNotifier<ProfileEditState> {
         },
       );
     } catch (error) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isSaving: false, errorMessage: error);
       return false;
     }
   }
@@ -461,28 +457,6 @@ class ProfileEditController extends StateNotifier<ProfileEditState> {
     if (state.formData['age'] != null) completedFields++;
 
     return (completedFields / totalFields * 100).clamp(0.0, 100.0);
-  }
-
-  /// Convert error to user-friendly message
-  String _getErrorMessage(dynamic error) {
-    if (error is Exception) {
-      return error.toString().replaceAll('Exception: ', '');
-    }
-    return 'An unexpected error occurred';
-  }
-
-  /// Convert failure to user-friendly message
-  String _getFailureMessage(Failure failure) {
-    switch (failure.runtimeType) {
-      case ValidationFailure:
-        return failure.message;
-      case NetworkFailure:
-        return 'Network error. Please check your connection.';
-      case ServerFailure:
-        return 'Server error. Please try again later.';
-      default:
-        return failure.message;
-    }
   }
 
   /// Clean up resources

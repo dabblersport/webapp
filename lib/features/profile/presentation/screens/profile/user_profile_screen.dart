@@ -1,5 +1,6 @@
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -196,10 +197,14 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         type: DabblerPageType.profile,
         child: DabblerEmptyState(
           icon: 'profile-circle',
-          title: l10n.user_profile_error_not_found_title,
-          text:
-              profileState.errorMessage ??
-              l10n.user_profile_error_unable_to_load,
+          title: isConnectionError(profileState.errorMessage)
+              ? l10n.user_profile_error_unable_to_load
+              : l10n.user_profile_error_not_found_title,
+          text: errorText(
+            l10n,
+            profileState.errorMessage,
+            fallback: l10n.user_profile_error_unable_to_load,
+          ),
           size: DabblerEmptyStateSize.page,
           action: DabblerButton(
             label: l10n.user_profile_btn_go_back,

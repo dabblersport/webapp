@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -67,9 +69,13 @@ class _InterestsSelectionScreenState
             preferredSportName: firstSport?.nameEn,
           );
       if (mounted) context.push(RoutePaths.onboardingPrimarySport);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleContinue failed', e, st);
       if (mounted) {
-        showOnboardingError(context, 'Error: $e');
+        showOnboardingError(
+          context,
+          errorText(AppLocalizations.of(context), e),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

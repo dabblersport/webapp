@@ -144,8 +144,8 @@ void postFailureTextTests() {
     );
   });
 
-  test('a connection failure keeps its own words', () {
+  test('a connection failure is told apart, as a code', () {
     const f = Failure(category: FailureCode.noInternet, message: 'No internet');
-    expect(composerFailureText(f), 'No internet');
+    expect(composerFailureText(f), kPostNoConnection);
   });
 }

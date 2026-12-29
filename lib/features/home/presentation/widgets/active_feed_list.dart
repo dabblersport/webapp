@@ -1,3 +1,4 @@
+import 'package:dabbler/features/home/presentation/widgets/home_feed_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,18 +120,12 @@ class ActiveFeedSliver extends ConsumerWidget {
       return const SliverToBoxAdapter(child: ActiveSkeletonList());
     }
     if (state.error != null && state.events.isEmpty) {
-      return SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(top: DabblerSpacing.space3),
-          child: DabblerEmptyState.error(
-            icon: 'wifi-square',
-            title: l.act_error_title,
-            text: l.act_error_text,
-            size: DabblerEmptyStateSize.inline,
-            onRetry: onRetry,
-            retryLabel: l.act_error_retry,
-          ),
-        ),
+      return HomeFeedErrorSliver(
+        error: state.error!,
+        title: l.act_error_title,
+        connectionText: l.act_error_text,
+        retryLabel: l.act_error_retry,
+        onRetry: onRetry,
       );
     }
     if (state.events.isEmpty) {

@@ -177,7 +177,7 @@ class GameCreationController extends StateNotifier<GameCreationState> {
             case 'invalid_sport_variant':
               throw Exception('Invalid game format for this sport.');
             default:
-              throw Exception(e.message);
+              rethrow;
           }
         }
         rethrow;

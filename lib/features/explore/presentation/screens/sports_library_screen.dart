@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 // Material is imported for one non-visual symbol only: the
 // `MaterialPageRoute` route type the existing pushes use (no behaviour change).
@@ -162,8 +163,8 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
           child: pastGamesAsync.when(
             loading: () => const Center(child: DabblerSpinner()),
             error: (error, _) => DabblerEmptyState.error(
-              title: 'Failed to load history',
-              text: error.toString(),
+              title: AppLocalizations.of(context).games_history_failed,
+              text: errorDetail(AppLocalizations.of(context), error),
               retryLabel: 'Retry',
               onRetry: () => ref.refresh(pastGamesProvider),
             ),
@@ -256,8 +257,8 @@ class _VenueBookmarksTab extends ConsumerWidget {
     return favoritesAsync.when(
       loading: () => const Center(child: DabblerSpinner()),
       error: (error, _) => DabblerEmptyState.error(
-        title: 'Couldn\'t load bookmarks',
-        text: error.toString(),
+        title: AppLocalizations.of(context).fav_load_failed,
+        text: errorDetail(AppLocalizations.of(context), error),
         retryLabel: 'Retry',
         onRetry: () => ref.invalidate(
           venues_providers.favoriteVenuesForCurrentUserProvider,

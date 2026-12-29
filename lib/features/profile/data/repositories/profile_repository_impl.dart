@@ -119,13 +119,22 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
   /// Maps a data-source error to the shared taxonomy, keeping typed failures.
   Failure _profileFailure(Object e) {
     if (e is TimeoutFailure) {
-      return TimeoutFailure(message: 'Profile request timed out: ${e.message}');
+      return TimeoutFailure(
+        message: 'Profile request timed out: ${e.message}',
+        cause: e,
+      );
     }
     if (e is NetworkFailure) {
-      return NetworkFailure(message: 'No network connection: ${e.message}');
+      return NetworkFailure(
+        message: 'No network connection: ${e.message}',
+        cause: e,
+      );
     }
     if (e is ServerFailure) {
-      return ServerFailure(message: 'Failed to fetch profile: ${e.message}');
+      return ServerFailure(
+        message: 'Failed to fetch profile: ${e.message}',
+        cause: e,
+      );
     }
     if (e is Failure) return e;
     switch (classifyError(e)) {
@@ -198,13 +207,21 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
       }
     } on ValidationFailure catch (e) {
       return Left(
-        ValidationFailure(message: 'Invalid profile data: ${e.message}'),
+        ValidationFailure(
+          message: 'Invalid profile data: ${e.message}',
+          cause: e,
+        ),
       );
     } on ConflictFailure catch (e) {
-      return Left(ConflictFailure(message: 'Profile conflict: ${e.message}'));
+      return Left(
+        ConflictFailure(message: 'Profile conflict: ${e.message}', cause: e),
+      );
     } on NetworkFailure catch (e) {
       return Left(
-        NetworkFailure(message: 'Network error during update: ${e.message}'),
+        NetworkFailure(
+          message: 'Network error during update: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to update profile: $e'));
@@ -225,11 +242,17 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
       return Right(createdProfile);
     } on ValidationFailure catch (e) {
       return Left(
-        ValidationFailure(message: 'Invalid profile data: ${e.message}'),
+        ValidationFailure(
+          message: 'Invalid profile data: ${e.message}',
+          cause: e,
+        ),
       );
     } on ConflictFailure catch (e) {
       return Left(
-        ConflictFailure(message: 'Profile already exists: ${e.message}'),
+        ConflictFailure(
+          message: 'Profile already exists: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to create profile: $e'));
@@ -289,10 +312,15 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
 
       return Right(avatarUrl);
     } on FileUploadFailure catch (e) {
-      return Left(FileUploadFailure(message: 'Upload failed: ${e.message}'));
+      return Left(
+        FileUploadFailure(message: 'Upload failed: ${e.message}', cause: e),
+      );
     } on NetworkFailure catch (e) {
       return Left(
-        NetworkFailure(message: 'Network error during upload: ${e.message}'),
+        NetworkFailure(
+          message: 'Network error during upload: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to upload avatar: $e'));
@@ -361,7 +389,10 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
       );
     } on ValidationFailure catch (e) {
       return Left(
-        ValidationFailure(message: 'Invalid sport profile data: ${e.message}'),
+        ValidationFailure(
+          message: 'Invalid sport profile data: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to update sport profile: $e'));
@@ -621,7 +652,10 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
       return Right(updatedProfile);
     } on ValidationFailure catch (e) {
       return Left(
-        ValidationFailure(message: 'Invalid update data: ${e.message}'),
+        ValidationFailure(
+          message: 'Invalid update data: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to bulk update profile: $e'));
@@ -642,7 +676,10 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
       );
     } on ValidationFailure catch (e) {
       return Left(
-        ValidationFailure(message: 'Invalid import data: ${e.message}'),
+        ValidationFailure(
+          message: 'Invalid import data: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to import profile data: $e'));
@@ -699,7 +736,7 @@ class ProfileRepositoryImpl implements domain.ProfileRepository {
       await localDataSource.clearCache();
       return const Right(null);
     } catch (e) {
-      return Left(CacheFailure(message: 'Failed to clear cache: $e'));
+      return Left(CacheFailure(message: 'Failed to clear cache: $e', cause: e));
     }
   }
 }

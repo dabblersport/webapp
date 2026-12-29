@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'dart:async';
 
@@ -41,7 +42,7 @@ class _PlacePickerSheetState extends ConsumerState<PlacePickerSheet> {
   Timer? _debounce;
   List<Place> _results = [];
   bool _loading = false;
-  String? _error;
+  Object? _error;
 
   @override
   void dispose() {
@@ -79,7 +80,7 @@ class _PlacePickerSheetState extends ConsumerState<PlacePickerSheet> {
 
     result.fold(
       (failure) => setState(() {
-        _error = failure.message;
+        _error = failure;
         _loading = false;
       }),
       (places) => setState(() {
@@ -140,7 +141,8 @@ class _PlacePickerSheetState extends ConsumerState<PlacePickerSheet> {
           Padding(
             padding: pad,
             child: DabblerEmptyState.error(
-              title: _error!,
+              title: AppLocalizations.of(context).location_search_failed,
+              text: errorDetail(AppLocalizations.of(context), _error),
               size: DabblerEmptyStateSize.inline,
             ),
           )

@@ -1,3 +1,4 @@
+import 'package:dabbler/features/home/presentation/widgets/home_feed_error.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
@@ -626,7 +627,7 @@ class _ForYouTabBody extends ConsumerWidget {
     }
 
     if (state.error != null && state.items.isEmpty) {
-      return _ErrorView(message: l.feed_could_not_load, onRetry: onRetry);
+      return HomeFeedErrorSliver(error: state.error!, onRetry: onRetry);
     }
 
     if (state.items.isEmpty) {
@@ -767,7 +768,7 @@ class _FollowingFeedTabBody extends ConsumerWidget {
 
     if (merged.isEmpty) {
       if (postState.error != null) {
-        return _ErrorView(message: postState.error!, onRetry: onRetry);
+        return HomeFeedErrorSliver(error: postState.error!, onRetry: onRetry);
       }
       final l = AppLocalizations.of(context);
       return _EmptyView(
@@ -861,7 +862,7 @@ class _NearbyFeedTabBody extends ConsumerWidget {
     }
 
     if (state.error != null && state.posts.isEmpty) {
-      return _ErrorView(message: state.error!, onRetry: onRetry);
+      return HomeFeedErrorSliver(error: state.error!, onRetry: onRetry);
     }
 
     if (state.posts.isEmpty) {
@@ -976,33 +977,6 @@ class _LoadMoreFailedRow extends StatelessWidget {
   }
 }
 
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverFillRemaining(
-      hasScrollBody: false,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(DabblerSpacing.space8),
-          child: DabblerEmptyState(
-            title: message,
-            action: DabblerButton(
-              label: AppLocalizations.of(context).feed_retry,
-              tone: DabblerButtonTone.secondary,
-              onPressed: onRetry,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // ────────────────────────────────────────────────────────────────────────────
 // Skeleton loader — shown while the initial feed page is fetching
 // ────────────────────────────────────────────────────────────────────────────
@@ -1074,7 +1048,7 @@ class _NewsFeedTabBody extends ConsumerWidget {
     }
 
     if (state.error != null && state.items.isEmpty) {
-      return _ErrorView(message: state.error!, onRetry: onRetry);
+      return HomeFeedErrorSliver(error: state.error!, onRetry: onRetry);
     }
 
     final l = AppLocalizations.of(context);

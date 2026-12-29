@@ -66,17 +66,17 @@ class SupabaseErrorMapper {
     final message = overrideMessage ?? exception.message;
     final lowerMessage = message.toLowerCase();
     if (lowerMessage.contains('invalid login credentials')) {
-      return AuthFailure(message: message);
+      return AuthFailure(message: message, cause: exception);
     }
     if (lowerMessage.contains('email') && lowerMessage.contains('exists')) {
-      return ConflictFailure(message: message);
+      return ConflictFailure(message: message, cause: exception);
     }
     if (lowerMessage.contains('password')) {
-      return ValidationFailure(message: message);
+      return ValidationFailure(message: message, cause: exception);
     }
     if (lowerMessage.contains('verify') ||
         lowerMessage.contains('confirmation')) {
-      return AuthFailure(message: message);
+      return AuthFailure(message: message, cause: exception);
     }
 
     return SupabaseAuthFailure(

@@ -4,14 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/calculate_profile_completion_usecase.dart';
-import 'package:dabbler/core/fp/failure.dart';
 
 /// State for the main profile controller
 class ProfileState {
   final UserProfile? profile;
   final bool isLoading;
   final bool isRefreshing;
-  final String? errorMessage;
+
+  /// The caught error or Failure, or a rule the app states itself. The screen
+  /// picks the words (`errorText`); this is never shown as it is.
+  final Object? errorMessage;
   final double completionPercentage;
   final List<String> completionRecommendations;
   final DateTime? lastUpdated;
@@ -32,7 +34,7 @@ class ProfileState {
     UserProfile? profile,
     bool? isLoading,
     bool? isRefreshing,
-    String? errorMessage,
+    Object? errorMessage,
     double? completionPercentage,
     List<String>? completionRecommendations,
     DateTime? lastUpdated,
@@ -155,7 +157,7 @@ class ProfileController extends StateNotifier<ProfileState> {
       state = state.copyWith(
         isLoading: false,
         isRefreshing: false,
-        errorMessage: e.toString(),
+        errorMessage: e,
       );
     }
   }
@@ -192,10 +194,7 @@ class ProfileController extends StateNotifier<ProfileState> {
 
       return await result.fold(
         (failure) {
-          state = state.copyWith(
-            isLoading: false,
-            errorMessage: _getFailureMessage(failure),
-          );
+          state = state.copyWith(isLoading: false, errorMessage: failure);
           return false;
         },
         (updateResult) {
@@ -214,10 +213,7 @@ class ProfileController extends StateNotifier<ProfileState> {
         },
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: error);
       return false;
     }
   }
@@ -286,30 +282,6 @@ class ProfileController extends StateNotifier<ProfileState> {
 
     // Refresh if data is older than 5 minutes
     return difference.inMinutes > 5;
-  }
-
-  /// Convert error to user-friendly message
-  String _getErrorMessage(dynamic error) {
-    if (error is Exception) {
-      return error.toString().replaceAll('Exception: ', '');
-    }
-    return 'An unexpected error occurred';
-  }
-
-  /// Convert failure to user-friendly message
-  String _getFailureMessage(Failure failure) {
-    switch (failure.runtimeType) {
-      case ValidationFailure:
-        return failure.message;
-      case NetworkFailure:
-        return 'Network error. Please check your connection.';
-      case ServerFailure:
-        return 'Server error. Please try again later.';
-      case NotFoundFailure:
-        return 'Profile not found.';
-      default:
-        return failure.message;
-    }
   }
 
   /// Get profile completion status text

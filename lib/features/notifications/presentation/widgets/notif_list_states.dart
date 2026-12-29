@@ -7,6 +7,7 @@
 // refreshing line, the footer (Load earlier → Loading → all caught up), the
 // empty-filter state, and the scope that tells rows whether actions run.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -234,18 +235,20 @@ class NotifLoadingView extends StatelessWidget {
   }
 }
 
-/// The Activity log's error (its message and Retry).
+/// The Activity log's error (what failed, the reason when it is the
+/// connection, and Retry).
 class ErrorView extends StatelessWidget {
-  final String message;
+  final Object error;
   final VoidCallback onRetry;
-  const ErrorView({super.key, required this.message, required this.onRetry});
+  const ErrorView({super.key, required this.error, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Center(
       child: DabblerEmptyState.error(
-        title: l10n.notif_error_prefix(message),
+        title: l10n.act_error_title,
+        text: errorDetail(l10n, error),
         onRetry: onRetry,
         retryLabel: l10n.notif_btn_retry,
       ),

@@ -17,10 +17,7 @@ final checkInStatusDetailProvider = FutureProvider<CheckInStatusDetail>((
   final repository = ref.watch(checkInRepositoryProvider);
   final result = await repository.getCheckInStatus();
 
-  return result.fold(
-    (failure) => throw Exception(failure.message),
-    (status) => status,
-  );
+  return result.fold((failure) => throw failure, (status) => status);
 });
 
 /// Provider for full check-in record
@@ -28,10 +25,7 @@ final checkInRecordProvider = FutureProvider<CheckInStatus?>((ref) async {
   final repository = ref.watch(checkInRepositoryProvider);
   final result = await repository.getCheckInRecord();
 
-  return result.fold(
-    (failure) => throw Exception(failure.message),
-    (record) => record,
-  );
+  return result.fold((failure) => throw failure, (record) => record);
 });
 
 /// Stream provider for real-time check-in status updates
@@ -39,9 +33,6 @@ final watchCheckInStatusProvider = StreamProvider<CheckInStatus?>((ref) {
   final repository = ref.watch(checkInRepositoryProvider);
 
   return repository.watchCheckInStatus().map((result) {
-    return result.fold(
-      (failure) => throw Exception(failure.message),
-      (status) => status,
-    );
+    return result.fold((failure) => throw failure, (status) => status);
   });
 });

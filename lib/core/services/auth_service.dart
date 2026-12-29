@@ -1,3 +1,4 @@
+import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/app/profile_existence_cache.dart';
 import 'package:dabbler/core/sync/pending_settings_store.dart';
@@ -719,9 +720,11 @@ class AuthService {
           message: 'Unable to determine sign-in path. Please contact support.',
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('$providerLabel sign-in failed', e, st);
       return GoogleSignInResultError(
-        message: '$providerLabel sign-in failed: ${e.toString()}',
+        message: '$providerLabel sign-in failed',
+        cause: e,
       );
     }
   }

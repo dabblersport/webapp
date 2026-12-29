@@ -67,10 +67,7 @@ final nearbyVenuesProvider = FutureProvider.autoDispose
         lng: params.lng,
         radius: params.radius,
       );
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (data) => data,
-      );
+      return result.fold((failure) => throw failure, (data) => data);
     });
 
 final nearbyPostsProvider = FutureProvider.autoDispose
@@ -81,10 +78,7 @@ final nearbyPostsProvider = FutureProvider.autoDispose
         lng: params.lng,
         radius: params.radius,
       );
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (data) => data,
-      );
+      return result.fold((failure) => throw failure, (data) => data);
     });
 
 final nearbyProfilesProvider = FutureProvider.autoDispose
@@ -95,10 +89,7 @@ final nearbyProfilesProvider = FutureProvider.autoDispose
         lng: params.lng,
         radius: params.radius,
       );
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (data) => data,
-      );
+      return result.fold((failure) => throw failure, (data) => data);
     });
 
 // ---------------------------------------------------------------------------

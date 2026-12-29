@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'dart:async';
 
 import 'package:dabbler/core/feedback/feedback_center.dart';
@@ -34,10 +35,18 @@ Future<Result<JoinActionResult, Failure>> joinGameWithFeedback(
             FeedbackResult.success(joinActionMessageL10n(l, action)),
         // The controller's own error copy (the detail screen's), else ours.
         failure: (f, retry) => FeedbackResult.error(
-          f.message.isNotEmpty ? f.message : l.feedback_join_failed,
+          f is _JoinRefused && f.message.isNotEmpty
+              ? gameErrorText(l, f.message)
+              : errorText(l, f, fallback: l.feedback_join_failed),
           action: FeedbackAction(label: l.feed_retry, onPressed: retry),
         ),
       );
+}
+
+/// The join ended with the controller's own error: words, or a game error code.
+class _JoinRefused extends Failure {
+  const _JoinRefused(String error)
+    : super(category: FailureCode.validation, message: error);
 }
 
 Future<Result<JoinActionResult, Failure>> _join(
@@ -58,7 +67,7 @@ Future<Result<JoinActionResult, Failure>> _join(
     final result = hold.read();
     final action = result.lastAction;
     if (action == null) {
-      return Err(Failure(message: result.error ?? ''));
+      return Err(_JoinRefused(result.error ?? ''));
     }
     if (action == JoinActionResult.joined) {
       container.invalidate(nearbyGamesProvider);

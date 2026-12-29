@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/data/models/profile/user_preferences.dart';
 import '../../domain/usecases/update_preferences_usecase.dart';
-import 'package:dabbler/core/fp/failure.dart';
 
 /// State for user preferences management
 class PreferencesState {
   final bool isLoading;
   final bool isSaving;
-  final String? errorMessage;
+
+  /// The caught error or Failure, or a rule the app states itself. The screen
+  /// picks the words (`errorText`); this is never shown as it is.
+  final Object? errorMessage;
   final UserPreferences? preferences;
   final Map<String, dynamic> pendingChanges;
   final bool hasUnsavedChanges;
@@ -29,7 +31,7 @@ class PreferencesState {
   PreferencesState copyWith({
     bool? isLoading,
     bool? isSaving,
-    String? errorMessage,
+    Object? errorMessage,
     UserPreferences? preferences,
     Map<String, dynamic>? pendingChanges,
     bool? hasUnsavedChanges,
@@ -91,10 +93,7 @@ class PreferencesController extends StateNotifier<PreferencesState> {
         compatibilityScore: compatibilityScore,
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: error);
     }
   }
 
@@ -241,10 +240,7 @@ class PreferencesController extends StateNotifier<PreferencesState> {
 
       return await result.fold(
         (failure) {
-          state = state.copyWith(
-            isSaving: false,
-            errorMessage: _getFailureMessage(failure),
-          );
+          state = state.copyWith(isSaving: false, errorMessage: failure);
           return false;
         },
         (updateResult) {
@@ -266,10 +262,7 @@ class PreferencesController extends StateNotifier<PreferencesState> {
         },
       );
     } catch (error) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isSaving: false, errorMessage: error);
       return false;
     }
   }
@@ -497,27 +490,5 @@ class PreferencesController extends StateNotifier<PreferencesState> {
     if (slot1.dayOfWeek != slot2.dayOfWeek) return false;
 
     return slot1.startHour < slot2.endHour && slot2.startHour < slot1.endHour;
-  }
-
-  /// Convert error to user-friendly message
-  String _getErrorMessage(dynamic error) {
-    if (error is Exception) {
-      return error.toString().replaceAll('Exception: ', '');
-    }
-    return 'An unexpected error occurred';
-  }
-
-  /// Convert failure to user-friendly message
-  String _getFailureMessage(Failure failure) {
-    switch (failure.runtimeType) {
-      case ValidationFailure:
-        return failure.message;
-      case NetworkFailure:
-        return 'Network error. Please check your connection.';
-      case ServerFailure:
-        return 'Server error. Please try again later.';
-      default:
-        return failure.message;
-    }
   }
 }

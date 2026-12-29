@@ -291,7 +291,7 @@ void main() {
     await n.submit();
     final first = n.requestId;
     // submit() itself flipped isSubmitting and error; the id survived both.
-    expect(c.read(postComposerProvider).error, 'No internet');
+    expect(c.read(postComposerProvider).error, kPostNoConnection);
     expect(first, isNotNull);
   });
 }

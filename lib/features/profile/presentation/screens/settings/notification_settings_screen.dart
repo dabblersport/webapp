@@ -4,6 +4,7 @@
 // phone has notifications turned off, a banner leads to the system settings
 // and every push switch is disabled; in-app switches keep working.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'dart:async';
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -53,11 +54,15 @@ class _NotificationSettingsScreenState
     super.dispose();
   }
 
-  static String _errorText(AppLocalizations l10n, String error) =>
+  static String _errorText(AppLocalizations l10n, Object error) =>
       switch (error) {
         kSecurityMuteRefused => l10n.notif_settings_security_mute_refused,
         'rejected' => l10n.notif_settings_save_rejected,
-        _ => l10n.notif_settings_update_failed(error),
+        _ => errorText(
+          l10n,
+          error,
+          fallback: l10n.notif_settings_update_failed,
+        ),
       };
 
   @override
@@ -73,7 +78,7 @@ class _NotificationSettingsScreenState
     ref.listen<NotificationSettingsState>(
       notificationSettingsControllerProvider,
       (prev, next) {
-        final String? error = next.error;
+        final Object? error = next.error;
         if (error != null && error != prev?.error) {
           DabblerToastProvider.of(context).show(
             DabblerToastSpec(

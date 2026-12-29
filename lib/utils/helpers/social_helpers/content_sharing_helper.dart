@@ -1,3 +1,6 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'dart:io';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -99,11 +102,16 @@ class ContentSharingHelper {
         );
         return result.status == ShareResultStatus.success;
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('action failed', e, st);
       if (context.mounted) {
         DabblerToastProvider.of(context).show(
           DabblerToastSpec(
-            message: 'Failed to share: ${e.toString()}',
+            message: errorText(
+              AppLocalizations.of(context),
+              e,
+              fallback: AppLocalizations.of(context).share_failed,
+            ),
             tone: DabblerToastTone.error,
           ),
         );

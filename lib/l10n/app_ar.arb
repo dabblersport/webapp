@@ -48,14 +48,7 @@
   "auth_welcome_btn_apple": "المتابعة عبر Apple",
   "auth_welcome_btn_email": "المتابعة بالبريد الإلكتروني",
   "auth_welcome_btn_login": "لديك حساب بالفعل؟ سجّل دخولك",
-  "auth_welcome_google_error": "تعذّر تسجيل الدخول عبر Google: {error}",
-  "@auth_welcome_google_error": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "auth_welcome_google_error": "معرفناش ندخّلك بحساب Google. جرّب تاني.",
   "auth_welcome_country_picker_title": "اختر بلدك",
   "auth_welcome_language_picker_title": "اختر اللغة",
   "landing_quote1": "وعدت نفسي أن ألعب مرتين في الأسبوع على الأقل.",
@@ -256,14 +249,6 @@
   "otp_verify_sending": "جارٍ الإرسال...",
   "otp_verify_sent_email": "تم إرسال رمز التحقق إلى بريدك الإلكتروني بنجاح",
   "otp_verify_sent_phone": "تم إرسال رمز التحقق إلى هاتفك بنجاح",
-  "otp_verify_error_prefix": "خطأ: {error}",
-  "@otp_verify_error_prefix": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "reset_password_title": "إعادة تعيين كلمة المرور",
   "reset_password_subtitle": "أنشئ كلمة مرور جديدة لحسابك",
   "reset_password_new_label": "كلمة المرور الجديدة",
@@ -310,14 +295,6 @@
   "set_password_wait_validation": "انتظر حتى ينتهي التحقق من المعرّف",
   "set_password_account_exists": "الحساب موجود بالفعل. سجّل الدخول بكلمة المرور.",
   "set_password_rate_limit": "انتظر بضع ثوانٍ ثم حاول مرة أخرى.",
-  "set_password_error_prefix": "خطأ: {error}",
-  "@set_password_error_prefix": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "create_info_title": "أخبرنا قليلًا عن نفسك",
   "create_info_subtitle": "أكّد عمرك؛ يجب أن يكون عمرك 16 عامًا أو أكثر لاستخدام دابلر",
   "create_info_birth_date": "تاريخ الميلاد",
@@ -344,14 +321,6 @@
     }
   },
   "create_info_error_select_gender": "يرجى اختيار الجنس",
-  "create_info_error_occurred": "حدث خطأ: {error}",
-  "@create_info_error_occurred": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "set_username_title_onboarding": "عرّف بنفسك",
   "set_username_title_conversion": "أكمل التحويل",
   "set_username_title_new_profile": "أكمل ملفك الشخصي الجديد",
@@ -569,23 +538,7 @@
   "identity_verify_otp_sent_email": "تم إرسال رمز التحقق! تحقق من بريدك الإلكتروني.",
   "identity_verify_otp_sent_phone": "تم إرسال رمز التحقق! تحقق من هاتفك.",
   "identity_verify_phone_disabled": "التحقق عبر الهاتف غير متاح بعد. استخدم البريد الإلكتروني للمتابعة.",
-  "identity_verify_service_error": "خطأ في الخدمة: {error}",
-  "@identity_verify_service_error": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "identity_verify_error_generic": "تعذّر إرسال رمز التحقق. يرجى المحاولة مرة أخرى.",
-  "identity_verify_nav_failed": "فشل الانتقال: {error}",
-  "@identity_verify_nav_failed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "identity_verify_use_email": "يرجى استخدام بريدك الإلكتروني",
   "identity_verify_required": "البريد الإلكتروني أو رقم الهاتف مطلوب",
   "identity_verify_google_failed": "فشل تسجيل الدخول عبر Google. يرجى المحاولة مرة أخرى.",
@@ -848,14 +801,7 @@
   "settings_sign_out_dialog_title": "تسجيل الخروج",
   "settings_sign_out_dialog_body": "هل تريد تسجيل الخروج من حسابك؟",
   "settings_sign_out_dialog_cancel": "إلغاء",
-  "settings_sign_out_error": "حدث خطأ أثناء تسجيل الخروج: {error}",
-  "@settings_sign_out_error": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "settings_sign_out_error": "معرفناش نسجّل خروجك. جرّب تاني.",
   "account_delete_dialog_warning": "لا يمكن التراجع عن هذا الإجراء. سيُحذف ملفك الشخصي وبياناتك الشخصية. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، للمدة اللي القانون بيطلبها.",
   "account_delete_success_snack": "تم حذف حسابك وبياناتك الشخصية.",
   "danger_zone_delete_confirmation_message": "سيؤدي هذا إلى حذف حسابك وبياناتك الشخصية ولا يمكن التراجع عنه. أما سجلات الدفع والحجز فتُحفظ لأغراض محاسبية، للمدة اللي القانون بيطلبها.",
@@ -1041,14 +987,6 @@
   "notif_empty_no_notifications": "لا توجد إشعارات بعد",
   "notif_empty_subtitle": "سنخبرك عندما يحدث شيء",
   "notif_btn_retry": "أعد المحاولة",
-  "notif_error_prefix": "خطأ: {message}",
-  "@notif_error_prefix": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "activity_last_7_days": "آخر 7 أيام",
   "activity_search_hint": "ابحث في النشاط…",
   "activity_search_no_match_title": "لا توجد نتائج",
@@ -1282,7 +1220,7 @@
   "acct_cancel": "إلغاء",
   "acct_delete_type_label": "اكتب \"DELETE\" للتأكيد",
   "acct_delete_type_error": "اكتب «DELETE» للتأكيد",
-  "acct_delete_failed": "تعذّر حذف الحساب: {error}",
+  "acct_delete_failed": "معرفناش نحذف حسابك. جرّب تاني.",
   "acct_email_sheet_title": "البريد الإلكتروني",
   "acct_email_field": "البريد",
   "acct_email_helper": "نرسل رابط تأكيد إلى العنوان الجديد قبل أن يحل محل القديم.",
@@ -1292,7 +1230,7 @@
   "acct_email_invalid": "أدخل بريدًا إلكترونيًا صالحًا",
   "acct_email_same": "البريد الجديد هو نفسه الحالي",
   "acct_email_sent": "تم إرسال التأكيد",
-  "acct_email_failed": "تعذّر تحديث البريد: {error}",
+  "acct_email_failed": "معرفناش نغيّر إيميلك. جرّب تاني.",
   "acct_password_change_title": "تغيير كلمة المرور",
   "acct_password_set_title": "تعيين كلمة المرور",
   "acct_password_set_note": "سجّلت الدخول عبر Google أو Apple. عيّن كلمة مرور لتسجّل الدخول ببريدك أيضًا.",
@@ -1312,12 +1250,12 @@
   "acct_password_err_mismatch": "كلمتا المرور غير متطابقتين",
   "acct_password_err_same": "يجب أن تختلف كلمة المرور الجديدة عن الحالية",
   "acct_password_err_incorrect": "كلمة المرور الحالية غير صحيحة",
-  "acct_password_failed": "تعذّر تغيير كلمة المرور: {error}",
-  "acct_load_failed": "تعذّر تحميل بيانات الحساب: {error}",
+  "acct_password_failed": "معرفناش نغيّر كلمة المرور. جرّب تاني.",
+  "acct_load_failed": "معرفناش نحمّل بيانات حسابك.",
   "acct_export_title": "صدّر بياناتي",
   "acct_export_sub": "اطلب نسخة من بياناتك في دابلر (نقل البيانات وفق PDPL)",
   "acct_export_started": "نجهّز تصدير بياناتك. سنخبرك عبر البريد عندما يصبح جاهزًا.",
-  "acct_export_failed": "تعذّر طلب تصدير البيانات: {error}",
+  "acct_export_failed": "معرفناش نطلب نسخة بياناتك. جرّب تاني.",
   "priv_title": "الخصوصية",
   "priv_preset_header": "إعداد الخصوصية",
   "priv_preset_note": "اختر إعدادًا مسبقًا لضبط خصوصيتك بسرعة",
@@ -1366,8 +1304,6 @@
   "priv_unblock": "إلغاء الحظر",
   "priv_unblocked": "تم إلغاء الحظر",
   "priv_blocked_empty": "لم تحظر أحدًا.",
-  "priv_blocked_failed": "تعذّر إلغاء الحظر: {error}",
-  "priv_blocked_load_failed": "تعذّر تحميل الحسابات المحظورة: {error}",
   "priv_save_failed": "تعذّر حفظ الإعدادات. حاول مرة أخرى.",
   "settings_not_synced_retry": "لم تتم المزامنة. اضغط لإعادة المحاولة.",
   "settings_will_sync_online": "ستتم المزامنة عند الاتصال",
@@ -1456,7 +1392,6 @@
   "region_country_Morocco": "المغرب",
   "region_country_Qatar": "قطر",
   "region_country_Global": "عالمي",
-  "region_error": "خطأ: {error}",
   "listing_set_location": "حدد الموقع",
   "manual_location_cities_divider": "المدن",
   "manual_location_areas_divider": "المناطق",
@@ -1558,7 +1493,6 @@
   "location_enable_services": "يرجى تفعيل خدمات الموقع",
   "location_permission_denied": "تم رفض إذن الموقع",
   "location_timeout": "تعذّر تحديد الموقع — حاول مرة أخرى",
-  "location_error": "خطأ: {message}",
   "listing_skill_any": "أي مستوى",
   "home_upcoming_title": "القادمة",
   "home_upcoming_title_count": "القادمة · {count}",
@@ -1603,7 +1537,7 @@
   "blocked_accounts_unknown": "غير معروف",
   "blocked_accounts_unblock": "إلغاء الحظر",
   "blocked_accounts_unblocked": "تم إلغاء الحظر",
-  "blocked_accounts_unblock_failed": "تعذّر إلغاء الحظر: {message}",
+  "blocked_accounts_unblock_failed": "معرفناش نفك الحظر. جرّب تاني.",
   "notif_settings_push": "الإشعارات الفورية",
   "notif_settings_push_sub": "تلقَّ إشعارات فورية على جهازك",
   "notif_settings_email": "إشعارات البريد",
@@ -1645,7 +1579,7 @@
   "notif_settings_kind_squads_sub": "دعوات الانضمام إلى فريق",
   "notif_settings_kind_meetups": "دعوات اللقاءات",
   "notif_settings_kind_meetups_sub": "الدعوات وانضمام اللاعبين إلى اللقاءات",
-  "notif_settings_update_failed": "تعذّر تحديث الإعدادات: {error}",
+  "notif_settings_update_failed": "معرفناش نحدّث الإعدادات. جرّب تاني.",
   "notif_settings_categories_header": "ما يصلك",
   "notif_settings_channel_in_app": "داخل التطبيق",
   "notif_settings_channel_push": "فوري",
@@ -2020,11 +1954,11 @@
   "sports_prefs_level_beginner": "مبتدئ",
   "sports_prefs_level_intermediate": "متوسط",
   "sports_prefs_level_advanced": "متقدم",
-  "sports_prefs_load_failed": "تعذّر تحميل تفضيلات الرياضات: {error}",
+  "sports_prefs_load_failed": "معرفناش نحمّل رياضاتك.",
   "sports_prefs_saved": "تم حفظ تفضيلات الرياضات",
-  "sports_prefs_save_failed": "تعذّر حفظ التفضيلات: {error}",
-  "sports_prefs_enable_failed": "تعذّر تفعيل الرياضة: {error}",
-  "sports_prefs_remove_failed": "تعذّرت إزالة الرياضة: {error}",
+  "sports_prefs_save_failed": "معرفناش نحفظ رياضاتك. جرّب تاني.",
+  "sports_prefs_enable_failed": "معرفناش نضيف الرياضة دي. جرّب تاني.",
+  "sports_prefs_remove_failed": "معرفناش نشيل الرياضة دي. جرّب تاني.",
   "sports_prefs_need_one": "يجب تفعيل رياضة واحدة على الأقل",
   "sports_prefs_remove_title": "إزالة {sport}؟",
   "sports_prefs_remove_body": "هل تريد بالتأكيد إزالة {sport} من ملفك؟",
@@ -2473,11 +2407,9 @@
   "manual_location_empty_text": "جرّب كلمة بحث مختلفة",
   "manual_location_set_toast": "تم تعيين الموقع إلى {name}",
   "@manual_location_set_toast": { "placeholders": { "name": { "type": "String" } } },
-  "manual_location_set_failed": "تعذّر تحديث الموقع: {error}",
-  "@manual_location_set_failed": { "placeholders": { "error": { "type": "String" } } },
+  "manual_location_set_failed": "معرفناش نغيّر مكانك. جرّب تاني.",
   "manual_location_updated_toast": "تم تحديث الموقع",
-  "manual_location_fetch_failed": "تعذّر الحصول على الموقع: {error}",
-  "@manual_location_fetch_failed": { "placeholders": { "error": { "type": "String" } } },
+  "manual_location_fetch_failed": "معرفناش نحدد مكانك. جرّب تاني.",
   "messaging_chat_title": "دردشة المباراة",
   "messaging_chat_open": "افتح دردشة المباراة",
   "messaging_chat_loading": "جارٍ تحميل الرسائل",
@@ -4746,5 +4678,14 @@
   "messaging_none_open_title": "مفيش محادثة مفتوحة",
   "messaging_none_open_text": "اختار محادثة من القايمة وهتفتح هنا.",
   "settings_none_open_title": "لسه مفتحتش حاجة",
-  "settings_none_open_text": "اختار من القايمة وهيفتح هنا."
+  "settings_none_open_text": "اختار من القايمة وهيفتح هنا.",
+  "error_connection": "في مشكلة في الاتصال. اتأكد من النت وجرّب تاني.",
+  "auth_apple_failed": "معرفناش ندخّلك بحساب Apple. جرّب تاني.",
+  "acct_email_taken": "الإيميل ده مستخدم في حساب تاني.",
+  "acct_password_err_weak": "كلمة المرور دي ضعيفة. جرّب واحدة أطول فيها حروف وأرقام.",
+  "email_verify_resend_failed": "معرفناش نبعت إيميل التأكيد. جرّب تاني.",
+  "email_verify_profile_failed": "إيميلك اتأكد، بس معرفناش نعمل بروفايلك. جرّب تاني.",
+  "email_verify_check_failed": "معرفناش نتأكد من إيميلك. جرّب تاني.",
+  "forgot_password_failed": "معرفناش نبعت إيميل تغيير كلمة المرور. جرّب تاني.",
+  "share_failed": "معرفناش نشارك ده. جرّب تاني."
 }

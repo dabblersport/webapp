@@ -33,7 +33,7 @@ enum FailureCode {
   cancelled,
 }
 
-class Failure extends Equatable {
+class Failure extends Equatable implements Exception {
   final FailureCode category;
   final String message;
   final Object? cause;

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/fp/failure.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -31,6 +32,11 @@ class GoogleSignInFailure implements Exception {
   final GoogleSignInStage stage;
   final String code;
 
+  /// The link dropped, as Supabase, the plugin (`network_error`) or the
+  /// Android API (status 7) reports it.
+  bool get isNetwork =>
+      code == 'network' || code == 'network_error' || code == '7';
+
   static final RegExp _apiStatus = RegExp(r'ApiException:\s*(\d{1,5})');
   static final RegExp _safeWord = RegExp(r'^[a-z0-9_.-]{1,40}$');
 
@@ -42,6 +48,10 @@ class GoogleSignInFailure implements Exception {
       final status = _apiStatus.firstMatch('${error.message}')?.group(1);
       if (status != null) return GoogleSignInFailure(stage, status);
       return GoogleSignInFailure(stage, _word(error.code));
+    }
+    final kind = classifyError(error);
+    if (kind == FailureCode.noInternet || kind == FailureCode.timeout) {
+      return GoogleSignInFailure(stage, 'network');
     }
     if (error is AuthException) {
       final code = error.code;

@@ -1,6 +1,7 @@
 // KAN-957: the Active list — date groups, tappable cards and the loading,
 // empty and error states, in EN and AR. The card itself (KAN-964) is
 // covered by active_card_964_test.dart.
+import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/features/home/presentation/widgets/active_event_card.dart';
 import 'package:dabbler/features/home/presentation/widgets/active_feed_list.dart';
 import 'package:dabbler/features/social/providers/active_feed_notifier.dart';
@@ -165,7 +166,7 @@ void main() {
       final l = await openActiveTab(
         tester,
         locale: locale,
-        state: const ActiveFeedFailure('offline'),
+        state: const ActiveFeedFailure(NetworkFailure(message: 'offline')),
       );
       expect(find.text(l.act_error_title), findsOneWidget);
       expect(find.text(l.act_error_text), findsOneWidget);

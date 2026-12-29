@@ -237,10 +237,6 @@ RouteBase get errorMessageRoute => GoRoute(
   path: '${RoutePaths.error}:message',
   name: RouteNames.error,
   pageBuilder: (context, state) {
-    final message = state.pathParameters['message'];
-    return FadeTransitionPage(
-      key: state.pageKey,
-      child: ErrorPage(message: message),
-    );
+    return FadeTransitionPage(key: state.pageKey, child: const ErrorPage());
   },
 );

@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'dart:async';
 
 import 'package:dabbler/core/services/location_service.dart';
@@ -169,11 +171,16 @@ class _ManualLocationDrawerState extends ConsumerState<ManualLocationDrawer> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('pickArea failed', e, st);
       if (mounted) {
         toast.show(
           DabblerToastSpec(
-            message: l10n.manual_location_set_failed('$e'),
+            message: errorText(
+              l10n,
+              e,
+              fallback: l10n.manual_location_set_failed,
+            ),
             tone: DabblerToastTone.error,
           ),
         );
@@ -214,11 +221,16 @@ class _ManualLocationDrawerState extends ConsumerState<ManualLocationDrawer> {
           );
         }
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('useCurrentLocation failed', e, st);
       if (mounted) {
         toast.show(
           DabblerToastSpec(
-            message: l10n.manual_location_fetch_failed('$e'),
+            message: errorText(
+              l10n,
+              e,
+              fallback: l10n.manual_location_fetch_failed,
+            ),
             tone: DabblerToastTone.error,
           ),
         );

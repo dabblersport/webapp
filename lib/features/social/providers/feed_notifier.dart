@@ -1,3 +1,4 @@
+import 'package:dabbler/utils/logger.dart';
 import 'dart:async';
 import 'package:dabbler/core/config/supabase_config.dart';
 
@@ -42,7 +43,7 @@ sealed class FeedState {
   bool get isLoading => false;
   bool get isLoadingMore => false;
   bool get hasMore => false;
-  String? get error => null;
+  Object? get error => null;
   bool get hasNewPosts => false;
 
   /// KAN-606: the last next-page load failed; the list ends in a retry row.
@@ -59,12 +60,11 @@ final class FeedLoading extends FeedState {
 }
 
 final class FeedFailure extends FeedState {
-  const FeedFailure(this.message);
+  const FeedFailure(this.error);
 
-  final String message;
-
+  /// The caught error or Failure. The screen picks the words (`errorText`).
   @override
-  String? get error => message;
+  final Object error;
 }
 
 final class FeedData extends FeedState {
@@ -393,14 +393,15 @@ class FeedNotifier extends StateNotifier<FeedState> {
       state = data;
       _persist(data, started);
       return true;
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('For You feed failed to load', e, st);
       if (!mounted || generation != _generation) return false;
       final current = state;
       if (current is FeedData && current.items.isNotEmpty) {
         // The items stay; a running next page was dropped by the generation.
         state = current.copyWith(loadingMore: false);
       } else {
-        state = FeedFailure(e.toString());
+        state = FeedFailure(e);
       }
       return false;
     }

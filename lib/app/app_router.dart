@@ -65,7 +65,7 @@ class AppRouter {
     debugLogDiagnostics:
         kDebugMode, // Only log navigation diagnostics in debug builds
     observers: [_routeObserver],
-    errorBuilder: (context, state) => ErrorPage(message: state.error?.message),
+    errorBuilder: (context, state) => const ErrorPage(),
     // Restore redirects for proper navigation flow
     redirect: _handleRedirect,
     // Refresh router when auth state changes

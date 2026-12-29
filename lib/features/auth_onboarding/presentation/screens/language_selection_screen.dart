@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/auth_onboarding/domain/location/service_region.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/service_region_labels.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -65,9 +67,10 @@ class _LanguageSelectionScreenState
       await MockLocalizationService().setLanguage(languageCode);
       if (!mounted) return;
       _toast(l10n.region_language_updated, DabblerToastTone.success);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('selectLanguage failed', e, st);
       if (!mounted) return;
-      _toast(l10n.region_error(e.toString()), DabblerToastTone.error);
+      _toast(errorText(l10n, e), DabblerToastTone.error);
     }
   }
 

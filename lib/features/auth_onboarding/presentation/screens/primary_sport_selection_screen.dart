@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/auth_entry_parts.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -61,9 +63,13 @@ class _PrimarySportSelectionScreenState
             interests: ref.read(onboardingDataProvider)?.interests,
           );
       if (mounted) context.push(RoutePaths.setUsername);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleContinue failed', e, st);
       if (mounted) {
-        showOnboardingError(context, 'Error: $e');
+        showOnboardingError(
+          context,
+          errorText(AppLocalizations.of(context), e),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

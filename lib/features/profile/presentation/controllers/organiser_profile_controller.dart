@@ -8,7 +8,10 @@ import 'package:dabbler/data/models/profile/organiser_profile.dart';
 class OrganiserProfileState {
   final bool isLoading;
   final bool isSaving;
-  final String? errorMessage;
+
+  /// The caught error or Failure, or a rule the app states itself. The screen
+  /// picks the words (`errorText`); this is never shown as it is.
+  final Object? errorMessage;
   final List<OrganiserProfile> profiles;
   final bool hasUnsavedChanges;
   final DateTime? lastSyncTime;
@@ -25,7 +28,7 @@ class OrganiserProfileState {
   OrganiserProfileState copyWith({
     bool? isLoading,
     bool? isSaving,
-    String? errorMessage,
+    Object? errorMessage,
     List<OrganiserProfile>? profiles,
     bool? hasUnsavedChanges,
     DateTime? lastSyncTime,
@@ -94,10 +97,7 @@ class OrganiserProfileController extends StateNotifier<OrganiserProfileState> {
         hasUnsavedChanges: false,
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: error);
     }
   }
 
@@ -108,13 +108,5 @@ class OrganiserProfileController extends StateNotifier<OrganiserProfileState> {
     } catch (e) {
       return null;
     }
-  }
-
-  /// Convert error to user-friendly message
-  String _getErrorMessage(dynamic error) {
-    if (error is Exception) {
-      return error.toString().replaceAll('Exception: ', '');
-    }
-    return 'An unexpected error occurred';
   }
 }

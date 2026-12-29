@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/services.dart';
@@ -31,8 +33,16 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       if (!mounted) return;
       // After successful reset, go to login to sign in
       context.go(RoutePaths.authWelcome);
-    } catch (e) {
-      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } catch (e, st) {
+      Logger.error('Setting the new password failed', e, st);
+      if (!mounted) return;
+      setState(
+        () => _error = authErrorText(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).acct_password_failed,
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);

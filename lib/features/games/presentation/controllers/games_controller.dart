@@ -92,7 +92,10 @@ class GamesState {
   final bool isLoadingNearby;
   final bool isLoadingAll;
   final bool isRefreshing;
-  final String? error;
+
+  /// The caught error or Failure, or a rule the app states itself; never
+  /// shown as it is.
+  final Object? error;
   final GameFilters filters;
   final PaginationInfo? paginationInfo;
   final DateTime? lastUpdated;
@@ -124,7 +127,7 @@ class GamesState {
     bool? isLoadingNearby,
     bool? isLoadingAll,
     bool? isRefreshing,
-    String? error,
+    Object? error,
     GameFilters? filters,
     PaginationInfo? paginationInfo,
     DateTime? lastUpdated,
@@ -197,12 +200,12 @@ class GamesController extends StateNotifier<GamesState> {
       );
 
       result.fold(
-        (failure) => _handleError(failure.message),
+        (failure) => _handleError(failure),
         (gamesWithDistance) =>
             _handleGamesLoaded(gamesWithDistance, type, page, append),
       );
     } catch (e) {
-      _handleError('Failed to load games: $e');
+      _handleError(e);
     }
   }
 
@@ -350,7 +353,7 @@ class GamesController extends StateNotifier<GamesState> {
     }
   }
 
-  void _handleError(String error) {
+  void _handleError(Object error) {
     state = state.copyWith(
       error: error,
       isLoadingUpcoming: false,

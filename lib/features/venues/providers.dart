@@ -32,10 +32,7 @@ final venueDetailProvider = FutureProvider.family<games_venue.Venue, String>((
     key: 'venues.detail.$venueId',
     fetch: () async {
       final result = await repository.getVenue(venueId);
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (venue) => venue,
-      );
+      return result.fold((failure) => throw failure, (venue) => venue);
     },
     encode: _venueToJson,
     decode: (json) => _venueFromJson(Map<String, dynamic>.from(json as Map)),
@@ -143,10 +140,7 @@ final favoriteVenuesForCurrentUserProvider =
         limit: 200,
       );
 
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (venues) => venues,
-      );
+      return result.fold((failure) => throw failure, (venues) => venues);
     });
 
 /// Convenience: Set of favorited venue ids for current user.

@@ -255,7 +255,7 @@ void main() {
     );
 
     testWidgets(
-      'a network/provider failure shows "Login failed" and signs nobody in',
+      'a network failure says it is the connection and signs nobody in',
       (tester) async {
         final h = _Harness(tester);
         h.auth.signIn = (_, _) async => throw Exception(
@@ -263,10 +263,7 @@ void main() {
         );
         await h.pump(const EnterPasswordScreen(email: ''));
         await h.submitPassword();
-        expect(
-          find.text(h.l10n.email_password_error_login_failed),
-          findsOneWidget,
-        );
+        expect(find.text(h.l10n.error_connection), findsOneWidget);
         expect(find.text(h.l10n.auth_login_password_wrong), findsNothing);
         expect(h.simple.loginCalls, 0);
         expect(h.visited, isEmpty);
@@ -343,22 +340,19 @@ void main() {
       },
     );
 
-    testWidgets(
-      'a native Android failure shows only the stage and the status code',
-      (tester) async {
-        final h = _Harness(tester);
-        h.auth.google = () async =>
-            throw const GoogleSignInFailure(GoogleSignInStage.native, '10');
-        await h.pump(const AuthWelcomeScreen());
-        await tester.tap(find.text(h.l10n.auth_entry_continue_google));
-        await h.settle();
-        expect(
-          find.text(h.l10n.auth_welcome_google_error('google:native:10')),
-          findsOneWidget,
-        );
-        expect(h.visited, isEmpty);
-      },
-    );
+    testWidgets('a native Android failure shows no stage and no status code', (
+      tester,
+    ) async {
+      final h = _Harness(tester);
+      h.auth.google = () async =>
+          throw const GoogleSignInFailure(GoogleSignInStage.native, '10');
+      await h.pump(const AuthWelcomeScreen());
+      await tester.tap(find.text(h.l10n.auth_entry_continue_google));
+      await h.settle();
+      expect(find.text(h.l10n.auth_welcome_google_error), findsOneWidget);
+      expect(find.textContaining('google:'), findsNothing);
+      expect(h.visited, isEmpty);
+    });
 
     testWidgets('a network failure of the exchange shows no provider text', (
       tester,
@@ -373,7 +367,8 @@ void main() {
       await h.pump(const AuthWelcomeScreen());
       await tester.tap(find.text(h.l10n.auth_entry_continue_google));
       await h.settle();
-      expect(find.textContaining('google:exchange:'), findsOneWidget);
+      expect(find.text(h.l10n.error_connection), findsOneWidget);
+      expect(find.textContaining('google:'), findsNothing);
       expect(find.textContaining('203.0.113.9'), findsNothing);
       expect(find.textContaining('connection reset'), findsNothing);
     });

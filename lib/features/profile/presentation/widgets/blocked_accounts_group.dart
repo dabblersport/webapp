@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,7 +68,11 @@ class BlockedAccountsGroup extends ConsumerWidget {
     result.fold(
       (err) => toasts.show(
         DabblerToastSpec(
-          message: l10n.blocked_accounts_unblock_failed(err.message),
+          message: errorText(
+            l10n,
+            err,
+            fallback: l10n.blocked_accounts_unblock_failed,
+          ),
           tone: DabblerToastTone.neutral,
         ),
       ),

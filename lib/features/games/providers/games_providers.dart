@@ -289,7 +289,7 @@ final publicGamesProvider = FutureProvider.autoDispose<List<Game>>((ref) async {
 
   return result.fold(
     (failure) {
-      throw Exception(failure.message);
+      throw failure;
     },
     (games) {
       // Sort by date (earliest first)

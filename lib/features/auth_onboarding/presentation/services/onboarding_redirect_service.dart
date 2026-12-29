@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,7 +72,9 @@ class OnboardingRedirectService {
         // Error occurred - show error screen or stay on current screen
         DabblerToastProvider.maybeOf(context)?.show(
           DabblerToastSpec(
-            message: state.error ?? 'An error occurred',
+            message: state.error == kOnboardingNoConnection
+                ? AppLocalizations.of(context).error_connection
+                : AppLocalizations.of(context).error_generic,
             tone: DabblerToastTone.error,
           ),
         );

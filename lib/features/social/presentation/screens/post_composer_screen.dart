@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'dart:async';
@@ -113,7 +114,13 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
         }
         // KAN-639: the banner already shows this failure; it is shown once.
         if (ref.read(postComposerProvider).error != null) return;
-        _errorToast(err.message);
+        _errorToast(
+          errorText(
+            AppLocalizations.of(context),
+            err,
+            fallback: AppLocalizations.of(context).composer_post_failed,
+          ),
+        );
       },
       (post) {
         if (!mounted) return;
@@ -354,6 +361,19 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
   // BUILD
   // ═══════════════════════════════════════════════════════════════════════
 
+  /// The composer keeps codes for what the server or the link refused, and
+  /// its own sentence when a field is missing.
+  String? _bannerText(String? error) {
+    final l = AppLocalizations.of(context);
+    return switch (error) {
+      kPostFailed => l.composer_post_failed,
+      kPostNoConnection => l.error_connection,
+      kPostRateLimited => l.set_password_rate_limit,
+      kPostUploadFailed => l.post_detail_upload_failed,
+      _ => error,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final composerState = ref.watch(postComposerProvider);
@@ -364,9 +384,7 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
       canSubmit: composerState.canSubmit,
       isSubmitting: composerState.isSubmitting,
       onCtaTap: _submit,
-      errorMessage: composerState.error == kPostFailed
-          ? AppLocalizations.of(context).composer_post_failed
-          : composerState.error,
+      errorMessage: _bannerText(composerState.error),
       designFrame: true,
       children: [
         Padding(

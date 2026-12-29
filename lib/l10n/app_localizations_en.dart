@@ -163,9 +163,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_welcome_btn_login => 'Already have an account? Log in';
 
   @override
-  String auth_welcome_google_error(String error) {
-    return 'Could not sign in with Google: $error';
-  }
+  String get auth_welcome_google_error =>
+      'Couldn\'t sign in with Google. Try again.';
 
   @override
   String get auth_welcome_country_picker_title => 'Choose your country';
@@ -788,11 +787,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otp_verify_sent_phone => 'OTP sent successfully to your phone';
 
   @override
-  String otp_verify_error_prefix(String error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get reset_password_title => 'Reset Password';
 
   @override
@@ -903,11 +897,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please wait a few seconds before trying again.';
 
   @override
-  String set_password_error_prefix(String error) {
-    return 'Error: $error';
-  }
-
-  @override
   String get create_info_title => 'Tell us a bit about you';
 
   @override
@@ -949,11 +938,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get create_info_error_select_gender => 'Please select your gender';
-
-  @override
-  String create_info_error_occurred(String error) {
-    return 'An error occurred: $error';
-  }
 
   @override
   String get set_username_title_onboarding => 'Identify yourself';
@@ -1527,18 +1511,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Phone authentication is not available yet. Please use email to continue.';
 
   @override
-  String identity_verify_service_error(String error) {
-    return 'Service error: $error';
-  }
-
-  @override
   String get identity_verify_error_generic =>
       'Failed to send OTP. Please try again.';
-
-  @override
-  String identity_verify_nav_failed(String error) {
-    return 'Navigation failed: $error';
-  }
 
   @override
   String get identity_verify_use_email => 'Please use your email address';
@@ -2229,9 +2203,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_sign_out_dialog_cancel => 'Cancel';
 
   @override
-  String settings_sign_out_error(String error) {
-    return 'Error signing out: $error';
-  }
+  String get settings_sign_out_error => 'Couldn\'t sign you out. Try again.';
 
   @override
   String get account_delete_dialog_warning =>
@@ -2629,11 +2601,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notif_btn_retry => 'Retry';
-
-  @override
-  String notif_error_prefix(String message) {
-    return 'Error: $message';
-  }
 
   @override
   String get activity_last_7_days => 'LAST 7 DAYS';
@@ -3035,9 +3002,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acct_delete_type_error => 'Please type \"DELETE\" to confirm';
 
   @override
-  String acct_delete_failed(String error) {
-    return 'Failed to delete account: $error';
-  }
+  String get acct_delete_failed => 'Couldn\'t delete your account. Try again.';
 
   @override
   String get acct_email_sheet_title => 'Email address';
@@ -3068,9 +3033,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acct_email_sent => 'Confirmation sent';
 
   @override
-  String acct_email_failed(String error) {
-    return 'Failed to update email: $error';
-  }
+  String get acct_email_failed => 'Couldn\'t update your email. Try again.';
 
   @override
   String get acct_password_change_title => 'Change password';
@@ -3134,14 +3097,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acct_password_err_incorrect => 'Current password is incorrect';
 
   @override
-  String acct_password_failed(String error) {
-    return 'Failed to change password: $error';
-  }
+  String get acct_password_failed =>
+      'Couldn\'t change your password. Try again.';
 
   @override
-  String acct_load_failed(String error) {
-    return 'Failed to load account data: $error';
-  }
+  String get acct_load_failed => 'Couldn\'t load your account.';
 
   @override
   String get acct_export_title => 'Export my data';
@@ -3155,9 +3115,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'re preparing your data export. You\'ll be notified by email when it\'s ready.';
 
   @override
-  String acct_export_failed(String error) {
-    return 'Could not request data export: $error';
-  }
+  String get acct_export_failed => 'Couldn\'t request your data. Try again.';
 
   @override
   String get priv_title => 'Privacy';
@@ -3313,16 +3271,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priv_blocked_empty => 'You haven\'t blocked anyone.';
-
-  @override
-  String priv_blocked_failed(String error) {
-    return 'Failed to unblock: $error';
-  }
-
-  @override
-  String priv_blocked_load_failed(String error) {
-    return 'Failed to load blocked accounts: $error';
-  }
 
   @override
   String get priv_save_failed => 'Failed to save settings. Please try again.';
@@ -3597,11 +3545,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get region_country_Global => 'Global';
-
-  @override
-  String region_error(String error) {
-    return 'Error: $error';
-  }
 
   @override
   String get listing_set_location => 'Set location';
@@ -3963,11 +3906,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location_timeout => 'Could not get location — try again';
 
   @override
-  String location_error(String message) {
-    return 'Error: $message';
-  }
-
-  @override
   String get listing_skill_any => 'Any skill';
 
   @override
@@ -4137,9 +4075,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blocked_accounts_unblocked => 'Unblocked';
 
   @override
-  String blocked_accounts_unblock_failed(String message) {
-    return 'Could not unblock: $message';
-  }
+  String get blocked_accounts_unblock_failed =>
+      'Couldn\'t unblock this account. Try again.';
 
   @override
   String get notif_settings_push => 'Push notifications';
@@ -4312,9 +4249,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'When a meetup you joined is cancelled';
 
   @override
-  String notif_settings_update_failed(String error) {
-    return 'Could not update settings: $error';
-  }
+  String get notif_settings_update_failed =>
+      'Couldn\'t update your settings. Try again.';
 
   @override
   String get notif_settings_categories_header => 'What reaches you';
@@ -5508,27 +5444,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sports_prefs_level_advanced => 'Advanced';
 
   @override
-  String sports_prefs_load_failed(String error) {
-    return 'Failed to load sports preferences: $error';
-  }
+  String get sports_prefs_load_failed => 'Couldn\'t load your sports.';
 
   @override
   String get sports_prefs_saved => 'Sports preferences saved';
 
   @override
-  String sports_prefs_save_failed(String error) {
-    return 'Failed to save preferences: $error';
-  }
+  String get sports_prefs_save_failed =>
+      'Couldn\'t save your sports. Try again.';
 
   @override
-  String sports_prefs_enable_failed(String error) {
-    return 'Failed to enable sport: $error';
-  }
+  String get sports_prefs_enable_failed =>
+      'Couldn\'t add this sport. Try again.';
 
   @override
-  String sports_prefs_remove_failed(String error) {
-    return 'Failed to remove sport: $error';
-  }
+  String get sports_prefs_remove_failed =>
+      'Couldn\'t remove this sport. Try again.';
 
   @override
   String get sports_prefs_need_one =>
@@ -6931,17 +6862,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String manual_location_set_failed(String error) {
-    return 'Failed to update location: $error';
-  }
+  String get manual_location_set_failed =>
+      'Couldn\'t update your location. Try again.';
 
   @override
   String get manual_location_updated_toast => 'Location updated';
 
   @override
-  String manual_location_fetch_failed(String error) {
-    return 'Failed to get location: $error';
-  }
+  String get manual_location_fetch_failed =>
+      'Couldn\'t get your location. Try again.';
 
   @override
   String get messaging_chat_title => 'Game chat';
@@ -15048,4 +14977,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_none_open_text =>
       'Choose from the menu and it opens here.';
+
+  @override
+  String get error_connection =>
+      'There\'s a problem with the connection. Check your internet and try again.';
+
+  @override
+  String get auth_apple_failed => 'Apple sign-in failed. Please try again.';
+
+  @override
+  String get acct_email_taken => 'Another account already uses this email.';
+
+  @override
+  String get acct_password_err_weak =>
+      'This password is too weak. Try a longer one with letters and numbers.';
+
+  @override
+  String get email_verify_resend_failed =>
+      'Couldn\'t send the confirmation email. Try again.';
+
+  @override
+  String get email_verify_profile_failed =>
+      'Your email is confirmed, but we couldn\'t create your profile. Try again.';
+
+  @override
+  String get email_verify_check_failed =>
+      'Couldn\'t check your email. Try again.';
+
+  @override
+  String get forgot_password_failed =>
+      'Couldn\'t send the reset email. Try again.';
+
+  @override
+  String get share_failed => 'Couldn\'t share this. Try again.';
 }

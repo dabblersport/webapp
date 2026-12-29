@@ -99,10 +99,7 @@ final nearbyVenuesProvider = FutureProvider.autoDispose
                 maxPrice: params.maxPrice,
                 minRating: params.minRating,
               );
-          return result.fold(
-            (failure) => throw Exception(failure.message),
-            (venues) => venues,
-          );
+          return result.fold((failure) => throw failure, (venues) => venues);
         },
         encode: (venues) => [for (final v in venues) v.toJson()],
         decode: (json) => [

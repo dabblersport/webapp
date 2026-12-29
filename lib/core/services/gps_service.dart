@@ -36,8 +36,10 @@ class LocationServiceOff extends LocationResult {}
 class LocationTimeout extends LocationResult {}
 
 class LocationError extends LocationResult {
-  LocationError(this.message);
-  final String message;
+  LocationError(this.error);
+
+  /// The caught error, never shown as it is.
+  final Object error;
 }
 
 // =============================================================================
@@ -109,7 +111,7 @@ class GpsService {
       if (msg.contains('timeout') || msg.contains('timed out')) {
         return _retryMedium();
       }
-      return LocationError(e.toString());
+      return LocationError(e);
     }
   }
 
@@ -146,7 +148,7 @@ class GpsService {
     } on Exception catch (e) {
       final msg = e.toString().toLowerCase();
       if (msg.contains('timeout') || msg.contains('timed out')) return timedOut;
-      return LocationError(e.toString());
+      return LocationError(e);
     }
   }
 
@@ -165,7 +167,7 @@ class GpsService {
       if (msg.contains('timeout') || msg.contains('timed out')) {
         return LocationTimeout();
       }
-      return LocationError(e.toString());
+      return LocationError(e);
     }
   }
 }

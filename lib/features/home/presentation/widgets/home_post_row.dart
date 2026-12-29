@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -397,7 +398,13 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
         .blockUser(targetUserId);
     if (!mounted) return;
     result.fold(
-      (failure) => _toast('Failed to block user: ${failure.message}'),
+      (failure) => _toast(
+        errorText(
+          AppLocalizations.of(context),
+          failure,
+          fallback: AppLocalizations.of(context).post_detail_block_failed,
+        ),
+      ),
       (_) {
         // Blocking removes this user's content from the loaded feed at once.
         ref.invalidate(blockedUserIdsProvider);

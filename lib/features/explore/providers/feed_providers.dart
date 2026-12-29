@@ -33,7 +33,7 @@ class NearbyFeedState {
 
   final List<FeedPost> posts;
   final bool isLoading;
-  final String? error;
+  final Object? error;
 
   /// True once a successful first load has completed.
   final bool loaded;
@@ -47,7 +47,7 @@ class NearbyFeedState {
     return NearbyFeedState(
       posts: posts ?? this.posts,
       isLoading: isLoading ?? this.isLoading,
-      error: error == _sentinel ? this.error : error as String?,
+      error: error == _sentinel ? this.error : error,
       loaded: loaded ?? this.loaded,
     );
   }
@@ -135,7 +135,7 @@ class NearbyFeedNotifier extends StateNotifier<NearbyFeedState> {
     if (!mounted) return;
 
     result.fold(
-      (err) => state = state.copyWith(isLoading: false, error: err.message),
+      (err) => state = state.copyWith(isLoading: false, error: err),
       (posts) =>
           state = state.copyWith(posts: posts, isLoading: false, loaded: true),
     );

@@ -6,7 +6,10 @@ import 'package:dabbler/data/models/profile/user_settings.dart';
 class SettingsState {
   final bool isLoading;
   final bool isSaving;
-  final String? errorMessage;
+
+  /// The caught error or Failure, or a rule the app states itself. The screen
+  /// picks the words (`errorText`); this is never shown as it is.
+  final Object? errorMessage;
   final UserSettings? settings;
   final Map<String, bool> categoryExpanded;
   final Map<String, dynamic> pendingChanges;
@@ -27,7 +30,7 @@ class SettingsState {
   SettingsState copyWith({
     bool? isLoading,
     bool? isSaving,
-    String? errorMessage,
+    Object? errorMessage,
     UserSettings? settings,
     Map<String, bool>? categoryExpanded,
     Map<String, dynamic>? pendingChanges,
@@ -102,10 +105,7 @@ class SettingsController extends StateNotifier<SettingsState> {
         hasUnsavedChanges: false,
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: error);
     }
   }
 
@@ -175,10 +175,7 @@ class SettingsController extends StateNotifier<SettingsState> {
       );
       return true;
     } catch (error) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isSaving: false, errorMessage: error);
       return false;
     }
   }
@@ -368,14 +365,6 @@ class SettingsController extends StateNotifier<SettingsState> {
       pendingChanges: updatedPendingChanges,
       hasUnsavedChanges: true,
     );
-  }
-
-  /// Convert error to user-friendly message
-  String _getErrorMessage(dynamic error) {
-    if (error is Exception) {
-      return error.toString().replaceAll('Exception: ', '');
-    }
-    return 'An unexpected error occurred';
   }
 }
 

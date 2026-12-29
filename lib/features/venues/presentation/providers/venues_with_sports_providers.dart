@@ -36,10 +36,7 @@ final venuesBySportProvider =
         isActive: true, // Only show active venues by default
       );
 
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (venues) => venues,
-      );
+      return result.fold((failure) => throw failure, (venues) => venues);
     });
 
 /// Provider with filters for more control
@@ -61,10 +58,7 @@ final venuesBySportWithFiltersProvider =
         sortOrder: filters.sortOrder,
       );
 
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (venues) => venues,
-      );
+      return result.fold((failure) => throw failure, (venues) => venues);
     });
 
 /// Filter parameters for querying venues

@@ -149,12 +149,15 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       if (next.lastAction != null && prev?.lastAction != next.lastAction) {
         _toast(joinActionMessage(next.lastAction!), isError: false);
       } else if (next.error != null && prev?.error != next.error) {
-        _toast(next.error!, isError: true);
+        _toast(gameErrorText(l, next.error!), isError: true);
       }
     });
 
     if (state.isLoading && !state.hasGame) return _loading();
-    if (!state.hasGame) return _error(state.error ?? l.gd_not_found);
+    if (!state.hasGame) {
+      final error = state.error;
+      return _error(error == null ? l.gd_not_found : gameErrorText(l, error));
+    }
 
     final game = state.game!;
 

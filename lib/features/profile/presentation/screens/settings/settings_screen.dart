@@ -1,4 +1,6 @@
 import 'package:dabbler/core/navigation/list_detail_section.dart';
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/services/app_version_provider.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
@@ -436,11 +438,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       // Both signOut paths above already notify the router, which redirects
       // to /landing. Dismiss the loading dialog on the next frame (KAN-99).
       _dismissLoadingDialog();
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('signOut failed', e, st);
       _dismissLoadingDialog();
       if (mounted) {
         toast(
-          AppLocalizations.of(context).settings_sign_out_error(e.toString()),
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).settings_sign_out_error,
+          ),
           tone: DabblerToastTone.error,
         );
       }

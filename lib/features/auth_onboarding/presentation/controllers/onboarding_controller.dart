@@ -1,7 +1,8 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/utils/logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_state.dart';
 import 'package:dabbler/features/auth_onboarding/data/repositories/onboarding_repository.dart';
-import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart';
 
 /// Provider for onboarding repository
@@ -16,6 +17,10 @@ final onboardingControllerProvider =
         repository: ref.watch(onboardingRepositoryProvider),
       );
     });
+
+/// Codes [OnboardingState.error] holds; the screen picks the words.
+const String kOnboardingNoConnection = 'no-connection';
+const String kOnboardingLoadFailed = 'load-failed';
 
 /// Controller for onboarding flow
 ///
@@ -69,8 +74,12 @@ class OnboardingController extends StateNotifier<OnboardingState> {
     result.fold(
       // Error loading profiles
       (failure) {
-        final failureMsg = (failure as Failure?)?.message ?? 'Unknown error';
-        state = state.setError('Failed to load profile: $failureMsg');
+        Logger.error('Failed to load profile', failure);
+        state = state.setError(
+          isConnectionError(failure)
+              ? kOnboardingNoConnection
+              : kOnboardingLoadFailed,
+        );
         routerRefreshNotifier.notifyAuthStateChanged();
       },
 

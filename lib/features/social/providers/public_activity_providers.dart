@@ -36,7 +36,7 @@ class PublicActivitiesState {
   final bool isLoadingMore;
   final bool hasMore;
   final bool loaded;
-  final String? error;
+  final Object? error;
 
   static const Object _sentinel = Object();
 
@@ -53,7 +53,7 @@ class PublicActivitiesState {
     isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     hasMore: hasMore ?? this.hasMore,
     loaded: loaded ?? this.loaded,
-    error: error == _sentinel ? this.error : error as String?,
+    error: error == _sentinel ? this.error : error,
   );
 }
 
@@ -93,7 +93,7 @@ class PublicActivitiesNotifier extends StateNotifier<PublicActivitiesState> {
 
     if (!mounted) return;
     result.fold(
-      (err) => state = state.copyWith(isLoading: false, error: err.message),
+      (err) => state = state.copyWith(isLoading: false, error: err),
       (items) => state = state.copyWith(
         isLoading: false,
         activities: items,
@@ -121,7 +121,7 @@ class PublicActivitiesNotifier extends StateNotifier<PublicActivitiesState> {
 
     if (!mounted) return;
     result.fold(
-      (err) => state = state.copyWith(isLoadingMore: false, error: err.message),
+      (err) => state = state.copyWith(isLoadingMore: false, error: err),
       (items) => state = state.copyWith(
         isLoadingMore: false,
         activities: [...state.activities, ...items],

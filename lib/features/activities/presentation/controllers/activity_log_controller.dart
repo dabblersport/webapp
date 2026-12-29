@@ -42,8 +42,10 @@ class ActivityLogState {
 
   /// True once a first load has finished (whatever its outcome).
   final bool loaded;
-  final String? feedError;
-  final String? socialError;
+
+  /// The caught failures; the screen picks the words.
+  final Object? feedError;
+  final Object? socialError;
   final String category;
 
   /// KAN-874: the search text, applied after [category]. Blank = no search.
@@ -53,7 +55,7 @@ class ActivityLogState {
   final int socialOffset;
   final bool socialHasMore;
 
-  String? get error => feedError ?? socialError;
+  Object? get error => feedError ?? socialError;
   bool get hasMore => feedHasMore || socialHasMore;
 
   /// Category first, then search. [activities] stays the full list, so the
@@ -86,12 +88,8 @@ class ActivityLogState {
     isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     isSearchingOlder: isSearchingOlder ?? this.isSearchingOlder,
     loaded: loaded ?? this.loaded,
-    feedError: identical(feedError, _keep)
-        ? this.feedError
-        : feedError as String?,
-    socialError: identical(socialError, _keep)
-        ? this.socialError
-        : socialError as String?,
+    feedError: identical(feedError, _keep) ? this.feedError : feedError,
+    socialError: identical(socialError, _keep) ? this.socialError : socialError,
     category: category ?? this.category,
     query: query ?? this.query,
     feedCursor: identical(feedCursor, _keep)
@@ -248,7 +246,7 @@ class ActivityLogController extends StateNotifier<ActivityLogState> {
       ),
       (e) => Failure.from(e),
     );
-    return r.fold((f) => _Page.failed(f.message), (items) {
+    return r.fold((f) => _Page.failed(f), (items) {
       // The RPC filters `happened_at < cursor`, so the next cursor is the
       // oldest timestamp seen — not the last row, which the RPC orders by
       // time bucket first.
@@ -272,7 +270,7 @@ class ActivityLogController extends StateNotifier<ActivityLogState> {
       _profileId,
       (e) => Failure.from(e),
     );
-    if (id is Err<String?, Failure>) return _Page.failed(id.error.message);
+    if (id is Err<String?, Failure>) return _Page.failed(id.error);
     final String? profileId = (id as Ok<String?, Failure>).value;
     if (profileId == null) return _Page.done();
     final Result<List<PublicActivity>, Failure> r = await _social
@@ -282,7 +280,7 @@ class ActivityLogController extends StateNotifier<ActivityLogState> {
           offset: offset,
         );
     return r.fold(
-      (f) => _Page.failed(f.message),
+      (f) => _Page.failed(f),
       (items) => _Page(
         items: items.map(activityFromPublic).toList(),
         hasMore: items.length >= socialPageSize,
@@ -301,14 +299,14 @@ class _Page {
     this.rawCount = 0,
   });
 
-  factory _Page.failed(String message) => _Page(error: message, hasMore: true);
+  factory _Page.failed(Object error) => _Page(error: error, hasMore: true);
 
   /// A source with nothing (more) to fetch.
   factory _Page.done() => const _Page();
 
   final List<ActivityFeedEvent> items;
   final bool hasMore;
-  final String? error;
+  final Object? error;
   final DateTime? cursor;
   final int rawCount;
 }

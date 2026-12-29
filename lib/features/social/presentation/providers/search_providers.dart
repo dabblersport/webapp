@@ -22,7 +22,7 @@ class SearchState {
   final String query;
   final SearchMode mode;
   final bool isLoading;
-  final String? error;
+  final Object? error;
   final SearchResultBundle bundle;
 
   /// Tab index to auto-switch to when mode is specific (not all).
@@ -42,7 +42,7 @@ class SearchState {
     String? query,
     SearchMode? mode,
     bool? isLoading,
-    String? error,
+    Object? error,
     SearchResultBundle? bundle,
     int? forcedTabIndex,
   }) {
@@ -95,8 +95,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
     );
 
     result.fold(
-      (failure) =>
-          state = state.copyWith(isLoading: false, error: failure.message),
+      (failure) => state = state.copyWith(isLoading: false, error: failure),
       (bundle) => state = state.copyWith(isLoading: false, bundle: bundle),
     );
   }

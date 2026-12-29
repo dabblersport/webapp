@@ -8,13 +8,15 @@ import 'package:dabbler/data/models/profile/privacy_settings.dart';
 import 'package:dabbler/data/models/profile/privacy_settings_model.dart';
 import '../../domain/usecases/manage_privacy_usecase.dart';
 import '../../data/repositories/settings_repository_impl.dart';
-import 'package:dabbler/core/fp/failure.dart';
 
 /// State for privacy management
 class PrivacyState {
   final bool isLoading;
   final bool isSaving;
-  final String? errorMessage;
+
+  /// The caught error or Failure, or a rule the app states itself. The screen
+  /// picks the words (`errorText`); this is never shown as it is.
+  final Object? errorMessage;
   final PrivacySettings? settings;
   final Map<String, dynamic> pendingChanges;
   final bool hasUnsavedChanges;
@@ -37,7 +39,7 @@ class PrivacyState {
   PrivacyState copyWith({
     bool? isLoading,
     bool? isSaving,
-    String? errorMessage,
+    Object? errorMessage,
     PrivacySettings? settings,
     Map<String, dynamic>? pendingChanges,
     bool? hasUnsavedChanges,
@@ -165,10 +167,7 @@ class PrivacyController extends StateNotifier<PrivacyState> {
         securityWarnings: securityWarnings,
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: error);
     }
   }
 
@@ -205,10 +204,7 @@ class PrivacyController extends StateNotifier<PrivacyState> {
 
         return await result.fold(
           (failure) {
-            state = state.copyWith(
-              isSaving: false,
-              errorMessage: failure.message,
-            );
+            state = state.copyWith(isSaving: false, errorMessage: failure);
             return false;
           },
           (updatedSettings) {
@@ -264,10 +260,7 @@ class PrivacyController extends StateNotifier<PrivacyState> {
 
       return await result.fold(
         (failure) {
-          state = state.copyWith(
-            isSaving: false,
-            errorMessage: _getFailureMessage(failure),
-          );
+          state = state.copyWith(isSaving: false, errorMessage: failure);
           return false;
         },
         (updateResult) {
@@ -292,10 +285,7 @@ class PrivacyController extends StateNotifier<PrivacyState> {
         },
       );
     } catch (error) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isSaving: false, errorMessage: error);
       return false;
     }
   }
@@ -525,25 +515,5 @@ class PrivacyController extends StateNotifier<PrivacyState> {
     }
 
     return warnings;
-  }
-
-  /// Convert error to user-friendly message
-  String _getErrorMessage(dynamic error) {
-    if (error is Exception) {
-      return error.toString().replaceAll('Exception: ', '');
-    }
-    return 'An unexpected error occurred';
-  }
-
-  /// Convert failure to user-friendly message
-  String _getFailureMessage(Failure failure) {
-    if (failure is ValidationFailure) return failure.message;
-    if (failure is NetworkFailure) {
-      return 'Network error. Please check your connection.';
-    }
-    if (failure is ServerFailure) {
-      return 'Server error. Please try again later.';
-    }
-    return failure.message;
   }
 }

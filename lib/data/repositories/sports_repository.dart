@@ -29,10 +29,8 @@ class SportsRepository extends BaseRepository {
   Future<Result<List<Sport>, Failure>> getActiveSportsForCountry(
     String? countryCode,
   ) => guard(() async {
-    Future<List<Sport>> allActive() async => (await getActiveSports()).fold(
-      (err) => throw Exception(err.message),
-      (sports) => sports,
-    );
+    Future<List<Sport>> allActive() async =>
+        (await getActiveSports()).fold((err) => throw err, (sports) => sports);
 
     if (countryCode == null ||
         countryCode.isEmpty ||

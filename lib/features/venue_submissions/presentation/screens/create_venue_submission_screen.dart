@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -127,7 +128,9 @@ class _CreateVenueSubmissionScreenState
   ) async {
     final organiserIdRes = await ref.read(organiserProfileIdProvider.future);
     if (organiserIdRes.isFailure) {
-      _toast(organiserIdRes.requireError.message);
+      _toast(
+        errorText(AppLocalizations.of(context), organiserIdRes.requireError),
+      );
       return;
     }
     // Null for a Partner, who has no organiser record (KAN-1115).
@@ -140,13 +143,16 @@ class _CreateVenueSubmissionScreenState
       existing: initial,
     );
 
-    saveRes.match((failure) => _toast(failure.message), (saved) {
-      ref.invalidate(myVenueSubmissionsProvider);
-      ref.invalidate(venueSubmissionByIdProvider(saved.id));
-      _toast('Draft saved.');
-      if (!mounted) return;
-      context.go(RoutePaths.venueSubmissionDetail(saved.id));
-    });
+    saveRes.match(
+      (failure) => _toast(errorText(AppLocalizations.of(context), failure)),
+      (saved) {
+        ref.invalidate(myVenueSubmissionsProvider);
+        ref.invalidate(venueSubmissionByIdProvider(saved.id));
+        _toast('Draft saved.');
+        if (!mounted) return;
+        context.go(RoutePaths.venueSubmissionDetail(saved.id));
+      },
+    );
   }
 
   Future<void> _submitForReview(
@@ -169,13 +175,16 @@ class _CreateVenueSubmissionScreenState
       existing: initial,
     );
 
-    res.match((failure) => _toast(failure.message), (_) {
-      ref.invalidate(myVenueSubmissionsProvider);
-      ref.invalidate(venueSubmissionByIdProvider(id));
-      _toast('Submitted for review.');
-      if (!mounted) return;
-      context.go(RoutePaths.venueSubmissionDetail(id));
-    });
+    res.match(
+      (failure) => _toast(errorText(AppLocalizations.of(context), failure)),
+      (_) {
+        ref.invalidate(myVenueSubmissionsProvider);
+        ref.invalidate(venueSubmissionByIdProvider(id));
+        _toast('Submitted for review.');
+        if (!mounted) return;
+        context.go(RoutePaths.venueSubmissionDetail(id));
+      },
+    );
   }
 
   @override

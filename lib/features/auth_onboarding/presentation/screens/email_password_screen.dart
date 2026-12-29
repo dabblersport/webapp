@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/models/google_sign_in_result.dart';
 import 'package:dabbler/core/utils/identifier_detector.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
@@ -206,7 +208,8 @@ class _EnterPasswordScreenState extends ConsumerState<EnterPasswordScreen> {
           AppLocalizations.of(context).email_password_error_profile_failed,
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleLogin failed', e, st);
       final errText = e.toString().toLowerCase();
       final isInvalidCreds =
           errText.contains('invalid login credentials') ||
@@ -222,7 +225,13 @@ class _EnterPasswordScreenState extends ConsumerState<EnterPasswordScreen> {
         );
       } else {
         _toastError(
-          AppLocalizations.of(context).email_password_error_login_failed,
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(
+              context,
+            ).email_password_error_login_failed,
+          ),
         );
       }
     } finally {
@@ -315,12 +324,27 @@ class _EnterPasswordScreenState extends ConsumerState<EnterPasswordScreen> {
           _onEmailChanged(result.email);
           break;
         case GoogleSignInResultError():
-          _toastError(result.message);
+          _toastError(
+            errorText(
+              AppLocalizations.of(context),
+              result.error,
+              fallback: AppLocalizations.of(
+                context,
+              ).email_password_google_failed,
+            ),
+          );
           break;
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleGoogleSignIn failed', e, st);
       if (mounted) {
-        _toastError(AppLocalizations.of(context).email_password_google_failed);
+        _toastError(
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).email_password_google_failed,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -373,11 +397,26 @@ class _EnterPasswordScreenState extends ConsumerState<EnterPasswordScreen> {
           _onEmailChanged(result.email);
           break;
         case GoogleSignInResultError():
-          _toastError(result.message);
+          _toastError(
+            errorText(
+              AppLocalizations.of(context),
+              result.error,
+              fallback: AppLocalizations.of(context).auth_apple_failed,
+            ),
+          );
           break;
       }
-    } catch (e) {
-      if (mounted) _toastError('Apple sign-in failed: $e');
+    } catch (e, st) {
+      Logger.error('handleAppleSignIn failed', e, st);
+      if (mounted) {
+        _toastError(
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).auth_apple_failed,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

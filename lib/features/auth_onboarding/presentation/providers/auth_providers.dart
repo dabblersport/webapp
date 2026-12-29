@@ -139,7 +139,9 @@ class SimpleAuthState {
   final bool isAuthenticated;
   final bool isLoading;
   final bool isGuest;
-  final String? error;
+
+  /// The caught error, never shown as it is.
+  final Object? error;
 
   const SimpleAuthState({
     this.isAuthenticated = false,
@@ -152,7 +154,7 @@ class SimpleAuthState {
     bool? isAuthenticated,
     bool? isLoading,
     bool? isGuest,
-    String? error,
+    Object? error,
   }) {
     return SimpleAuthState(
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
@@ -210,7 +212,7 @@ class SimpleAuthNotifier extends StateNotifier<SimpleAuthState> {
       state = state.copyWith(
         isLoading: false,
         isAuthenticated: false,
-        error: e.toString(),
+        error: e,
       );
     }
     _isCheckingAuth = false;
@@ -286,7 +288,7 @@ class SimpleAuthNotifier extends StateNotifier<SimpleAuthState> {
       // Set guest mode without authentication
       await setGuestMode();
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      state = state.copyWith(error: e);
     }
   }
 
@@ -298,7 +300,7 @@ class SimpleAuthNotifier extends StateNotifier<SimpleAuthState> {
       // Notify router of auth state change
       routerRefreshNotifier.notifyAuthStateChanged();
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      state = state.copyWith(error: e);
     }
   }
 
@@ -386,7 +388,7 @@ final authLoadingProvider = Provider<bool>((ref) {
   return authState.isLoading;
 });
 
-final authErrorProvider = Provider<String?>((ref) {
+final authErrorProvider = Provider<Object?>((ref) {
   final authState = ref.watch(simpleAuthProvider);
   return authState.error;
 });

@@ -160,9 +160,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_welcome_btn_login => 'لديك حساب بالفعل؟ سجّل دخولك';
 
   @override
-  String auth_welcome_google_error(String error) {
-    return 'تعذّر تسجيل الدخول عبر Google: $error';
-  }
+  String get auth_welcome_google_error =>
+      'معرفناش ندخّلك بحساب Google. جرّب تاني.';
 
   @override
   String get auth_welcome_country_picker_title => 'اختر بلدك';
@@ -779,11 +778,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get otp_verify_sent_phone => 'تم إرسال رمز التحقق إلى هاتفك بنجاح';
 
   @override
-  String otp_verify_error_prefix(String error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get reset_password_title => 'إعادة تعيين كلمة المرور';
 
   @override
@@ -892,11 +886,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get set_password_rate_limit => 'انتظر بضع ثوانٍ ثم حاول مرة أخرى.';
 
   @override
-  String set_password_error_prefix(String error) {
-    return 'خطأ: $error';
-  }
-
-  @override
   String get create_info_title => 'أخبرنا قليلًا عن نفسك';
 
   @override
@@ -938,11 +927,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get create_info_error_select_gender => 'يرجى اختيار الجنس';
-
-  @override
-  String create_info_error_occurred(String error) {
-    return 'حدث خطأ: $error';
-  }
 
   @override
   String get set_username_title_onboarding => 'عرّف بنفسك';
@@ -1517,18 +1501,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'التحقق عبر الهاتف غير متاح بعد. استخدم البريد الإلكتروني للمتابعة.';
 
   @override
-  String identity_verify_service_error(String error) {
-    return 'خطأ في الخدمة: $error';
-  }
-
-  @override
   String get identity_verify_error_generic =>
       'تعذّر إرسال رمز التحقق. يرجى المحاولة مرة أخرى.';
-
-  @override
-  String identity_verify_nav_failed(String error) {
-    return 'فشل الانتقال: $error';
-  }
 
   @override
   String get identity_verify_use_email => 'يرجى استخدام بريدك الإلكتروني';
@@ -2213,9 +2187,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_sign_out_dialog_cancel => 'إلغاء';
 
   @override
-  String settings_sign_out_error(String error) {
-    return 'حدث خطأ أثناء تسجيل الخروج: $error';
-  }
+  String get settings_sign_out_error => 'معرفناش نسجّل خروجك. جرّب تاني.';
 
   @override
   String get account_delete_dialog_warning =>
@@ -2635,11 +2607,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notif_btn_retry => 'أعد المحاولة';
 
   @override
-  String notif_error_prefix(String message) {
-    return 'خطأ: $message';
-  }
-
-  @override
   String get activity_last_7_days => 'آخر 7 أيام';
 
   @override
@@ -3053,9 +3020,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_delete_type_error => 'اكتب «DELETE» للتأكيد';
 
   @override
-  String acct_delete_failed(String error) {
-    return 'تعذّر حذف الحساب: $error';
-  }
+  String get acct_delete_failed => 'معرفناش نحذف حسابك. جرّب تاني.';
 
   @override
   String get acct_email_sheet_title => 'البريد الإلكتروني';
@@ -3086,9 +3051,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_email_sent => 'تم إرسال التأكيد';
 
   @override
-  String acct_email_failed(String error) {
-    return 'تعذّر تحديث البريد: $error';
-  }
+  String get acct_email_failed => 'معرفناش نغيّر إيميلك. جرّب تاني.';
 
   @override
   String get acct_password_change_title => 'تغيير كلمة المرور';
@@ -3151,14 +3114,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_password_err_incorrect => 'كلمة المرور الحالية غير صحيحة';
 
   @override
-  String acct_password_failed(String error) {
-    return 'تعذّر تغيير كلمة المرور: $error';
-  }
+  String get acct_password_failed => 'معرفناش نغيّر كلمة المرور. جرّب تاني.';
 
   @override
-  String acct_load_failed(String error) {
-    return 'تعذّر تحميل بيانات الحساب: $error';
-  }
+  String get acct_load_failed => 'معرفناش نحمّل بيانات حسابك.';
 
   @override
   String get acct_export_title => 'صدّر بياناتي';
@@ -3172,9 +3131,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'نجهّز تصدير بياناتك. سنخبرك عبر البريد عندما يصبح جاهزًا.';
 
   @override
-  String acct_export_failed(String error) {
-    return 'تعذّر طلب تصدير البيانات: $error';
-  }
+  String get acct_export_failed => 'معرفناش نطلب نسخة بياناتك. جرّب تاني.';
 
   @override
   String get priv_title => 'الخصوصية';
@@ -3327,16 +3284,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get priv_blocked_empty => 'لم تحظر أحدًا.';
-
-  @override
-  String priv_blocked_failed(String error) {
-    return 'تعذّر إلغاء الحظر: $error';
-  }
-
-  @override
-  String priv_blocked_load_failed(String error) {
-    return 'تعذّر تحميل الحسابات المحظورة: $error';
-  }
 
   @override
   String get priv_save_failed => 'تعذّر حفظ الإعدادات. حاول مرة أخرى.';
@@ -3608,11 +3555,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get region_country_Global => 'عالمي';
-
-  @override
-  String region_error(String error) {
-    return 'خطأ: $error';
-  }
 
   @override
   String get listing_set_location => 'حدد الموقع';
@@ -3992,11 +3934,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get location_timeout => 'تعذّر تحديد الموقع — حاول مرة أخرى';
 
   @override
-  String location_error(String message) {
-    return 'خطأ: $message';
-  }
-
-  @override
   String get listing_skill_any => 'أي مستوى';
 
   @override
@@ -4164,9 +4101,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get blocked_accounts_unblocked => 'تم إلغاء الحظر';
 
   @override
-  String blocked_accounts_unblock_failed(String message) {
-    return 'تعذّر إلغاء الحظر: $message';
-  }
+  String get blocked_accounts_unblock_failed => 'معرفناش نفك الحظر. جرّب تاني.';
 
   @override
   String get notif_settings_push => 'الإشعارات الفورية';
@@ -4339,9 +4274,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'عندما يُلغى لقاء انضممت إليه';
 
   @override
-  String notif_settings_update_failed(String error) {
-    return 'تعذّر تحديث الإعدادات: $error';
-  }
+  String get notif_settings_update_failed =>
+      'معرفناش نحدّث الإعدادات. جرّب تاني.';
 
   @override
   String get notif_settings_categories_header => 'ما يصلك';
@@ -5526,27 +5460,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sports_prefs_level_advanced => 'متقدم';
 
   @override
-  String sports_prefs_load_failed(String error) {
-    return 'تعذّر تحميل تفضيلات الرياضات: $error';
-  }
+  String get sports_prefs_load_failed => 'معرفناش نحمّل رياضاتك.';
 
   @override
   String get sports_prefs_saved => 'تم حفظ تفضيلات الرياضات';
 
   @override
-  String sports_prefs_save_failed(String error) {
-    return 'تعذّر حفظ التفضيلات: $error';
-  }
+  String get sports_prefs_save_failed => 'معرفناش نحفظ رياضاتك. جرّب تاني.';
 
   @override
-  String sports_prefs_enable_failed(String error) {
-    return 'تعذّر تفعيل الرياضة: $error';
-  }
+  String get sports_prefs_enable_failed =>
+      'معرفناش نضيف الرياضة دي. جرّب تاني.';
 
   @override
-  String sports_prefs_remove_failed(String error) {
-    return 'تعذّرت إزالة الرياضة: $error';
-  }
+  String get sports_prefs_remove_failed =>
+      'معرفناش نشيل الرياضة دي. جرّب تاني.';
 
   @override
   String get sports_prefs_need_one => 'يجب تفعيل رياضة واحدة على الأقل';
@@ -6997,17 +6925,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String manual_location_set_failed(String error) {
-    return 'تعذّر تحديث الموقع: $error';
-  }
+  String get manual_location_set_failed => 'معرفناش نغيّر مكانك. جرّب تاني.';
 
   @override
   String get manual_location_updated_toast => 'تم تحديث الموقع';
 
   @override
-  String manual_location_fetch_failed(String error) {
-    return 'تعذّر الحصول على الموقع: $error';
-  }
+  String get manual_location_fetch_failed => 'معرفناش نحدد مكانك. جرّب تاني.';
 
   @override
   String get messaging_chat_title => 'دردشة المباراة';
@@ -15213,4 +15137,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_none_open_text => 'اختار من القايمة وهيفتح هنا.';
+
+  @override
+  String get error_connection =>
+      'في مشكلة في الاتصال. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get auth_apple_failed => 'معرفناش ندخّلك بحساب Apple. جرّب تاني.';
+
+  @override
+  String get acct_email_taken => 'الإيميل ده مستخدم في حساب تاني.';
+
+  @override
+  String get acct_password_err_weak =>
+      'كلمة المرور دي ضعيفة. جرّب واحدة أطول فيها حروف وأرقام.';
+
+  @override
+  String get email_verify_resend_failed =>
+      'معرفناش نبعت إيميل التأكيد. جرّب تاني.';
+
+  @override
+  String get email_verify_profile_failed =>
+      'إيميلك اتأكد، بس معرفناش نعمل بروفايلك. جرّب تاني.';
+
+  @override
+  String get email_verify_check_failed => 'معرفناش نتأكد من إيميلك. جرّب تاني.';
+
+  @override
+  String get forgot_password_failed =>
+      'معرفناش نبعت إيميل تغيير كلمة المرور. جرّب تاني.';
+
+  @override
+  String get share_failed => 'معرفناش نشارك ده. جرّب تاني.';
 }

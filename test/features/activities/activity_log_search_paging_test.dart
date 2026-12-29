@@ -232,8 +232,8 @@ void main() {
       await ref.load();
       await ref.loadMore();
       expect(c.state.feedError, isNotNull);
-      expect(c.state.feedError, ref.state.feedError);
-      expect(c.state.error, ref.state.error);
+      expect('${c.state.feedError}', '${ref.state.feedError}');
+      expect('${c.state.error}', '${ref.state.error}');
       expect(c.state.isLoadingMore, isFalse);
 
       await settle();

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -28,7 +29,9 @@ class RegisterScreen extends ConsumerWidget {
             DabblerTextField(
               borderOutside: true,
               label: l10n.email_input_label,
-              errorText: state.error,
+              errorText: state.error == null
+                  ? null
+                  : authErrorText(l10n, state.error!),
               onChanged: controller.updateEmail,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,

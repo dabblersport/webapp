@@ -412,8 +412,8 @@ class ActiveLocationNotifier extends AsyncNotifier<ActiveLocationState> {
         return ActiveLocationDenied();
       case LocationTimeout():
         return ActiveLocationError('Location timed out — try again');
-      case LocationError(:final message):
-        return ActiveLocationError(message);
+      case LocationError():
+        return ActiveLocationError('Could not get location — try again');
     }
   }
 

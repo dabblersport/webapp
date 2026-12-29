@@ -326,9 +326,10 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(
-          find.text(lookupAppLocalizations(locale).error_generic),
+          find.text(lookupAppLocalizations(locale).act_error_title),
           findsOneWidget,
         );
+        expect(find.text('boom'), findsNothing);
         expect(find.text('Retry'), findsOneWidget);
         await _shoot(tester, 'activities-error-$dir');
       });
@@ -443,10 +444,7 @@ void main() {
         final GoRouter router = GoRouter(
           initialLocation: '/boom',
           routes: <RouteBase>[
-            GoRoute(
-              path: '/boom',
-              builder: (_, __) => const ErrorPage(message: 'Page not found'),
-            ),
+            GoRoute(path: '/boom', builder: (_, __) => const ErrorPage()),
             GoRoute(
               path: '/home',
               builder: (_, __) => const Center(child: Text('home reached')),
@@ -468,7 +466,10 @@ void main() {
         );
         await _settle(tester);
         expect(tester.takeException(), isNull);
-        expect(find.text('Page not found'), findsOneWidget);
+        expect(
+          find.text(lookupAppLocalizations(locale).error_generic),
+          findsOneWidget,
+        );
         await _shoot(tester, 'error-page-$dir');
         await tester.tap(find.text('Retry'));
         await _settle(tester);

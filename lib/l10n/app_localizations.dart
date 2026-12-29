@@ -386,8 +386,8 @@ abstract class AppLocalizations {
   /// No description provided for @auth_welcome_google_error.
   ///
   /// In en, this message translates to:
-  /// **'Could not sign in with Google: {error}'**
-  String auth_welcome_google_error(String error);
+  /// **'Couldn\'t sign in with Google. Try again.'**
+  String get auth_welcome_google_error;
 
   /// No description provided for @auth_welcome_country_picker_title.
   ///
@@ -1493,12 +1493,6 @@ abstract class AppLocalizations {
   /// **'OTP sent successfully to your phone'**
   String get otp_verify_sent_phone;
 
-  /// No description provided for @otp_verify_error_prefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String otp_verify_error_prefix(String error);
-
   /// No description provided for @reset_password_title.
   ///
   /// In en, this message translates to:
@@ -1691,12 +1685,6 @@ abstract class AppLocalizations {
   /// **'Please wait a few seconds before trying again.'**
   String get set_password_rate_limit;
 
-  /// No description provided for @set_password_error_prefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String set_password_error_prefix(String error);
-
   /// No description provided for @create_info_title.
   ///
   /// In en, this message translates to:
@@ -1768,12 +1756,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please select your gender'**
   String get create_info_error_select_gender;
-
-  /// No description provided for @create_info_error_occurred.
-  ///
-  /// In en, this message translates to:
-  /// **'An error occurred: {error}'**
-  String create_info_error_occurred(String error);
 
   /// No description provided for @set_username_title_onboarding.
   ///
@@ -2795,23 +2777,11 @@ abstract class AppLocalizations {
   /// **'Phone authentication is not available yet. Please use email to continue.'**
   String get identity_verify_phone_disabled;
 
-  /// No description provided for @identity_verify_service_error.
-  ///
-  /// In en, this message translates to:
-  /// **'Service error: {error}'**
-  String identity_verify_service_error(String error);
-
   /// No description provided for @identity_verify_error_generic.
   ///
   /// In en, this message translates to:
   /// **'Failed to send OTP. Please try again.'**
   String get identity_verify_error_generic;
-
-  /// No description provided for @identity_verify_nav_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Navigation failed: {error}'**
-  String identity_verify_nav_failed(String error);
 
   /// No description provided for @identity_verify_use_email.
   ///
@@ -4052,8 +4022,8 @@ abstract class AppLocalizations {
   /// No description provided for @settings_sign_out_error.
   ///
   /// In en, this message translates to:
-  /// **'Error signing out: {error}'**
-  String settings_sign_out_error(String error);
+  /// **'Couldn\'t sign you out. Try again.'**
+  String get settings_sign_out_error;
 
   /// No description provided for @account_delete_dialog_warning.
   ///
@@ -4754,12 +4724,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get notif_btn_retry;
 
-  /// No description provided for @notif_error_prefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {message}'**
-  String notif_error_prefix(String message);
-
   /// No description provided for @activity_last_7_days.
   ///
   /// In en, this message translates to:
@@ -5423,8 +5387,8 @@ abstract class AppLocalizations {
   /// No description provided for @acct_delete_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to delete account: {error}'**
-  String acct_delete_failed(String error);
+  /// **'Couldn\'t delete your account. Try again.'**
+  String get acct_delete_failed;
 
   /// No description provided for @acct_email_sheet_title.
   ///
@@ -5483,8 +5447,8 @@ abstract class AppLocalizations {
   /// No description provided for @acct_email_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to update email: {error}'**
-  String acct_email_failed(String error);
+  /// **'Couldn\'t update your email. Try again.'**
+  String get acct_email_failed;
 
   /// No description provided for @acct_password_change_title.
   ///
@@ -5603,14 +5567,14 @@ abstract class AppLocalizations {
   /// No description provided for @acct_password_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to change password: {error}'**
-  String acct_password_failed(String error);
+  /// **'Couldn\'t change your password. Try again.'**
+  String get acct_password_failed;
 
   /// No description provided for @acct_load_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to load account data: {error}'**
-  String acct_load_failed(String error);
+  /// **'Couldn\'t load your account.'**
+  String get acct_load_failed;
 
   /// No description provided for @acct_export_title.
   ///
@@ -5633,8 +5597,8 @@ abstract class AppLocalizations {
   /// No description provided for @acct_export_failed.
   ///
   /// In en, this message translates to:
-  /// **'Could not request data export: {error}'**
-  String acct_export_failed(String error);
+  /// **'Couldn\'t request your data. Try again.'**
+  String get acct_export_failed;
 
   /// No description provided for @priv_title.
   ///
@@ -5923,18 +5887,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You haven\'t blocked anyone.'**
   String get priv_blocked_empty;
-
-  /// No description provided for @priv_blocked_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to unblock: {error}'**
-  String priv_blocked_failed(String error);
-
-  /// No description provided for @priv_blocked_load_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load blocked accounts: {error}'**
-  String priv_blocked_load_failed(String error);
 
   /// No description provided for @priv_save_failed.
   ///
@@ -6463,12 +6415,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Global'**
   String get region_country_Global;
-
-  /// No description provided for @region_error.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String region_error(String error);
 
   /// No description provided for @listing_set_location.
   ///
@@ -7076,12 +7022,6 @@ abstract class AppLocalizations {
   /// **'Could not get location — try again'**
   String get location_timeout;
 
-  /// No description provided for @location_error.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {message}'**
-  String location_error(String message);
-
   /// No description provided for @listing_skill_any.
   ///
   /// In en, this message translates to:
@@ -7367,8 +7307,8 @@ abstract class AppLocalizations {
   /// No description provided for @blocked_accounts_unblock_failed.
   ///
   /// In en, this message translates to:
-  /// **'Could not unblock: {message}'**
-  String blocked_accounts_unblock_failed(String message);
+  /// **'Couldn\'t unblock this account. Try again.'**
+  String get blocked_accounts_unblock_failed;
 
   /// No description provided for @notif_settings_push.
   ///
@@ -7679,8 +7619,8 @@ abstract class AppLocalizations {
   /// No description provided for @notif_settings_update_failed.
   ///
   /// In en, this message translates to:
-  /// **'Could not update settings: {error}'**
-  String notif_settings_update_failed(String error);
+  /// **'Couldn\'t update your settings. Try again.'**
+  String get notif_settings_update_failed;
 
   /// No description provided for @notif_settings_categories_header.
   ///
@@ -9929,8 +9869,8 @@ abstract class AppLocalizations {
   /// No description provided for @sports_prefs_load_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to load sports preferences: {error}'**
-  String sports_prefs_load_failed(String error);
+  /// **'Couldn\'t load your sports.'**
+  String get sports_prefs_load_failed;
 
   /// No description provided for @sports_prefs_saved.
   ///
@@ -9941,20 +9881,20 @@ abstract class AppLocalizations {
   /// No description provided for @sports_prefs_save_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to save preferences: {error}'**
-  String sports_prefs_save_failed(String error);
+  /// **'Couldn\'t save your sports. Try again.'**
+  String get sports_prefs_save_failed;
 
   /// No description provided for @sports_prefs_enable_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to enable sport: {error}'**
-  String sports_prefs_enable_failed(String error);
+  /// **'Couldn\'t add this sport. Try again.'**
+  String get sports_prefs_enable_failed;
 
   /// No description provided for @sports_prefs_remove_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to remove sport: {error}'**
-  String sports_prefs_remove_failed(String error);
+  /// **'Couldn\'t remove this sport. Try again.'**
+  String get sports_prefs_remove_failed;
 
   /// No description provided for @sports_prefs_need_one.
   ///
@@ -12407,8 +12347,8 @@ abstract class AppLocalizations {
   /// No description provided for @manual_location_set_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to update location: {error}'**
-  String manual_location_set_failed(String error);
+  /// **'Couldn\'t update your location. Try again.'**
+  String get manual_location_set_failed;
 
   /// No description provided for @manual_location_updated_toast.
   ///
@@ -12419,8 +12359,8 @@ abstract class AppLocalizations {
   /// No description provided for @manual_location_fetch_failed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to get location: {error}'**
-  String manual_location_fetch_failed(String error);
+  /// **'Couldn\'t get your location. Try again.'**
+  String get manual_location_fetch_failed;
 
   /// No description provided for @messaging_chat_title.
   ///
@@ -25686,6 +25626,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from the menu and it opens here.'**
   String get settings_none_open_text;
+
+  /// Shown for every no-connection, dropped-connection or timeout failure, as a toast or as the line under an error card's title.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s a problem with the connection. Check your internet and try again.'**
+  String get error_connection;
+
+  /// Toast when Sign in with Apple fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple sign-in failed. Please try again.'**
+  String get auth_apple_failed;
+
+  /// Change-email refusal: the address belongs to another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account already uses this email.'**
+  String get acct_email_taken;
+
+  /// Change-password refusal: the server judged the password weak.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Try a longer one with letters and numbers.'**
+  String get acct_password_err_weak;
+
+  /// Email verification: resending failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the confirmation email. Try again.'**
+  String get email_verify_resend_failed;
+
+  /// Email verification: the profile could not be created.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is confirmed, but we couldn\'t create your profile. Try again.'**
+  String get email_verify_profile_failed;
+
+  /// Email verification: the status check failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check your email. Try again.'**
+  String get email_verify_check_failed;
+
+  /// Forgot password: sending the reset email failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the reset email. Try again.'**
+  String get forgot_password_failed;
+
+  /// Toast when the share sheet or the image to share fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t share this. Try again.'**
+  String get share_failed;
 }
 
 class _AppLocalizationsDelegate

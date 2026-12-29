@@ -58,7 +58,7 @@ final homeFeedProvider = FutureProvider.autoDispose.family<List<Post>, int>((
     limit: pageSize,
     offset: page * pageSize,
   );
-  return result.fold((err) => throw Exception(err.message), (posts) => posts);
+  return result.fold((err) => throw err, (posts) => posts);
 });
 
 /// Circle feed — posts shared to a specific circle.
@@ -71,10 +71,7 @@ final circlePostsFeedProvider = FutureProvider.autoDispose
         limit: pageSize,
         offset: params.page * pageSize,
       );
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (posts) => posts,
-      );
+      return result.fold((err) => throw err, (posts) => posts);
     });
 
 /// Squad feed — posts scoped to a squad.
@@ -87,10 +84,7 @@ final squadFeedProvider = FutureProvider.autoDispose
         limit: pageSize,
         offset: params.page * pageSize,
       );
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (posts) => posts,
-      );
+      return result.fold((err) => throw err, (posts) => posts);
     });
 
 /// Posts by a specific user profile.
@@ -103,10 +97,7 @@ final userPostsProvider = FutureProvider.autoDispose
         limit: pageSize,
         offset: params.page * pageSize,
       );
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (posts) => posts,
-      );
+      return result.fold((err) => throw err, (posts) => posts);
     });
 
 /// Posts that a specific user profile has liked.
@@ -119,10 +110,7 @@ final userLikedPostsProvider = FutureProvider.autoDispose
         limit: pageSize,
         offset: params.page * pageSize,
       );
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (posts) => posts,
-      );
+      return result.fold((err) => throw err, (posts) => posts);
     });
 
 /// Posts that a specific user profile has commented on (replies).
@@ -135,10 +123,7 @@ final userCommentedPostsProvider = FutureProvider.autoDispose
         limit: pageSize,
         offset: params.page * pageSize,
       );
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (posts) => posts,
-      );
+      return result.fold((err) => throw err, (posts) => posts);
     });
 
 /// Posts that a specific user profile has reposted.
@@ -151,10 +136,7 @@ final userRepostedPostsProvider = FutureProvider.autoDispose
         limit: pageSize,
         offset: params.page * pageSize,
       );
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (posts) => posts,
-      );
+      return result.fold((err) => throw err, (posts) => posts);
     });
 
 /// Single post by ID.
@@ -170,7 +152,7 @@ final postDetailProvider = FutureProvider.autoDispose.family<Post, String>((
     key: 'post_detail.$postId',
     fetch: () async {
       final result = await repo.getPost(postId);
-      return result.fold((err) => throw Exception(err.message), (post) => post);
+      return result.fold((err) => throw err, (post) => post);
     },
     encode: (post) => post.toJson(),
     decode: (json) => Post.fromJson(Map<String, dynamic>.from(json! as Map)),
@@ -196,10 +178,7 @@ final postCommentsProvider = FutureProvider.autoDispose
     .family<List<PostComment>, String>((ref, postId) async {
       final repo = ref.watch(postRepositoryProvider);
       final result = await repo.getComments(postId: postId);
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (comments) => comments,
-      );
+      return result.fold((err) => throw err, (comments) => comments);
     });
 
 /// Thread comment preview for a post (Twitter/X style).
@@ -306,7 +285,7 @@ final vibesRepositoryProvider = Provider<VibesRepository>((ref) {
 final vibesProvider = FutureProvider.autoDispose<List<Vibe>>((ref) async {
   final repo = ref.watch(vibesRepositoryProvider);
   final result = await repo.getActiveVibes();
-  return result.fold((err) => throw Exception(err.message), (vibes) => vibes);
+  return result.fold((err) => throw err, (vibes) => vibes);
 });
 
 /// Legacy: raw map list for backward compatibility with old pickers.
@@ -314,10 +293,7 @@ final vibesListProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
       final repo = ref.watch(postRepositoryProvider);
       final result = await repo.listVibes();
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (vibes) => vibes,
-      );
+      return result.fold((err) => throw err, (vibes) => vibes);
     });
 
 // =============================================================================
@@ -333,7 +309,7 @@ final sportsRepositoryProvider = Provider<SportsRepository>((ref) {
 final sportsProvider = FutureProvider.autoDispose<List<Sport>>((ref) async {
   final repo = ref.watch(sportsRepositoryProvider);
   final result = await repo.getActiveSports();
-  return result.fold((err) => throw Exception(err.message), (sports) => sports);
+  return result.fold((err) => throw err, (sports) => sports);
 });
 
 /// Active sports filtered by the user's selected country code.
@@ -364,10 +340,7 @@ final sportsForSelectedCountryProvider =
       }
 
       final result = await repo.getActiveSportsForCountry(countryCode);
-      return result.fold(
-        (err) => throw Exception(err.message),
-        (sports) => sports,
-      );
+      return result.fold((err) => throw err, (sports) => sports);
     });
 
 /// Active sports filtered by the authenticated user's stored country (ISO code).
@@ -383,10 +356,7 @@ final activeSportsByProfileCountryProvider =
       final primarySportId = profile?.primarySport;
 
       final result = await repo.getActiveSportsForCountry(countryCode);
-      final sports = result.fold(
-        (err) => throw Exception(err.message),
-        (s) => s,
-      );
+      final sports = result.fold((err) => throw err, (s) => s);
 
       if (primarySportId == null) return sports;
 
@@ -405,10 +375,7 @@ final activeChallengeSportsByProfileCountryProvider =
       final primarySportId = profile?.primarySport;
 
       final result = await repo.getActiveChallengeSportsForCountry(countryCode);
-      final sports = result.fold(
-        (err) => throw Exception(err.message),
-        (s) => s,
-      );
+      final sports = result.fold((err) => throw err, (s) => s);
 
       if (primarySportId == null) return sports;
       final primary = sports.where((s) => s.id == primarySportId).toList();

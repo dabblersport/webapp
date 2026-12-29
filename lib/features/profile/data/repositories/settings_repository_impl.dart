@@ -33,7 +33,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
       return Right(PrivacySettingsModel.fromJson(row));
     } on PostgrestException catch (e) {
       return Left(
-        ServerFailure(message: 'Failed to load privacy settings: ${e.message}'),
+        ServerFailure(
+          message: 'Failed to load privacy settings: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to load privacy settings: $e'));
@@ -60,7 +63,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
       return Right(PrivacySettingsModel.fromJson(row));
     } on PostgrestException catch (e) {
       return Left(
-        ServerFailure(message: 'Failed to save privacy settings: ${e.message}'),
+        ServerFailure(
+          message: 'Failed to save privacy settings: ${e.message}',
+          cause: e,
+        ),
       );
     } catch (e) {
       return Left(DataFailure(message: 'Failed to save privacy settings: $e'));
@@ -86,6 +92,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       return Left(
         ServerFailure(
           message: 'Failed to update privacy setting: ${e.message}',
+          cause: e,
         ),
       );
     } catch (e) {

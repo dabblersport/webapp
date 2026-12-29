@@ -130,7 +130,9 @@ extension _AccountPasswordSheet on _AccountManagementScreenState {
             password: currentPassword,
           );
         } catch (e) {
-          throw Exception(l10n.acct_password_err_incorrect);
+          // No answer from the server says nothing about the password.
+          if (isConnectionError(e)) rethrow;
+          throw UserFacingException(l10n.acct_password_err_incorrect);
         }
       }
 
@@ -151,14 +153,21 @@ extension _AccountPasswordSheet on _AccountManagementScreenState {
             : l10n.acct_password_changed,
         DabblerToastTone.success,
       );
-    } catch (e) {
+    } catch (e, st) {
+      if (e is! UserFacingException) {
+        Logger.error('Changing the password failed', e, st);
+      }
       if (!mounted) return;
-      final message = e.toString().replaceAll('Exception: ', '');
+      final message = authErrorText(
+        l10n,
+        e,
+        fallback: l10n.acct_password_failed,
+      );
       _update(() {
         _isSaving = false;
         _passwordError = message;
       });
-      _toast(l10n.acct_password_failed(message), DabblerToastTone.error);
+      _toast(message, DabblerToastTone.error);
     }
   }
 }

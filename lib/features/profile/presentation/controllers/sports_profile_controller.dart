@@ -5,13 +5,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import '../../domain/usecases/manage_sports_profile_usecase.dart';
-import 'package:dabbler/core/fp/failure.dart';
 
 /// State for sports profile management
 class SportsProfileState {
   final bool isLoading;
   final bool isSaving;
-  final String? errorMessage;
+
+  /// The caught error or Failure, or a rule the app states itself. The screen
+  /// picks the words (`errorText`); this is never shown as it is.
+  final Object? errorMessage;
   final List<SportProfile> profiles;
   final Map<String, dynamic> pendingChanges;
   final bool hasUnsavedChanges;
@@ -34,7 +36,7 @@ class SportsProfileState {
   SportsProfileState copyWith({
     bool? isLoading,
     bool? isSaving,
-    String? errorMessage,
+    Object? errorMessage,
     List<SportProfile>? profiles,
     Map<String, dynamic>? pendingChanges,
     bool? hasUnsavedChanges,
@@ -86,7 +88,10 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
               userId: userId,
               client: client,
             ) ??
-            await ActiveProfileIdResolver.instance.resolve(userId: userId, client: client);
+            await ActiveProfileIdResolver.instance.resolve(
+              userId: userId,
+              client: client,
+            );
 
         if (profileRowId == null) {
           state = state.copyWith(
@@ -134,10 +139,7 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
         activeProfileId: resolvedProfileId,
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: error);
     }
   }
 
@@ -193,10 +195,7 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
 
       result.fold(
         (failure) {
-          state = state.copyWith(
-            isSaving: false,
-            errorMessage: _getFailureMessage(failure),
-          );
+          state = state.copyWith(isSaving: false, errorMessage: failure);
         },
         (updateResult) {
           final newProfile = SportProfile(
@@ -226,10 +225,7 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
         },
       );
     } catch (error) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isSaving: false, errorMessage: error);
     }
   }
 
@@ -396,10 +392,7 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
 
       result.fold(
         (failure) {
-          state = state.copyWith(
-            isSaving: false,
-            errorMessage: _getFailureMessage(failure),
-          );
+          state = state.copyWith(isSaving: false, errorMessage: failure);
         },
         (updateResult) {
           final updatedProfiles = state.profiles
@@ -428,10 +421,7 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
         },
       );
     } catch (error) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: _getErrorMessage(error),
-      );
+      state = state.copyWith(isSaving: false, errorMessage: error);
     }
   }
 
@@ -554,31 +544,5 @@ class SportsProfileController extends StateNotifier<SportsProfileState> {
       pendingChanges: updatedPendingChanges,
       hasUnsavedChanges: true,
     );
-  }
-
-  /// Convert error to user-friendly message
-  String _getErrorMessage(dynamic error) {
-    // Never surface raw database errors (PostgrestException) to the user.
-    if (error is PostgrestException) {
-      return 'Something went wrong. Please try again.';
-    }
-    if (error is Exception) {
-      return error.toString().replaceAll('Exception: ', '');
-    }
-    return 'An unexpected error occurred';
-  }
-
-  /// Convert failure to user-friendly message
-  String _getFailureMessage(Failure failure) {
-    switch (failure.runtimeType) {
-      case ValidationFailure:
-        return failure.message;
-      case NetworkFailure:
-        return 'Network error. Please check your connection.';
-      case ServerFailure:
-        return 'Server error. Please try again later.';
-      default:
-        return failure.message;
-    }
   }
 }

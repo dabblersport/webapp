@@ -7,7 +7,7 @@ class ActivityFeedState {
   final List<ActivityFeedEvent> activities;
   final bool isLoading;
   final bool isLoadingMore;
-  final String? error;
+  final Object? error;
   final String currentPeriod; // 'all' | 'past' | 'upcoming' | 'present'
   final String?
   currentCategory; // 'all' | 'game' | 'booking' | 'social' | 'payment' | 'reward'
@@ -56,7 +56,7 @@ class ActivityFeedState {
     List<ActivityFeedEvent>? activities,
     bool? isLoading,
     bool? isLoadingMore,
-    String? error,
+    Object? error,
     String? currentPeriod,
     // KAN-852: a sentinel, so `changeCategory(null)` ("All") really clears it.
     Object? currentCategory = _keep,
@@ -109,7 +109,7 @@ class ActivityFeedController extends StateNotifier<ActivityFeedState> {
         hasMore: activities.length >= _pageSize,
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -150,7 +150,7 @@ class ActivityFeedController extends StateNotifier<ActivityFeedState> {
         hasMore: hasMore,
       );
     } catch (e) {
-      state = state.copyWith(isLoadingMore: false, error: e.toString());
+      state = state.copyWith(isLoadingMore: false, error: e);
     }
   }
 

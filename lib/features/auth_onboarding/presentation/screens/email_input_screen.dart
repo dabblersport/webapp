@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/models/google_sign_in_result.dart';
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/core/utils/identifier_detector.dart';
@@ -8,7 +10,6 @@ import 'package:dabbler/features/auth_onboarding/presentation/widgets/auth_entry
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart'
     show AutofillHints, TextInputAction, TextInputType;
 import 'package:flutter/widgets.dart';
@@ -107,16 +108,15 @@ class _EmailInputScreenState extends ConsumerState<EmailInputScreen> {
           'userExistsBeforeOtp': userExists,
         },
       );
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleSubmit failed', e, st);
       if (mounted) {
-        final raw = e.toString();
-        final message = raw.startsWith('Exception: ')
-            ? raw.substring('Exception: '.length)
-            : raw;
         _toastError(
-          kDebugMode
-              ? message
-              : AppLocalizations.of(context).email_input_error_generic,
+          authErrorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).email_input_error_generic,
+          ),
         );
       }
       return; // Don't navigate if there's an error
@@ -285,11 +285,26 @@ class _EmailInputScreenState extends ConsumerState<EmailInputScreen> {
           );
           break;
         case GoogleSignInResultError():
-          _toastError(result.message);
+          _toastError(
+            errorText(
+              AppLocalizations.of(context),
+              result.error,
+              fallback: AppLocalizations.of(context).auth_apple_failed,
+            ),
+          );
           break;
       }
-    } catch (e) {
-      if (mounted) _toastError('Apple sign-in failed: $e');
+    } catch (e, st) {
+      Logger.error('handleAppleSignIn failed', e, st);
+      if (mounted) {
+        _toastError(
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).auth_apple_failed,
+          ),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -362,12 +377,25 @@ class _EmailInputScreenState extends ConsumerState<EmailInputScreen> {
           break;
 
         case GoogleSignInResultError():
-          _toastError(AppLocalizations.of(context).email_input_google_failed);
+          _toastError(
+            errorText(
+              AppLocalizations.of(context),
+              result.error,
+              fallback: AppLocalizations.of(context).email_input_google_failed,
+            ),
+          );
           break;
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleGoogleSignIn failed', e, st);
       if (mounted) {
-        _toastError(AppLocalizations.of(context).email_input_google_failed);
+        _toastError(
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).email_input_google_failed,
+          ),
+        );
       }
     } finally {
       if (mounted) {

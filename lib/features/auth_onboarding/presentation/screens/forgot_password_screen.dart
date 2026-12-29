@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -90,8 +92,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await AuthService().sendPasswordResetEmail(email);
       setState(() => _sent = true);
-    } catch (e) {
-      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } catch (e, st) {
+      Logger.error('Sending the reset email failed', e, st);
+      if (!mounted) return;
+      setState(
+        () => _error = authErrorText(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).forgot_password_failed,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

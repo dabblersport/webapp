@@ -52,12 +52,7 @@
   "auth_welcome_btn_apple": "Continue with Apple",
   "auth_welcome_btn_email": "Continue with Email",
   "auth_welcome_btn_login": "Already have an account? Log in",
-  "auth_welcome_google_error": "Could not sign in with Google: {error}",
-  "@auth_welcome_google_error": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
+  "auth_welcome_google_error": "Couldn't sign in with Google. Try again.",
   "auth_welcome_country_picker_title": "Choose your country",
   "auth_welcome_language_picker_title": "Choose language",
 
@@ -266,12 +261,6 @@
   "otp_verify_sending": "Sending...",
   "otp_verify_sent_email": "OTP sent successfully to your email",
   "otp_verify_sent_phone": "OTP sent successfully to your phone",
-  "otp_verify_error_prefix": "Error: {error}",
-  "@otp_verify_error_prefix": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
 
   "reset_password_title": "Reset Password",
   "reset_password_subtitle": "Create a new password for your account",
@@ -316,12 +305,6 @@
   "set_password_wait_validation": "Please wait for username validation",
   "set_password_account_exists": "Account already exists. Please sign in with your password.",
   "set_password_rate_limit": "Please wait a few seconds before trying again.",
-  "set_password_error_prefix": "Error: {error}",
-  "@set_password_error_prefix": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
 
   "create_info_title": "Tell us a bit about you",
   "create_info_subtitle": "Confirm your age, you have to be 16+ to use dabbler",
@@ -345,12 +328,6 @@
     }
   },
   "create_info_error_select_gender": "Please select your gender",
-  "create_info_error_occurred": "An error occurred: {error}",
-  "@create_info_error_occurred": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
 
   "set_username_title_onboarding": "Identify yourself",
   "set_username_title_conversion": "Complete Your Conversion",
@@ -577,19 +554,7 @@
   "identity_verify_otp_sent_email": "OTP sent! Please check your email.",
   "identity_verify_otp_sent_phone": "OTP sent! Please check your phone.",
   "identity_verify_phone_disabled": "Phone authentication is not available yet. Please use email to continue.",
-  "identity_verify_service_error": "Service error: {error}",
-  "@identity_verify_service_error": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
   "identity_verify_error_generic": "Failed to send OTP. Please try again.",
-  "identity_verify_nav_failed": "Navigation failed: {error}",
-  "@identity_verify_nav_failed": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
   "identity_verify_use_email": "Please use your email address",
   "identity_verify_required": "Email or phone number is required",
   "identity_verify_google_failed": "Google sign-in failed. Please try again.",
@@ -841,8 +806,7 @@
   "settings_sign_out_dialog_title": "Sign Out",
   "settings_sign_out_dialog_body": "Are you sure you want to sign out of your account?",
   "settings_sign_out_dialog_cancel": "Cancel",
-  "settings_sign_out_error": "Error signing out: {error}",
-  "@settings_sign_out_error": { "placeholders": { "error": { "type": "String" } } },
+  "settings_sign_out_error": "Couldn't sign you out. Try again.",
 
   "account_delete_dialog_warning": "This action cannot be undone. Your profile and personal data are deleted. Payment and booking records are retained for accounting purposes, for as long as the law requires.",
   "account_delete_success_snack": "Your account and personal data have been deleted.",
@@ -993,8 +957,6 @@
   "notif_empty_no_notifications": "No notifications yet",
   "notif_empty_subtitle": "We'll notify you when something happens",
   "notif_btn_retry": "Retry",
-  "notif_error_prefix": "Error: {message}",
-  "@notif_error_prefix": { "placeholders": { "message": { "type": "String" } } },
 
   "activity_last_7_days": "LAST 7 DAYS",
   "activity_search_hint": "Search activity…",
@@ -1127,8 +1089,7 @@
   "acct_cancel": "Cancel",
   "acct_delete_type_label": "Type \"DELETE\" to confirm",
   "acct_delete_type_error": "Please type \"DELETE\" to confirm",
-  "acct_delete_failed": "Failed to delete account: {error}",
-  "@acct_delete_failed": {"placeholders": {"error": {"type": "String"}}},
+  "acct_delete_failed": "Couldn't delete your account. Try again.",
   "acct_email_sheet_title": "Email address",
   "acct_email_field": "Email",
   "acct_email_helper": "We send a confirmation link to the new address before it replaces the old one.",
@@ -1138,8 +1099,7 @@
   "acct_email_invalid": "Please enter a valid email address",
   "acct_email_same": "New email is the same as current email",
   "acct_email_sent": "Confirmation sent",
-  "acct_email_failed": "Failed to update email: {error}",
-  "@acct_email_failed": {"placeholders": {"error": {"type": "String"}}},
+  "acct_email_failed": "Couldn't update your email. Try again.",
   "acct_password_change_title": "Change password",
   "acct_password_set_title": "Set password",
   "acct_password_set_note": "You signed in with Google or Apple. Set a password to also sign in with your email.",
@@ -1159,15 +1119,12 @@
   "acct_password_err_mismatch": "Passwords do not match",
   "acct_password_err_same": "New password must be different from current password",
   "acct_password_err_incorrect": "Current password is incorrect",
-  "acct_password_failed": "Failed to change password: {error}",
-  "@acct_password_failed": {"placeholders": {"error": {"type": "String"}}},
-  "acct_load_failed": "Failed to load account data: {error}",
-  "@acct_load_failed": {"placeholders": {"error": {"type": "String"}}},
+  "acct_password_failed": "Couldn't change your password. Try again.",
+  "acct_load_failed": "Couldn't load your account.",
   "acct_export_title": "Export my data",
   "acct_export_sub": "Request a copy of your Dabbler data (PDPL data portability)",
   "acct_export_started": "We're preparing your data export. You'll be notified by email when it's ready.",
-  "acct_export_failed": "Could not request data export: {error}",
-  "@acct_export_failed": {"placeholders": {"error": {"type": "String"}}},
+  "acct_export_failed": "Couldn't request your data. Try again.",
   "priv_title": "Privacy",
   "priv_preset_header": "Privacy preset",
   "priv_preset_note": "Choose a preset to quickly configure your privacy settings",
@@ -1219,10 +1176,6 @@
   "priv_unblock": "Unblock",
   "priv_unblocked": "Unblocked",
   "priv_blocked_empty": "You haven't blocked anyone.",
-  "priv_blocked_failed": "Failed to unblock: {error}",
-  "@priv_blocked_failed": {"placeholders": {"error": {"type": "String"}}},
-  "priv_blocked_load_failed": "Failed to load blocked accounts: {error}",
-  "@priv_blocked_load_failed": {"placeholders": {"error": {"type": "String"}}},
   "priv_save_failed": "Failed to save settings. Please try again.",
   "settings_not_synced_retry": "Not synced. Tap to retry.",
   "settings_will_sync_online": "Will sync when online",
@@ -1319,8 +1272,6 @@
   "region_country_Morocco": "Morocco",
   "region_country_Qatar": "Qatar",
   "region_country_Global": "Global",
-  "region_error": "Error: {error}",
-  "@region_error": {"placeholders": {"error": {"type": "String"}}},
   "listing_set_location": "Set location",
   "manual_location_cities_divider": "Cities",
   "manual_location_areas_divider": "Areas",
@@ -1439,8 +1390,6 @@
   "location_enable_services": "Please enable location services",
   "location_permission_denied": "Location permission denied",
   "location_timeout": "Could not get location — try again",
-  "location_error": "Error: {message}",
-  "@location_error": {"placeholders": {"message": {"type": "String"}}},
   "listing_skill_any": "Any skill",
   "home_upcoming_title": "Upcoming",
   "home_upcoming_title_count": "Upcoming · {count}",
@@ -1501,8 +1450,7 @@
   "blocked_accounts_unknown": "Unknown",
   "blocked_accounts_unblock": "Unblock",
   "blocked_accounts_unblocked": "Unblocked",
-  "blocked_accounts_unblock_failed": "Could not unblock: {message}",
-  "@blocked_accounts_unblock_failed": { "placeholders": { "message": { "type": "String" } } },
+  "blocked_accounts_unblock_failed": "Couldn't unblock this account. Try again.",
   "notif_settings_push": "Push notifications",
   "notif_settings_push_sub": "Receive push notifications on your device",
   "notif_settings_email": "Email notifications",
@@ -1555,8 +1503,7 @@
   "notif_settings_kind_meetup_declined_sub": "When a host declines your request to join",
   "notif_settings_kind_meetup_cancelled": "Meetup cancelled",
   "notif_settings_kind_meetup_cancelled_sub": "When a meetup you joined is cancelled",
-  "notif_settings_update_failed": "Could not update settings: {error}",
-  "@notif_settings_update_failed": { "placeholders": { "error": { "type": "String" } } },
+  "notif_settings_update_failed": "Couldn't update your settings. Try again.",
   "notif_settings_categories_header": "What reaches you",
   "notif_settings_channel_in_app": "In-app",
   "notif_settings_channel_push": "Push",
@@ -1942,15 +1889,11 @@
   "sports_prefs_level_beginner": "Beginner",
   "sports_prefs_level_intermediate": "Intermediate",
   "sports_prefs_level_advanced": "Advanced",
-  "sports_prefs_load_failed": "Failed to load sports preferences: {error}",
-  "@sports_prefs_load_failed": { "placeholders": { "error": { "type": "String" } } },
+  "sports_prefs_load_failed": "Couldn't load your sports.",
   "sports_prefs_saved": "Sports preferences saved",
-  "sports_prefs_save_failed": "Failed to save preferences: {error}",
-  "@sports_prefs_save_failed": { "placeholders": { "error": { "type": "String" } } },
-  "sports_prefs_enable_failed": "Failed to enable sport: {error}",
-  "@sports_prefs_enable_failed": { "placeholders": { "error": { "type": "String" } } },
-  "sports_prefs_remove_failed": "Failed to remove sport: {error}",
-  "@sports_prefs_remove_failed": { "placeholders": { "error": { "type": "String" } } },
+  "sports_prefs_save_failed": "Couldn't save your sports. Try again.",
+  "sports_prefs_enable_failed": "Couldn't add this sport. Try again.",
+  "sports_prefs_remove_failed": "Couldn't remove this sport. Try again.",
   "sports_prefs_need_one": "You must have at least one sport enabled",
   "sports_prefs_remove_title": "Remove {sport}?",
   "@sports_prefs_remove_title": { "placeholders": { "sport": { "type": "String" } } },
@@ -2493,11 +2436,9 @@
   "manual_location_empty_text": "Try a different search term",
   "manual_location_set_toast": "Location set to {name}",
   "@manual_location_set_toast": { "placeholders": { "name": { "type": "String" } } },
-  "manual_location_set_failed": "Failed to update location: {error}",
-  "@manual_location_set_failed": { "placeholders": { "error": { "type": "String" } } },
+  "manual_location_set_failed": "Couldn't update your location. Try again.",
   "manual_location_updated_toast": "Location updated",
-  "manual_location_fetch_failed": "Failed to get location: {error}",
-  "@manual_location_fetch_failed": { "placeholders": { "error": { "type": "String" } } },
+  "manual_location_fetch_failed": "Couldn't get your location. Try again.",
   "messaging_chat_title": "Game chat",
   "messaging_chat_open": "Open game chat",
   "messaging_chat_loading": "Loading messages",
@@ -6366,5 +6307,23 @@
   "settings_none_open_title": "Nothing open yet",
   "@settings_none_open_title": {"description": "KAN-1131 wide window: the pane beside the list while nothing is open."},
   "settings_none_open_text": "Choose from the menu and it opens here.",
-  "@settings_none_open_text": {"description": "KAN-1131 wide window: the pane beside the list while nothing is open."}
+  "@settings_none_open_text": {"description": "KAN-1131 wide window: the pane beside the list while nothing is open."},
+  "error_connection": "There's a problem with the connection. Check your internet and try again.",
+  "@error_connection": {"description": "Shown for every no-connection, dropped-connection or timeout failure, as a toast or as the line under an error card's title."},
+  "auth_apple_failed": "Apple sign-in failed. Please try again.",
+  "@auth_apple_failed": {"description": "Toast when Sign in with Apple fails."},
+  "acct_email_taken": "Another account already uses this email.",
+  "@acct_email_taken": {"description": "Change-email refusal: the address belongs to another account."},
+  "acct_password_err_weak": "This password is too weak. Try a longer one with letters and numbers.",
+  "@acct_password_err_weak": {"description": "Change-password refusal: the server judged the password weak."},
+  "email_verify_resend_failed": "Couldn't send the confirmation email. Try again.",
+  "@email_verify_resend_failed": {"description": "Email verification: resending failed."},
+  "email_verify_profile_failed": "Your email is confirmed, but we couldn't create your profile. Try again.",
+  "@email_verify_profile_failed": {"description": "Email verification: the profile could not be created."},
+  "email_verify_check_failed": "Couldn't check your email. Try again.",
+  "@email_verify_check_failed": {"description": "Email verification: the status check failed."},
+  "forgot_password_failed": "Couldn't send the reset email. Try again.",
+  "@forgot_password_failed": {"description": "Forgot password: sending the reset email failed."},
+  "share_failed": "Couldn't share this. Try again.",
+  "@share_failed": {"description": "Toast when the share sheet or the image to share fails."}
 }

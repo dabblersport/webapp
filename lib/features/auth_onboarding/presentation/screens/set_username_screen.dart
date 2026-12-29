@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,13 +208,21 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
       final displayName = _displayNameController.text.trim();
       final username = _usernameController.text.trim();
 
-      if (username.isEmpty) throw Exception('Username cannot be empty.');
-      if (displayName.isEmpty) throw Exception('Display name cannot be empty.');
+      if (username.isEmpty) {
+        throw const UserFacingException('Username cannot be empty.');
+      }
+      if (displayName.isEmpty) {
+        throw const UserFacingException('Display name cannot be empty.');
+      }
 
       await _handleOnboardingSubmit(displayName, username);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleSubmit failed', e, st);
       if (mounted) {
-        showOnboardingError(context, 'Error: $e');
+        showOnboardingError(
+          context,
+          errorText(AppLocalizations.of(context), e),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

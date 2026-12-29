@@ -5,6 +5,7 @@
 // older pages may still match, then ActivityNoMatchState — never the empty
 // state, and never a Load more button beside the indicator.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -30,13 +31,13 @@ List<Widget> buildActivityLogSlivers(
   if (!state.loaded || (state.isLoading && state.activities.isEmpty)) {
     return const [SliverToBoxAdapter(child: NotifLoadingView())];
   }
-  final String? error = state.error;
+  final Object? error = state.error;
   // Nothing to show and a source failed: an error, never "empty".
   if (state.activities.isEmpty && error != null) {
     return [
       SliverFillRemaining(
         hasScrollBody: false,
-        child: ErrorView(message: error, onRetry: onRetry),
+        child: ErrorView(error: error, onRetry: onRetry),
       ),
     ];
   }
@@ -45,7 +46,7 @@ List<Widget> buildActivityLogSlivers(
     // One source failed, the other answered: keep its rows, say so.
     if (error != null)
       SliverToBoxAdapter(
-        child: ActivityLogPartialError(message: error, onRetry: onRetry),
+        child: ActivityLogPartialError(error: error, onRetry: onRetry),
       ),
   ];
   if (activities.isEmpty) {
@@ -160,11 +161,11 @@ class ActivityGroupHeader extends StatelessWidget {
 class ActivityLogPartialError extends StatelessWidget {
   const ActivityLogPartialError({
     super.key,
-    required this.message,
+    required this.error,
     required this.onRetry,
   });
 
-  final String message;
+  final Object error;
   final VoidCallback onRetry;
 
   @override
@@ -176,7 +177,8 @@ class ActivityLogPartialError extends StatelessWidget {
         vertical: DabblerSpacing.space2,
       ),
       child: DabblerEmptyState.error(
-        title: l10n.notif_error_prefix(message),
+        title: l10n.act_error_title,
+        text: errorDetail(l10n, error),
         size: DabblerEmptyStateSize.inline,
         onRetry: onRetry,
         retryLabel: l10n.notif_btn_retry,

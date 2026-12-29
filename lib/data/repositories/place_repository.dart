@@ -54,7 +54,7 @@ class PlaceRepository {
                 ),
               )
               .toList();
-        }, (failure) => throw Exception(failure.message));
+        }, (failure) => throw failure);
       },
       (e) => Failure(
         category: classifyError(e),
@@ -85,7 +85,7 @@ class PlaceRepository {
             latitude: coords?.location.lat,
             longitude: coords?.location.long,
           );
-        }, (failure) => throw Exception(failure.message));
+        }, (failure) => throw failure);
       },
       (e) => Failure(
         category: classifyError(e),

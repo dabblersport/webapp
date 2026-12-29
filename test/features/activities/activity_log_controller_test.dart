@@ -270,7 +270,7 @@ void main() {
     final ActivityLogController c = make();
     await c.load();
     expect(c.state.activities.map((e) => e.id), <String>['g1']);
-    expect(c.state.socialError, 'timeout');
+    expect((c.state.socialError! as Failure).message, 'timeout');
     expect(c.state.feedError, isNull);
 
     stubSocial((_) => Ok(<PublicActivity>[pub('p1', 'post', minutesAgo: 1)]));

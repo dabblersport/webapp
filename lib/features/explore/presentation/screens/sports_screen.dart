@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -669,8 +670,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               child: Center(child: DabblerSpinner()),
             ),
             error: (error, stack) => DabblerEmptyState.error(
-              title: 'Failed to load games',
-              text: error.toString(),
+              title: AppLocalizations.of(context).listing_load_games_failed,
+              text: errorDetail(AppLocalizations.of(context), error),
               size: DabblerEmptyStateSize.inline,
               retryLabel: 'Retry',
               onRetry: () => ref.refresh(publicGamesAsync),

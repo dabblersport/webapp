@@ -11,7 +11,9 @@ class AuthState {
   final User? user;
   final AuthSession? session;
   final bool isLoading;
-  final String? error;
+
+  /// The caught error or Failure, never shown as it is.
+  final Object? error;
   const AuthState({
     this.user,
     this.session,
@@ -24,7 +26,7 @@ class AuthState {
     User? user,
     AuthSession? session,
     bool? isLoading,
-    String? error,
+    Object? error,
   }) => AuthState(
     user: user ?? this.user,
     session: session ?? this.session,
@@ -79,7 +81,7 @@ class AuthController extends StateNotifier<AuthState> {
     final userResult = await getCurrentUser(NoParams());
     userResult.fold(
       (failure) {
-        state = state.copyWith(isLoading: false, error: failure.message);
+        state = state.copyWith(isLoading: false, error: failure);
       },
       (user) async {
         // Try to also fetch current session so isAuthenticated can become true
@@ -104,7 +106,7 @@ class AuthController extends StateNotifier<AuthState> {
       await AuthService().signOut();
       state = const AuthState();
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 

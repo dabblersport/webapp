@@ -1,3 +1,4 @@
+import 'package:dabbler/utils/logger.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -38,7 +39,7 @@ sealed class TabFeedState {
   bool get isLoading => false;
   bool get isLoadingMore => false;
   bool get hasMore => false;
-  String? get error => null;
+  Object? get error => null;
 
   /// KAN-606: the last next-page load failed; the list ends in a retry row.
   bool get loadMoreFailed => false;
@@ -54,12 +55,11 @@ final class TabFeedLoading extends TabFeedState {
 }
 
 final class TabFeedFailure extends TabFeedState {
-  const TabFeedFailure(this.message);
+  const TabFeedFailure(this.error);
 
-  final String message;
-
+  /// The caught error or Failure. The screen picks the words (`errorText`).
   @override
-  String? get error => message;
+  final Object error;
 }
 
 final class TabFeedData extends TabFeedState {
@@ -220,11 +220,12 @@ class TabFeedNotifier extends StateNotifier<TabFeedState> {
     if (!mounted || generation != _generation) return false;
 
     if (result case Err(error: final err)) {
+      Logger.error('Feed tab failed to load', err.cause ?? err, err.stackTrace);
       final current = state;
       if (current is TabFeedData && current.posts.isNotEmpty) {
         state = current.copyWith(loadingMore: false);
       } else {
-        state = TabFeedFailure(err.message);
+        state = TabFeedFailure(err);
       }
       return false;
     }

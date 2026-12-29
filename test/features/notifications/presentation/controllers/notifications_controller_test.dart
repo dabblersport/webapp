@@ -145,7 +145,7 @@ void main() {
     test('a failed page surfaces as state.error', () async {
       repo.pages[null] = const Err(_offline);
       final c = await build();
-      expect(c.state.error, 'offline');
+      expect(c.state.error, _offline);
       expect(c.state.notifications, isEmpty);
     });
 

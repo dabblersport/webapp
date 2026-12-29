@@ -51,7 +51,10 @@ class MyGamesState {
   final bool isLoadingOrganized;
   final bool isLoadingJoined;
   final bool isLoadingStatistics;
-  final String? error;
+
+  /// The caught error or Failure, or a rule the app states itself; never
+  /// shown as it is.
+  final Object? error;
   final GameStatistics? statistics;
   final DateTime? lastUpdated;
 
@@ -118,7 +121,7 @@ class MyGamesState {
     bool? isLoadingOrganized,
     bool? isLoadingJoined,
     bool? isLoadingStatistics,
-    String? error,
+    Object? error,
     GameStatistics? statistics,
     DateTime? lastUpdated,
   }) {
@@ -186,10 +189,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
 
       result.fold(
         (failure) {
-          state = state.copyWith(
-            isLoadingUpcoming: false,
-            error: failure.message,
-          );
+          state = state.copyWith(isLoadingUpcoming: false, error: failure);
         },
         (games) {
           state = state.copyWith(
@@ -200,10 +200,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
         },
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingUpcoming: false,
-        error: 'Failed to load upcoming games: $e',
-      );
+      state = state.copyWith(isLoadingUpcoming: false, error: e);
     }
   }
 
@@ -222,17 +219,14 @@ class MyGamesController extends StateNotifier<MyGamesState> {
 
       result.fold(
         (failure) {
-          state = state.copyWith(isLoadingPast: false, error: failure.message);
+          state = state.copyWith(isLoadingPast: false, error: failure);
         },
         (games) {
           state = state.copyWith(pastGames: games, isLoadingPast: false);
         },
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingPast: false,
-        error: 'Failed to load past games: $e',
-      );
+      state = state.copyWith(isLoadingPast: false, error: e);
     }
   }
 
@@ -251,10 +245,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
         isLoadingOrganized: false,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingOrganized: false,
-        error: 'Failed to load organized games: $e',
-      );
+      state = state.copyWith(isLoadingOrganized: false, error: e);
     }
   }
 
@@ -270,10 +261,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
 
       state = state.copyWith(joinedGames: joinedGames, isLoadingJoined: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoadingJoined: false,
-        error: 'Failed to load joined games: $e',
-      );
+      state = state.copyWith(isLoadingJoined: false, error: e);
     }
   }
 
@@ -316,10 +304,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
         isLoadingStatistics: false,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingStatistics: false,
-        error: 'Failed to load statistics: $e',
-      );
+      state = state.copyWith(isLoadingStatistics: false, error: e);
     }
   }
 
@@ -350,7 +335,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
 
       result.fold(
         (failure) {
-          state = state.copyWith(error: failure.message);
+          state = state.copyWith(error: failure);
         },
         (success) {
           // Remove cancelled game from upcoming games
@@ -365,7 +350,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
         },
       );
     } catch (e) {
-      state = state.copyWith(error: 'Failed to cancel game: $e');
+      state = state.copyWith(error: e);
     }
   }
 
@@ -382,7 +367,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
       // For now, just return the share text
       return shareText;
     } catch (e) {
-      state = state.copyWith(error: 'Failed to share game: $e');
+      state = state.copyWith(error: e);
       return '';
     }
   }
@@ -464,7 +449,7 @@ class MyGamesController extends StateNotifier<MyGamesState> {
 
     await updateResult.fold<Future<void>>(
       (failure) async {
-        state = state.copyWith(error: failure.message);
+        state = state.copyWith(error: failure);
       },
       (wasUpdated) async {
         if (!wasUpdated) {

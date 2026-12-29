@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/social/presentation/widgets/post_delete_confirm.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
@@ -469,7 +470,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         loading: () => const Center(child: DabblerSpinner()),
         error: (e, _) => DabblerEmptyState.error(
           title: AppLocalizations.of(context).post_detail_failed,
-          text: e.toString(),
+          text: errorDetail(AppLocalizations.of(context), e),
           retryLabel: AppLocalizations.of(context).post_detail_retry,
           onRetry: () => ref.invalidate(postDetailProvider(widget.postId)),
         ),

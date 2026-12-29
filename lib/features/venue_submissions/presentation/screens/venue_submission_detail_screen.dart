@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -53,13 +54,13 @@ class VenueSubmissionDetailScreen extends ConsumerWidget {
             submissionAsync.when(
               loading: () => const Center(child: DabblerSpinner()),
               error: (e, _) => _ErrorState(
-                message: e.toString(),
+                error: e,
                 onRetry: () =>
                     ref.invalidate(venueSubmissionByIdProvider(submissionId)),
               ),
               data: (Result<VenueSubmissionModel> result) => result.match(
                 (failure) => _ErrorState(
-                  message: failure.message,
+                  error: failure,
                   onRetry: () =>
                       ref.invalidate(venueSubmissionByIdProvider(submissionId)),
                 ),
@@ -220,11 +221,17 @@ class _ActionBar extends ConsumerWidget {
                 submissionId: submission.id,
                 existing: submission,
               );
-              result.match((failure) => _toast(context, failure.message), (_) {
-                ref.invalidate(myVenueSubmissionsProvider);
-                ref.invalidate(venueSubmissionByIdProvider(submission.id));
-                _toast(context, 'Submitted for review.');
-              });
+              result.match(
+                (failure) => _toast(
+                  context,
+                  errorText(AppLocalizations.of(context), failure),
+                ),
+                (_) {
+                  ref.invalidate(myVenueSubmissionsProvider);
+                  ref.invalidate(venueSubmissionByIdProvider(submission.id));
+                  _toast(context, 'Submitted for review.');
+                },
+              );
             },
           ),
         ],
@@ -234,16 +241,16 @@ class _ActionBar extends ConsumerWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  final String message;
+  final Object error;
   final VoidCallback onRetry;
 
-  const _ErrorState({required this.message, required this.onRetry});
+  const _ErrorState({required this.error, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     return DabblerEmptyState.error(
       title: 'Couldn\'t load submission',
-      text: message,
+      text: errorDetail(AppLocalizations.of(context), error),
       retryLabel: 'Retry',
       onRetry: onRetry,
     );

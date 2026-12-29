@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -51,13 +52,13 @@ class MyVenueSubmissionsScreen extends ConsumerWidget {
             submissionsAsync.when(
               loading: () => const Center(child: DabblerSpinner()),
               error: (e, _) => _ErrorState(
-                message: e.toString(),
+                error: e,
                 onRetry: () => ref.invalidate(myVenueSubmissionsProvider),
               ),
               data: (Result<List<VenueSubmissionModel>> result) {
                 return result.match(
                   (failure) => _ErrorState(
-                    message: failure.message,
+                    error: failure,
                     onRetry: () => ref.invalidate(myVenueSubmissionsProvider),
                   ),
                   (submissions) {
@@ -187,16 +188,16 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  final String message;
+  final Object error;
   final VoidCallback onRetry;
 
-  const _ErrorState({required this.message, required this.onRetry});
+  const _ErrorState({required this.error, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     return DabblerEmptyState.error(
       title: 'Couldn\'t load submissions',
-      text: message,
+      text: errorDetail(AppLocalizations.of(context), error),
       retryLabel: 'Retry',
       onRetry: onRetry,
     );

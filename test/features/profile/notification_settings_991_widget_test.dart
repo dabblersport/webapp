@@ -219,7 +219,7 @@ void main() {
       );
       await _tapToggle(tester, 'notif-social-in_app');
       expect(_toggle(tester, 'notif-social-in_app').checked, isTrue);
-      expect(find.text(l.notif_settings_update_failed('boom')), findsOneWidget);
+      expect(find.text(l.notif_settings_update_failed), findsOneWidget);
     });
 
     testWidgets('[$lang] OS denied: banner, push disabled, in-app works', (

@@ -16,7 +16,7 @@ class NewsCommentsNotifier
     state = const AsyncLoading();
     final result = await _repo.fetchComments(_newsId, limit: 50);
     state = result.fold(
-      (err) => AsyncError(err.message, StackTrace.current),
+      (err) => AsyncError(err, StackTrace.current),
       (items) => AsyncData(items),
     );
   }

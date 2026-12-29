@@ -113,7 +113,10 @@ class VenuesState {
   final List<domain.Venue> favoriteVenues;
   final bool isLoading;
   final bool isLoadingFavorites;
-  final String? error;
+
+  /// The caught error or Failure, or a rule the app states itself; never
+  /// shown as it is.
+  final Object? error;
   final VenueFilters filters;
   final VenueSortBy sortBy;
   final bool ascending;
@@ -154,7 +157,7 @@ class VenuesState {
     List<domain.Venue>? favoriteVenues,
     bool? isLoading,
     bool? isLoadingFavorites,
-    String? error,
+    Object? error,
     VenueFilters? filters,
     VenueSortBy? sortBy,
     bool? ascending,
@@ -232,10 +235,7 @@ class VenuesController extends StateNotifier<VenuesState> {
 
       filteredResult.fold(
         (failure) {
-          state = state.copyWith(
-            isLoading: false,
-            error: 'Failed to load venues: ${failure.message}',
-          );
+          state = state.copyWith(isLoading: false, error: failure);
         },
         (venues) {
           final venuesWithDistance = venues.map((venue) {
@@ -266,10 +266,7 @@ class VenuesController extends StateNotifier<VenuesState> {
         },
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Failed to load venues: $e',
-      );
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -361,7 +358,7 @@ class VenuesController extends StateNotifier<VenuesState> {
 
       state = state.copyWith(venues: filteredVenues, isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Search failed: $e');
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -394,10 +391,7 @@ class VenuesController extends StateNotifier<VenuesState> {
         isLoadingFavorites: false,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingFavorites: false,
-        error: 'Failed to load favorites: $e',
-      );
+      state = state.copyWith(isLoadingFavorites: false, error: e);
     }
   }
 
@@ -415,7 +409,7 @@ class VenuesController extends StateNotifier<VenuesState> {
       state = state.copyWith(favoriteVenues: updatedFavorites);
       _updateFavoriteStatus();
     } catch (e) {
-      state = state.copyWith(error: 'Failed to add favorite: $e');
+      state = state.copyWith(error: e);
     }
   }
 
@@ -431,7 +425,7 @@ class VenuesController extends StateNotifier<VenuesState> {
       state = state.copyWith(favoriteVenues: updatedFavorites);
       _updateFavoriteStatus();
     } catch (e) {
-      state = state.copyWith(error: 'Failed to remove favorite: $e');
+      state = state.copyWith(error: e);
     }
   }
 

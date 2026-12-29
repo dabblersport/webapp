@@ -32,16 +32,22 @@ import 'package:dabbler/core/utils/instant.dart';
 /// shows its own localized words for it, never the database's text.
 const String kPostFailed = 'post-failed';
 
-/// KAN-639: the error the composer keeps for a failed post. Connection and
-/// rate-limit failures carry words the app wrote; anything else may be raw
-/// database text, so it becomes [kPostFailed].
+/// The composer errors for a dropped connection, a rate limit and a failed
+/// media upload. Codes, not text: the screen picks the words.
+const String kPostNoConnection = 'post-no-connection';
+const String kPostRateLimited = 'post-rate-limited';
+const String kPostUploadFailed = 'post-upload-failed';
+
+/// KAN-639: the error the composer keeps for a failed post. It is always a
+/// code: a failure's own message may be raw exception or database text.
 String composerFailureText(Failure f) {
   switch (f.category) {
     case FailureCode.network:
     case FailureCode.noInternet:
     case FailureCode.timeout:
+      return kPostNoConnection;
     case FailureCode.rateLimited:
-      return f.message;
+      return kPostRateLimited;
     default:
       return kPostFailed;
   }
@@ -605,7 +611,9 @@ class PostComposerNotifier extends StateNotifier<PostComposerState> {
       (f) {
         state = state.copyWith(
           isSubmitting: false,
-          error: 'Upload failed: ${f.message}',
+          error: composerFailureText(f) == kPostNoConnection
+              ? kPostNoConnection
+              : kPostUploadFailed,
         );
       },
       (url) {

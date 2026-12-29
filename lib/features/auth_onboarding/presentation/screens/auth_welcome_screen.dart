@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/models/google_sign_in_result.dart';
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart';
@@ -74,14 +76,27 @@ class _AuthWelcomeScreenState extends ConsumerState<AuthWelcomeScreen> {
           break;
         case GoogleSignInResultError():
           if (mounted) {
-            _toastError(result.message);
+            _toastError(
+              errorText(
+                AppLocalizations.of(context),
+                result.error,
+                fallback: AppLocalizations.of(
+                  context,
+                ).email_password_google_failed,
+              ),
+            );
           }
           break;
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Social sign-in failed', e, st);
       if (!mounted) return;
       _toastError(
-        AppLocalizations.of(context).auth_welcome_google_error(e.toString()),
+        errorText(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).auth_welcome_google_error,
+        ),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -131,12 +146,25 @@ class _AuthWelcomeScreenState extends ConsumerState<AuthWelcomeScreen> {
           );
           break;
         case GoogleSignInResultError():
-          _toastError(result.message);
+          _toastError(
+            errorText(
+              AppLocalizations.of(context),
+              result.error,
+              fallback: AppLocalizations.of(context).auth_apple_failed,
+            ),
+          );
           break;
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Social sign-in failed', e, st);
       if (!mounted) return;
-      _toastError('Apple sign-in failed: $e');
+      _toastError(
+        errorText(
+          AppLocalizations.of(context),
+          e,
+          fallback: AppLocalizations.of(context).auth_apple_failed,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

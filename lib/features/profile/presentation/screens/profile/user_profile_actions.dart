@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/features/moderation/presentation/widgets/report_dialog.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
@@ -130,7 +131,14 @@ mixin UserProfileActions on ConsumerState<UserProfileScreen> {
         .read(blockRepositoryProvider)
         .blockUser(targetUserId);
     result.fold(
-      (err) => toast('Error: ${err.message}', tone: DabblerToastTone.error),
+      (err) => toast(
+        errorText(
+          AppLocalizations.of(context),
+          err,
+          fallback: AppLocalizations.of(context).post_detail_block_failed,
+        ),
+        tone: DabblerToastTone.error,
+      ),
       (_) {
         _invalidateBlockState(targetUserId);
         if (mounted) {
@@ -147,7 +155,16 @@ mixin UserProfileActions on ConsumerState<UserProfileScreen> {
         .read(blockRepositoryProvider)
         .unblockUser(targetUserId);
     result.fold(
-      (err) => toast('Error: ${err.message}', tone: DabblerToastTone.error),
+      (err) => toast(
+        errorText(
+          AppLocalizations.of(context),
+          err,
+          fallback: AppLocalizations.of(
+            context,
+          ).blocked_accounts_unblock_failed,
+        ),
+        tone: DabblerToastTone.error,
+      ),
       (_) {
         _invalidateBlockState(targetUserId);
         if (mounted) {

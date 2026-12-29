@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+
 /// Result of Google sign-in flow, indicating which path the user should take
 sealed class GoogleSignInResult {
   const GoogleSignInResult();
@@ -48,5 +50,13 @@ class GoogleSignInResultRequirePassword extends GoogleSignInResult {
 class GoogleSignInResultError extends GoogleSignInResult {
   final String message;
 
-  const GoogleSignInResultError({required this.message});
+  /// What was caught, when an exception ended the flow. [message] is then only
+  /// for the log.
+  final Object? cause;
+
+  const GoogleSignInResultError({required this.message, this.cause});
+
+  /// What the screen gives `errorText`: the caught error, or the app's own
+  /// sentence when nothing was thrown.
+  Object get error => cause ?? UserFacingException(message);
 }

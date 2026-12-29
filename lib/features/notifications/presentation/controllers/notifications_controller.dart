@@ -22,7 +22,7 @@ class NotificationsState {
   final List<AppNotification> notifications;
   final bool isLoading;
   final bool hasMore;
-  final String? error;
+  final Object? error;
 
   /// KAN-987: the server's unread count (a HEAD count query), not the loaded
   /// pages; kept current by Realtime and the read mutations.
@@ -43,7 +43,7 @@ class NotificationsState {
     List<AppNotification>? notifications,
     bool? isLoading,
     bool? hasMore,
-    String? error,
+    Object? error,
     int? unreadCount,
     DateTime? loadedAt,
   }) {
@@ -177,7 +177,7 @@ class NotificationsController extends StateNotifier<NotificationsState>
     result.fold(
       (failure) {
         debugPrint('[Notifications] FETCH ERROR: ${failure.message}');
-        state = state.copyWith(isLoading: false, error: failure.message);
+        state = state.copyWith(isLoading: false, error: failure);
       },
       (page) {
         debugPrint('[Notifications] loaded ${page.length} items');

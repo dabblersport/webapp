@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,7 +81,7 @@ class SafetyOverviewScreen extends ConsumerWidget {
             loading: () => const AdminLoading(),
             error: (error, stack) => AdminErrorState(
               title: 'Failed to load safety overview',
-              text: error.toString(),
+              text: errorDetail(AppLocalizations.of(context), error),
               onRetry: () {
                 ref.invalidate(safetyOverviewProvider);
               },
@@ -90,7 +91,11 @@ class SafetyOverviewScreen extends ConsumerWidget {
         loading: () => const AdminLoading(),
         error: (error, stack) => Center(
           child: DabblerText(
-            'Failed to check admin status: $error',
+            errorText(
+              AppLocalizations.of(context),
+              error,
+              fallback: 'Failed to check admin status',
+            ),
             style: DabblerType.body,
           ),
         ),

@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -311,11 +313,12 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
       if (mounted) {
         context.push(RoutePaths.intentSelection);
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('handleSubmit failed', e, st);
       if (mounted) {
         showOnboardingError(
           context,
-          AppLocalizations.of(context).create_info_error_occurred(e.toString()),
+          errorText(AppLocalizations.of(context), e),
         );
       }
     } finally {

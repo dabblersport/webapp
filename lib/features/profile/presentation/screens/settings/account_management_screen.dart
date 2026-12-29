@@ -1,4 +1,6 @@
 import 'package:dabbler/core/navigation/list_detail_section.dart';
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
@@ -9,7 +11,8 @@ import 'package:dabbler/features/profile/presentation/providers/profile_provider
 import 'package:dabbler/features/profile/presentation/screens/settings/privacy_toggles.dart';
 import 'package:dabbler/features/profile/presentation/widgets/settings/delete_account_sheet_body.dart';
 import 'package:dabbler/features/profile/presentation/widgets/settings/settings_top_bar.dart';
-import 'package:dabbler/features/profile/services/data_export_service.dart';
+import 'package:dabbler/features/profile/services/data_export_service.dart'
+    hide Logger;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -126,10 +129,11 @@ class _AccountManagementScreenState
           if (mounted) _showPasswordSheet();
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Loading the account failed', e, st);
       if (!mounted) return;
       setState(() {
-        _generalError = _l10n.acct_load_failed(e.toString());
+        _generalError = errorText(_l10n, e, fallback: _l10n.acct_load_failed);
         _isLoading = false;
       });
     }
@@ -366,13 +370,15 @@ class _AccountManagementScreenState
       _update(() => _isSaving = false);
       _closeSheet();
       _toast(l10n.acct_email_sent, DabblerToastTone.success);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Changing the email failed', e, st);
       if (!mounted) return;
+      final message = authErrorText(l10n, e, fallback: l10n.acct_email_failed);
       _update(() {
         _isSaving = false;
-        _emailError = l10n.acct_email_failed(e.toString());
+        _emailError = message;
       });
-      _toast(l10n.acct_email_failed(e.toString()), DabblerToastTone.error);
+      _toast(message, DabblerToastTone.error);
     }
   }
 
@@ -392,9 +398,13 @@ class _AccountManagementScreenState
       AnalyticsService.trackEvent('data_export_requested', {'format': 'json'});
       if (!mounted) return;
       _toast(_l10n.acct_export_started, DabblerToastTone.success);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Requesting the data export failed', e, st);
       if (!mounted) return;
-      _toast(_l10n.acct_export_failed(e.toString()), DabblerToastTone.neutral);
+      _toast(
+        errorText(_l10n, e, fallback: _l10n.acct_export_failed),
+        DabblerToastTone.neutral,
+      );
     }
   }
 
@@ -439,7 +449,11 @@ class _AccountManagementScreenState
               if (sheetContext.mounted) {
                 DabblerToastProvider.of(sheetContext).show(
                   DabblerToastSpec(
-                    message: l10n.acct_delete_failed(e.toString()),
+                    message: errorText(
+                      l10n,
+                      e,
+                      fallback: l10n.acct_delete_failed,
+                    ),
                     tone: DabblerToastTone.error,
                   ),
                 );

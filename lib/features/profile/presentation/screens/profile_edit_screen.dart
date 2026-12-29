@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/utils/enums/game_enums.dart'
     show skillBandIndexForValue;
@@ -11,7 +13,8 @@ import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/services/auth_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/birth_date_sheet.dart';
-import 'package:dabbler/features/profile/services/image_upload_service.dart';
+import 'package:dabbler/features/profile/services/image_upload_service.dart'
+    hide Logger;
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/utils/birth_date_limits.dart';
 import 'package:dabbler/core/utils/validators.dart';
@@ -506,9 +509,17 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       }
 
       await _uploadAvatarBytes(bytes: bytes, originalFileName: file.name);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('pickAndUploadAvatarFromFile failed', e, st);
       if (mounted) {
-        _toast('Error selecting avatar: $e', DabblerToastTone.error);
+        _toast(
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).profile_edit_avatar_failed,
+          ),
+          DabblerToastTone.error,
+        );
       }
     }
   }
@@ -525,9 +536,17 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
       final bytes = await picked.readAsBytes();
       await _uploadAvatarBytes(bytes: bytes, originalFileName: picked.name);
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('pickAndUploadAvatarFromSource failed', e, st);
       if (mounted) {
-        _toast('Error selecting avatar: $e', DabblerToastTone.error);
+        _toast(
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).profile_edit_avatar_failed,
+          ),
+          DabblerToastTone.error,
+        );
       }
     }
   }

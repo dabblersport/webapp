@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'dart:async';
 
@@ -207,11 +209,18 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
           lng: position.longitude,
         ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('useCurrentLocation failed', e, st);
       if (!mounted) return;
-      DabblerToastProvider.of(
-        context,
-      ).show(DabblerToastSpec(message: 'Could not get location: $e'));
+      DabblerToastProvider.of(context).show(
+        DabblerToastSpec(
+          message: errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).manual_location_fetch_failed,
+          ),
+        ),
+      );
       setState(() => _loadingGps = false);
     }
   }

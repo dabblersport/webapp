@@ -642,7 +642,7 @@ final profileLoadingProvider = Provider<bool>((ref) {
 });
 
 // Profile error provider
-final profileErrorProvider = Provider<String?>((ref) {
+final profileErrorProvider = Provider<Object?>((ref) {
   final profileState = ref.watch(profileControllerProvider);
   final sportsState = ref.watch(sportsProfileControllerProvider);
   return profileState.errorMessage ?? sportsState.errorMessage;

@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -97,7 +99,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
             loading: () => const AdminLoading(),
             error: (error, stack) => AdminErrorState(
               title: 'Failed to load moderation queue',
-              text: error.toString(),
+              text: errorDetail(AppLocalizations.of(context), error),
               onRetry: () {
                 ref.invalidate(moderationQueueProvider);
               },
@@ -107,7 +109,11 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
         loading: () => const AdminLoading(),
         error: (error, stack) => Center(
           child: DabblerText(
-            'Failed to check admin status: $error',
+            errorText(
+              AppLocalizations.of(context),
+              error,
+              fallback: 'Failed to check admin status',
+            ),
             style: DabblerType.body,
           ),
         ),
@@ -268,9 +274,17 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
         _toast('Report resolved successfully', DabblerToastTone.success);
         ref.invalidate(moderationQueueProvider);
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('resolveReport failed', e, st);
       if (mounted) {
-        _toast('Failed to resolve report: $e', DabblerToastTone.error);
+        _toast(
+          errorText(
+            AppLocalizations.of(this.context),
+            e,
+            fallback: 'Failed to resolve report',
+          ),
+          DabblerToastTone.error,
+        );
       }
     }
   }
@@ -357,9 +371,17 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
         );
         ref.invalidate(moderationQueueProvider);
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('takeAction failed', e, st);
       if (mounted) {
-        _toast('Failed to take action: $e', DabblerToastTone.error);
+        _toast(
+          errorText(
+            AppLocalizations.of(this.context),
+            e,
+            fallback: 'Failed to take action',
+          ),
+          DabblerToastTone.error,
+        );
       }
     }
   }

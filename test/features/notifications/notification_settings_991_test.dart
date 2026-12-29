@@ -287,7 +287,7 @@ void main() {
         final (c, _) = await build(fail: true);
         await c.setPushEnabled(false);
         expect(c.state.settings!.pushEnabled, isTrue);
-        expect(c.state.error, 'boom');
+        expect((c.state.error! as Failure).message, 'boom');
       },
     );
   });

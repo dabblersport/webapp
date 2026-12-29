@@ -1,3 +1,5 @@
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show DabblerMotion;
 import 'dart:async';
@@ -269,6 +271,21 @@ enum JoinActionResult {
 }
 
 // ─── State ────────────────────────────────────────────────────────────────────
+
+/// Codes [GameViewState.error] holds when the server's or the exception's own
+/// text must not be shown; the screen reads them with [gameErrorText].
+const String kGameLoadFailed = 'game-load-failed';
+const String kGameNoConnection = 'game-no-connection';
+const String kGameActionFailed = 'game-action-failed';
+
+/// The words for [GameViewState.error]. A refusal the controller already put
+/// into words is returned as it is.
+String gameErrorText(AppLocalizations l, String error) => switch (error) {
+  kGameLoadFailed => l.game_load_failed,
+  kGameNoConnection => l.error_connection,
+  kGameActionFailed => l.game_error_generic,
+  _ => error,
+};
 
 class GameViewState {
   const GameViewState({
@@ -543,10 +560,13 @@ class GameViewController extends StateNotifier<GameViewState> {
       if (_cacheOn) {
         _cache!.write(_accountId!, _gameKey, row, requestStartedAt: started);
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Loading a game failed', e, st);
       // KAN-605: a failed refresh behind cached data is silent.
       if (mounted && state.game == null) {
-        state = state.copyWith(error: 'Failed to load game');
+        state = state.copyWith(
+          error: isConnectionError(e) ? kGameNoConnection : kGameLoadFailed,
+        );
       }
     }
   }
@@ -674,7 +694,7 @@ class GameViewController extends StateNotifier<GameViewState> {
               as List;
 
       if (rows.isEmpty) {
-        state = state.copyWith(isActing: false, error: 'Unexpected response');
+        state = state.copyWith(isActing: false, error: kGameActionFailed);
         return;
       }
 
@@ -813,7 +833,9 @@ class GameViewController extends StateNotifier<GameViewState> {
     }
   }
 
+  /// The words for a refusal the app knows, else one of the codes above.
   String _extractRpcError(Object e) {
+    Logger.error('A game action failed', e);
     if (e is PostgrestException) {
       // RPC raises with message field
       final msg = e.message.replaceAll('P0001: ', '');
@@ -821,11 +843,11 @@ class GameViewController extends StateNotifier<GameViewState> {
         'not_host' => 'Only the game creator can do that.',
         'player_not_on_roster' => 'This player is no longer on the roster.',
         'cannot_remove_host' => 'The creator cannot be removed.',
-        'banned' => _l10n?.call().ban_join_refused ?? msg,
-        _ => msg,
+        'banned' => _l10n?.call().ban_join_refused ?? kGameActionFailed,
+        _ => kGameActionFailed,
       };
     }
-    return e.toString();
+    return isConnectionError(e) ? kGameNoConnection : kGameActionFailed;
   }
 }
 

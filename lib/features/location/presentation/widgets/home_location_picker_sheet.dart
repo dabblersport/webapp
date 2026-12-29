@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -279,8 +280,18 @@ class _HomeLocationPickerSheetState
         if (mounted) _toast('Location permission denied');
       case LocationTimeout():
         if (mounted) _toast('Could not get location — try again');
-      case LocationError(:final message):
-        if (mounted) _toast('Error: $message');
+      case LocationError(:final error):
+        if (mounted) {
+          _toast(
+            errorText(
+              AppLocalizations.of(context),
+              error,
+              fallback: AppLocalizations.of(
+                context,
+              ).manual_location_fetch_failed,
+            ),
+          );
+        }
     }
   }
 

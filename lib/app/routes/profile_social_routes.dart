@@ -94,7 +94,7 @@ RouteBase get sportProfileRoute => GoRoute(
     if (args == null) {
       return SharedAxisTransitionPage(
         key: state.pageKey,
-        child: const ErrorPage(message: 'Missing sport profile context.'),
+        child: const ErrorPage(),
         type: SharedAxisType.horizontal,
       );
     }

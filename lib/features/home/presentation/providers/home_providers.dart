@@ -42,10 +42,7 @@ final activeCitiesProvider = FutureProvider.autoDispose<List<String>>((
   ref,
 ) async {
   final result = await ref.watch(areaRepositoryProvider).getActiveAreas();
-  final List<Area> areas = result.fold(
-    (err) => throw Exception(err.message),
-    (a) => a,
-  );
+  final List<Area> areas = result.fold((err) => throw err, (a) => a);
   final byKey = <String, String>{};
   for (final a in areas) {
     final city = a.city.trim();

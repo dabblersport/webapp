@@ -1,3 +1,4 @@
+import 'package:dabbler/utils/logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,7 +26,7 @@ sealed class ActiveFeedState {
   bool get isLoading => false;
   bool get isLoadingMore => false;
   bool get hasMore => false;
-  String? get error => null;
+  Object? get error => null;
 }
 
 final class ActiveFeedLoading extends ActiveFeedState {
@@ -38,12 +39,11 @@ final class ActiveFeedLoading extends ActiveFeedState {
 }
 
 final class ActiveFeedFailure extends ActiveFeedState {
-  const ActiveFeedFailure(this.message);
+  const ActiveFeedFailure(this.error);
 
-  final String message;
-
+  /// The caught error or Failure. The screen picks the words (`errorText`).
   @override
-  String? get error => message;
+  final Object error;
 }
 
 final class ActiveFeedData extends ActiveFeedState {
@@ -167,7 +167,8 @@ class ActiveFeedNotifier extends StateNotifier<ActiveFeedState> {
     if (!mounted || generation != _generation) return;
 
     if (first case Err(error: final err)) {
-      if (state is! ActiveFeedData) state = ActiveFeedFailure(err.message);
+      Logger.error('Active failed to load', err.cause ?? err, err.stackTrace);
+      if (state is! ActiveFeedData) state = ActiveFeedFailure(err);
       return;
     }
     final page = (first as Ok<_ActivePage, Failure>).value;

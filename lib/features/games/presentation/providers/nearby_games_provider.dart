@@ -217,7 +217,7 @@ final nearbyGamesProvider = FutureProvider.autoDispose
                   originLat: lat,
                   originLng: lng,
                 );
-          return result.fold((f) => throw Exception(f.message), (g) => g);
+          return result.fold((f) => throw f, (g) => g);
         },
         encode: (games) => [for (final g in games) g.toJson()],
         decode: (json) => [
@@ -258,7 +258,7 @@ final myPinnedGamesProvider = FutureProvider.autoDispose
             originLat: from?.lat,
             originLng: from?.lng,
           );
-          return result.fold((f) => throw Exception(f.message), (g) => g);
+          return result.fold((f) => throw f, (g) => g);
         },
         encode: (games) => [for (final g in games) g.toJson()],
         decode: (json) => [

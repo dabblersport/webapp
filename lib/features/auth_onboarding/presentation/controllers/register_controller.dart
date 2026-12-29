@@ -7,7 +7,7 @@ class RegisterFormState {
   final String email;
   final String password;
   final bool isLoading;
-  final String? error;
+  final Object? error;
   final AuthSession? session;
   final User? user;
   const RegisterFormState({
@@ -23,7 +23,7 @@ class RegisterFormState {
     String? email,
     String? password,
     bool? isLoading,
-    String? error,
+    Object? error,
     AuthSession? session,
     User? user,
   }) => RegisterFormState(
@@ -46,8 +46,7 @@ class RegisterController extends StateNotifier<RegisterFormState> {
       RegisterParams(email: state.email, password: state.password),
     );
     result.fold(
-      (failure) =>
-          state = state.copyWith(isLoading: false, error: failure.message),
+      (failure) => state = state.copyWith(isLoading: false, error: failure),
       (session) => state = state.copyWith(
         isLoading: false,
         session: session,

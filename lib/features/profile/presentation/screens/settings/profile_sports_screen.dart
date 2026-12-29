@@ -1,4 +1,6 @@
 import 'package:dabbler/core/navigation/list_detail_section.dart';
+import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
 import 'package:dabbler/utils/enums/game_enums.dart'
     show kSkillBandWriteValues, skillBandIndexForValue;
@@ -196,14 +198,19 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
         _sportPreferences = preferences;
         _isLoading = false;
       });
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Loading sport preferences failed', e, st);
       setState(() {
         _isLoading = false;
       });
 
       if (mounted) {
         _toast(
-          AppLocalizations.of(context).sports_prefs_load_failed('$e'),
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).sports_prefs_load_failed,
+          ),
           DabblerToastTone.error,
         );
       }
@@ -493,10 +500,15 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
           closeSectionItem(context, () => context.pop());
         }
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Saving sport preferences failed', e, st);
       if (mounted) {
         _toast(
-          AppLocalizations.of(context).sports_prefs_save_failed('$e'),
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).sports_prefs_save_failed,
+          ),
           DabblerToastTone.error,
         );
       }
@@ -566,7 +578,7 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
           sportId,
           skillLevel: _skillLevelToInt(preference.skillLevel),
         );
-        final outcome = added.fold((e) => throw Exception(e.message), (o) => o);
+        final outcome = added.fold((e) => throw e, (o) => o);
         if (outcome == SportOutcome.invalid) throw Exception('Unknown sport');
 
         // Refresh sports profiles in the controller
@@ -610,10 +622,15 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
           DabblerToastTone.success,
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Adding a sport failed', e, st);
       if (mounted) {
         _toast(
-          AppLocalizations.of(context).sports_prefs_enable_failed('$e'),
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).sports_prefs_enable_failed,
+          ),
           DabblerToastTone.error,
         );
       }
@@ -659,13 +676,10 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
         )).fold((_) => null, (v) => v);
         if (sportId == null) throw Exception('Unknown sport');
         final removed = await rpc.remove(profileId, sportId);
-        final outcome = removed.fold(
-          (e) => throw Exception(e.message),
-          (o) => o,
-        );
+        final outcome = removed.fold((e) => throw e, (o) => o);
         if (outcome != SportOutcome.done && outcome != SportOutcome.unchanged) {
           final l10n = AppLocalizations.of(context);
-          throw Exception(
+          throw UserFacingException(
             outcome == SportOutcome.blockedPrimary
                 ? l10n.manage_sports_remove_primary
                 : l10n.manage_sports_last_sport,
@@ -706,10 +720,15 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
           DabblerToastTone.warning,
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      Logger.error('Removing a sport failed', e, st);
       if (mounted) {
         _toast(
-          AppLocalizations.of(context).sports_prefs_remove_failed('$e'),
+          errorText(
+            AppLocalizations.of(context),
+            e,
+            fallback: AppLocalizations.of(context).sports_prefs_remove_failed,
+          ),
           DabblerToastTone.error,
         );
       }

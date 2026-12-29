@@ -22,8 +22,8 @@ class NotificationSettingsState {
   final bool isLoading;
   final bool isSaving;
 
-  /// Last load/save error message, if any.
-  final String? error;
+  /// Last load/save failure, or one of the codes below. Never shown as it is.
+  final Object? error;
 
   NotificationSettingsState copyWith({
     NotificationSettings? settings,
@@ -35,7 +35,7 @@ class NotificationSettingsState {
       settings: settings ?? this.settings,
       isLoading: isLoading ?? this.isLoading,
       isSaving: isSaving ?? this.isSaving,
-      error: identical(error, _sentinel) ? this.error : error as String?,
+      error: identical(error, _sentinel) ? this.error : error,
     );
   }
 
@@ -121,8 +121,7 @@ class NotificationSettingsController
       }
     }
     result.fold(
-      (failure) =>
-          state = state.copyWith(isLoading: false, error: failure.message),
+      (failure) => state = state.copyWith(isLoading: false, error: failure),
       (settings) => state = state.copyWith(
         settings: settings,
         isLoading: false,
@@ -247,7 +246,7 @@ class NotificationSettingsController
         state = state.copyWith(
           settings: current, // revert
           isSaving: false,
-          error: failure.message,
+          error: failure,
         );
         return false;
       },
