@@ -14171,6 +14171,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.';
 
   @override
+  String notif_t_class_rescheduled(String title) {
+    return '$title has a new time';
+  }
+
+  @override
   String get notif_b_class_reminder =>
       'Get ready and check the time and place.';
 
@@ -14282,6 +14287,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get class_create_start_time => 'Start time';
+
+  @override
+  String get class_create_other_time => 'Other time';
 
   @override
   String get class_create_duration => 'Duration';

@@ -49,6 +49,9 @@ abstract interface class ClassCreateHost {
   /// Class flow 4: the month link's date picker.
   void pickDate();
 
+  /// Class flow 4: "Other time", the time picker (KAN-1123).
+  void pickTime();
+
   /// Class flow 6: the next suggested name.
   void suggestAnother();
 

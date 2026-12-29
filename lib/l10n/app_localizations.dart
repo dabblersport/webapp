@@ -24327,6 +24327,12 @@ abstract class AppLocalizations {
   /// **'A place opened and it\'s yours. Can\'t make it? Leave up to 12 hours before it starts.'**
   String get notif_b_class_waitlist_promoted;
 
+  /// No description provided for @notif_t_class_rescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} has a new time'**
+  String notif_t_class_rescheduled(String title);
+
   /// No description provided for @notif_b_class_reminder.
   ///
   /// In en, this message translates to:
@@ -24536,6 +24542,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start time'**
   String get class_create_start_time;
+
+  /// KAN-1123: the link beside Start time that opens the time picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get class_create_other_time;
 
   /// KAN-1093 class and course creation flow (Creation design).
   ///

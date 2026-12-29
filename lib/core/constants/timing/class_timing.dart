@@ -28,6 +28,9 @@ abstract final class ClassTiming {
     20 * 60,
   ];
 
+  /// The minute step of the "Other time" picker (KAN-1123).
+  static const int startMinuteStep = 15;
+
   /// The default start time, 6 PM (the frames' chosen pill).
   static const int defaultStartMinutes = 18 * 60;
 

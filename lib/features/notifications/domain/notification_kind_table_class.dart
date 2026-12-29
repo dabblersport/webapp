@@ -103,10 +103,18 @@ const List<NotificationKindClient> notificationClassKindTable =
         null,
         iconLeading: true,
       ),
+      // KAN-1123: the Partner moved the class; the server's line says when.
+      NotificationKindClient(
+        'class.rescheduled',
+        ('clock', NotifTone.brand),
+        _R.classPlayer,
+        null,
+        iconLeading: true,
+      ),
     ];
 
 /// The server facts of the class kinds (category, is_active, breaks_quiet,
-/// can_mute), from the KAN-1082 migrations.
+/// can_mute), from the KAN-1082 and KAN-1123 migrations.
 const Map<String, (String, bool, bool, bool)> notificationClassServerKinds =
     <String, (String, bool, bool, bool)>{
       'class.joined': ('booking', true, false, true),
@@ -119,6 +127,7 @@ const Map<String, (String, bool, bool, bool)> notificationClassServerKinds =
       'class.cancelled': ('booking', true, true, true),
       'class.course_cancelled': ('booking', true, true, true),
       'class.reminder': ('booking', true, true, true),
+      'class.rescheduled': ('booking', true, true, true),
     };
 
 int _count(String v) => int.tryParse(v) ?? 0;
@@ -138,6 +147,7 @@ String? classNotificationTitle(AppLocalizations l, String kind, NotifArg a) =>
       'class.cancelled' ||
       'class.course_cancelled' => l.notif_t_class_cancelled(a('title')),
       'class.reminder' => l.notif_t_class_reminder(a('title'), a('when')),
+      'class.rescheduled' => l.notif_t_class_rescheduled(a('title')),
       _ => null,
     };
 
@@ -150,6 +160,7 @@ const Map<String, List<String>> classNotificationTitleArgs =
       'class.cancelled': <String>['title'],
       'class.course_cancelled': <String>['title'],
       'class.reminder': <String>['title', 'when'],
+      'class.rescheduled': <String>['title'],
     };
 
 /// The body arguments a row may leave out: a paid booking has no `is_free`,
@@ -157,7 +168,8 @@ const Map<String, List<String>> classNotificationTitleArgs =
 const Set<String> notificationOptionalBodyArgs = <String>{'is_free'};
 
 /// A class kind's body line in the app's language, or null for another kind
-/// and for the cancellations, whose server line carries the partner's reason.
+/// and for the cancellations and the new time, whose server line carries the
+/// partner's reason or the old and new times.
 /// A missing argument makes the caller keep the server's line, except the
 /// [notificationOptionalBodyArgs].
 String? classNotificationBody(AppLocalizations l, String kind, NotifArg a) =>

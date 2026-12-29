@@ -41,6 +41,9 @@ List<Widget> classScheduleStep(BuildContext context, ClassCreateHost h) {
               x.year == date.year && x.month == date.month && x.day == date.day,
         );
   final times = ClassTiming.startChoices;
+  final chosenTime = d.startMinutes == null
+      ? -1
+      : times.indexOf(d.startMinutes!);
   final durations = ClassTiming.durationChoices;
 
   void setDate(int i) => h.update(() {
@@ -90,15 +93,45 @@ List<Widget> classScheduleStep(BuildContext context, ClassCreateHost h) {
     ),
     DabblerCreationSection(
       label: l.class_create_start_time,
-      child: DabblerPillChoices(
-        key: const ValueKey<String>('class-create-times'),
-        labels: <String>[for (final t in times) classCreateTime(context, t)],
-        selectedIndex: d.startMinutes == null
-            ? null
-            : _indexOrNull(times.indexOf(d.startMinutes!)),
-        onSelected: locked
-            ? null
-            : (i) => h.update(() => d.startMinutes = times[i]),
+      trailing: DabblerCreationLink(
+        key: const ValueKey<String>('class-create-other-time'),
+        label: l.class_create_other_time,
+        icon: 'clock',
+        size: DabblerCreationLinkSize.small,
+        onTap: locked ? null : h.pickTime,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: DabblerPillChoices.gap,
+        children: <Widget>[
+          DabblerPillChoices(
+            key: const ValueKey<String>('class-create-times'),
+            labels: <String>[
+              for (final t in times) classCreateTime(context, t),
+            ],
+            selectedIndex: chosenTime < 0 ? null : chosenTime,
+            onSelected: locked
+                ? null
+                : (i) => h.update(() => d.startMinutes = times[i]),
+          ),
+          // KAN-1123: a time outside the four is the chosen pill of a second
+          // row, one column wide; a tap opens the picker on it again.
+          if (d.startMinutes != null && chosenTime < 0)
+            Row(
+              spacing: DabblerPillChoices.gap,
+              children: <Widget>[
+                Expanded(
+                  child: DabblerPillChoices(
+                    key: const ValueKey<String>('class-create-chosen-time'),
+                    labels: <String>[classCreateTime(context, d.startMinutes!)],
+                    selectedIndex: 0,
+                    onSelected: locked ? null : (_) => h.pickTime(),
+                  ),
+                ),
+                for (var i = 1; i < times.length; i++) const Spacer(),
+              ],
+            ),
+        ],
       ),
     ),
     DabblerCreationSection(

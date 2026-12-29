@@ -97,8 +97,8 @@ void main() {
         ...notificationClassServerKinds.keys,
       });
       expect(notificationServerKinds.keys.toSet(), serverKinds.toSet());
-      expect(notificationClassServerKinds, hasLength(10));
-      expect(NotificationKinds.all.where((s) => s.active), hasLength(46));
+      expect(notificationClassServerKinds, hasLength(11));
+      expect(NotificationKinds.all.where((s) => s.active), hasLength(47));
     });
 
     test('every kind has an EN and AR title and body', () {

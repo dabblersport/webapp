@@ -14303,6 +14303,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'توفّر مكان وأصبح لك. لا تستطيع الحضور؟ يمكنك الانسحاب حتى 12 ساعة قبل البدء.';
 
   @override
+  String notif_t_class_rescheduled(String title) {
+    return 'ميعاد $title اتغيّر';
+  }
+
+  @override
   String get notif_b_class_reminder => 'استعد وتحقق من الوقت والمكان.';
 
   @override
@@ -14412,6 +14417,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get class_create_start_time => 'وقت البداية';
+
+  @override
+  String get class_create_other_time => 'وقت تاني';
 
   @override
   String get class_create_duration => 'المدة';

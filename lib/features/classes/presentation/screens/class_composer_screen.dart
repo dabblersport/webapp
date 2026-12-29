@@ -7,6 +7,7 @@ import 'package:dabbler/features/meetups/presentation/widgets/meetup_pickers.dar
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -336,6 +337,18 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
     final d = await pickMeetupDate(context, draft.date);
     if (d == null || !mounted) return;
     update(() => draft.date = d);
+  }
+
+  @override
+  Future<void> pickTime() async {
+    final m = draft.startMinutes;
+    final t = await pickMeetupTime(
+      context,
+      m == null ? null : TimeOfDay(hour: m ~/ 60, minute: m % 60),
+      minuteStep: ClassTiming.startMinuteStep,
+    );
+    if (t == null || !mounted) return;
+    update(() => draft.startMinutes = t.hour * 60 + t.minute);
   }
 
   Future<void> _save(ClassEdit e) async {

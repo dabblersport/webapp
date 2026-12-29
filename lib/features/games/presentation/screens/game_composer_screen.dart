@@ -1917,9 +1917,16 @@ class _ComposerDateSheetState extends State<ComposerDateSheet> {
 }
 
 class ComposerTimeSheet extends StatefulWidget {
-  const ComposerTimeSheet({super.key, required this.pending});
+  const ComposerTimeSheet({
+    super.key,
+    required this.pending,
+    this.minuteStep = DabblerTimeValues.defaultMinuteStep,
+  });
 
   final ValueNotifier<TimeOfDay> pending;
+
+  /// The minute column's step.
+  final int minuteStep;
 
   @override
   State<ComposerTimeSheet> createState() => _ComposerTimeSheetState();
@@ -1932,6 +1939,7 @@ class _ComposerTimeSheetState extends State<ComposerTimeSheet> {
     final meridiem = localeMeridiem(context);
     return DabblerTimePicker(
       value: widget.pending.value,
+      minuteStep: widget.minuteStep,
       // KAN-1095: the readout and AM/PM toggle match the time chip.
       amLabel: meridiem.am,
       pmLabel: meridiem.pm,

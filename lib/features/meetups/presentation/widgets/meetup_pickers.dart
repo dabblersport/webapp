@@ -36,10 +36,12 @@ Future<DateTime?> pickMeetupDate(
 }
 
 /// The time step. Resolves to the chosen time, or null when dismissed.
+/// [minuteStep] is the minute column's step; null keeps the picker's own.
 Future<TimeOfDay?> pickMeetupTime(
   BuildContext context,
-  TimeOfDay? initial,
-) async {
+  TimeOfDay? initial, {
+  int? minuteStep,
+}) async {
   final l = AppLocalizations.of(context);
   final pending = ValueNotifier<TimeOfDay>(
     initial ?? const TimeOfDay(hour: 18, minute: 0),
@@ -55,7 +57,9 @@ Future<TimeOfDay?> pickMeetupTime(
         Navigator.of(context).maybePop();
       },
     ),
-    builder: (_) => ComposerTimeSheet(pending: pending),
+    builder: (_) => minuteStep == null
+        ? ComposerTimeSheet(pending: pending)
+        : ComposerTimeSheet(pending: pending, minuteStep: minuteStep),
   );
   return picked;
 }
