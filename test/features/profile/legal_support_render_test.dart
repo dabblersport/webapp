@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../support/render_mode.dart';
+import '../home/home_test_harness.dart';
 
 /// Renders the DS legal and support screens (terms, privacy policy, licenses, contact support, bug report) and the legal doc sheet. Contact support and bug report have no design frame: DS-default. Writes PNGs only with
 /// `--dart-define=SETTINGS_SHOTS_DIR=<dir>`; otherwise it still pumps every
@@ -96,7 +97,10 @@ class _SheetLauncher extends StatelessWidget {
 }
 
 void main() {
-  setUpAll(loadRenderFonts);
+  setUpAll(() async {
+    await initHomeTestSupabase();
+    await loadRenderFonts();
+  });
 
   for (final Locale locale in const <Locale>[Locale('en'), Locale('ar')]) {
     final String dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
@@ -164,7 +168,7 @@ void main() {
     testWidgets('bug report default and errors — $dir', (tester) async {
       await _pump(tester, const BugReportScreen(), locale, height: 1900);
       expect(tester.takeException(), isNull);
-      expect(find.byType(DabblerToggle), findsNWidgets(2));
+      expect(find.byType(DabblerToggle), findsOneWidget);
       expect(find.text(l10n.bug_device_heading), findsOneWidget);
       await _shoot(tester, _shotKey, 'bug-report-default-$dir');
       await _tap(tester, find.text(l10n.bug_include_device));

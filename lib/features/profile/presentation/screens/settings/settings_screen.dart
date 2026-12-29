@@ -109,7 +109,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           DabblerNavigationAction(
             icon: 'information',
             label: l10n.settings_header_help_tooltip,
-            onPressed: () => context.push('/help/center'),
+            onPressed: () => context.push('/help/contact'),
           ),
         ],
       ),

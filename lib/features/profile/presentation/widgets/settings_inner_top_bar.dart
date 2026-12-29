@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// The inner-page header of the Settings design (`Settings.dc.html`,
-/// `isInner`): a back button, the page title, an information action to the
-/// help centre, and a hairline underneath.
+/// `isInner`): a back button, the page title, an information action to
+/// Contact support, and a hairline underneath.
 DabblerNavigationTopBar settingsInnerTopBar(
   BuildContext context, {
   required String title,
@@ -25,7 +25,7 @@ DabblerNavigationTopBar settingsInnerTopBar(
         DabblerNavigationAction(
           icon: 'information',
           label: l10n.settings_header_help_tooltip,
-          onPressed: () => context.push('/help/center'),
+          onPressed: () => context.push('/help/contact'),
         ),
     ],
   );

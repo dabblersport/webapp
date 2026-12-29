@@ -1,9 +1,11 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/features/profile/presentation/widgets/settings_inner_top_bar.dart';
+import 'package:dabbler/core/services/app_version_provider.dart';
+import 'package:dabbler/core/services/auth_service.dart';
+import 'package:dabbler/features/profile/presentation/screens/support/support_mail.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// Screen for contacting the support team — a design-system page: a section
@@ -45,7 +47,7 @@ class _ContactSupportScreenState extends ConsumerState<ContactSupportScreen> {
   }
 
   void _loadUserEmail() {
-    _emailController.text = 'user@example.com';
+    _emailController.text = AuthService().getCurrentUser()?.email ?? '';
   }
 
   @override
@@ -70,8 +72,15 @@ class _ContactSupportScreenState extends ConsumerState<ContactSupportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Loaded here so it is ready when the mail is written.
+    ref.watch(appVersionProvider);
     return DabblerPage(
-      topBar: settingsInnerTopBar(context, title: l10n.contact_title),
+      // No help action: it would open this same screen.
+      topBar: settingsInnerTopBar(
+        context,
+        title: l10n.contact_title,
+        showHelp: false,
+      ),
       // A non-lazy scroll view so every field stays mounted for
       // `Form.validate()`.
       body: SingleChildScrollView(
@@ -174,38 +183,23 @@ class _ContactSupportScreenState extends ConsumerState<ContactSupportScreen> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-
-    setState(() {
-      _isSubmitting = true;
-    });
-
-    try {
-      await Future.delayed(DabblerMotion.delayRetryMax);
-
-      if (mounted) {
-        DabblerToastProvider.of(context).show(
-          DabblerToastSpec(
-            message: AppLocalizations.of(context).contact_sent,
-            tone: DabblerToastTone.success,
-          ),
-        );
-        context.pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        DabblerToastProvider.of(context).show(
-          DabblerToastSpec(
-            message: AppLocalizations.of(context).contact_send_failed('$e'),
-            tone: DabblerToastTone.error,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    }
+    final l10n = AppLocalizations.of(context);
+    final version = ref.read(appVersionProvider).valueOrNull ?? '';
+    setState(() => _isSubmitting = true);
+    // The form stays filled in either way: only the user can press send.
+    await openSupportMail(
+      context,
+      subject:
+          '${_categoryLabel(l10n, _selectedCategory)}: '
+          '${_subjectController.text}',
+      body: supportMailBody([
+        _messageController.text,
+        '',
+        '${l10n.contact_category}: ${_categoryLabel(l10n, _selectedCategory)}',
+        '${l10n.contact_email}: ${_emailController.text.trim()}',
+        ...supportDeviceLines(l10n, version),
+      ]),
+    );
+    if (mounted) setState(() => _isSubmitting = false);
   }
 }

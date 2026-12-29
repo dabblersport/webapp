@@ -3872,7 +3872,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_header_help_tooltip.
   ///
   /// In en, this message translates to:
-  /// **'Help center'**
+  /// **'Contact support'**
   String get settings_header_help_tooltip;
 
   /// No description provided for @settings_hero_eyebrow.
@@ -9404,24 +9404,6 @@ abstract class AppLocalizations {
   /// **'Cancel reply'**
   String get post_detail_cancel_reply;
 
-  /// No description provided for @help_center_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Help center'**
-  String get help_center_title;
-
-  /// No description provided for @help_center_empty_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Help center'**
-  String get help_center_empty_title;
-
-  /// No description provided for @help_center_empty_text.
-  ///
-  /// In en, this message translates to:
-  /// **'This screen is under development'**
-  String get help_center_empty_text;
-
   /// No description provided for @contact_title.
   ///
   /// In en, this message translates to:
@@ -9554,17 +9536,47 @@ abstract class AppLocalizations {
   /// **'Message must be at least 10 characters long'**
   String get contact_err_message_short;
 
-  /// No description provided for @contact_sent.
+  /// No description provided for @support_mail_ready_title.
   ///
   /// In en, this message translates to:
-  /// **'Message sent. We\'ll get back to you soon.'**
-  String get contact_sent;
+  /// **'Press send in your mail app'**
+  String get support_mail_ready_title;
 
-  /// No description provided for @contact_send_failed.
+  /// No description provided for @support_mail_ready.
   ///
   /// In en, this message translates to:
-  /// **'Failed to send message: {error}'**
-  String contact_send_failed(String error);
+  /// **'Your message is ready there. If nothing opened, write to {email}.'**
+  String support_mail_ready(String email);
+
+  /// No description provided for @support_mail_no_app_title.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open a mail app'**
+  String get support_mail_no_app_title;
+
+  /// No description provided for @support_mail_no_app.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to us at {email}. What you wrote is still here.'**
+  String support_mail_no_app(String email);
+
+  /// No description provided for @support_mail_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy address'**
+  String get support_mail_copy;
+
+  /// No description provided for @support_mail_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Address copied'**
+  String get support_mail_copied;
+
+  /// No description provided for @support_mail_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get support_mail_ok;
 
   /// No description provided for @bug_title.
   ///
@@ -9737,20 +9749,8 @@ abstract class AppLocalizations {
   /// No description provided for @bug_include_device_sub.
   ///
   /// In en, this message translates to:
-  /// **'OS version, device model, screen size'**
+  /// **'App version and platform'**
   String get bug_include_device_sub;
-
-  /// No description provided for @bug_include_logs.
-  ///
-  /// In en, this message translates to:
-  /// **'Include app logs'**
-  String get bug_include_logs;
-
-  /// No description provided for @bug_include_logs_sub.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent app activity and error logs'**
-  String get bug_include_logs_sub;
 
   /// No description provided for @bug_device_heading.
   ///
@@ -9769,12 +9769,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App version: {value}'**
   String bug_device_app_version(String value);
-
-  /// No description provided for @bug_device_resolution.
-  ///
-  /// In en, this message translates to:
-  /// **'Screen resolution: {value}'**
-  String bug_device_resolution(String value);
 
   /// No description provided for @bug_platform_unknown.
   ///
@@ -9823,18 +9817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submit bug report'**
   String get bug_submit;
-
-  /// No description provided for @bug_submitted.
-  ///
-  /// In en, this message translates to:
-  /// **'Bug report submitted. Thank you for helping us improve.'**
-  String get bug_submitted;
-
-  /// No description provided for @bug_submit_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to submit bug report: {error}'**
-  String bug_submit_failed(String error);
 
   /// No description provided for @sports_prefs_title.
   ///

@@ -1,16 +1,16 @@
 import 'package:dabbler/core/services/app_version_provider.dart';
-import 'dart:io' show Platform;
+import 'package:dabbler/core/services/auth_service.dart';
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/features/profile/presentation/widgets/settings_inner_top_bar.dart';
+import 'package:dabbler/features/profile/presentation/screens/support/support_mail.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// Screen for reporting bugs and issues — a design-system page: a bug-details
-/// section of fields, an additional-information section of toggle rows, and
+/// section of fields, an additional-information section with the device toggle row, and
 /// the submit button, under the Settings inner-page header. No design frame exists for
 /// this screen; it is a DS-default render.
 enum _Severity { low, medium, high, critical }
@@ -45,7 +45,6 @@ class _BugReportScreenState extends ConsumerState<BugReportScreen> {
   _BugCategory _selectedCategory = _BugCategory.general;
   bool _isSubmitting = false;
   bool _includeDeviceInfo = true;
-  bool _includeAppLogs = true;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -76,7 +75,7 @@ class _BugReportScreenState extends ConsumerState<BugReportScreen> {
   }
 
   void _loadUserEmail() {
-    _emailController.text = 'user@example.com';
+    _emailController.text = AuthService().getCurrentUser()?.email ?? '';
   }
 
   @override
@@ -221,7 +220,6 @@ class _BugReportScreenState extends ConsumerState<BugReportScreen> {
 
   Widget _buildDeviceInfoSection(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final size = MediaQuery.sizeOf(context);
     return DabblerSection(
       title: l10n.bug_additional,
       children: [
@@ -233,16 +231,6 @@ class _BugReportScreenState extends ConsumerState<BugReportScreen> {
             checked: _includeDeviceInfo,
             semanticLabel: l10n.bug_include_device,
             onChanged: (value) => setState(() => _includeDeviceInfo = value),
-          ),
-        ),
-        DabblerInputRow(
-          title: l10n.bug_include_logs,
-          subtitle: l10n.bug_include_logs_sub,
-          onTap: () => setState(() => _includeAppLogs = !_includeAppLogs),
-          trailing: DabblerToggle(
-            checked: _includeAppLogs,
-            semanticLabel: l10n.bug_include_logs,
-            onChanged: (value) => setState(() => _includeAppLogs = value),
           ),
         ),
         if (_includeDeviceInfo)
@@ -262,22 +250,13 @@ class _BugReportScreenState extends ConsumerState<BugReportScreen> {
                 ),
                 const SizedBox(height: DabblerSpacing.space2),
                 DabblerText(
-                  l10n.bug_device_platform(_getPlatformName(l10n)),
+                  l10n.bug_device_platform(supportPlatformName(l10n)),
                   style: DabblerType.footnote,
                   tone: DabblerTextTone.secondary,
                 ),
                 DabblerText(
                   l10n.bug_device_app_version(
                     DabblerType.toWesternDigits(_appVersion),
-                  ),
-                  style: DabblerType.footnote,
-                  tone: DabblerTextTone.secondary,
-                ),
-                DabblerText(
-                  l10n.bug_device_resolution(
-                    DabblerType.toWesternDigits(
-                      '${size.width.toInt()}x${size.height.toInt()}',
-                    ),
                   ),
                   style: DabblerType.footnote,
                   tone: DabblerTextTone.secondary,
@@ -291,55 +270,30 @@ class _BugReportScreenState extends ConsumerState<BugReportScreen> {
 
   String get _appVersion => ref.watch(appVersionProvider).valueOrNull ?? '';
 
-  String _getPlatformName(AppLocalizations l10n) {
-    try {
-      if (Platform.isAndroid) return 'Android';
-      if (Platform.isIOS) return 'iOS';
-      if (Platform.isWindows) return 'Windows';
-      if (Platform.isMacOS) return 'macOS';
-      if (Platform.isLinux) return 'Linux';
-      return l10n.bug_platform_unknown;
-    } catch (e) {
-      return l10n.bug_platform_web;
-    }
-  }
-
   Future<void> _submitBugReport() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-
-    setState(() {
-      _isSubmitting = true;
-    });
-
-    try {
-      await Future.delayed(DabblerMotion.delayRetryMax);
-
-      if (mounted) {
-        DabblerToastProvider.of(context).show(
-          DabblerToastSpec(
-            message: AppLocalizations.of(context).bug_submitted,
-            tone: DabblerToastTone.success,
-          ),
-        );
-        context.pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        DabblerToastProvider.of(context).show(
-          DabblerToastSpec(
-            message: AppLocalizations.of(context).bug_submit_failed('$e'),
-            tone: DabblerToastTone.error,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    }
+    final l10n = AppLocalizations.of(context);
+    final version = ref.read(appVersionProvider).valueOrNull ?? '';
+    setState(() => _isSubmitting = true);
+    // The form stays filled in either way: only the user can press send.
+    await openSupportMail(
+      context,
+      subject: '${l10n.bug_title}: ${_titleController.text}',
+      body: supportMailBody([
+        '${l10n.bug_field_description}:',
+        _descriptionController.text,
+        '',
+        '${l10n.bug_field_steps}:',
+        _stepsController.text,
+        '',
+        '${l10n.bug_category}: ${_categoryLabel(l10n, _selectedCategory)}',
+        '${l10n.bug_severity}: ${_severityLabel(l10n, _selectedSeverity)}',
+        '${l10n.contact_email}: ${_emailController.text.trim()}',
+        if (_includeDeviceInfo) ...supportDeviceLines(l10n, version),
+      ]),
+    );
+    if (mounted) setState(() => _isSubmitting = false);
   }
 }

@@ -12,7 +12,6 @@ import 'package:dabbler/features/activities/presentation/controllers/activity_fe
 import 'package:dabbler/features/activities/presentation/providers/activity_providers.dart';
 import 'package:dabbler/features/activities/presentation/screens/activities_screen_v2.dart';
 import 'package:dabbler/features/error/presentation/pages/error_page.dart';
-import 'package:dabbler/features/misc/presentation/screens/help_center_screen.dart';
 import 'package:dabbler/features/rewards/presentation/screens/rewards_screen.dart';
 import 'package:dabbler/features/rewards/presentation/widgets/check_in_progress_indicator.dart';
 import 'package:dabbler/features/rewards/presentation/widgets/early_bird_check_in_modal.dart';
@@ -484,12 +483,6 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         await _shoot(tester, 'placeholder-$dir');
-      });
-
-      testWidgets('help centre — $dir', (tester) async {
-        await _pump(tester, locale, const HelpCenterScreen());
-        expect(tester.takeException(), isNull);
-        await _shoot(tester, 'help-center-$dir');
       });
     }
   });

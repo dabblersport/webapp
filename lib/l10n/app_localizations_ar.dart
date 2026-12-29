@@ -2117,7 +2117,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_header_title => 'الإعدادات';
 
   @override
-  String get settings_header_help_tooltip => 'مركز المساعدة';
+  String get settings_header_help_tooltip => 'التواصل مع الدعم';
 
   @override
   String get settings_hero_eyebrow => 'خصّص تجربتك';
@@ -5249,15 +5249,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get post_detail_cancel_reply => 'إلغاء الرد';
 
   @override
-  String get help_center_title => 'مركز المساعدة';
-
-  @override
-  String get help_center_empty_title => 'مركز المساعدة';
-
-  @override
-  String get help_center_empty_text => 'هذه الشاشة قيد التطوير';
-
-  @override
   String get contact_title => 'التواصل مع الدعم';
 
   @override
@@ -5325,12 +5316,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contact_err_message_short => 'يجب ألا تقل الرسالة عن 10 أحرف';
 
   @override
-  String get contact_sent => 'تم إرسال الرسالة. سنرد عليك قريبًا.';
+  String get support_mail_ready_title => 'دوس إرسال في تطبيق الإيميل';
 
   @override
-  String contact_send_failed(String error) {
-    return 'تعذّر إرسال الرسالة: $error';
+  String support_mail_ready(String email) {
+    return 'رسالتك جاهزة هناك. لو مفيش حاجة فتحت، ابعت لنا على $email.';
   }
+
+  @override
+  String get support_mail_no_app_title => 'مقدرناش نفتح تطبيق إيميل';
+
+  @override
+  String support_mail_no_app(String email) {
+    return 'ابعت لنا على $email. الكلام اللي كتبته لسه موجود هنا.';
+  }
+
+  @override
+  String get support_mail_copy => 'انسخ العنوان';
+
+  @override
+  String get support_mail_copied => 'العنوان اتنسخ';
+
+  @override
+  String get support_mail_ok => 'تمام';
 
   @override
   String get bug_title => 'الإبلاغ عن خطأ';
@@ -5419,13 +5427,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bug_include_device => 'تضمين معلومات الجهاز';
 
   @override
-  String get bug_include_device_sub => 'إصدار النظام، طراز الجهاز، حجم الشاشة';
-
-  @override
-  String get bug_include_logs => 'تضمين سجلات التطبيق';
-
-  @override
-  String get bug_include_logs_sub => 'نشاط التطبيق الأخير وسجلات الأخطاء';
+  String get bug_include_device_sub => 'إصدار التطبيق والمنصة';
 
   @override
   String get bug_device_heading => 'معلومات الجهاز المضمّنة:';
@@ -5438,11 +5440,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String bug_device_app_version(String value) {
     return 'إصدار التطبيق: $value';
-  }
-
-  @override
-  String bug_device_resolution(String value) {
-    return 'دقة الشاشة: $value';
   }
 
   @override
@@ -5469,15 +5466,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bug_submit => 'إرسال بلاغ الخطأ';
-
-  @override
-  String get bug_submitted =>
-      'تم إرسال البلاغ. شكرًا لمساعدتك في تحسين التطبيق.';
-
-  @override
-  String bug_submit_failed(String error) {
-    return 'تعذّر إرسال البلاغ: $error';
-  }
 
   @override
   String get sports_prefs_title => 'تفضيلات الرياضات';

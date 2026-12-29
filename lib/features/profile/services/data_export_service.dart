@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:dabbler/core/config/support_config.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
@@ -395,7 +396,7 @@ class DataExportService {
           'data_types': _getExportedDataTypes(data),
           'gdpr_compliant': true,
           'retention_policy': 'Data will be deleted after 30 days',
-          'contact_email': 'privacy@dabbler.pro',
+          'contact_email': kSupportEmail,
         },
         'user_data': data.toJson(),
         'data_explanations': _generateDataExplanations(),
@@ -686,7 +687,7 @@ class DataExportService {
       'right_to_complain':
           'You can file a complaint with your local data protection authority',
       'contact_info':
-          'For any data protection questions, contact privacy@dabbler.pro',
+          'For any data protection questions, contact $kSupportEmail',
     };
   }
 
@@ -751,8 +752,8 @@ Under the General Data Protection Regulation, you have several important rights:
 
 ## Questions or Concerns?
 If you have any questions about this export or your data rights:
-- Email: privacy@dabbler.pro  
-- Data Protection Officer: privacy@dabbler.pro
+- Email: $kSupportEmail  
+- Data Protection Officer: $kSupportEmail
 - Privacy Policy: https://www.dabbler.pro/privacy
 
 ## Legal Basis for Processing
@@ -858,7 +859,7 @@ Each piece of data is processed for specific purposes:
 - You can withdraw consent for optional data processing
 - You can request deletion of your entire account and all data
 
-For detailed information about any specific data field, please contact privacy@dabbler.pro
+For detailed information about any specific data field, please contact $kSupportEmail
 
 ---
 Last Updated: ${DateTime.now().toIso8601String()}
@@ -917,9 +918,9 @@ Different types of data are kept for different periods:
 For complete details, visit: https://www.dabbler.pro/privacy
 
 ## Contact Information
-- Privacy Team: privacy@dabbler.pro
-- Data Protection Officer: privacy@dabbler.pro
-- General Support: support@dabbler.pro
+- Privacy Team: $kSupportEmail
+- Data Protection Officer: $kSupportEmail
+- General Support: $kSupportEmail
 
 ## Complaints Process
 If you have concerns about our data handling:
@@ -945,7 +946,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**: 
 - This data export fulfills this right
 - You can request additional exports anytime
-- Contact: privacy@dabbler.pro
+- Contact: $kSupportEmail
 
 ## 2. Right to Rectification (Article 16)
 **What it means**: You can correct inaccurate or incomplete data
@@ -958,7 +959,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **What it means**: You can request deletion of your personal data
 **How to exercise**:
 - Delete your account through app settings
-- Contact privacy@dabbler.pro for complete erasure
+- Contact $kSupportEmail for complete erasure
 - We'll confirm deletion within 30 days
 **Note**: Some data may be retained for legal compliance
 
@@ -967,7 +968,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**:
 - Temporarily suspend data processing
 - Useful while disputing data accuracy
-- Contact: privacy@dabbler.pro
+- Contact: $kSupportEmail
 
 ## 5. Right to Data Portability (Article 20)
 **What it means**: You can take your data to another service
@@ -981,7 +982,7 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**:
 - Object to marketing communications (unsubscribe links)
 - Object to analytics and profiling
-- Contact: privacy@dabbler.pro
+- Contact: $kSupportEmail
 
 ## 7. Right to Withdraw Consent (Article 7)
 **What it means**: You can withdraw consent for optional processing
@@ -995,12 +996,12 @@ The General Data Protection Regulation gives you important rights over your pers
 **How to exercise**:
 - We'll inform you of any automated decision-making
 - You can request human review
-- Contact: privacy@dabbler.pro
+- Contact: $kSupportEmail
 
 ## Exercise Your Rights
 To exercise any of these rights:
 1. **In-App**: Use privacy settings where available
-2. **Email**: privacy@dabbler.pro
+2. **Email**: $kSupportEmail
 3. **Support**: Through the app's support system
 
 ## Response Times
@@ -1021,7 +1022,7 @@ For security, we may need to verify your identity:
 
 ## Complaints
 If you're not satisfied with our response:
-1. **Internal**: Contact our Data Protection Officer (privacy@dabbler.pro)
+1. **Internal**: Contact our Data Protection Officer ($kSupportEmail)
 2. **External**: File a complaint with your data protection authority
 3. **Legal**: You may have the right to judicial remedy
 
@@ -1039,7 +1040,7 @@ Your rights may change with:
 
 ## Getting Help
 If you're unsure about your rights or how to exercise them:
-- Contact our privacy team: privacy@dabbler.pro
+- Contact our privacy team: $kSupportEmail
 - Visit our privacy policy: https://www.dabbler.pro/privacy
 - Consult your local data protection authority
 
@@ -1313,7 +1314,7 @@ Last Updated: ${DateTime.now().toIso8601String()}
         body:
             'Your requested data export (request ${request.id}) could not be '
             'completed. Please try again from Settings > Export My Data, or '
-            'contact privacy@dabbler.pro if the problem persists.',
+            'contact $kSupportEmail if the problem persists.',
         supabase: _supabase,
       );
     } catch (e) {

@@ -13,7 +13,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/error/presentation/pages/error_page.dart';
 import 'package:dabbler/features/rewards/presentation/screens/rewards_screen.dart';
-import 'package:dabbler/features/misc/presentation/screens/help_center_screen.dart';
 import 'package:dabbler/features/misc/presentation/screens/transactions_screen.dart';
 import 'package:dabbler/features/admin/presentation/screens/moderation_queue_screen.dart';
 import 'package:dabbler/features/admin/presentation/screens/safety_overview_screen.dart';
@@ -87,14 +86,12 @@ RouteBase get transactionsRoute => GoRoute(
 );
 
 // Help & Support routes
+// The old help centre was an empty page; its address now leads to Contact
+// support.
 RouteBase get helpCenterRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/help/center',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const HelpCenterScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  redirect: (context, state) => '/help/contact',
 );
 
 // Placeholder Social Routes (for routes referenced in code but screens don't exist yet)

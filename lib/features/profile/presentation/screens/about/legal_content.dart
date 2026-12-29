@@ -2,6 +2,7 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+import 'package:dabbler/core/config/support_config.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// A single titled section of a legal document.
@@ -94,7 +95,7 @@ const List<LegalSection> kTermsOfServiceSections = [
   LegalSection(
     'Questions about these Terms?',
     'If you have any questions about these Terms of Service, please contact us at:\n'
-        'Email: support@dabbler.pro',
+        'Email: $kSupportEmail',
   ),
 ];
 
@@ -196,7 +197,7 @@ const List<LegalSection> kPrivacyPolicySections = [
   LegalSection(
     'Privacy Questions?',
     'If you have any questions about this Privacy Policy or our privacy practices, please contact us:\n'
-        'Email: privacy@dabbler.pro',
+        'Email: $kSupportEmail',
   ),
 ];
 

@@ -2133,7 +2133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_header_title => 'Settings';
 
   @override
-  String get settings_header_help_tooltip => 'Help center';
+  String get settings_header_help_tooltip => 'Contact support';
 
   @override
   String get settings_hero_eyebrow => 'Customize your experience';
@@ -5228,15 +5228,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get post_detail_cancel_reply => 'Cancel reply';
 
   @override
-  String get help_center_title => 'Help center';
-
-  @override
-  String get help_center_empty_title => 'Help center';
-
-  @override
-  String get help_center_empty_text => 'This screen is under development';
-
-  @override
   String get contact_title => 'Contact support';
 
   @override
@@ -5305,12 +5296,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Message must be at least 10 characters long';
 
   @override
-  String get contact_sent => 'Message sent. We\'ll get back to you soon.';
+  String get support_mail_ready_title => 'Press send in your mail app';
 
   @override
-  String contact_send_failed(String error) {
-    return 'Failed to send message: $error';
+  String support_mail_ready(String email) {
+    return 'Your message is ready there. If nothing opened, write to $email.';
   }
+
+  @override
+  String get support_mail_no_app_title => 'We couldn\'t open a mail app';
+
+  @override
+  String support_mail_no_app(String email) {
+    return 'Write to us at $email. What you wrote is still here.';
+  }
+
+  @override
+  String get support_mail_copy => 'Copy address';
+
+  @override
+  String get support_mail_copied => 'Address copied';
+
+  @override
+  String get support_mail_ok => 'OK';
 
   @override
   String get bug_title => 'Report a bug';
@@ -5400,13 +5408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bug_include_device => 'Include device information';
 
   @override
-  String get bug_include_device_sub => 'OS version, device model, screen size';
-
-  @override
-  String get bug_include_logs => 'Include app logs';
-
-  @override
-  String get bug_include_logs_sub => 'Recent app activity and error logs';
+  String get bug_include_device_sub => 'App version and platform';
 
   @override
   String get bug_device_heading => 'Device information to include:';
@@ -5419,11 +5421,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String bug_device_app_version(String value) {
     return 'App version: $value';
-  }
-
-  @override
-  String bug_device_resolution(String value) {
-    return 'Screen resolution: $value';
   }
 
   @override
@@ -5451,15 +5448,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bug_submit => 'Submit bug report';
-
-  @override
-  String get bug_submitted =>
-      'Bug report submitted. Thank you for helping us improve.';
-
-  @override
-  String bug_submit_failed(String error) {
-    return 'Failed to submit bug report: $error';
-  }
 
   @override
   String get sports_prefs_title => 'Sports preferences';
