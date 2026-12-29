@@ -486,6 +486,10 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
           key: ValueKey<int>(step),
           stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
           stepIndex: step - _first,
+          stepLabel: l.classes_step_of(
+            step - _first + 1,
+            e == null ? ClassStep.count : ClassStep.count - _first,
+          ),
           label: label,
           title: title,
           navLabel: step == _first ? l.classes_close : l.auth_back,

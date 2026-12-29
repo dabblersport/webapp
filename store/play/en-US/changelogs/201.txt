@@ -1,0 +1,3 @@
+Classes: Partners can start a class or course at any time of day. If a class moves or is cancelled, everyone booked or waiting is told.
+Links: open a class someone shared, sign in, and you land on that class.
+Also: fixes to profile editing, birth date and Arabic.
