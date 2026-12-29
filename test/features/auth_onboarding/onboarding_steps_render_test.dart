@@ -163,6 +163,10 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text(day).first);
     await tester.tap(find.text(month).first);
+    // The newest year offered moves with today's date, so the wanted one can
+    // sit below the visible part of the list.
+    await tester.ensureVisible(find.text(year).first);
+    await tester.pump();
     await tester.tap(find.text(year).first);
     await _settle(tester);
   }
