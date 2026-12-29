@@ -279,6 +279,16 @@ class FakeDetailsApi:
         return _Call()
 
 
+class CountryReport(unittest.TestCase):
+    def test_lists_the_countries_and_leaves_no_edit_open(self):
+        api = FakeDetailsApi("x")
+        api.countryavailability = lambda: api
+        api.get = lambda **_: _Call({"countries": [{"countryCode": "US"}, {"countryCode": "AE"}], "restOfWorld": False})
+        self.assertEqual(pp.country_report(api, "x"),
+                         {"track": "production", "count": 2, "restOfWorld": False, "countries": "AE US"})
+        self.assertEqual(api.writes, [("delete", None)])
+
+
 class ContactEmail(unittest.TestCase):
     ARGS = ["contact-email", "--package", "x", "--credentials", "c", "--file"]
 

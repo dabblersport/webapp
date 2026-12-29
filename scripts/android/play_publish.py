@@ -510,10 +510,24 @@ def read_back(api, args, expect_track=None, extra=None):
     return 0 if verified else 1
 
 
+def country_report(api, package, track="production"):
+    """Countries the track is offered in. Read-only: the Publisher API has no way to change them."""
+    edit_id = api.edits().insert(packageName=package, body={}).execute()["id"]
+    try:
+        res = api.edits().countryavailability().get(packageName=package, editId=edit_id, track=track).execute()
+    except Exception as err:  # noqa: BLE001 - extra information; it must not fail the status report
+        return {"track": track, "error": str(err)[:200]}
+    finally:
+        discard_edit(api, package, edit_id)
+    codes = sorted(c.get("countryCode", "") for c in res.get("countries") or [])
+    return {"track": track, "count": len(codes), "restOfWorld": bool(res.get("restOfWorld")), "countries": " ".join(codes)}
+
+
 def cmd_status(args):
     api = service(args.credentials)
     return read_back(api, args, expect_track=args.track,
-                     extra={"playSigning": signing_report(api, args.package, args.version_code)})
+                     extra={"playSigning": signing_report(api, args.package, args.version_code),
+                            "countryAvailability": country_report(api, args.package)})
 
 
 def main(argv=None):
