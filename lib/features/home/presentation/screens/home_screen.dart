@@ -31,6 +31,7 @@ import 'package:dabbler/features/home/presentation/widgets/home_post_row.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_tab_filters.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_tab_tags.dart';
 import 'package:dabbler/features/home/presentation/providers/home_feed_scopes.dart';
+import 'package:dabbler/features/home/presentation/widgets/home_side_panel.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_upcoming.dart';
 import 'package:dabbler/widgets/connection_banner.dart';
 import 'package:dabbler/services/notifications/push_notification_service.dart';
@@ -81,6 +82,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   /// Finds the tab rail's sliver, whose scroll offset tab switches return to.
   final GlobalKey _railKey = GlobalKey();
 
+  /// Whether the games stack is folded: a resize moves it between the feed and
+  /// the side panel.
+  final ValueNotifier<bool> _upcomingCollapsed = ValueNotifier<bool>(false);
+
   FeedTab get _activeTab => _tabs[_activeIndex];
 
   /// KAN-959: whether the showing tab's filter row is open. Closed by
@@ -114,6 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   void dispose() {
     _scrollController.dispose();
     _headerShown.dispose();
+    _upcomingCollapsed.dispose();
     AppRouter.routeObserver.unsubscribe(this);
     super.dispose();
   }
@@ -172,9 +178,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                 NotificationPreference.allow,
               );
               if (!mounted) return;
-              DabblerToastProvider.of(
-                this.context,
-              ).show(
+              DabblerToastProvider.of(this.context).show(
                 DabblerToastSpec(
                   message: AppLocalizations.of(
                     this.context,
@@ -411,14 +415,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
     // one scroll area; the header folds away on a scroll down and comes back
     // on a scroll up or at the top. The bottom bar floats over the feed from
     // the shell (MainNavigationScreen).
-    return DabblerPage(
+    // Web layout 1: a feed, with the viewer's upcoming games and classes in a
+    // side panel on a wide window.
+    final inPanel =
+        DabblerPageLayout.showsSide(context, DabblerPageType.feed) &&
+        watchHomeSidePanelHasItems(ref);
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
+      side: inPanel ? HomeSidePanel(collapsed: _upcomingCollapsed) : null,
       topBar: ValueListenableBuilder<bool>(
         valueListenable: _headerShown,
         builder: (_, shown, header) =>
             HomeCollapsingHeader(shown: shown, child: header!),
         child: _buildHeader(),
       ),
-      body: Column(
+      child: Column(
         children: [
           // KAN-610: sits under the header, in normal flow; collapses to
           // nothing when online.
@@ -452,7 +463,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                   // KAN-706: on-bench strip with Manage; nothing when not
                   // benched.
                   const SliverToBoxAdapter(child: BenchHomeStrip()),
-                  const SliverToBoxAdapter(child: HomeUpcoming()),
+                  SliverToBoxAdapter(
+                    child: inPanel
+                        ? const SizedBox.shrink()
+                        : HomeUpcoming(collapsed: _upcomingCollapsed),
+                  ),
                   // Not sticky: the rail scrolls away with the feed. It keeps
                   // its hairline edge to edge and starts its tabs at the
                   // gutter.

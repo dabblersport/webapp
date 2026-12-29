@@ -107,30 +107,32 @@ class HomeTabTagRail extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.symmetric(
         vertical: DabblerSpacing.space4,
       ),
-      child: SingleChildScrollView(
-        key: ValueKey<String>('home-tag-rail-${tab.name}'),
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsetsDirectional.symmetric(
-          horizontal: DabblerInsets.feedScreen.left,
-        ),
-        child: Row(
-          spacing: DabblerSpacing.space2,
-          children: <Widget>[
-            for (final tag in homeTabTags(tab))
-              DabblerChip(
-                key: ValueKey<String>('home-tag-${tag.name}'),
-                label: homeTabTagLabel(l, tag, city),
-                selected: homeTabTagOn(picks, tab, tag),
-                metrics: DabblerFeedMetrics.drawn,
-                leadingIcon: tag.icon == null
-                    ? null
-                    : DabblerIcon(tag.icon!, weight: DabblerIconWeight.bold),
-                onTap: () {
-                  final n = ref.read(homeTabPicksProvider.notifier);
-                  n.state = toggleHomeTabPick(n.state, tab, tag);
-                },
-              ),
-          ],
+      child: DabblerRailArrows(
+        child: SingleChildScrollView(
+          key: ValueKey<String>('home-tag-rail-${tab.name}'),
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: DabblerInsets.feedScreen.left,
+          ),
+          child: Row(
+            spacing: DabblerSpacing.space2,
+            children: <Widget>[
+              for (final tag in homeTabTags(tab))
+                DabblerChip(
+                  key: ValueKey<String>('home-tag-${tag.name}'),
+                  label: homeTabTagLabel(l, tag, city),
+                  selected: homeTabTagOn(picks, tab, tag),
+                  metrics: DabblerFeedMetrics.drawn,
+                  leadingIcon: tag.icon == null
+                      ? null
+                      : DabblerIcon(tag.icon!, weight: DabblerIconWeight.bold),
+                  onTap: () {
+                    final n = ref.read(homeTabPicksProvider.notifier);
+                    n.state = toggleHomeTabPick(n.state, tab, tag);
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );

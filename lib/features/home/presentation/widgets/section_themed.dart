@@ -26,8 +26,10 @@ class SectionThemed extends ConsumerWidget {
       color: ref.watch(listingHeadTintProvider),
       child: child,
     );
-    if (section == null) return body;
     final ThemeData base = Theme.of(context);
+    // Always under one Theme: adding it only for a tinted section rebuilt the
+    // navigation on every tab change and dropped its keyboard focus.
+    if (section == null) return Theme(data: base, child: body);
     final DabblerColors colors = DabblerColors.resolve(
       theme: section,
       brightness: base.brightness,

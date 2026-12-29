@@ -163,7 +163,8 @@ Future<void> initHomeTestSupabase() async {
 }
 
 /// Pumps [HomeScreen] under the app's DS-wired theme with every data source
-/// faked, so only presentation is exercised.
+/// faked, so only presentation is exercised. [tabs] fills the shell's other
+/// tabs by path; without a '/classes' entry the shell has no fifth branch.
 Future<({FakeFeed feed, List<String> pushed})> pumpHome(
   WidgetTester tester, {
   required FeedState feedState,
@@ -181,8 +182,10 @@ Future<({FakeFeed feed, List<String> pushed})> pumpHome(
   List<Sport> sports = const <Sport>[],
   List<Override> overrides = const <Override>[],
   Brightness? brightness,
+  Size size = const Size(393, 852),
+  Map<String, Widget> tabs = const <String, Widget>{},
 }) async {
-  tester.view.physicalSize = const Size(393, 852);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.view.padding = FakeViewPadding(top: topInset);
   addTearDown(tester.view.reset);
@@ -207,19 +210,37 @@ Future<({FakeFeed feed, List<String> pushed})> pumpHome(
                 ),
                 StatefulShellBranch(
                   routes: [
-                    GoRoute(path: '/community', builder: (_, __) => empty()),
+                    GoRoute(
+                      path: '/community',
+                      builder: (_, __) => tabs['/community'] ?? empty(),
+                    ),
                   ],
                 ),
                 StatefulShellBranch(
                   routes: [
-                    GoRoute(path: '/venues', builder: (_, __) => empty()),
+                    GoRoute(
+                      path: '/venues',
+                      builder: (_, __) => tabs['/venues'] ?? empty(),
+                    ),
                   ],
                 ),
                 StatefulShellBranch(
                   routes: [
-                    GoRoute(path: '/play', builder: (_, __) => empty()),
+                    GoRoute(
+                      path: '/play',
+                      builder: (_, __) => tabs['/play'] ?? empty(),
+                    ),
                   ],
                 ),
+                if (tabs.containsKey('/classes'))
+                  StatefulShellBranch(
+                    routes: [
+                      GoRoute(
+                        path: '/classes',
+                        builder: (_, __) => tabs['/classes']!,
+                      ),
+                    ],
+                  ),
               ],
             ),
           ],

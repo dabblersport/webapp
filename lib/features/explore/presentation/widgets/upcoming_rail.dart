@@ -71,17 +71,19 @@ class UpcomingRow extends StatelessWidget {
           ),
         ),
         if (single)
-          Padding(padding: gutter, child: tiles.single)
+          ListingSingleTile(tile: tiles.single)
         else
           // The rail scrolls edge to edge, tiles 9 apart, each hugging its
           // content.
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: gutter,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: DabblerSpacing.space3,
-              children: tiles,
+          DabblerRailArrows(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: gutter,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: DabblerSpacing.space3,
+                children: tiles,
+              ),
             ),
           ),
       ],

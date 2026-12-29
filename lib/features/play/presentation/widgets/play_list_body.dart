@@ -251,39 +251,43 @@ class PlayListBody extends ConsumerWidget {
         : const <String, bool?>{};
     return DabblerRefresh(
       onRefresh: refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsetsDirectional.only(
-          top: ListingLayout.listTop,
-          bottom: ListingLayout.listBottom + ShellOverlayInset.of(context),
+      child: DabblerCardGridBuilder(
+        builder: (context, columns) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsetsDirectional.only(
+            top: ListingLayout.listTop,
+            bottom: ListingLayout.listBottom + ShellOverlayInset.of(context),
+          ),
+          children: <Widget>[
+            if (own.isNotEmpty) ...<Widget>[
+              PlayUpcomingRow(items: own, now: now),
+              const DabblerGap.v(ListingLayout.cardGap),
+            ],
+            for (final row in listingCardRows(
+              columns: columns,
+              gap: ListingLayout.cardGap,
+              cards: <Widget>[
+                for (final item in items)
+                  switch (item) {
+                    PlayGame(:final game) => GamesListingCard(
+                      game: game,
+                      sportLabel: sportLabel?.call(game.sportName),
+                    ),
+                    PlayMeetup(:final meetup) => MeetupListingCard(
+                      meetup: meetup,
+                      distanceMeters: distances[meetup.id],
+                      isIndoor: settings[meetup.id],
+                      now: now,
+                      onOpen: () =>
+                          context.push(RoutePaths.meetupDetail(meetup.id)),
+                    ),
+                  },
+              ],
+            ))
+              Padding(padding: gutter, child: row),
+            if (includeMeetups) MeetupLoadMore(sportId: sportId),
+          ],
         ),
-        children: <Widget>[
-          if (own.isNotEmpty) ...<Widget>[
-            PlayUpcomingRow(items: own, now: now),
-            const DabblerGap.v(ListingLayout.cardGap),
-          ],
-          for (var i = 0; i < items.length; i++) ...<Widget>[
-            if (i > 0) const DabblerGap.v(ListingLayout.cardGap),
-            Padding(
-              padding: gutter,
-              child: switch (items[i]) {
-                PlayGame(:final game) => GamesListingCard(
-                  game: game,
-                  sportLabel: sportLabel?.call(game.sportName),
-                ),
-                PlayMeetup(:final meetup) => MeetupListingCard(
-                  meetup: meetup,
-                  distanceMeters: distances[meetup.id],
-                  isIndoor: settings[meetup.id],
-                  now: now,
-                  onOpen: () =>
-                      context.push(RoutePaths.meetupDetail(meetup.id)),
-                ),
-              },
-            ),
-          ],
-          if (includeMeetups) MeetupLoadMore(sportId: sportId),
-        ],
       ),
     );
   }

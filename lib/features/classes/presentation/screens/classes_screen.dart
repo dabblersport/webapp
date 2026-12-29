@@ -196,38 +196,53 @@ class _ClassesPage extends ConsumerWidget {
             sport: sport,
           );
         }
-        final children = view == ClassesView.calendar
-            ? _calendar(context, ref, rows, today)
-            : empty != null
-            ? <Widget>[ClassesEmpty(kind: empty, sport: sport)]
-            : _list(context, ref, rows, now);
-        return ListView(
-          key: ClassesScreen.listKey,
-          padding: EdgeInsetsDirectional.only(
-            top: padding.top,
-            bottom: padding.bottom,
-          ),
-          children: <Widget>[
-            if (mine.isNotEmpty) ...<Widget>[
-              ClassUpcomingRow(items: mine, now: now),
-              const DabblerGap.v(DabblerSpacing.space4),
-            ],
-            for (final c in children)
-              // An empty answer runs edge to edge and brings its own gutter.
-              if (c is ClassesEmpty || c is ClassCalendarEmpty)
-                c
-              else
-                Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: DabblerSpacing.space6,
-                  ),
-                  child: c,
-                ),
-          ],
+        return DabblerCardGridBuilder(
+          builder: (context, columns) {
+            final children = view == ClassesView.calendar
+                ? _calendar(context, ref, rows, today)
+                : empty != null
+                ? <Widget>[ClassesEmpty(kind: empty, sport: sport)]
+                : _list(context, ref, rows, now, columns);
+            return ListView(
+              key: ClassesScreen.listKey,
+              padding: EdgeInsetsDirectional.only(
+                top: padding.top,
+                bottom: padding.bottom,
+              ),
+              children: <Widget>[
+                if (mine.isNotEmpty) ...<Widget>[
+                  ClassUpcomingRow(items: mine, now: now),
+                  const DabblerGap.v(DabblerSpacing.space4),
+                ],
+                if (view == ClassesView.calendar &&
+                    DabblerWindowSize.of(context).isWide)
+                  ClassCalendarBeside(
+                    month: _inGutter(children.first),
+                    day: children
+                        .skip(_calendarDayFrom)
+                        .map(_inGutter)
+                        .toList(),
+                  )
+                else
+                  for (final c in children) _inGutter(c),
+              ],
+            );
+          },
         );
       },
     );
   }
+
+  /// An empty answer runs edge to edge and brings its own gutter.
+  static Widget _inGutter(Widget c) =>
+      c is ClassesEmpty || c is ClassCalendarEmpty
+      ? c
+      : Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: DabblerSpacing.space6,
+          ),
+          child: c,
+        );
 
   bool _ofSport(ClassListing r) => sport == null || r.sport.id == sport!.id;
 
@@ -252,6 +267,7 @@ class _ClassesPage extends ConsumerWidget {
     WidgetRef ref,
     List<ClassListing> rows,
     DateTime now,
+    int columns,
   ) {
     final groups = <DateTime, List<ClassListing>>{};
     for (final r in rows) {
@@ -273,16 +289,25 @@ class _ClassesPage extends ConsumerWidget {
             style: DabblerType.displayLabel,
           ),
         ),
-        for (final c in e.value)
+        for (final row in DabblerCardGrid.rows(
+          columns: columns,
+          cards: <Widget>[
+            for (final c in e.value) _ListCard(item: c, onTap: () => open(c)),
+          ],
+        ))
           Padding(
             padding: const EdgeInsetsDirectional.only(
               bottom: DabblerSpacing.space4,
             ),
-            child: _ListCard(item: c, onTap: () => open(c)),
+            child: row,
           ),
       ],
     ];
   }
+
+  /// Where the chosen day starts in [_calendar]: after the month card and the
+  /// gap under it.
+  static const int _calendarDayFrom = 2;
 
   List<Widget> _calendar(
     BuildContext context,

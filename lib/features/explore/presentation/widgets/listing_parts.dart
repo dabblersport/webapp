@@ -92,28 +92,72 @@ abstract final class ListingLayout {
       EdgeInsetsDirectional.fromSTEB(gutter, listTop, gutter, listBottom);
 }
 
-/// Three listing skeletons of [kind], as the frame's loading state draws them.
+/// [cards] in rows of [columns] with [gap] between the rows and the cards: one
+/// child a row, so a list builds only the rows in view.
+List<Widget> listingCardRows({
+  required int columns,
+  required List<Widget> cards,
+  required double gap,
+}) => <Widget>[
+  for (final (int i, Widget row) in DabblerCardGrid.rows(
+    columns: columns,
+    cards: cards,
+    gap: gap,
+  ).indexed) ...<Widget>[if (i > 0) DabblerGap.v(gap), row],
+];
+
+/// One tile over a list of cards: the width of a phone, or one card's place in
+/// the rows under it.
+class ListingSingleTile extends StatelessWidget {
+  const ListingSingleTile({super.key, required this.tile});
+
+  final Widget tile;
+
+  @override
+  Widget build(BuildContext context) => DabblerCardGridBuilder(
+    builder: (BuildContext context, int columns) => Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: ListingLayout.gutter,
+      ),
+      child: DabblerCardGrid.rows(
+        columns: columns,
+        cards: <Widget>[tile],
+      ).single,
+    ),
+  );
+}
+
+/// Three rows of listing skeletons of [kind], as the frame's loading state
+/// draws them, with as many in a row as the cards they stand for.
 class ListingSkeletons extends StatelessWidget {
   const ListingSkeletons({super.key, required this.kind});
 
   final DabblerListingSkeletonKind kind;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    physics: const NeverScrollableScrollPhysics(),
-    padding: ListingLayout.listPadding,
-    children: <Widget>[
-      for (int i = 0; i < 3; i++) ...<Widget>[
-        if (i > 0)
-          DabblerGap.v(
-            kind == DabblerListingSkeletonKind.venue
-                ? ListingLayout.venueCardGap
-                : ListingLayout.cardGap,
-          ),
-        DabblerListingSkeleton(kind: kind),
-      ],
-    ],
-  );
+  Widget build(BuildContext context) {
+    final double gap = kind == DabblerListingSkeletonKind.venue
+        ? ListingLayout.venueCardGap
+        : ListingLayout.cardGap;
+    return DabblerCardGridBuilder(
+      gap: gap,
+      builder: (BuildContext context, int columns) => ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: ListingLayout.listPadding,
+        children: listingCardRows(
+          columns: columns,
+          gap: gap,
+          cards: <Widget>[
+            for (int i = 0; i < rows * columns; i++)
+              DabblerListingSkeleton(kind: kind),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The rows the frame draws.
+  static const int rows = 3;
 }
 
 /// KAN-588: what Venues, Games and Meetups show while no city is selected:

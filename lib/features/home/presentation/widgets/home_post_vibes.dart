@@ -92,40 +92,42 @@ class HomeVibeChips extends StatelessWidget {
     final List<MapEntry<String, int>> entries = counts.entries
         .where((e) => known.contains(e.key))
         .toList();
-    return SingleChildScrollView(
-      key: const ValueKey<String>('home-vibe-rail'),
-      scrollDirection: Axis.horizontal,
-      // The pill's 45 hit area reaches past the row; the clip is on paint.
-      clipBehavior: Clip.hardEdge,
-      child: Row(
-        children: <Widget>[
-          for (var i = 0; i < entries.length; i++) ...<Widget>[
-            if (i > 0) const DabblerGap.h(DabblerSpacing.space2),
-            Builder(
-              builder: (context) {
-                final MapEntry<String, int> e = entries[i];
-                final Vibe? vibe = vibes
-                    .where((v) => v.key == e.key)
-                    .firstOrNull;
-                // KAN-963: the sport pill, with the vibe's emoji and colour from
-                // `public.vibes` (a bad or missing colour draws it neutral).
-                return DabblerFeedPill(
-                  key: ValueKey<String>('home-vibe-chip-${e.key}'),
-                  label: '${homeVibeLabel(context, vibe, e.key)} ${e.value}',
-                  emoji: (vibe?.emoji ?? '').trim().isEmpty
-                      ? null
-                      : vibe!.emoji,
-                  tint: DabblerHueTone.parseHex(vibe?.colorHex),
-                  darkTint: DabblerHueTone.parseHex(vibe?.darkBgHex),
-                  darkEdge: DabblerHueTone.parseHex(vibe?.darkBorderHex),
-                  selected: mine.contains(e.key),
-                  metrics: metrics,
-                  onTap: vibe == null ? null : () => onToggle(vibe),
-                );
-              },
-            ),
+    return DabblerRailArrows(
+      child: SingleChildScrollView(
+        key: const ValueKey<String>('home-vibe-rail'),
+        scrollDirection: Axis.horizontal,
+        // The pill's 45 hit area reaches past the row; the clip is on paint.
+        clipBehavior: Clip.hardEdge,
+        child: Row(
+          children: <Widget>[
+            for (var i = 0; i < entries.length; i++) ...<Widget>[
+              if (i > 0) const DabblerGap.h(DabblerSpacing.space2),
+              Builder(
+                builder: (context) {
+                  final MapEntry<String, int> e = entries[i];
+                  final Vibe? vibe = vibes
+                      .where((v) => v.key == e.key)
+                      .firstOrNull;
+                  // KAN-963: the sport pill, with the vibe's emoji and colour from
+                  // `public.vibes` (a bad or missing colour draws it neutral).
+                  return DabblerFeedPill(
+                    key: ValueKey<String>('home-vibe-chip-${e.key}'),
+                    label: '${homeVibeLabel(context, vibe, e.key)} ${e.value}',
+                    emoji: (vibe?.emoji ?? '').trim().isEmpty
+                        ? null
+                        : vibe!.emoji,
+                    tint: DabblerHueTone.parseHex(vibe?.colorHex),
+                    darkTint: DabblerHueTone.parseHex(vibe?.darkBgHex),
+                    darkEdge: DabblerHueTone.parseHex(vibe?.darkBorderHex),
+                    selected: mine.contains(e.key),
+                    metrics: metrics,
+                    onTap: vibe == null ? null : () => onToggle(vibe),
+                  );
+                },
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -240,7 +240,7 @@ void main() {
     final int banner = src.indexOf('const ConnectionBanner()');
     // KAN-956: the reminders and the tab rail now live in the one feed
     // scroll area under the banner.
-    final int upcoming = src.indexOf('HomeUpcoming()');
+    final int upcoming = src.indexOf('HomeUpcoming(');
     final int rail = src.indexOf('DabblerTabs(');
     expect(banner, isNonNegative);
     expect(upcoming, isNonNegative);

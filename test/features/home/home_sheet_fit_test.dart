@@ -352,28 +352,19 @@ void main() {
       await _shoot(tester, 'app-$dir-home');
     }, variant: desktop);
 
-    testWidgets('bar: a wide window keeps the phone column - $dir', (
+    // Web layout 1 (KAN-1127) replaces D-045(b): a wide window has the side menu
+    // in place of the phone column and its bar.
+    testWidgets('bar: a wide window has the side menu instead - $dir', (
       tester,
     ) async {
       await pump(tester);
       tester.view.physicalSize = const Size(1280, 852);
       await _settle(tester);
-      final Rect bar = tester.getRect(find.byType(DabblerNavigationBottomBar));
-      _table.add('| bar row (1280 window) | $dir | - | $bar | - |');
-      expect(
-        bar.width,
-        lessThanOrEqualTo(
-          DabblerPage.readableWidth - 2 * DabblerSpacing.space6 + _tol,
-        ),
-      );
-      expect((bar.center.dx - 640).abs(), lessThanOrEqualTo(_tol));
-      final m = _assertPillHugs(
-        tester,
-        dir,
-        lookupAppLocalizations(locale).nav_feeds,
-      );
-      expect(m.pill.left, bar.left);
-      expect(m.action.right, bar.right);
+      expect(find.byType(DabblerNavigationBottomBar), findsNothing);
+      final Rect menu = tester.getRect(find.byType(DabblerSideNavigation));
+      _table.add('| side menu (1280 window) | $dir | - | $menu | - |');
+      expect(menu.width, DabblerSideNavigation.menuWidth);
+      dir == 'ltr' ? expect(menu.left, 0) : expect(menu.right, 1280);
       await _shoot(tester, 'app-$dir-home-wide');
     }, variant: desktop);
 
@@ -542,7 +533,9 @@ void main() {
       final BuildContext ctx = _home(tester);
       // KAN-472: the route presents the DS sheet, as Create meet-up.
       Navigator.of(ctx, rootNavigator: true).push(
-        const GameComposerSheetPage(child: GameComposerScreen()).createRoute(ctx),
+        const GameComposerSheetPage(
+          child: GameComposerScreen(),
+        ).createRoute(ctx),
       );
       await _settle(tester);
       _measureDsSheet(

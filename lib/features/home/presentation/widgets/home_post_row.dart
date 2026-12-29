@@ -778,21 +778,29 @@ class HomePostMedia extends StatelessWidget {
         onTap: () => PostMediaCarousel.openViewer(context, urls, 0),
       );
     }
-    final itemWidth = MediaQuery.sizeOf(context).width * 0.72;
+    // A share of the window on a phone, and of the feed's column beside the
+    // side navigation.
+    final itemWidth =
+        (DabblerWindowSize.of(context).isPhone
+            ? MediaQuery.sizeOf(context).width
+            : DabblerPageType.feed.column) *
+        0.72;
     return SizedBox(
       height: listHeight,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: urls.length,
-        separatorBuilder: (_, __) =>
-            const SizedBox(width: DabblerSpacing.space2),
-        itemBuilder: (context, index) => DabblerImage(
-          url: urls[index],
-          width: itemWidth,
-          height: listHeight,
-          radius: DabblerRadius.lgAll,
-          overlay: DabblerBadge(label: '${index + 1}/${urls.length}'),
-          onTap: () => PostMediaCarousel.openViewer(context, urls, index),
+      child: DabblerRailArrows(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: urls.length,
+          separatorBuilder: (_, __) =>
+              const SizedBox(width: DabblerSpacing.space2),
+          itemBuilder: (context, index) => DabblerImage(
+            url: urls[index],
+            width: itemWidth,
+            height: listHeight,
+            radius: DabblerRadius.lgAll,
+            overlay: DabblerBadge(label: '${index + 1}/${urls.length}'),
+            onTap: () => PostMediaCarousel.openViewer(context, urls, index),
+          ),
         ),
       ),
     );

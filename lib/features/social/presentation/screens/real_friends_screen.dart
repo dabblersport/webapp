@@ -84,13 +84,14 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
     final canPop = Navigator.of(context).canPop();
     final labels = ['Following', 'Followers', if (!_isViewingOther) 'People'];
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).nav_community,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
       ),
-      body: CustomScrollView(
+      child: CustomScrollView(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),

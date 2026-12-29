@@ -603,17 +603,19 @@ class _AllVenuesList extends ConsumerWidget {
   ) {
     return DabblerRefresh(
       onRefresh: onRefresh,
-      child: ListView(
-        padding: ListingLayout.listPadding.add(
-          EdgeInsetsDirectional.only(bottom: ShellOverlayInset.of(context)),
+      child: DabblerCardGridBuilder(
+        gap: ListingLayout.venueCardGap,
+        builder: (context, columns) => ListView(
+          padding: ListingLayout.listPadding.add(
+            EdgeInsetsDirectional.only(bottom: ShellOverlayInset.of(context)),
+          ),
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: listingCardRows(
+            columns: columns,
+            gap: ListingLayout.venueCardGap,
+            cards: [for (final v in venues) _VenueCard(venue: v)],
+          ),
         ),
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          for (var i = 0; i < venues.length; i++) ...[
-            if (i > 0) const DabblerGap.v(ListingLayout.venueCardGap),
-            _VenueCard(venue: venues[i]),
-          ],
-        ],
       ),
     );
   }

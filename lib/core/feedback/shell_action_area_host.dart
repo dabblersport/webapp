@@ -122,12 +122,17 @@ class ShellActionAreaHost extends ConsumerStatefulWidget {
   const ShellActionAreaHost({
     super.key,
     required this.bar,
+    this.showBar = true,
     required this.createMenuOpen,
     required this.branchIndex,
     required this.dismissSemanticLabel,
   });
 
   final DabblerNavigationBottomBar bar;
+
+  /// Whether the bar is drawn: not beside the side navigation, where a message
+  /// shows alone.
+  final bool showBar;
   final bool createMenuOpen;
   final int branchIndex;
   final String dismissSemanticLabel;
@@ -246,10 +251,31 @@ class _ShellActionAreaHostState extends ConsumerState<ShellActionAreaHost> {
     }
     return DabblerNavigationStatus(
       bar: widget.bar,
+      showBar: widget.showBar,
       payload: _payload,
       suspended: widget.createMenuOpen,
       onDone: _onDone,
       dismissSemanticLabel: widget.dismissSemanticLabel,
     );
   }
+}
+
+/// The width a short message gets at the bottom of the shell's content: the
+/// bar's own on a phone, and [DabblerAppFrame.maxMessageWidth] at most,
+/// centred, on a wider window (Web layout 1, `WEB-LAYOUT.md` §4).
+class ShellMessageWidth extends StatelessWidget {
+  const ShellMessageWidth({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    heightFactor: 1,
+    child: SizedBox(
+      width: DabblerWindowSize.of(context).isPhone
+          ? double.infinity
+          : DabblerAppFrame.maxMessageWidth,
+      child: child,
+    ),
+  );
 }

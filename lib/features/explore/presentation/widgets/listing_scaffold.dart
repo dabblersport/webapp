@@ -13,7 +13,7 @@ final StateProvider<Color?> listingHeadTintProvider = StateProvider<Color?>(
 /// A listing: the design system's collapsing header over its pages
 /// (`Listings.dc.html` 2026-10-08), wired to the app — the band's colour goes
 /// to the shell ([listingHeadTintProvider]) and to the status bar
-/// ([SystemChromeSurface]).
+/// ([SystemChromeSurface]). It is a page of cards (Web layout 1, type 2).
 class ListingScaffold extends ConsumerStatefulWidget {
   const ListingScaffold({
     super.key,
@@ -127,22 +127,25 @@ class _ListingScaffoldState extends ConsumerState<ListingScaffold> {
     if (widget.openTab != null) _openRequestedTab();
     return SystemChromeSurface(
       top: visible ? _band : null,
-      child: DabblerListingPage(
-        head: widget.head,
-        onBandColor: _onBand,
-        header: widget.header,
-        tabs: widget.tabs,
-        pages: <Widget>[
-          for (final (int i, Widget page) in widget.pages.indexed)
-            i == 0 ? KeyedSubtree(key: _firstPage, child: page) : page,
-        ],
-        filters: widget.filters,
-        clearAllLabel: widget.clearAllLabel,
-        onClearAll: widget.onClearAll,
-        onFiltersTap: widget.onFiltersTap,
-        filtersTapSemanticLabel: widget.filtersTapSemanticLabel,
-        mutedTabs: widget.mutedTabs,
-        bandBottom: widget.bandBottom,
+      child: DabblerPageLayout.bare(
+        type: DabblerPageType.cards,
+        child: DabblerListingPage(
+          head: widget.head,
+          onBandColor: _onBand,
+          header: widget.header,
+          tabs: widget.tabs,
+          pages: <Widget>[
+            for (final (int i, Widget page) in widget.pages.indexed)
+              i == 0 ? KeyedSubtree(key: _firstPage, child: page) : page,
+          ],
+          filters: widget.filters,
+          clearAllLabel: widget.clearAllLabel,
+          onClearAll: widget.onClearAll,
+          onFiltersTap: widget.onFiltersTap,
+          filtersTapSemanticLabel: widget.filtersTapSemanticLabel,
+          mutedTabs: widget.mutedTabs,
+          bandBottom: widget.bandBottom,
+        ),
       ),
     );
   }

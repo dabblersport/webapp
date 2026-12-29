@@ -115,95 +115,97 @@ class ListingGetReady extends StatelessWidget {
     final h = hero;
     // Each part, and the button, is its own semantics node: read as one, the
     // whole answer was the button (KAN-1103 QA).
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DabblerSpacing.space4,
-        children: <Widget>[
-          if (h != null) ...<Widget>[
-            _Gutter(
-              child: DabblerPhotoHero(
-                title: h.title,
-                badgeLabel: h.badge,
-                badgeIcon: h.badgeIcon,
-                ground: DabblerSportGround.of(
-                  DabblerSport.fromKey(designSportKey(h.sportKey) ?? ''),
-                ),
-                photo: sportBackgroundWidget(
-                  h.sportKey,
-                  alignment: DabblerPhotoHero.photoAlignment,
-                ),
-              ),
-            ),
-            _Gutter(
-              child: DabblerText(
-                h.text,
-                style: DabblerType.footnote,
-                tone: DabblerTextTone.secondary,
-                drawnSize: true,
-              ),
-            ),
-          ] else ...<Widget>[
-            if (sportsRow)
+    return _AnswerColumn(
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DabblerSpacing.space4,
+          children: <Widget>[
+            if (h != null) ...<Widget>[
               _Gutter(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: DabblerIconStack(
-                    children: <Widget>[
-                      for (final key in _allSports)
-                        SportArtwork(
-                          sportKey: key,
-                          size: DabblerIconStack.pictureSize,
-                        ),
-                    ],
+                child: DabblerPhotoHero(
+                  title: h.title,
+                  badgeLabel: h.badge,
+                  badgeIcon: h.badgeIcon,
+                  ground: DabblerSportGround.of(
+                    DabblerSport.fromKey(designSportKey(h.sportKey) ?? ''),
+                  ),
+                  photo: sportBackgroundWidget(
+                    h.sportKey,
+                    alignment: DabblerPhotoHero.photoAlignment,
                   ),
                 ),
               ),
-            _Gutter(
-              child: DabblerText(
-                allTitle!,
-                style: DabblerType.displayFeature,
-                drawnSize: true,
+              _Gutter(
+                child: DabblerText(
+                  h.text,
+                  style: DabblerType.footnote,
+                  tone: DabblerTextTone.secondary,
+                  drawnSize: true,
+                ),
               ),
-            ),
-          ],
-          if (tipsTitle)
-            _Gutter(
-              child: h == null
-                  ? DabblerText(
-                      l.play_tips_title,
-                      style: DabblerType.displayNote,
-                      tone: DabblerTextTone.secondary,
-                      drawnSize: true,
-                    )
-                  : DabblerText(
-                      l.play_tips_title,
-                      style: DabblerType.title3,
-                      drawnSize: true,
+            ] else ...<Widget>[
+              if (sportsRow)
+                _Gutter(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: DabblerIconStack(
+                      children: <Widget>[
+                        for (final key in _allSports)
+                          SportArtwork(
+                            sportKey: key,
+                            size: DabblerIconStack.pictureSize,
+                          ),
+                      ],
                     ),
-            ),
-          DabblerTipRail(
-            gutter: ListingLayout.gutter,
-            tips: <DabblerTip>[
-              for (final t in tips)
-                DabblerTip(icon: t.icon, title: t.title, text: t.text),
-            ],
-            dotLabelBuilder: (i, n) => l.play_tips_page('${i + 1}', '$n'),
-          ),
-          if (action case final a?)
-            _Gutter(
-              child: DabblerEmptyStateActions(
-                actions: <DabblerEmptyStateAction>[
-                  DabblerEmptyStateAction(
-                    label: a.label,
-                    onPressed: a.onPressed,
                   ),
-                ],
+                ),
+              _Gutter(
+                child: DabblerText(
+                  allTitle!,
+                  style: DabblerType.displayFeature,
+                  drawnSize: true,
+                ),
               ),
+            ],
+            if (tipsTitle)
+              _Gutter(
+                child: h == null
+                    ? DabblerText(
+                        l.play_tips_title,
+                        style: DabblerType.displayNote,
+                        tone: DabblerTextTone.secondary,
+                        drawnSize: true,
+                      )
+                    : DabblerText(
+                        l.play_tips_title,
+                        style: DabblerType.title3,
+                        drawnSize: true,
+                      ),
+              ),
+            DabblerTipRail(
+              gutter: ListingLayout.gutter,
+              tips: <DabblerTip>[
+                for (final t in tips)
+                  DabblerTip(icon: t.icon, title: t.title, text: t.text),
+              ],
+              dotLabelBuilder: (i, n) => l.play_tips_page('${i + 1}', '$n'),
             ),
-        ],
+            if (action case final a?)
+              _Gutter(
+                child: DabblerEmptyStateActions(
+                  actions: <DabblerEmptyStateAction>[
+                    DabblerEmptyStateAction(
+                      label: a.label,
+                      onPressed: a.onPressed,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -226,19 +228,41 @@ class ListingFilteredEmpty extends StatelessWidget {
   final ListingEmptyAction? action;
 
   @override
-  Widget build(BuildContext context) => _Gutter(
-    child: DabblerEmptyState.filtered(
-      title: title,
-      text: text,
-      actions: <DabblerEmptyStateAction>[
-        DabblerEmptyStateAction(
-          label: clear.label,
-          tone: DabblerButtonTone.secondary,
-          onPressed: clear.onPressed,
-        ),
-        if (action case final a?)
-          DabblerEmptyStateAction(label: a.label, onPressed: a.onPressed),
-      ],
+  Widget build(BuildContext context) => _AnswerColumn(
+    child: _Gutter(
+      child: DabblerEmptyState.filtered(
+        title: title,
+        text: text,
+        actions: <DabblerEmptyStateAction>[
+          DabblerEmptyStateAction(
+            label: clear.label,
+            tone: DabblerButtonTone.secondary,
+            onPressed: clear.onPressed,
+          ),
+          if (action case final a?)
+            DabblerEmptyStateAction(label: a.label, onPressed: a.onPressed),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The answer's column: the phone's full width, and a centred column on a wider
+/// window, so its photo keeps its shape and its button is not stretched.
+class _AnswerColumn extends StatelessWidget {
+  const _AnswerColumn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    heightFactor: 1,
+    child: SizedBox(
+      width: DabblerPageLayout.contentWidthOf(
+        DabblerWindowSize.of(context),
+        DabblerPageType.focus,
+      ),
+      child: child,
     ),
   );
 }

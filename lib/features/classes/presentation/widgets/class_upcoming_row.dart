@@ -38,7 +38,7 @@ class ClassUpcomingRow extends StatelessWidget {
     final single = items.length == 1;
     final tiles = <Widget>[
       for (final (i, item) in items.indexed)
-        _Tile(
+        ClassUpcomingTile(
           key: ValueKey<String>(item.row.classId),
           item: item,
           index: i,
@@ -59,16 +59,18 @@ class ClassUpcomingRow extends StatelessWidget {
           ),
         ),
         if (single)
-          Padding(padding: gutter, child: tiles.single)
+          ListingSingleTile(tile: tiles.single)
         else
           // `margin:0 -18px; padding:0 18px`: the rail runs edge to edge.
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: gutter,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: DabblerSpacing.space3,
-              children: tiles,
+          DabblerRailArrows(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: gutter,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: DabblerSpacing.space3,
+                children: tiles,
+              ),
             ),
           ),
       ],
@@ -76,8 +78,10 @@ class ClassUpcomingRow extends StatelessWidget {
   }
 }
 
-class _Tile extends ConsumerWidget {
-  const _Tile({
+/// One of the viewer's coming classes: the date-first tile alone, or the rail's
+/// ring tile beside others.
+class ClassUpcomingTile extends ConsumerWidget {
+  const ClassUpcomingTile({
     super.key,
     required this.item,
     required this.index,

@@ -27,16 +27,20 @@ class MeetupLoadMore extends ConsumerWidget {
         start: ListingLayout.gutter,
         end: ListingLayout.gutter,
       ),
-      child: DabblerButton(
-        label: AppLocalizations.of(context).meetups_load_more,
-        tone: DabblerButtonTone.neutral,
-        fullWidth: true,
-        loading: list.isLoading,
-        onPressed: list.isLoading
-            ? null
-            : () => ref
-                  .read(meetupListPagesProvider(sportId).notifier)
-                  .update((p) => p + 1),
+      // As wide as the one column of a phone; its own width under rows of
+      // cards.
+      child: Center(
+        child: DabblerButton(
+          label: AppLocalizations.of(context).meetups_load_more,
+          tone: DabblerButtonTone.neutral,
+          fullWidth: DabblerWindowSize.of(context).isPhone,
+          loading: list.isLoading,
+          onPressed: list.isLoading
+              ? null
+              : () => ref
+                    .read(meetupListPagesProvider(sportId).notifier)
+                    .update((p) => p + 1),
+        ),
       ),
     );
   }

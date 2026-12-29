@@ -321,3 +321,31 @@ class ClassTimelineRow extends StatelessWidget {
     );
   }
 }
+
+/// The calendar view on a wide window (Web layout 1, type 2): the month card,
+/// and the chosen day's (or the month's) classes beside it.
+class ClassCalendarBeside extends StatelessWidget {
+  const ClassCalendarBeside({
+    super.key,
+    required this.month,
+    required this.day,
+  });
+
+  final Widget month;
+  final List<Widget> day;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Expanded(child: month),
+      SizedBox(
+        width: DabblerPageType.details.side,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: day,
+        ),
+      ),
+    ],
+  );
+}

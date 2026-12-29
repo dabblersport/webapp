@@ -5,6 +5,7 @@ import 'package:dabbler/core/feedback/feedback_intent.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
+import 'package:dabbler/features/home/presentation/widgets/shell_nav_entries.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -45,7 +46,7 @@ enum NavigationBranch {
   int get shellIndex => index;
 }
 
-/// Main navigation screen with bottom nav bar
+/// The main navigation around the active tab: bottom bar, side rail or menu.
 class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key, required this.navigationShell});
 
@@ -74,7 +75,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   bool _exitDialogShowing = false;
   bool _createMenuOpen = false;
 
-  // Convenience getter — the shell tracks which branch is active.
   int get _currentIndex => widget.navigationShell.currentIndex;
 
   @override
@@ -224,47 +224,34 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   void _goBranch(NavigationBranch branch) =>
       widget.navigationShell.goBranch(branch.shellIndex);
 
-  /// The bar's item ids, one per shell branch it exposes. Community
-  /// (`NavigationBranch.community`) stays out of the bar while
-  /// [FeatureFlags.enableCommunityMobileNav] is off.
-  static const String _idHome = 'home';
-  static const String _idCommunity = 'community';
-  static const String _idVenues = 'venues';
-  static const String _idPlay = 'play';
-  static const String _idClasses = 'classes';
-
-  static const String _createPost = 'post';
-
-  /// KAN-1091: one entry for Create game and Create meet-up (Step 0).
-  static const String _createPlay = 'play';
-  static const String _createClass = 'class';
-
   String get _activeId {
     switch (NavigationBranch.values[_currentIndex]) {
       case NavigationBranch.home:
-        return _idHome;
+        return ShellNavIds.home;
       case NavigationBranch.community:
-        return FeatureFlags.enableCommunityMobileNav ? _idCommunity : _idHome;
+        return FeatureFlags.enableCommunityMobileNav
+            ? ShellNavIds.community
+            : ShellNavIds.home;
       case NavigationBranch.venues:
-        return _idVenues;
+        return ShellNavIds.venues;
       case NavigationBranch.play:
-        return _idPlay;
+        return ShellNavIds.play;
       case NavigationBranch.classes:
-        return _idClasses;
+        return ShellNavIds.classes;
     }
   }
 
   void _onSelect(String id) {
     switch (id) {
-      case _idHome:
+      case ShellNavIds.home:
         _goBranch(NavigationBranch.home);
-      case _idCommunity:
+      case ShellNavIds.community:
         _goBranch(NavigationBranch.community);
-      case _idVenues:
+      case ShellNavIds.venues:
         _goBranch(NavigationBranch.venues);
-      case _idPlay:
+      case ShellNavIds.play:
         _goBranch(NavigationBranch.play);
-      case _idClasses:
+      case ShellNavIds.classes:
         _goBranch(NavigationBranch.classes);
     }
   }
@@ -277,14 +264,14 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     final feedNotifier = ref.read(feedNotifierProvider.notifier);
 
     switch (id) {
-      case _createPost:
+      case ShellCreateIds.post:
         final result = await router.push<bool>(RoutePaths.socialCreatePost);
         if (result == true && mounted) {
           feedNotifier.clearNewPostsBadge();
         }
-      case _createPlay:
+      case ShellCreateIds.play:
         router.push(RoutePaths.createPlay);
-      case _createClass:
+      case ShellCreateIds.createClass:
         router.push(RoutePaths.createClass);
     }
   }
@@ -396,10 +383,18 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       ref.watch(activePersonaProvider),
     );
 
-    // One layout at every width: the design has no desktop shell. The page
-    // holds the active branch and the bottom bar, and on a window wider than
-    // a phone it keeps the frame's phone column (bar included, `0 18px 24px`
-    // inside it) centred rather than stretching the bar across the window.
+    final items = shellNavItems(l, showsPlay: showsPlay);
+    final createItems = shellCreateItems(
+      l,
+      canCreatePlay: canCreatePlay,
+      canCreateClass: canCreateClass,
+    );
+    void onAction(bool open) => setState(() => _createMenuOpen = open);
+
+    // Web layout 1 (`WEB-LAYOUT.md` §2). Only values change with the size; the
+    // tree is one, so a resize keeps every tab.
+    final size = DabblerWindowSize.of(context);
+    final phone = size.isPhone;
     final double overlayBottom = math.max(
       0,
       DabblerFadeTokens.bottomInset - MediaQuery.paddingOf(context).bottom,
@@ -412,121 +407,89 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         _handleSystemBack();
       },
       child: SectionThemed(
-        theme: sectionThemeFor(NavigationBranch.values[_currentIndex]),
-        child: DabblerPage(
-          maxContentWidth: DabblerPage.readableWidth,
-          // The page raises the body's bottom padding by the floating bar's
-          // height, so branch pages scroll their last item clear of it.
-          //
-          // The strip around the bar is transparent: the feed shows and
-          // scrolls behind it, and only the pill and the "+" are opaque. The
-          // DS fade (`overlayFade`, on by default) painted the page colour
-          // solid across the bottom 62% of the strip (CEO 2026-10-11).
-          //
-          // The bar's bottom offset is the design's 24 (`0 18px 24px`), but
-          // never below the device's home-indicator inset: the Action Area
-          // already pads that inset under the bar, so the overlay adds only
-          // what is left of the 24 (nothing on a phone with a home indicator,
-          // the full 24 where there is no inset). It added 24 on top of the
-          // inset: 24 + 34 = 58 pt on an iPhone.
-          // KAN-1093: the Classes tab keeps the fade (frames 1A).
-          overlayFade: branch == NavigationBranch.classes,
-          overlayPadding: EdgeInsetsDirectional.only(
-            start: DabblerSpacing.space6,
-            end: DabblerSpacing.space6,
-            bottom: overlayBottom,
+        theme: sectionThemeFor(branch),
+        child: DabblerAppFrame(
+          navigation: DabblerSideNavigation(
+            extended: size.isWide,
+            items: items,
+            active: _activeId,
+            onSelect: _onSelect,
+            menuOpen: _createMenuOpen,
+            onAction: onAction,
+            actionLabel: l.nav_create_action,
+            closeLabel: l.nav_close_menu,
+            createItems: createItems,
+            onCreate: _onCreate,
           ),
-          // The page raised the body's bottom padding by the bar's height. The
-          // branch pages' own SafeArea would turn that into a solid page-colour
-          // strip with the feed cut off above it, so the padding is taken off
-          // and handed down as [ShellOverlayInset]: the list runs behind the
-          // bar and clears it with its own bottom padding.
-          body: Builder(
-            builder: (BuildContext context) => ShellOverlayInset(
-              inset: MediaQuery.paddingOf(context).bottom,
-              child: MediaQuery.removePadding(
-                context: context,
-                removeBottom: true,
-                child: widget.navigationShell,
+          child: DabblerPage(
+            // A phone keeps the design's phone column; beside the navigation
+            // the content fills the space left, capped on a wide window.
+            maxContentWidth: phone
+                ? DabblerPage.readableWidth
+                : DabblerPageLayout.contentWidthOf(size, DabblerPageType.cards),
+            // The strip around the bar is transparent: the feed scrolls behind
+            // it, and only the pill and the "+" are opaque (CEO 2026-10-11).
+            //
+            // The bar's bottom offset is the design's 24 (`0 18px 24px`), but
+            // never below the device's home-indicator inset: the Action Area
+            // already pads that inset under the bar, so the overlay adds only
+            // what is left of the 24 (nothing on a phone with a home indicator,
+            // the full 24 where there is no inset). It added 24 on top of the
+            // inset: 24 + 34 = 58 pt on an iPhone.
+            // KAN-1093: the Classes tab keeps the fade (frames 1A), under the
+            // bar only.
+            overlayFade: phone && branch == NavigationBranch.classes,
+            overlayPadding: EdgeInsetsDirectional.only(
+              start: DabblerSpacing.space6,
+              end: DabblerSpacing.space6,
+              bottom: overlayBottom,
+            ),
+            // The page raised the body's bottom padding by the bar's height.
+            // The branch pages' own SafeArea would turn that into a solid
+            // page-colour strip with the feed cut off above it, so the padding
+            // is taken off and handed down as [ShellOverlayInset]: the list
+            // runs behind the bar and clears it with its own bottom padding.
+            body: Builder(
+              builder: (BuildContext context) => ShellOverlayInset(
+                inset: MediaQuery.paddingOf(context).bottom,
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: widget.navigationShell,
+                ),
               ),
             ),
-          ),
-          // The bar sits under the shell's one Action Area surface, which
-          // presents the feedback center's shell entries (Action Area plan
-          // §3). With nothing to present it is the bar alone.
-          bottomOverlay: ShellActionAreaHost(
-            createMenuOpen: _createMenuOpen,
-            branchIndex: _currentIndex,
-            dismissSemanticLabel: l.feedback_dismiss,
-            bar: DabblerNavigationBottomBar(
-              items: <DabblerNavigationItem>[
-                DabblerNavigationItem(
-                  id: _idHome,
-                  icon: 'home-2',
-                  label: l.nav_feeds,
+            // The bar sits under the shell's one Action Area surface, which
+            // presents the feedback center's shell entries (Action Area plan
+            // §3). With nothing to present it is the bar alone; beside the
+            // side navigation there is no bar, and a message shows alone at
+            // the bottom of the content.
+            bottomOverlay: ShellMessageWidth(
+              child: ShellActionAreaHost(
+                createMenuOpen: _createMenuOpen,
+                branchIndex: _currentIndex,
+                dismissSemanticLabel: l.feedback_dismiss,
+                showBar: phone,
+                bar: DabblerNavigationBottomBar(
+                  items: items,
+                  active: _activeId,
+                  onSelect: _onSelect,
+                  menuOpen: _createMenuOpen,
+                  // KAN-1093 (CEO, Classes/Creation frames): the action's
+                  // "+" turns 45 degrees into an x while the menu is open
+                  // (the package default). The Arabic bar is drawn
+                  // unmirrored: pill on the physical left, action on the
+                  // right (`Home_feed_—_Arabic.png`).
+                  mirrorInRtl: false,
+                  onAction: onAction,
+                  // KAN-1074 D14: the action's accessible names,
+                  // localised.
+                  actionLabel: l.nav_create_action,
+                  closeLabel: l.nav_close_menu,
+                  createItems: createItems,
+                  onCreate: _onCreate,
                 ),
-                if (FeatureFlags.enableCommunityMobileNav)
-                  DabblerNavigationItem(
-                    id: _idCommunity,
-                    icon: 'people',
-                    label: l.nav_community,
-                  ),
-                DabblerNavigationItem(
-                  id: _idVenues,
-                  icon: 'location',
-                  label: l.nav_venues,
-                ),
-                if (showsPlay)
-                  DabblerNavigationItem(
-                    id: _idPlay,
-                    icon: 'game',
-                    label: l.nav_play,
-                  ),
-                DabblerNavigationItem(
-                  id: _idClasses,
-                  icon: 'calendar',
-                  label: l.nav_classes,
-                ),
-              ],
-              active: _activeId,
-              onSelect: _onSelect,
-              menuOpen: _createMenuOpen,
-              // KAN-1093 (CEO, Classes/Creation frames): the action's "+" turns
-              // 45 degrees into an x while the menu is open (the package
-              // default). The Arabic bar is drawn unmirrored: pill on the
-              // physical left, action on the right (`Home_feed_—_Arabic.png`).
-              mirrorInRtl: false,
-              onAction: (open) => setState(() => _createMenuOpen = open),
-              // KAN-1074 D14: the action's accessible names, localised.
-              actionLabel: l.nav_create_action,
-              closeLabel: l.nav_close_menu,
-              createItems: <DabblerNavigationCreateItem>[
-                DabblerNavigationCreateItem(
-                  id: _createPost,
-                  icon: 'edit-2',
-                  label: l.nav_create_post,
-                  // "+" menu tiles take their theme's pastel and ink: post =
-                  // main, game/meetup = sport, class = activity (Classes &
-                  // Courses design, 1D).
-                  iconTone: DabblerNavigationIconTone.themeMain,
-                ),
-                // "+ menu · New · player / partner" (Creation design).
-                if (canCreatePlay)
-                  DabblerNavigationCreateItem(
-                    id: _createPlay,
-                    icon: 'add-square',
-                    label: l.nav_create_play,
-                    iconTone: DabblerNavigationIconTone.themeSport,
-                  ),
-                if (canCreateClass)
-                  DabblerNavigationCreateItem(
-                    id: _createClass,
-                    icon: 'calendar-tick',
-                    label: l.nav_create_class,
-                    iconTone: DabblerNavigationIconTone.themeActive,
-                  ),
-              ],
-              onCreate: _onCreate,
+              ),
             ),
           ),
         ),

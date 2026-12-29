@@ -64,45 +64,47 @@ class ActiveFilterPanel extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SingleChildScrollView(
-            key: const ValueKey<String>('active-filter-rail'),
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsetsDirectional.symmetric(
-              horizontal: DabblerInsets.feedScreen.left,
-            ),
-            child: Row(
-              children: <Widget>[
-                DabblerChip(
-                  key: const ValueKey<String>('active-city-chip'),
-                  label: filter.city ?? l.act_city_all,
-                  selected: filter.city != null,
-                  metrics: DabblerFeedMetrics.drawn,
-                  leadingIcon: const DabblerIcon(
-                    'location',
-                    weight: DabblerIconWeight.bold,
-                  ),
-                  trailingIcon: const DabblerIcon('arrow-circle-down'),
-                  onTap: () => showActiveCitySheet(context),
-                ),
-                const DabblerGap.h(DabblerSpacing.space2),
-                const SizedBox(
-                  height: DabblerHomeFrame.listRowGlyph,
-                  child: DabblerDivider.vertical(strong: true),
-                ),
-                for (final ActiveType? t in activeTypeChipOrder) ...<Widget>[
-                  const DabblerGap.h(DabblerSpacing.space2),
+          DabblerRailArrows(
+            child: SingleChildScrollView(
+              key: const ValueKey<String>('active-filter-rail'),
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: DabblerInsets.feedScreen.left,
+              ),
+              child: Row(
+                children: <Widget>[
                   DabblerChip(
-                    key: ValueKey<String>('active-type-${t?.name ?? 'all'}'),
-                    label: activeTypeLabel(l, t),
-                    selected: filter.type == t,
+                    key: const ValueKey<String>('active-city-chip'),
+                    label: filter.city ?? l.act_city_all,
+                    selected: filter.city != null,
                     metrics: DabblerFeedMetrics.drawn,
-                    leadingIcon: t == null
-                        ? null
-                        : DabblerIcon(t.icon, weight: DabblerIconWeight.bold),
-                    onTap: () => setType(t),
+                    leadingIcon: const DabblerIcon(
+                      'location',
+                      weight: DabblerIconWeight.bold,
+                    ),
+                    trailingIcon: const DabblerIcon('arrow-circle-down'),
+                    onTap: () => showActiveCitySheet(context),
                   ),
+                  const DabblerGap.h(DabblerSpacing.space2),
+                  const SizedBox(
+                    height: DabblerHomeFrame.listRowGlyph,
+                    child: DabblerDivider.vertical(strong: true),
+                  ),
+                  for (final ActiveType? t in activeTypeChipOrder) ...<Widget>[
+                    const DabblerGap.h(DabblerSpacing.space2),
+                    DabblerChip(
+                      key: ValueKey<String>('active-type-${t?.name ?? 'all'}'),
+                      label: activeTypeLabel(l, t),
+                      selected: filter.type == t,
+                      metrics: DabblerFeedMetrics.drawn,
+                      leadingIcon: t == null
+                          ? null
+                          : DabblerIcon(t.icon, weight: DabblerIconWeight.bold),
+                      onTap: () => setType(t),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           if (summary != null) ...<Widget>[
