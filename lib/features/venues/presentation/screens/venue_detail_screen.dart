@@ -170,6 +170,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         ];
 
     return DabblerDetailPage(
+      phoneWidth: DabblerPage.readableWidth,
       header: DabblerGalleryHero(
         slides: [
           if (sports.isEmpty)
@@ -276,36 +277,38 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
             children: [
               SizedBox(
                 height: DabblerSizing.heroCoverHeight - DabblerSpacing.space11,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: sports.length,
-                  separatorBuilder: (_, __) =>
-                      const DabblerGap.h(DabblerSpacing.space4),
-                  itemBuilder: (_, i) => DabblerCard(
-                    width: DabblerSizing.railCardWidth,
-                    media: _SpaceMedia(sportKey: _sportKey(sports[i])),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        DabblerText(
-                          _labelFor(l10n, sports[i]),
-                          style: DabblerType.smallTight,
-                          weight: DabblerTextWeight.semibold,
-                        ),
-                        const DabblerGap.v(DabblerSpacing.space2),
-                        // KAN-1075 D6: this sport's own lowest space price;
-                        // nothing when no price is listed (unknown, not free).
-                        if (_spacePrice(venue, sports[i]) case final price?)
+                child: DabblerRailArrows(
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: sports.length,
+                    separatorBuilder: (_, __) =>
+                        const DabblerGap.h(DabblerSpacing.space4),
+                    itemBuilder: (_, i) => DabblerCard(
+                      width: DabblerSizing.railCardWidth,
+                      media: _SpaceMedia(sportKey: _sportKey(sports[i])),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           DabblerText(
-                            price == 0
-                                ? l10n.venue_free
-                                : l10n.listing_price_per_hour(
-                                    price.toStringAsFixed(0),
-                                  ),
+                            _labelFor(l10n, sports[i]),
                             style: DabblerType.smallTight,
-                            weight: DabblerTextWeight.bold,
+                            weight: DabblerTextWeight.semibold,
                           ),
-                      ],
+                          const DabblerGap.v(DabblerSpacing.space2),
+                          // KAN-1075 D6: this sport's own lowest space price;
+                          // nothing when no price is listed (unknown, not free).
+                          if (_spacePrice(venue, sports[i]) case final price?)
+                            DabblerText(
+                              price == 0
+                                  ? l10n.venue_free
+                                  : l10n.listing_price_per_hour(
+                                      price.toStringAsFixed(0),
+                                    ),
+                              style: DabblerType.smallTight,
+                              weight: DabblerTextWeight.bold,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -435,6 +438,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
 
   Widget _loading() {
     return DabblerDetailPage(
+      phoneWidth: DabblerPage.readableWidth,
+      loading: true,
       header: DabblerImage(
         height: DabblerSizing.heroCoverHeight,
         radius: BorderRadius.zero,
@@ -458,12 +463,14 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
 
   Widget _error() {
     final l10n = AppLocalizations.of(context);
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
+      phoneWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
-      body: DabblerEmptyState.error(
+      child: DabblerEmptyState.error(
         title: l10n.venue_load_failed,
         text: l10n.venue_load_failed_text,
         retryLabel: l10n.venue_retry,

@@ -13,6 +13,8 @@ class ClassBottomBar extends StatelessWidget {
     this.status,
     this.showChat = false,
     this.onChat,
+    this.price,
+    this.priceCaption,
     required this.action,
   });
 
@@ -21,11 +23,45 @@ class ClassBottomBar extends StatelessWidget {
   final VoidCallback? onChat;
   final Widget action;
 
+  /// The price and its unit, drawn only when the bar stands in the card of a
+  /// wide window; the phone page shows them in its price card alone.
+  final String? price;
+  final String? priceCaption;
+
   static const chatKey = ValueKey<String>('class-chat');
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: ClassFrame.gapLine,
+      children: <Widget>[
+        ?status,
+        Row(
+          spacing: DabblerSpacing.space3,
+          children: <Widget>[
+            if (showChat || onChat != null)
+              DabblerRoundIconButton(
+                borderOutside: true,
+                key: chatKey,
+                icon: 'messages-2',
+                size: DabblerRoundIconButtonSize.large,
+                semanticLabel: l.classes_open_chat,
+                onPressed: onChat,
+              ),
+            Expanded(child: action),
+          ],
+        ),
+      ],
+    );
+    if (DabblerActionCardScope.holds(context)) {
+      return DabblerActionCardBody(
+        price: price,
+        caption: priceCaption,
+        actions: <Widget>[content],
+      );
+    }
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -41,28 +77,7 @@ class ClassBottomBar extends StatelessWidget {
                 ? bottom
                 : DabblerSpacing.space8,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: ClassFrame.gapLine,
-            children: <Widget>[
-              ?status,
-              Row(
-                spacing: DabblerSpacing.space3,
-                children: <Widget>[
-                  if (showChat || onChat != null)
-                    DabblerRoundIconButton(
-                      borderOutside: true,
-                      key: chatKey,
-                      icon: 'messages-2',
-                      size: DabblerRoundIconButtonSize.large,
-                      semanticLabel: l.classes_open_chat,
-                      onPressed: onChat,
-                    ),
-                  Expanded(child: action),
-                ],
-              ),
-            ],
-          ),
+          child: content,
         ),
       ],
     );

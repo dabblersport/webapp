@@ -1,3 +1,5 @@
+import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart'
+    show isAuthenticatedProvider;
 import 'package:dabbler/features/messaging/data/fake_messaging_repository.dart';
 import 'package:dabbler/features/messaging/domain/typed_reason.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
@@ -26,22 +28,27 @@ GoRouter _router() => GoRouter(
   ],
 );
 
-Widget _app(GoRouter router, FakeMessagingRepository repo, Locale locale) =>
-    ProviderScope(
-      overrides: [
-        fakeMessagingBackend,
-        fakeMessagingRepositoryProvider.overrideWithValue(repo),
-        gameChatPollIntervalProvider.overrideWithValue(null),
-        messagingClockProvider.overrideWithValue(() => _now),
-      ],
-      child: MaterialApp.router(
-        routerConfig: router,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: DabblerDesignSystemTheme.withTokens(ThemeData.light()),
-      ),
-    );
+Widget _app(
+  GoRouter router,
+  FakeMessagingRepository repo,
+  Locale locale,
+) => ProviderScope(
+  overrides: [
+    // No Supabase here: the page shows without the side navigation (KAN-1129).
+    isAuthenticatedProvider.overrideWithValue(false),
+    fakeMessagingBackend,
+    fakeMessagingRepositoryProvider.overrideWithValue(repo),
+    gameChatPollIntervalProvider.overrideWithValue(null),
+    messagingClockProvider.overrideWithValue(() => _now),
+  ],
+  child: MaterialApp.router(
+    routerConfig: router,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: DabblerDesignSystemTheme.withTokens(ThemeData.light()),
+  ),
+);
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
@@ -59,9 +66,10 @@ FakeMessagingRepository _repo({bool writable = true}) =>
       );
 
 List<String> _systemTexts(WidgetTester tester) => [
-  for (final i in tester
-      .widget<DabblerMessageThread>(find.byKey(GameChatScreen.threadKey))
-      .items)
+  for (final i
+      in tester
+          .widget<DabblerMessageThread>(find.byKey(GameChatScreen.threadKey))
+          .items)
     if (i is DabblerThreadSystem) i.text,
 ];
 

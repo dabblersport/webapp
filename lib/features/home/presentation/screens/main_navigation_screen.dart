@@ -4,6 +4,7 @@ import 'package:dabbler/core/feedback/feedback_center.dart';
 import 'package:dabbler/core/feedback/feedback_intent.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
+import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
 import 'package:dabbler/features/home/presentation/widgets/shell_nav_entries.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -12,11 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:dabbler/utils/constants/route_constants.dart';
-import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
-import 'package:dabbler/features/profile/utils/persona_label.dart';
-import 'package:dabbler/features/social/providers/feed_notifier.dart';
 import 'package:dabbler/features/sports/presentation/providers/my_sports_provider.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/sports/presentation/providers/play_tab_provider.dart';
@@ -65,6 +62,18 @@ DabblerTheme? sectionThemeFor(NavigationBranch branch) => switch (branch) {
   NavigationBranch.play => DabblerTheme.sport,
   NavigationBranch.classes => classesSectionTheme,
   _ => null,
+};
+
+/// The navigation entry of [branch].
+String shellNavIdOf(NavigationBranch branch) => switch (branch) {
+  NavigationBranch.home => ShellNavIds.home,
+  NavigationBranch.community =>
+    FeatureFlags.enableCommunityMobileNav
+        ? ShellNavIds.community
+        : ShellNavIds.home,
+  NavigationBranch.venues => ShellNavIds.venues,
+  NavigationBranch.play => ShellNavIds.play,
+  NavigationBranch.classes => ShellNavIds.classes,
 };
 
 class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
@@ -224,22 +233,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   void _goBranch(NavigationBranch branch) =>
       widget.navigationShell.goBranch(branch.shellIndex);
 
-  String get _activeId {
-    switch (NavigationBranch.values[_currentIndex]) {
-      case NavigationBranch.home:
-        return ShellNavIds.home;
-      case NavigationBranch.community:
-        return FeatureFlags.enableCommunityMobileNav
-            ? ShellNavIds.community
-            : ShellNavIds.home;
-      case NavigationBranch.venues:
-        return ShellNavIds.venues;
-      case NavigationBranch.play:
-        return ShellNavIds.play;
-      case NavigationBranch.classes:
-        return ShellNavIds.classes;
-    }
-  }
+  String get _activeId => shellNavIdOf(NavigationBranch.values[_currentIndex]);
 
   void _onSelect(String id) {
     switch (id) {
@@ -258,22 +252,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
 
   Future<void> _onCreate(String id) async {
     setState(() => _createMenuOpen = false);
-
-    // Capture the router and notifier before navigating away.
-    final router = GoRouter.of(context);
-    final feedNotifier = ref.read(feedNotifierProvider.notifier);
-
-    switch (id) {
-      case ShellCreateIds.post:
-        final result = await router.push<bool>(RoutePaths.socialCreatePost);
-        if (result == true && mounted) {
-          feedNotifier.clearNewPostsBadge();
-        }
-      case ShellCreateIds.play:
-        router.push(RoutePaths.createPlay);
-      case ShellCreateIds.createClass:
-        router.push(RoutePaths.createClass);
-    }
+    await openShellCreate(context, ref, id);
   }
 
   bool get _isAndroid =>
@@ -373,22 +352,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         if (mounted) _goBranch(NavigationBranch.home);
       });
     }
-    // KAN-1086: Create class is for partners only.
-    final canCreateClass = isPartnerPersona(
-      ref.watch(activePersonaProvider)?.name,
-    );
-    // Create game or meetup follows the persona rule alone (unknown persona:
-    // hidden); partners see it too (CEO 2026-12-24, KAN-1093 B3).
-    final canCreatePlay = canCreateGameOrMeetup(
-      ref.watch(activePersonaProvider),
-    );
-
     final items = shellNavItems(l, showsPlay: showsPlay);
-    final createItems = shellCreateItems(
-      l,
-      canCreatePlay: canCreatePlay,
-      canCreateClass: canCreateClass,
-    );
+    final createItems = watchShellCreateItems(ref, l);
     void onAction(bool open) => setState(() => _createMenuOpen = open);
 
     // Web layout 1 (`WEB-LAYOUT.md` §2). Only values change with the size; the

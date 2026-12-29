@@ -1,5 +1,5 @@
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
-    show ListingEmpty, ListingLayout;
+    show ListingCards, ListingEmpty, ListingLayout;
 import 'package:dabbler/features/favourites/data/favourite_item.dart';
 import 'package:dabbler/features/favourites/presentation/providers/favourites_providers.dart';
 import 'package:dabbler/features/games/data/repositories/favorites_repository.dart';
@@ -98,8 +98,9 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return DabblerPage(
-      body: Column(
+    return DabblerPageLayout(
+      type: DabblerPageType.cards,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           // `:9-15`: back circle and the display title.
@@ -234,9 +235,9 @@ class _FavouritesList extends ConsumerWidget {
             bottom: ListingLayout.listBottom,
           ),
           children: <Widget>[
-            Column(
-              spacing: ListingLayout.upcomingGap,
-              children: <Widget>[
+            ListingCards(
+              gap: ListingLayout.upcomingGap,
+              cards: <Widget>[
                 for (final i in upcoming)
                   FavouriteRow(
                     item: i,
@@ -267,9 +268,9 @@ class _FavouritesList extends ConsumerWidget {
                   tone: DabblerTextTone.tertiary,
                 ),
               ),
-              Column(
-                spacing: ListingLayout.upcomingGap,
-                children: <Widget>[
+              ListingCards(
+                gap: ListingLayout.upcomingGap,
+                cards: <Widget>[
                   for (final i in ended)
                     FavouriteRow(
                       item: i,

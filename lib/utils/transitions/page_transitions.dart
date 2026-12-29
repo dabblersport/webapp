@@ -1,3 +1,4 @@
+import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show
         DabblerColors,
@@ -16,6 +17,12 @@ const double _kCompactWidth = 600;
 ///
 /// Provides smooth, Material Design 3 compliant transitions
 /// between screens with customizable animations and durations.
+
+/// Keeps the main navigation beside a pushed page on a medium or wide window
+/// (Web layout 2). [framed] is off for a page that stands alone (`WEB-LAYOUT.md`
+/// §3, type 8) and for the tabs, which the shell frames.
+Widget _inFrame(bool framed, Widget page) =>
+    framed ? PushedPageFrame(child: page) : page;
 
 /// Fade Transition - Smooth opacity change
 class FadeTransitionPage extends CustomTransitionPage<void> {
@@ -68,17 +75,21 @@ class ScaleTransitionPage extends CustomTransitionPage<void> {
     super.key,
     Duration duration = DabblerMotion.pageTransition,
     Alignment alignment = Alignment.center,
+    bool framed = true,
   }) : super(
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return ScaleTransition(
-             scale: animation.drive(
-               Tween<double>(
-                 begin: 0.8,
-                 end: 1.0,
-               ).chain(CurveTween(curve: DabblerMotion.emphasizedDecelerate)),
+           return _inFrame(
+             framed,
+             ScaleTransition(
+               scale: animation.drive(
+                 Tween<double>(
+                   begin: 0.8,
+                   end: 1.0,
+                 ).chain(CurveTween(curve: DabblerMotion.emphasizedDecelerate)),
+               ),
+               alignment: alignment,
+               child: FadeTransition(opacity: animation, child: child),
              ),
-             alignment: alignment,
-             child: FadeTransition(opacity: animation, child: child),
            );
          },
          transitionDuration: duration,
@@ -92,13 +103,17 @@ class SharedAxisTransitionPage extends CustomTransitionPage<void> {
     super.key,
     Duration duration = DabblerMotion.pageTransitionSlide,
     SharedAxisType type = SharedAxisType.horizontal,
+    bool framed = true,
   }) : super(
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return _buildSharedAxisTransition(
-             animation: animation,
-             secondaryAnimation: secondaryAnimation,
-             child: child,
-             type: type,
+           return _inFrame(
+             framed,
+             _buildSharedAxisTransition(
+               animation: animation,
+               secondaryAnimation: secondaryAnimation,
+               child: child,
+               type: type,
+             ),
            );
          },
          transitionDuration: duration,
@@ -191,28 +206,31 @@ class FadeThroughTransitionPage extends CustomTransitionPage<void> {
     required super.child,
     super.key,
     Duration duration = DabblerMotion.pageTransition,
+    bool framed = true,
   }) : super(
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return FadeTransition(
-             opacity: animation.drive(
-               Tween<double>(begin: 0.0, end: 1.0).chain(
-                 CurveTween(
-                   curve: const Interval(
-                     0.3,
-                     1.0,
-                     curve: DabblerMotion.standardInOut,
+           return _inFrame(
+             framed,
+             FadeTransition(
+               opacity: animation.drive(
+                 Tween<double>(begin: 0.0, end: 1.0).chain(
+                   CurveTween(
+                     curve: const Interval(
+                       0.3,
+                       1.0,
+                       curve: DabblerMotion.standardInOut,
+                     ),
                    ),
                  ),
                ),
-             ),
-             child: ScaleTransition(
-               scale: animation.drive(
-                 Tween<double>(
-                   begin: 0.92,
-                   end: 1.0,
-                 ).chain(CurveTween(curve: DabblerMotion.emphasizedDecelerate)),
+               child: ScaleTransition(
+                 scale: animation.drive(
+                   Tween<double>(begin: 0.92, end: 1.0).chain(
+                     CurveTween(curve: DabblerMotion.emphasizedDecelerate),
+                   ),
+                 ),
+                 child: child,
                ),
-               child: child,
              ),
            );
          },

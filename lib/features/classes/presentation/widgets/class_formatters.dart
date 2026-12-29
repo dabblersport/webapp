@@ -149,7 +149,11 @@ String classErrorText(AppLocalizations l, Failure f) => switch (f.code ??
   BuildContext context, {
   GlobalKey? above,
 }) {
-  final bar = above?.currentContext?.findRenderObject();
+  final at = above?.currentContext;
+  // On a wide window the bar stands in the card beside the content.
+  final carded =
+      at?.getInheritedWidgetOfExactType<DabblerActionCardScope>() != null;
+  final bar = carded ? null : at?.findRenderObject();
   double? bottom;
   if (bar is RenderBox && bar.attached && bar.hasSize) {
     final top = bar.localToGlobal(Offset.zero).dy;

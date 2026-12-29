@@ -95,13 +95,14 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
   Widget build(BuildContext context) {
     final user = _authService.getCurrentUser();
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
         title: 'All Activities',
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.go('/home'),
       ),
-      body: user == null
+      child: user == null
           ? _buildSignInPrompt(context)
           : DabblerRefresh(
               onRefresh: () async {

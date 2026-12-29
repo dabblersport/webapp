@@ -6,11 +6,16 @@ import 'package:dabbler/features/classes/presentation/widgets/class_outcome_shee
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/render_mode.dart';
 import 'classes_harness.dart';
 
 /// KAN-1093: the confirmations and sheets of design §7, and the per-session
 /// roster of §5C.
 void main() {
+  // On a large window 7B is a column of 640 (KAN-1129), too narrow for the
+  // test font's em-wide glyphs.
+  setUpAll(loadRenderFonts);
+
   Future<FakeClassesDataSource> pumpDetail(
     WidgetTester tester,
     FakeClassesDataSource ds, {

@@ -232,6 +232,7 @@ RouteBase get locationIntroRoute => GoRoute(
   name: RouteNames.locationIntro,
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    framed: false,
     child: Consumer(
       builder: (context, ref, _) =>
           LocationIntroScreen(userId: ref.read(locationIntroUserIdProvider)),
@@ -261,6 +262,7 @@ RouteBase get welcomeRoute => GoRoute(
           );
     return ScaleTransitionPage(
       key: state.pageKey,
+      framed: false,
       child: WelcomeScreen(
         displayName: data?['displayName'] as String? ?? '',
         personaType: data?['personaType'] as String?,
@@ -383,6 +385,7 @@ RouteBase get socialOnboardingCompleteRoute => GoRoute(
   name: RouteNames.socialOnboardingComplete,
   pageBuilder: (context, state) => ScaleTransitionPage(
     key: state.pageKey,
+    framed: false,
     child: const SocialOnboardingCompleteScreen(),
   ),
 );

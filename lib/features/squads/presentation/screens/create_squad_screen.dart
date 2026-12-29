@@ -109,14 +109,15 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
     ];
     final loading = cards.loading || catalogue.isLoading;
 
-    return DabblerPage(
-      maxContentWidth: DabblerPage.readableWidth,
+    return DabblerPageLayout(
+      type: DabblerPageType.form,
+      phoneWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_create,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
-      body: ListView(
+      child: ListView(
         padding: const EdgeInsets.all(DabblerSpacing.space6),
         children: [
           DabblerTextField(

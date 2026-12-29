@@ -133,15 +133,33 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
     final async = ref.watch(squadDetailViewProvider(widget.squadId));
     final title = async.valueOrNull?.squad.name ?? l.squads_title;
 
-    return DabblerPage(
-      maxContentWidth: DabblerPage.readableWidth,
+    final loaded = async.valueOrNull;
+
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
+      phoneWidth: DabblerPage.readableWidth,
+      // Beside the content on a wide window; on the page itself elsewhere,
+      // where the squad has no action bar.
+      side: loaded == null
+          ? null
+          : SafeArea(
+              child: Align(
+                alignment: AlignmentDirectional.topCenter,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    vertical: DabblerSpacing.space4,
+                  ),
+                  child: DabblerCard(child: _actionsRow(l, loaded)),
+                ),
+              ),
+            ),
       topBar: DabblerNavigationTopBar.titled(
         title: title,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () =>
             context.canPop() ? context.pop() : context.go(RoutePaths.squads),
       ),
-      body: async.when(
+      child: async.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(DabblerSpacing.space6),
           child: SquadListSkeleton(),
@@ -201,8 +219,10 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
           style: DabblerType.footnote,
           tone: DabblerTextTone.secondary,
         ),
-        const DabblerGap.v(DabblerSpacing.space6),
-        _actionsRow(l, v),
+        if (!DabblerPageLayout.showsSide(context, DabblerPageType.details)) ...[
+          const DabblerGap.v(DabblerSpacing.space6),
+          _actionsRow(l, v),
+        ],
         if (v.role.isCaptain && v.requests.isNotEmpty) ...[
           const DabblerGap.v(DabblerSpacing.space8),
           DabblerSection(

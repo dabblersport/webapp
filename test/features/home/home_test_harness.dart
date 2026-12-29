@@ -162,6 +162,10 @@ Future<void> initHomeTestSupabase() async {
   );
 }
 
+/// The root navigator of a shell pumped with `routes`: their
+/// `parentNavigatorKey`, as the app's root routes have it.
+final GlobalKey<NavigatorState> shellRootKey = GlobalKey<NavigatorState>();
+
 /// Pumps [HomeScreen] under the app's DS-wired theme with every data source
 /// faked, so only presentation is exercised. [tabs] fills the shell's other
 /// tabs by path; without a '/classes' entry the shell has no fifth branch.
@@ -184,6 +188,7 @@ Future<({FakeFeed feed, List<String> pushed})> pumpHome(
   Brightness? brightness,
   Size size = const Size(393, 852),
   Map<String, Widget> tabs = const <String, Widget>{},
+  List<RouteBase> routes = const <RouteBase>[],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -194,6 +199,7 @@ Future<({FakeFeed feed, List<String> pushed})> pumpHome(
   Widget empty() => const SizedBox.shrink();
   final router = inShell
       ? GoRouter(
+          navigatorKey: routes.isEmpty ? null : shellRootKey,
           initialLocation: '/home',
           routes: [
             StatefulShellRoute.indexedStack(
@@ -243,6 +249,7 @@ Future<({FakeFeed feed, List<String> pushed})> pumpHome(
                   ),
               ],
             ),
+            ...routes,
           ],
         )
       : GoRouter(

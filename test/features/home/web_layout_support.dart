@@ -118,6 +118,8 @@ Future<void> pumpWeb(
   int games = 2,
   int classes = 4,
   int venues = 14,
+  List<RouteBase> routes = const <RouteBase>[],
+  List<Override> more = const <Override>[],
 }) async {
   final meetups = FakeMeetupRepository()
     ..list = <MeetupListItem>[
@@ -135,6 +137,7 @@ Future<void> pumpWeb(
     brightness: brightness,
     boundaryKey: boundaryKey,
     inShell: true,
+    routes: routes,
     locationName: locale.languageCode == 'ar' ? 'أبراج بحيرات جميرا' : 'JLT',
     upcoming: webGames(games),
     feedState: FeedData(
@@ -214,6 +217,7 @@ Future<void> pumpWeb(
       classCancelSeenProvider.overrideWithValue(
         ClassCancelSeen(() => throw StateError('no store')),
       ),
+      ...more,
     ],
   );
   await settle(tester);

@@ -80,14 +80,15 @@ class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
           : ref.watch(followersListProvider(myProfileId));
     }
 
-    return DabblerPage(
-      maxContentWidth: DabblerPage.readableWidth,
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
+      phoneWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_invite_players,
         onBack: () => Navigator.of(context).maybePop(),
         backLabel: l.auth_back,
       ),
-      body: Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(

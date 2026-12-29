@@ -1,6 +1,8 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
+    show ListingCards;
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// The empty-query state (`Search_default`): recent searches, quick filters and
@@ -116,10 +118,9 @@ class SearchDefaultView extends StatelessWidget {
                 ),
               ],
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: DabblerSpacing.space3,
-              children: [
+            ListingCards(
+              gap: DabblerSpacing.space3,
+              cards: [
                 for (final s in shortcuts)
                   DabblerCard(
                     variant: DabblerCardVariant.white,

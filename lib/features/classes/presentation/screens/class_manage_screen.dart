@@ -75,7 +75,8 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
               false;
     final live = roster != null && !roster.isCancelled;
     return DabblerDrawnType(
-      child: DabblerPage(
+      child: DabblerPageLayout(
+        type: DabblerPageType.details,
         topBar: ClassManageBand(
           title: l.classes_manage_class,
           heading: roster?.title,
@@ -112,7 +113,7 @@ class _ClassManageScreenState extends ConsumerState<ClassManageScreen> {
           cancelLabel: l.classes_cancel_class,
           onCancel: live ? () => _cancel(roster) : null,
         ),
-        body: ListView(
+        child: ListView(
           padding: const EdgeInsetsDirectional.only(
             start: DabblerSpacing.space6,
             end: DabblerSpacing.space6,
@@ -164,7 +165,8 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
     final c = async.valueOrNull;
     final live = c != null && !c.isCancelled;
     return DabblerDrawnType(
-      child: DabblerPage(
+      child: DabblerPageLayout(
+        type: DabblerPageType.details,
         bottomBar: c == null
             ? null
             : ClassManageActions(
@@ -177,7 +179,7 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
                     ? null
                     : () => openClassChat(context, c.conversationId!),
               ),
-        body: async.when(
+        child: async.when(
           loading: () => const Center(child: DabblerSpinner()),
           error: (_, __) => Center(
             child: DabblerEmptyState.error(
@@ -253,24 +255,26 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
                   ),
                 ),
                 const DabblerGap.v(DabblerSpacing.space2),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: DabblerSpacing.space6,
-                  ),
-                  child: Row(
-                    spacing: DabblerSpacing.space2,
-                    children: <Widget>[
-                      for (final s in c.sessions)
-                        ClassSessionChip(
-                          key: CourseManageScreen.sessionKey(s.classId),
-                          label:
-                              '${s.sessionIndex ?? ''} · '
-                              '${classShortDay(context, s.startAt)}',
-                          selected: s.classId == picked,
-                          onTap: () => setState(() => _picked = s.classId),
-                        ),
-                    ],
+                DabblerRailArrows(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: DabblerSpacing.space6,
+                    ),
+                    child: Row(
+                      spacing: DabblerSpacing.space2,
+                      children: <Widget>[
+                        for (final s in c.sessions)
+                          ClassSessionChip(
+                            key: CourseManageScreen.sessionKey(s.classId),
+                            label:
+                                '${s.sessionIndex ?? ''} · '
+                                '${classShortDay(context, s.startAt)}',
+                            selected: s.classId == picked,
+                            onTap: () => setState(() => _picked = s.classId),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 if (session != null) ...<Widget>[

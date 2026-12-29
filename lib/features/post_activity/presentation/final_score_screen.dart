@@ -61,9 +61,10 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
       onBack: () => context.pop(),
     );
     if (t == null) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: state.loadFailure == null || state.loading
+        child: state.loadFailure == null || state.loading
             ? const Center(child: DabblerSpinner())
             : DabblerEmptyState.error(
                 key: const ValueKey<String>('g03f-load-failed'),
@@ -74,9 +75,10 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
       );
     }
     if (!t.isOrganiser) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: Center(
+        child: Center(
           child: DabblerEmptyState(
             key: const ValueKey<String>('g03f-organiser-only'),
             icon: 'lock',
@@ -104,9 +106,10 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
       }
     }
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.form,
       topBar: topBar,
-      body: ListView(
+      child: ListView(
         key: const ValueKey<String>('g03-final-screen'),
         padding: DabblerInsets.screen,
         children: [

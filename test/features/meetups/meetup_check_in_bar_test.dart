@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../attendance/attendance_fakes.dart';
+import '../../support/render_mode.dart';
 import 'meetup_screens_harness.dart';
 
 const _going = MeetupCard(id: 'm1', title: 'Run', myStatus: 'going');
@@ -48,6 +49,10 @@ const _cta = ValueKey<String>('check-in-cta');
 const _leave = ValueKey<String>('check-in-leave');
 
 void main() {
+  // On a wide window the action stands in the 360 card (KAN-1129), too narrow
+  // for the test font's em-wide glyphs.
+  setUpAll(loadRenderFonts);
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final l = lookupAppLocalizations(locale);
     final tag = locale.languageCode;

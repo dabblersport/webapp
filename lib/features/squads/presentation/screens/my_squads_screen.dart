@@ -2,6 +2,8 @@
 // pending invites, and Create squad.
 
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
+    show ListingCards;
 import 'package:dabbler/features/squads/domain/squad_view.dart';
 import 'package:dabbler/features/squads/presentation/squads_providers.dart';
 import 'package:dabbler/features/squads/presentation/widgets/squad_common.dart';
@@ -22,8 +24,9 @@ class MySquadsScreen extends ConsumerWidget {
     final invites = ref.watch(mySquadInvitesViewProvider).valueOrNull;
     final canPop = Navigator.of(context).canPop();
 
-    return DabblerPage(
-      maxContentWidth: DabblerPage.readableWidth,
+    return DabblerPageLayout(
+      type: DabblerPageType.cards,
+      phoneWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_title,
         backLabel: AppLocalizations.of(context).auth_back,
@@ -36,7 +39,7 @@ class MySquadsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: DabblerRefresh(
+      child: DabblerRefresh(
         onRefresh: () async {
           ref.invalidate(mySquadCardsProvider);
           ref.invalidate(mySquadInvitesViewProvider);
@@ -88,16 +91,9 @@ class MySquadsScreen extends ConsumerWidget {
                         onPressed: () => context.push(RoutePaths.squadCreate),
                       ),
                     )
-                  : Column(
-                      children: [
-                        for (final c in list)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: DabblerSpacing.space2,
-                            ),
-                            child: SquadCardTile(card: c),
-                          ),
-                      ],
+                  : ListingCards(
+                      gap: DabblerSpacing.space2,
+                      cards: [for (final c in list) SquadCardTile(card: c)],
                     ),
             ),
           ],

@@ -155,7 +155,8 @@ class _HashtagFeedScreenState extends ConsumerState<HashtagFeedScreen> {
         ? '${widget.initialPostCount} posts'
         : '${_posts.length} posts';
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         title: _tag,
         plain: true,
@@ -163,7 +164,7 @@ class _HashtagFeedScreenState extends ConsumerState<HashtagFeedScreen> {
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
-      body: _isInitialLoading
+      child: _isInitialLoading
           ? const _HashtagSkeleton()
           : _buildBody(totalLabel),
     );

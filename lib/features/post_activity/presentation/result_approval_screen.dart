@@ -52,9 +52,10 @@ class ResultApprovalScreen extends ConsumerWidget {
     );
     final t = state.tally;
     if (t == null) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: state.loadFailure == null
+        child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
             : DabblerEmptyState.error(
                 title: state.loadFailure!.code == 'not_eligible'
@@ -66,9 +67,10 @@ class ResultApprovalScreen extends ConsumerWidget {
       );
     }
     if (!t.competitive) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: Center(
+        child: Center(
           child: DabblerEmptyState(
             key: const ValueKey<String>('g03-non-competitive'),
             icon: 'info-circle',
@@ -178,9 +180,10 @@ class ResultApprovalScreen extends ConsumerWidget {
         DabblerText(l.g03_player_note, tone: DabblerTextTone.secondary),
       ],
     ];
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.form,
       topBar: topBar,
-      body: ListView(padding: DabblerInsets.screen, children: children),
+      child: ListView(padding: DabblerInsets.screen, children: children),
     );
   }
 

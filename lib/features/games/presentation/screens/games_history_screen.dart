@@ -43,6 +43,7 @@ class GamesHistoryScreen extends ConsumerWidget {
       for (final s in sports) s.nameEn.toLowerCase(): s.localizedName(context),
     };
     return HistoryPage<NearbyGameModel>(
+      phoneWidth: DabblerPage.readableWidth,
       copy: (
         title: l.games_history_title,
         empty: l.games_history_none,

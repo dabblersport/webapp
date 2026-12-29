@@ -1,4 +1,3 @@
-import 'package:dabbler/core/layout/readable_page.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
@@ -56,12 +55,10 @@ RouteBase get sportsGamesGameIdRoute => GoRoute(
     return SharedAxisTransitionPage(
       key: state.pageKey,
       child: BackOrTabScope(
-        child: ReadablePage(
-          child: GameDetailScreen(
-            gameId: gameId,
-            focusRequests: focus == 'requests',
-            linkToken: DeepLinks.isValidId(lt) ? lt!.toLowerCase() : null,
-          ),
+        child: GameDetailScreen(
+          gameId: gameId,
+          focusRequests: focus == 'requests',
+          linkToken: DeepLinks.isValidId(lt) ? lt!.toLowerCase() : null,
         ),
       ),
       type: SharedAxisType.horizontal,
@@ -78,10 +75,8 @@ RouteBase get gamesHistoryRoute => GoRoute(
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
     child: BackOrTabScope(
-      child: ReadablePage(
-        child: GamesHistoryScreen(
-          filter: HistoryFilter.parse(state.uri.queryParameters['filter']),
-        ),
+      child: GamesHistoryScreen(
+        filter: HistoryFilter.parse(state.uri.queryParameters['filter']),
       ),
     ),
     type: SharedAxisType.horizontal,
@@ -119,7 +114,7 @@ RouteBase get sportsVenuesVenueIdRoute => GoRoute(
     final venueId = state.pathParameters['venueId']!;
     return SharedAxisTransitionPage(
       key: state.pageKey,
-      child: ReadablePage(child: VenueDetailScreen(venueId: venueId)),
+      child: VenueDetailScreen(venueId: venueId),
       type: SharedAxisType.horizontal,
     );
   },

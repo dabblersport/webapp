@@ -7,6 +7,8 @@ import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
 import 'package:dabbler/features/squads/domain/squad_error_text.dart';
 import 'package:dabbler/features/squads/domain/squad_view.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
+    show ListingCards;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -63,18 +65,16 @@ class SquadListSkeleton extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
+  Widget build(BuildContext context) => ListingCards(
+    gap: DabblerSpacing.space4,
+    cards: [
       for (var i = 0; i < count; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: DabblerSpacing.space4),
-          child: Row(
-            children: [
-              DabblerSkeleton.circle(width: DabblerAvatarSize.md.diameter),
-              const DabblerGap.h(DabblerSpacing.space4),
-              const Expanded(child: DabblerSkeleton.text(lines: 2)),
-            ],
-          ),
+        Row(
+          children: [
+            DabblerSkeleton.circle(width: DabblerAvatarSize.md.diameter),
+            const DabblerGap.h(DabblerSpacing.space4),
+            const Expanded(child: DabblerSkeleton.text(lines: 2)),
+          ],
         ),
     ],
   );

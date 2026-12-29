@@ -86,34 +86,43 @@ class ClassOutcomeFrame extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final key = classSportKey(sport);
     final asset = sportBackgroundAsset(key);
+    final Widget page = DabblerArtworkHeroPage(
+      artwork: asset == null ? null : AssetImage(asset),
+      leading: DabblerRoundIconButton(
+        borderOutside: true,
+        key: closeKey,
+        icon: 'close-circle',
+        semanticLabel: l.nav_close_menu,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      actions: <Widget>[
+        DabblerRoundIconButton(
+          borderOutside: true,
+          icon: 'share',
+          semanticLabel: l.classes_share,
+          onPressed: onShare,
+        ),
+      ],
+      children: <Widget>[
+        ...children,
+        Row(
+          spacing: DabblerSpacing.space3,
+          children: <Widget>[for (final a in actions) Expanded(child: a)],
+        ),
+      ],
+    );
     return SystemChromeSurface.picture(
       // Without artwork the page is its dark green ground.
       top: sportBackgroundTopBrightness(key) ?? Brightness.dark,
-      child: DabblerArtworkHeroPage(
-        artwork: asset == null ? null : AssetImage(asset),
-        leading: DabblerRoundIconButton(
-          borderOutside: true,
-          key: closeKey,
-          icon: 'close-circle',
-          semanticLabel: l.nav_close_menu,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: <Widget>[
-          DabblerRoundIconButton(
-            borderOutside: true,
-            icon: 'share',
-            semanticLabel: l.classes_share,
-            onPressed: onShare,
-          ),
-        ],
-        children: <Widget>[
-          ...children,
-          Row(
-            spacing: DabblerSpacing.space3,
-            children: <Widget>[for (final a in actions) Expanded(child: a)],
-          ),
-        ],
-      ),
+      // Full bleed on a phone, the column of a details page elsewhere.
+      child: DabblerWindowSize.of(context).isPhone
+          ? page
+          : DabblerPageLayout(
+              type: DabblerPageType.details,
+              // The artwork bleeds under the status bar.
+              topBar: const SizedBox.shrink(),
+              child: page,
+            ),
     );
   }
 }

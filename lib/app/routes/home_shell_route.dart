@@ -31,6 +31,7 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
           name: RouteNames.home,
           pageBuilder: (context, state) => FadeThroughTransitionPage(
             key: state.pageKey,
+            framed: false,
             child: const HomeScreen(),
           ),
         ),
@@ -45,6 +46,7 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
           name: RouteNames.community,
           pageBuilder: (context, state) => FadeThroughTransitionPage(
             key: state.pageKey,
+            framed: false,
             child: const RealFriendsScreen(),
           ),
         ),
@@ -59,6 +61,7 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
           name: RouteNames.venuesTab,
           pageBuilder: (context, state) => FadeThroughTransitionPage(
             key: state.pageKey,
+            framed: false,
             child: const VenuesScreen(),
           ),
         ),
@@ -73,6 +76,7 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
           name: RouteNames.play,
           pageBuilder: (context, state) => FadeThroughTransitionPage(
             key: state.pageKey,
+            framed: false,
             child: const PlayScreen(),
           ),
         ),
@@ -87,6 +91,7 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
           name: RouteNames.classes,
           pageBuilder: (context, state) => FadeThroughTransitionPage(
             key: state.pageKey,
+            framed: false,
             child: const ClassesScreen(),
           ),
         ),

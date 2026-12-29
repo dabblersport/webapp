@@ -116,7 +116,8 @@ class _SocialSearchScreenState extends ConsumerState<SocialSearchScreen> {
         _viewAllMode ??
         (searchState.mode != SearchMode.all ? searchState.mode : _initialMode);
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.cards,
       topBar: DabblerNavigationTopBar.titled(
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: _onBack,
@@ -131,7 +132,7 @@ class _SocialSearchScreenState extends ConsumerState<SocialSearchScreen> {
           onCleared: _clearSearch,
         ),
       ),
-      body: hasQuery
+      child: hasQuery
           ? SearchResultsView(
               state: searchState,
               mode: mode,

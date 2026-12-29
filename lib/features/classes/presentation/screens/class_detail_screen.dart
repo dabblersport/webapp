@@ -181,14 +181,18 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final l = AppLocalizations.of(context);
     final async = ref.watch(classDetailProvider(widget.classId));
     return async.when(
-      loading: () => const DabblerPage(body: Center(child: DabblerSpinner())),
-      error: (e, _) => DabblerPage(
+      loading: () => const DabblerPageLayout(
+        type: DabblerPageType.details,
+        child: Center(child: DabblerSpinner()),
+      ),
+      error: (e, _) => DabblerPageLayout(
+        type: DabblerPageType.details,
         topBar: DabblerNavigationTopBar.titled(
           title: l.classes_tag_class,
           backLabel: l.auth_back,
           onBack: () => backOrTab(context),
         ),
-        body: Center(
+        child: Center(
           child: DabblerEmptyState.error(
             title: l.classes_err_not_found,
             retryLabel: l.classes_retry,
@@ -245,12 +249,31 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           favourite: _favourite ?? c.isFavourite,
           onFavourite: () => _toggleFavourite(c),
         ),
+        cardFacts: <DabblerDetailFact>[
+          DabblerDetailFact(
+            icon: 'calendar',
+            text:
+                '${classDay(context, c.startAt)} · '
+                '${classTime(context, c.startAt)}',
+          ),
+          DabblerDetailFact(
+            icon: 'clock',
+            text: l.classes_duration_min(minutes),
+          ),
+          if (place != null) DabblerDetailFact(icon: 'location', text: place),
+        ],
         bottomBar: !showBar
             ? null
             : KeyedSubtree(
                 key: ClassDetailScreen.actionKey,
                 child: ClassBottomBar(
                   key: _barKey,
+                  price: c.isCancelled || price == null
+                      ? null
+                      : classPrice(l, price),
+                  priceCaption: c.isCancelled || (price ?? 0) == 0
+                      ? null
+                      : l.classes_per_session,
                   status: _status(l, c, now, kind),
                   // 2F: a cancelled class has no chat button. A booked player is
                   // never told to book to chat.

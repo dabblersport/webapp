@@ -21,25 +21,26 @@ class SectionThemed extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DabblerTheme? section = theme;
     final Widget body = DabblerTopFill(
       color: ref.watch(listingHeadTintProvider),
       child: child,
     );
-    final ThemeData base = Theme.of(context);
     // Always under one Theme: adding it only for a tinted section rebuilt the
     // navigation on every tab change and dropped its keyboard focus.
-    if (section == null) return Theme(data: base, child: body);
-    final DabblerColors colors = DabblerColors.resolve(
-      theme: section,
-      brightness: base.brightness,
-    );
-    final Map<Object, ThemeExtension<dynamic>> extensions =
-        Map<Object, ThemeExtension<dynamic>>.of(base.extensions)
-          ..[DabblerColors] = colors;
-    return Theme(
-      data: base.copyWith(extensions: extensions.values),
-      child: body,
-    );
+    return Theme(data: sectionThemeData(context, theme), child: body);
   }
+}
+
+/// The app's theme with the brand colours of [section]; unchanged for null.
+ThemeData sectionThemeData(BuildContext context, DabblerTheme? section) {
+  final ThemeData base = Theme.of(context);
+  if (section == null) return base;
+  final DabblerColors colors = DabblerColors.resolve(
+    theme: section,
+    brightness: base.brightness,
+  );
+  final Map<Object, ThemeExtension<dynamic>> extensions =
+      Map<Object, ThemeExtension<dynamic>>.of(base.extensions)
+        ..[DabblerColors] = colors;
+  return base.copyWith(extensions: extensions.values);
 }

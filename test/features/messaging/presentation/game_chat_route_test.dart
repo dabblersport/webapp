@@ -1,4 +1,6 @@
 import 'package:dabbler/app/app_router.dart';
+import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart'
+    show isAuthenticatedProvider;
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
 import 'package:dabbler/features/messaging/presentation/providers/messaging_providers.dart';
 import 'package:dabbler/features/messaging/presentation/screens/game_chat_screen.dart';
@@ -29,7 +31,10 @@ void main() {
   });
 
   test('disabled route body is the unavailable state (KAN-518, D19)', () {
-    expect(gameChatRouteBody(gameId: 'g1'), isA<GameChatScreen>()); // committed flags (KAN-554 launch)
+    expect(
+      gameChatRouteBody(gameId: 'g1'),
+      isA<GameChatScreen>(),
+    ); // committed flags (KAN-554 launch)
     expect(
       gameChatRouteBody(gameId: 'g1', messaging: false, gameChat: false),
       isA<GameChatAccessState>(),
@@ -67,7 +72,12 @@ void main() {
       );
 
   Widget app(GoRouter router) => ProviderScope(
-    overrides: [fakeMessagingBackend, gameChatPollIntervalProvider.overrideWithValue(null)],
+    overrides: [
+      // No Supabase here: the page shows without the side navigation (KAN-1129).
+      isAuthenticatedProvider.overrideWithValue(false),
+      fakeMessagingBackend,
+      gameChatPollIntervalProvider.overrideWithValue(null),
+    ],
     child: MaterialApp.router(
       routerConfig: router,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

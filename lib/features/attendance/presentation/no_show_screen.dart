@@ -76,9 +76,10 @@ class _NoShowScreenBody extends ConsumerWidget {
     );
     final s = state.status;
     if (s == null) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: state.loadFailure == null
+        child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
             : DabblerEmptyState.error(
                 title: l.g05_load_failed,
@@ -138,9 +139,10 @@ class _NoShowScreenBody extends ConsumerWidget {
       ),
       _ => _outcome(context, l, s, phase, head, now),
     };
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.form,
       topBar: topBar,
-      body: ListView(padding: DabblerInsets.screen, children: <Widget>[card]),
+      child: ListView(padding: DabblerInsets.screen, children: <Widget>[card]),
     );
   }
 

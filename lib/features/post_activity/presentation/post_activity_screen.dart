@@ -74,9 +74,10 @@ class PostActivityScreen extends ConsumerWidget {
     );
     final flow = state.flow;
     if (flow == null || state.loading && state.tally == null) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: state.loadFailure == null
+        child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
             : DabblerEmptyState.error(
                 title: l.g02_load_failed,
@@ -94,9 +95,10 @@ class PostActivityScreen extends ConsumerWidget {
       ),
     );
     if (state.dismissed) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: empty(
+        child: empty(
           'g02-dismissed',
           'tick-circle',
           l.g02_dismissed_title,
@@ -141,7 +143,11 @@ class PostActivityScreen extends ConsumerWidget {
       RatingFlowState.closed => _review(context, l, state),
       _ => _steps(context, ref, l, state, ctrl),
     };
-    return DabblerPage(topBar: topBar, body: body);
+    return DabblerPageLayout(
+      type: DabblerPageType.form,
+      topBar: topBar,
+      child: body,
+    );
   }
 
   Future<void> _dismiss(

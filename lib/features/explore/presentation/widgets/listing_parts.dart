@@ -106,6 +106,27 @@ List<Widget> listingCardRows({
   ).indexed) ...<Widget>[if (i > 0) DabblerGap.v(gap), row],
 ];
 
+/// A short list of [cards] inside a page that scrolls and pads it itself: one
+/// under the other on a phone, in rows on a medium or wide window.
+class ListingCards extends StatelessWidget {
+  const ListingCards({super.key, required this.cards, required this.gap});
+
+  final List<Widget> cards;
+
+  /// Between two cards, both ways.
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => DabblerCardGridBuilder(
+    gutter: 0,
+    gap: gap,
+    builder: (BuildContext context, int columns) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: listingCardRows(columns: columns, cards: cards, gap: gap),
+    ),
+  );
+}
+
 /// One tile over a list of cards: the width of a phone, or one card's place in
 /// the rows under it.
 class ListingSingleTile extends StatelessWidget {

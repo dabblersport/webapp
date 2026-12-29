@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../attendance/attendance_fakes.dart';
 import '../home/home_test_harness.dart';
+import '../../support/render_mode.dart';
 
 class _FakeGameController extends StateNotifier<GameViewState>
     implements GameViewController {
@@ -125,6 +126,9 @@ Finder _inBar(Finder f) =>
 
 void main() {
   setUpAll(initHomeTestSupabase);
+  // On a wide window the action stands in the 360 card (KAN-1129), too narrow
+  // for the test font's em-wide glyphs.
+  setUpAll(loadRenderFonts);
 
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final l = lookupAppLocalizations(locale);

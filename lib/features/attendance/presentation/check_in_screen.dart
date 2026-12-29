@@ -51,9 +51,10 @@ class CheckInScreen extends ConsumerWidget {
     final a = state.attendance;
     final phase = state.phase;
     if (a == null || phase == null) {
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.form,
         topBar: topBar,
-        body: state.loadFailure == null
+        child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
             : DabblerEmptyState.error(
                 title: l.g04_load_failed,
@@ -65,9 +66,10 @@ class CheckInScreen extends ConsumerWidget {
     // Title and venue come from rpc_attendance_my, shown as entered.
     final title = a.title;
     final venue = a.venueName;
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.form,
       topBar: topBar,
-      body: ListView(
+      child: ListView(
         padding: DabblerInsets.screen,
         children: <Widget>[
           if (title != null && title.isNotEmpty)

@@ -33,6 +33,7 @@ class HistoryPage<T> extends StatefulWidget {
     required this.onRetry,
     required this.emptyAction,
     this.filter = HistoryFilter.all,
+    this.phoneWidth = double.infinity,
   });
 
   final HistoryCopy copy;
@@ -59,6 +60,9 @@ class HistoryPage<T> extends StatefulWidget {
 
   /// The box to open on, from the link.
   final HistoryFilter filter;
+
+  /// See [DabblerPageLayout.phoneWidth].
+  final double phoneWidth;
 
   @override
   State<HistoryPage<T>> createState() => _HistoryPageState<T>();
@@ -98,39 +102,43 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
   @override
   Widget build(BuildContext context) => DabblerDrawnType(
     // The frames write one size for both scripts.
-    child: DabblerPage(
-      body: CustomScrollView(
-        slivers: <Widget>[
-          SliverToBoxAdapter(
-            child: _Header(title: widget.copy.title, onBack: widget.onBack),
-          ),
-          const SliverToBoxAdapter(child: DabblerGap.v(_gap)),
-          ...widget.record.when(
-            skipLoadingOnReload: true,
-            loading: () => const <Widget>[
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(child: DabblerSpinner()),
-              ),
-            ],
-            error: (_, __) => <Widget>[
-              SliverPadding(
-                padding: _gutter,
-                sliver: SliverToBoxAdapter(
-                  child: DabblerEmptyState.error(
-                    title: widget.copy.failed,
-                    retryLabel: widget.copy.retry,
-                    onRetry: widget.onRetry,
+    child: DabblerPageLayout(
+      type: DabblerPageType.cards,
+      phoneWidth: widget.phoneWidth,
+      child: DabblerCardGridBuilder(
+        builder: (context, columns) => CustomScrollView(
+          slivers: <Widget>[
+            SliverToBoxAdapter(
+              child: _Header(title: widget.copy.title, onBack: widget.onBack),
+            ),
+            const SliverToBoxAdapter(child: DabblerGap.v(_gap)),
+            ...widget.record.when(
+              skipLoadingOnReload: true,
+              loading: () => const <Widget>[
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: DabblerSpinner()),
+                ),
+              ],
+              error: (_, __) => <Widget>[
+                SliverPadding(
+                  padding: _gutter,
+                  sliver: SliverToBoxAdapter(
+                    child: DabblerEmptyState.error(
+                      title: widget.copy.failed,
+                      retryLabel: widget.copy.retry,
+                      onRetry: widget.onRetry,
+                    ),
                   ),
                 ),
-              ),
-            ],
-            data: (events) => events.isEmpty
-                ? <Widget>[SliverToBoxAdapter(child: _empty(context))]
-                : _record(context, events),
-          ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: _bottom)),
-        ],
+              ],
+              data: (events) => events.isEmpty
+                  ? <Widget>[SliverToBoxAdapter(child: _empty(context))]
+                  : _record(context, events, columns),
+            ),
+            const SliverPadding(padding: EdgeInsets.only(bottom: _bottom)),
+          ],
+        ),
       ),
     ),
   );
@@ -146,7 +154,11 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
     action: widget.emptyAction,
   );
 
-  List<Widget> _record(BuildContext context, List<HistoryEvent<T>> record) {
+  List<Widget> _record(
+    BuildContext context,
+    List<HistoryEvent<T>> record,
+    int columns,
+  ) {
     final l = AppLocalizations.of(context);
     final ids = historySportsIn(record, widget.sports.map((s) => s.id));
     final sport = ids.contains(_sport) ? _sport : null;
@@ -163,6 +175,10 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
       orElse: () => widget.boxes.first,
     );
     final all = box.filter == HistoryFilter.all;
+    List<_Row<T>> cards(List<HistoryEvent<T>> list) => <_Row<T>>[
+      for (var i = 0; i < list.length; i += columns)
+        (heading: null, events: list.skip(i).take(columns).toList()),
+    ];
     final rows = all
         ? <_Row<T>>[
             for (final g in historyGroups(events)) ...<_Row<T>>[
@@ -170,15 +186,12 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
                 heading: g.day == null
                     ? l.history_upcoming
                     : widget.dayOf(g.day!),
-                event: null,
+                events: const [],
               ),
-              for (final e in g.events) (heading: null, event: e),
+              ...cards(g.events),
             ],
           ]
-        : <_Row<T>>[
-            for (final e in historyEventsIn(events, box.filter))
-              (heading: null, event: e),
-          ];
+        : cards(historyEventsIn(events, box.filter));
     return <Widget>[
       SliverPadding(
         padding: _gutter,
@@ -226,15 +239,15 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
         sliver: SliverList.builder(
           itemCount: rows.length,
           itemBuilder: (_, i) {
-            final e = rows[i].event;
+            final e = rows[i].events;
             final first = i == 0;
-            final gap = e == null ? _headingGap : _gap;
+            final gap = e.isEmpty ? _headingGap : _gap;
             return Padding(
               // The filter's title closes with its own gap.
               padding: !all && first
                   ? EdgeInsets.zero
                   : EdgeInsets.only(top: first ? gap - under : gap),
-              child: e == null
+              child: e.isEmpty
                   ? Semantics(
                       header: true,
                       child: DabblerText(
@@ -242,10 +255,19 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
                         style: DabblerType.displayLabel,
                       ),
                     )
-                  : KeyedSubtree(
-                      key: ValueKey<String>(e.id),
-                      child: widget.cardOf(e, showDay: !all || e.upcoming),
-                    ),
+                  : DabblerCardGrid.rows(
+                      columns: columns,
+                      cards: <Widget>[
+                        for (final event in e)
+                          KeyedSubtree(
+                            key: ValueKey<String>(event.id),
+                            child: widget.cardOf(
+                              event,
+                              showDay: !all || event.upcoming,
+                            ),
+                          ),
+                      ],
+                    ).single,
             );
           },
         ),
@@ -254,8 +276,8 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
   }
 }
 
-/// A heading or a card of the list.
-typedef _Row<T> = ({String? heading, HistoryEvent<T>? event});
+/// A heading, or the cards side by side in one row of the list.
+typedef _Row<T> = ({String? heading, List<HistoryEvent<T>> events});
 
 /// The round back button and the centred title, `padding:6px 0 12px`. The
 /// paddings are inside the row: they are where the button's 45 target reaches

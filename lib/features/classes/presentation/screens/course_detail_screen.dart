@@ -118,14 +118,18 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final l = AppLocalizations.of(context);
     final async = ref.watch(courseDetailProvider(widget.courseId));
     return async.when(
-      loading: () => const DabblerPage(body: Center(child: DabblerSpinner())),
-      error: (_, __) => DabblerPage(
+      loading: () => const DabblerPageLayout(
+        type: DabblerPageType.details,
+        child: Center(child: DabblerSpinner()),
+      ),
+      error: (_, __) => DabblerPageLayout(
+        type: DabblerPageType.details,
         topBar: DabblerNavigationTopBar.titled(
           title: l.classes_tag_course,
           backLabel: l.auth_back,
           onBack: () => backOrTab(context),
         ),
-        body: Center(
+        child: Center(
           child: DabblerEmptyState.error(
             title: l.classes_err_course_not_found,
             retryLabel: l.classes_retry,
@@ -166,6 +170,11 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
           c.myCourseBooked ||
           c.sessions.any((s) => s.myStatus != ClassMyStatus.none),
     );
+    final shownPrice = c.isCancelled
+        ? null
+        : c.bookingMode.allowsCourse
+        ? c.coursePriceAed
+        : c.dropInPriceAed;
     final actions = showBar ? _actions(context, c, next) : const <Widget>[];
     return DabblerDrawnType(
       child: DabblerDetailPage(
@@ -186,10 +195,22 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
           onShare: () =>
               shareClassLink(ref, RoutePaths.courseDetail(c.courseId), c.title),
         ),
+        cardFacts: <DabblerDetailFact>[
+          if (schedule != null)
+            DabblerDetailFact(icon: 'calendar', text: schedule),
+          if (classPlaceLabel(l, c.placeLabel) case final place?)
+            DabblerDetailFact(icon: 'location', text: place),
+        ],
         bottomBar: actions.isEmpty
             ? null
             : ClassBottomBar(
                 key: _barKey,
+                price: shownPrice == null ? null : classPrice(l, shownPrice),
+                priceCaption: shownPrice == null
+                    ? null
+                    : c.bookingMode.allowsCourse
+                    ? l.classes_price_full_course
+                    : l.classes_price_drop_in,
                 action: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: ClassFrame.gapLine,

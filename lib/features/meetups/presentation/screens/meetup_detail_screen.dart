@@ -126,6 +126,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     final back = widget.onBack ?? () => backOrTab(context);
     return card.when(
       loading: () => DabblerDetailPage(
+        loading: true,
         header: SystemChromeSurface.detailHeader(
           tile: DabblerDetailHeaderTile.amber,
           child: DabblerDetailHeader(
@@ -145,12 +146,13 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
           ),
         ],
       ),
-      error: (_, __) => DabblerPage(
+      error: (_, __) => DabblerPageLayout(
+        type: DabblerPageType.details,
         topBar: DabblerNavigationTopBar.titled(
           backLabel: AppLocalizations.of(context).auth_back,
           onBack: back,
         ),
-        body: DabblerEmptyState.error(
+        child: DabblerEmptyState.error(
           title: l.meetups_load_detail_failed,
           retryLabel: l.feed_retry,
           onRetry: () => ref.invalidate(meetupCardProvider(widget.meetupId)),
@@ -330,6 +332,19 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                 ),
         ),
       ),
+      cardFacts: <DabblerDetailFact>[
+        if (at != null)
+          DabblerDetailFact(
+            icon: 'calendar',
+            text: DabblerType.toWesternDigits(
+              '${meetupDayLabel(l, at, now, locale)} · '
+              '${DateFormat.jm(locale).format(at)}'
+              '${end == null ? '' : ' – ${DateFormat.jm(locale).format(end)}'}',
+            ),
+          ),
+        if (c.locationName ?? c.venueName case final place?)
+          DabblerDetailFact(icon: 'location', text: place),
+      ],
       bottomBar: !showActions
           ? null
           : DabblerActionBar(

@@ -134,9 +134,10 @@ class _AttendanceListScreenBody extends ConsumerWidget {
     final list = state.list;
     if (list == null) {
       final f = state.loadFailure;
-      return DabblerPage(
+      return DabblerPageLayout(
+        type: DabblerPageType.details,
         topBar: topBar,
-        body: f == null
+        child: f == null
             ? const Center(child: DabblerSpinner())
             : f.code == 'not_organiser'
             ? DabblerEmptyState(
@@ -184,9 +185,10 @@ class _AttendanceListScreenBody extends ConsumerWidget {
         list.autoFinalized ? l.g05_auto_finalized : l.g05_finalized,
     };
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: topBar,
-      body: ListView(
+      child: ListView(
         padding: DabblerInsets.screen,
         children: <Widget>[
           if (title != null && title!.isNotEmpty) ...<Widget>[

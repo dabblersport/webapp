@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:dabbler/core/fp/result.dart' as core;
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/data/models/venue_submission_model.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
+    show ListingCards;
 import 'package:dabbler/features/venue_submissions/providers.dart';
 import 'package:dabbler/features/venue_submissions/presentation/widgets/venue_submission_status_badge.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -21,8 +23,8 @@ class MyVenueSubmissionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final submissionsAsync = ref.watch(myVenueSubmissionsProvider);
 
-    // One layout at every width (a wide-screen shell is not a DS component).
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.cards,
       topBar: DabblerNavigationTopBar.titled(
         title: 'Venue submissions',
         backLabel: AppLocalizations.of(context).auth_back,
@@ -35,7 +37,7 @@ class MyVenueSubmissionsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: DabblerRefresh(
+      child: DabblerRefresh(
         onRefresh: () async {
           ref.invalidate(myVenueSubmissionsProvider);
           await ref.read(myVenueSubmissionsProvider.future);
@@ -92,66 +94,75 @@ class _SubmissionList extends StatelessWidget {
           icon: DabblerIcon('info-circle'),
         ),
         const DabblerGap.v(DabblerSpacing.space3),
-        for (var i = 0; i < submissions.length; i++) ...[
-          if (i > 0) const DabblerGap.v(DabblerSpacing.space2),
-          Builder(
-            builder: (context) {
-              final s = submissions[i];
-              final title = (s.nameEn ?? s.nameAr ?? 'Untitled venue').trim();
-              final location = <String?>[s.city, s.district]
-                  .where((v) => (v ?? '').trim().isNotEmpty)
-                  .map((v) => v!.trim())
-                  .join(', ');
-              final hasNote =
-                  s.shouldShowAdminNote &&
-                  (s.adminNote ?? '').trim().isNotEmpty;
+        ListingCards(
+          gap: DabblerSpacing.space2,
+          cards: [
+            for (final s in submissions)
+              Builder(
+                builder: (context) {
+                  final title = (s.nameEn ?? s.nameAr ?? 'Untitled venue')
+                      .trim();
+                  final location = <String?>[s.city, s.district]
+                      .where((v) => (v ?? '').trim().isNotEmpty)
+                      .map((v) => v!.trim())
+                      .join(', ');
+                  final hasNote =
+                      s.shouldShowAdminNote &&
+                      (s.adminNote ?? '').trim().isNotEmpty;
 
-              return DabblerCard(
-                onTap: () =>
-                    context.push(RoutePaths.venueSubmissionDetail(s.id)),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          DabblerText(title, style: DabblerType.headline),
-                          if (location.isNotEmpty) ...[
-                            const DabblerGap.v(DabblerSpacing.space1),
-                            DabblerText(
-                              location,
-                              style: DabblerType.footnote,
-                              tone: DabblerTextTone.secondary,
-                            ),
-                          ],
-                          if (hasNote) ...[
-                            const DabblerGap.v(DabblerSpacing.space2),
-                            DabblerText(
-                              'Admin note: ${s.adminNote}',
-                              style: DabblerType.footnote,
-                              weight: DabblerTextWeight.semibold,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ],
-                      ),
+                  return DabblerCard(
+                    onTap: () =>
+                        context.push(RoutePaths.venueSubmissionDetail(s.id)),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              DabblerText(title, style: DabblerType.headline),
+                              if (location.isNotEmpty) ...[
+                                const DabblerGap.v(DabblerSpacing.space1),
+                                DabblerText(
+                                  location,
+                                  style: DabblerType.footnote,
+                                  tone: DabblerTextTone.secondary,
+                                ),
+                              ],
+                              if (hasNote) ...[
+                                const DabblerGap.v(DabblerSpacing.space2),
+                                DabblerText(
+                                  'Admin note: ${s.adminNote}',
+                                  style: DabblerType.footnote,
+                                  weight: DabblerTextWeight.semibold,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const DabblerGap.h(DabblerSpacing.space3),
+                        VenueSubmissionStatusBadge(status: s.status),
+                      ],
                     ),
-                    const DabblerGap.h(DabblerSpacing.space3),
-                    VenueSubmissionStatusBadge(status: s.status),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
+                  );
+                },
+              ),
+          ],
+        ),
         const DabblerGap.v(DabblerSpacing.space4),
-        DabblerButton(
-          label: 'Create new submission',
-          icon: 'add',
-          fullWidth: true,
-          onPressed: () => context.push(RoutePaths.createVenueSubmission),
+        // As wide as a card, not the page, where the cards stand in rows.
+        ListingCards(
+          gap: DabblerSpacing.space2,
+          cards: [
+            DabblerButton(
+              label: 'Create new submission',
+              icon: 'add',
+              fullWidth: true,
+              onPressed: () => context.push(RoutePaths.createVenueSubmission),
+            ),
+          ],
         ),
       ],
     );

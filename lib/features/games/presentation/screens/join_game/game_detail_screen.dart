@@ -193,6 +193,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       hasPlace: ctrl.isOnRoster || ctrl.isOnWaitlist || state.hasPendingRequest,
     );
     return DabblerDetailPage(
+      phoneWidth: DabblerPage.readableWidth,
       controller: _scroll,
       banner: showBanner ? _openInAppBanner(game.id) : null,
       header: SystemChromeSurface.detailHeader(
@@ -223,6 +224,17 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
           ].whereType<String>().join(' · '),
         ),
       ),
+      cardFacts: <DabblerDetailFact>[
+        DabblerDetailFact(
+          icon: 'calendar',
+          text:
+              '${gameDay(context, game.startAt)} · '
+              '${gameClock(context, game.startAt)} – '
+              '${gameClock(context, game.endAt)}',
+        ),
+        if (game.venueName ?? game.areaName case final place?)
+          DabblerDetailFact(icon: 'location', text: place),
+      ],
       bottomBar: showActions ? _actionBar(state, ctrl) : null,
       children: [
         gameHeadcount(context, state),
@@ -284,6 +296,8 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
 
   Widget _loading() {
     return DabblerDetailPage(
+      phoneWidth: DabblerPage.readableWidth,
+      loading: true,
       header: DabblerImage(
         height: DabblerSizing.heroCoverHeight,
         radius: BorderRadius.zero,
@@ -317,12 +331,14 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   }
 
   Widget _error(String message) {
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
+      phoneWidth: DabblerPage.readableWidth,
       topBar: DabblerNavigationTopBar.titled(
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),
       ),
-      body: DabblerEmptyState.error(
+      child: DabblerEmptyState.error(
         icon: 'warning-2',
         title: message,
         retryLabel: AppLocalizations.of(context).gd_go_back,

@@ -191,13 +191,14 @@ class _MeetupManageScreenState extends ConsumerState<MeetupManageScreen> {
       );
     }
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
         title: l.meetups_manage_title,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: back,
       ),
-      body: attendees.when(
+      child: attendees.when(
         loading: () => const Center(child: DabblerSpinner()),
         error: (_, __) => Center(
           child: DabblerEmptyState.error(

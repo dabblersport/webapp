@@ -9,6 +9,7 @@ import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
+import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
 import 'package:dabbler/features/error/presentation/pages/error_page.dart';
 import 'package:dabbler/features/news/presentation/screens/news_detail_screen.dart';
 import 'package:dabbler/data/models/feed/feed_item.dart';
@@ -51,7 +52,7 @@ RouteBase get newsNewsIdRoute => GoRoute(
     final item = state.extra as FeedNewsItem;
     return CupertinoPage(
       key: state.pageKey,
-      child: NewsDetailScreen(item: item),
+      child: PushedPageFrame(child: NewsDetailScreen(item: item)),
     );
   },
 );

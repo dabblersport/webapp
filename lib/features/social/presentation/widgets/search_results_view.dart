@@ -5,6 +5,8 @@ import 'package:dabbler/l10n/app_localizations.dart';
 
 import 'package:dabbler/core/utils/search_query_parser.dart';
 import 'package:dabbler/data/models/profile.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
+    show ListingCards, listingCardRows;
 import 'package:dabbler/features/social/presentation/providers/search_providers.dart';
 import 'package:dabbler/features/social/presentation/widgets/search_cards.dart';
 
@@ -63,9 +65,10 @@ class SearchResultsView extends StatelessWidget {
       return ListView(
         padding: _gutter,
         children: const [
-          DabblerSkeleton.card(),
-          SizedBox(height: DabblerSpacing.space3),
-          DabblerSkeleton.text(),
+          ListingCards(
+            gap: DabblerSpacing.space3,
+            cards: [DabblerSkeleton.card(), DabblerSkeleton.text()],
+          ),
         ],
       );
     }
@@ -125,11 +128,8 @@ class _Overview extends StatelessWidget {
       children: [content],
     );
 
-    Widget stack(List<Widget> rows) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: DabblerSpacing.space3,
-      children: rows,
-    );
+    Widget stack(List<Widget> cards) =>
+        ListingCards(gap: DabblerSpacing.space3, cards: cards);
 
     return ListView(
       padding: _gutter,
@@ -179,20 +179,22 @@ class _Overview extends StatelessWidget {
                 l10n.sfx_people,
                 'people',
                 SearchMode.profiles,
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: DabblerSpacing.space3,
-                      children: [
-                        for (final p in b.profiles.take(8))
-                          SearchPersonCard(
-                            profile: p,
-                            query: q,
-                            onTap: () => onProfileTap(p),
-                          ),
-                      ],
+                DabblerRailArrows(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: DabblerSpacing.space3,
+                        children: [
+                          for (final p in b.profiles.take(8))
+                            SearchPersonCard(
+                              profile: p,
+                              query: q,
+                              onTap: () => onProfileTap(p),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -236,10 +238,17 @@ class _Overview extends StatelessWidget {
                 l10n.sfx_posts,
                 'message-text',
                 SearchMode.posts,
-                stack([
-                  for (final p in b.posts.take(3))
-                    SearchPostCard(post: p, query: q),
-                ]),
+                // Text posts read in one column (`WEB-LAYOUT.md` §3, type 1).
+                _ReadingColumn(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: DabblerSpacing.space3,
+                    children: [
+                      for (final p in b.posts.take(3))
+                        SearchPostCard(post: p, query: q),
+                    ],
+                  ),
+                ),
               ),
             if (b.comments.isNotEmpty)
               section(
@@ -290,29 +299,7 @@ class _FullList extends StatelessWidget {
           SearchPersonRow(profile: p, query: q, onTap: () => onProfileTap(p)),
       ],
       SearchMode.hashtags => [
-        for (var i = 0; i < b.hashtags.length; i += 2)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: DabblerSpacing.space3,
-              children: [
-                Expanded(
-                  child: SearchHashtagGridCard(
-                    hashtag: b.hashtags[i],
-                    query: q,
-                  ),
-                ),
-                Expanded(
-                  child: i + 1 < b.hashtags.length
-                      ? SearchHashtagGridCard(
-                          hashtag: b.hashtags[i + 1],
-                          query: q,
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
+        for (final h in b.hashtags) SearchHashtagGridCard(hashtag: h, query: q),
       ],
       SearchMode.games || SearchMode.meetups => [
         for (final g in b.games) SearchGameEventCard(game: g, query: q),
@@ -330,7 +317,7 @@ class _FullList extends StatelessWidget {
       SearchMode.all => const [],
     };
     final label = _modeLabel(l10n, mode);
-    if (rows.isEmpty || (mode == SearchMode.hashtags && b.hashtags.isEmpty)) {
+    if (rows.isEmpty) {
       return Center(
         child: DabblerEmptyState(
           icon: 'search-normal',
@@ -338,27 +325,63 @@ class _FullList extends StatelessWidget {
         ),
       );
     }
-    final count = mode == SearchMode.hashtags ? b.hashtags.length : rows.length;
-    return ListView(
+    // People and posts are rows of text, not cards: one readable column.
+    final plain = mode == SearchMode.profiles || mode == SearchMode.posts;
+    final list = ListView(
       padding: _gutter,
       children: [
         DabblerText(
           // KAN-1074 D15: LRMs, not U+2066/U+2069 isolates, which the web
           // font drew as a stray glyph beside the count.
-          l10n.sfx_list_header(count, label.toLowerCase(), '\u200E$q\u200E'),
+          l10n.sfx_list_header(
+            rows.length,
+            label.toLowerCase(),
+            '\u200E$q\u200E',
+          ),
           style: DabblerType.footnote,
           tone: DabblerTextTone.secondary,
         ),
         const SizedBox(height: DabblerSpacing.space5),
-        if (mode == SearchMode.profiles || mode == SearchMode.posts)
+        if (plain)
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows)
+        else if (mode == SearchMode.hashtags)
+          // Two in a row on a phone already.
+          DabblerCardGridBuilder(
+            gutter: 0,
+            gap: DabblerSpacing.space3,
+            builder: (context, columns) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: listingCardRows(
+                columns: columns < 2 ? 2 : columns,
+                cards: rows,
+                gap: DabblerSpacing.space3,
+              ),
+            ),
+          )
         else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DabblerSpacing.space3,
-            children: rows,
-          ),
+          ListingCards(gap: DabblerSpacing.space3, cards: rows),
       ],
     );
+    return plain ? _ReadingColumn(child: list) : list;
   }
+}
+
+/// [child] no wider than a feed's column, at the start of the page.
+class _ReadingColumn extends StatelessWidget {
+  const _ReadingColumn({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: DabblerWindowSize.of(context).isPhone
+            ? double.infinity
+            : DabblerPageType.feed.column,
+      ),
+      child: child,
+    ),
+  );
 }

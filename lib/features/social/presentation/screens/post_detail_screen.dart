@@ -448,7 +448,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final myProfileId = ref.watch(myProfileIdProvider).valueOrNull;
     final post = postAsync.valueOrNull;
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).post_detail_title,
         onBack: () => context.pop(),
@@ -463,7 +464,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         ],
       ),
       bottomBar: post == null ? null : _buildCommentBar(post.id),
-      body: postAsync.when(
+      child: postAsync.when(
         loading: () => const Center(child: DabblerSpinner()),
         error: (e, _) => DabblerEmptyState.error(
           title: AppLocalizations.of(context).post_detail_failed,

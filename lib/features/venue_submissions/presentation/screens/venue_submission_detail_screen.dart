@@ -32,13 +32,14 @@ class VenueSubmissionDetailScreen extends ConsumerWidget {
     );
 
     // One layout at every width (a wide-screen shell is not a DS component).
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
         title: 'Submission details',
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
-      body: DabblerRefresh(
+      child: DabblerRefresh(
         onRefresh: () async {
           ref.invalidate(venueSubmissionByIdProvider(submissionId));
           await ref.read(venueSubmissionByIdProvider(submissionId).future);

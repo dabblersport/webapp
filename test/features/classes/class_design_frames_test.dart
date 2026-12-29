@@ -9,10 +9,15 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/render_mode.dart';
 import 'classes_harness.dart';
 
 /// KAN-1093 design rework: the structure of the §2, §3 and §7 frames.
 void main() {
+  // On a large window 7B is a column of 640 (KAN-1129), too narrow for the
+  // test font's em-wide glyphs.
+  setUpAll(loadRenderFonts);
+
   const wide = Size(800, 1400);
 
   for (final locale in locales) {

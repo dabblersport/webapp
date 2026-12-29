@@ -1,4 +1,6 @@
 import 'package:dabbler/core/navigation/back_or_tab.dart';
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
+    show ListingCards, ListingLayout;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -65,17 +67,22 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
                     ),
                     child: DabblerText(title, style: DabblerType.displayQuote),
                   ),
-                  for (final r in list)
-                    MyClassTile(
-                      row: r,
-                      hosting: hosting,
-                      hostName: host,
-                      onTap: () => context.push(
-                        hosting
-                            ? RoutePaths.classManage(r.classId)
-                            : RoutePaths.classDetail(r.classId),
-                      ),
-                    ),
+                  ListingCards(
+                    gap: ListingLayout.cardGap,
+                    cards: <Widget>[
+                      for (final r in list)
+                        MyClassTile(
+                          row: r,
+                          hosting: hosting,
+                          hostName: host,
+                          onTap: () => context.push(
+                            hosting
+                                ? RoutePaths.classManage(r.classId)
+                                : RoutePaths.classDetail(r.classId),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
         );
 
@@ -86,8 +93,9 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
     final empty =
         (upcoming.valueOrNull?.isEmpty ?? false) &&
         (past.valueOrNull?.isEmpty ?? false);
-    return DabblerPage(
-      body: Column(
+    return DabblerPageLayout(
+      type: DabblerPageType.cards,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
