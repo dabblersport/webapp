@@ -272,18 +272,29 @@ class _NotificationPopupPresenterState
         widget.child,
         if (p != null)
           SafeArea(
-            child: Align(
-              alignment: AlignmentDirectional.topCenter,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: DabblerSpacing.space4,
-                  vertical: DabblerSpacing.space2,
-                ),
-                child: NotificationPopupBanner(
-                  key: ValueKey<String>('notif-popup-${p.notification.id}'),
-                  notification: p.notification,
-                  onOpen: p.route == null ? null : () => _open(p),
-                  previewSenderOnly: _settings()?.previewSenderOnly ?? false,
+            child: DabblerOverContent(
+              child: Align(
+                alignment: AlignmentDirectional.topCenter,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: DabblerSpacing.space4,
+                    vertical: DabblerSpacing.space2,
+                  ),
+                  // Web layout 3: a short message's width, over the content.
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: DabblerWindowSize.of(context).isPhone
+                          ? double.infinity
+                          : DabblerAppFrame.maxMessageWidth,
+                    ),
+                    child: NotificationPopupBanner(
+                      key: ValueKey<String>('notif-popup-${p.notification.id}'),
+                      notification: p.notification,
+                      onOpen: p.route == null ? null : () => _open(p),
+                      previewSenderOnly:
+                          _settings()?.previewSenderOnly ?? false,
+                    ),
+                  ),
                 ),
               ),
             ),

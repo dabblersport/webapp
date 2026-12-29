@@ -86,6 +86,7 @@ class _LanguageSelectionScreenState
   }) {
     showAppSheet<void>(
       context: context,
+      wide: DabblerSheetWide.menu,
       title: title,
       detent: DabblerSheetDetent.content,
       builder: (sheetContext) => Column(

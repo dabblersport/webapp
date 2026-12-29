@@ -200,6 +200,7 @@ mixin UserProfileActions on ConsumerState<UserProfileScreen> {
 
     showAppSheet<void>(
       context: context,
+      wide: DabblerSheetWide.menu,
       detent: DabblerSheetDetent.content,
       builder: (sheetContext) {
         final l10n = AppLocalizations.of(sheetContext);

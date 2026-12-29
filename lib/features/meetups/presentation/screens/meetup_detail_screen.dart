@@ -201,6 +201,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     final l = AppLocalizations.of(context);
     showAppSheet<void>(
       context: context,
+      wide: DabblerSheetWide.menu,
       detent: DabblerSheetDetent.content,
       title: l.meetups_more,
       builder: (ctx) => DabblerActionRow(

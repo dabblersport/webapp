@@ -150,10 +150,6 @@ class ComposerDrawerShell extends StatelessWidget {
   }
 }
 
-/// `AdaptiveModalPage`'s compact breakpoint (`_kCompactWidth`): below it the
-/// route is a bottom sheet, from it a centred dialog.
-const double _kAdaptiveCompactWidth = 600;
-
 extension on ComposerDrawerShell {
   /// The Create Post frame (`Home Feed.dc.html:470-574`): handle, title row,
   /// then one scroll area that ends with the Post button under a hairline.
@@ -168,7 +164,7 @@ extension on ComposerDrawerShell {
     // 800.9 of 852 even with an empty draft), so on a phone the column takes
     // the height the route offers instead of shrink-wrapping. On a wide screen
     // the route is a centred dialog and stays content-sized.
-    final fill = MediaQuery.sizeOf(context).width < _kAdaptiveCompactWidth;
+    final fill = DabblerWindowSize.of(context).isPhone;
     return ComposerFrameScope(
       // The route's frame paints the card colour; the design's sheet is the
       // page colour (`sheetP94`: `background: var(--surface-page)`). The sheet
@@ -179,20 +175,23 @@ extension on ComposerDrawerShell {
           color: colors.bgPrimary,
           // The sheet's own 1px `--outline-card` edge on top and sides, with
           // the content laid out inside it (`hairlineOutside`).
-          border: Border(
-            top: BorderSide(
-              color: colors.borderDefault,
-              width: DabblerSizing.borderDefault,
-            ),
-            left: BorderSide(
-              color: colors.borderDefault,
-              width: DabblerSizing.borderDefault,
-            ),
-            right: BorderSide(
-              color: colors.borderDefault,
-              width: DabblerSizing.borderDefault,
-            ),
-          ),
+          // The dialog's edge is the route's.
+          border: !fill
+              ? null
+              : Border(
+                  top: BorderSide(
+                    color: colors.borderDefault,
+                    width: DabblerSizing.borderDefault,
+                  ),
+                  left: BorderSide(
+                    color: colors.borderDefault,
+                    width: DabblerSizing.borderDefault,
+                  ),
+                  right: BorderSide(
+                    color: colors.borderDefault,
+                    width: DabblerSizing.borderDefault,
+                  ),
+                ),
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(DabblerRadius.xl),
           ),
@@ -201,7 +200,10 @@ extension on ComposerDrawerShell {
           mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _ComposerHandle(),
+            if (fill)
+              const _ComposerHandle()
+            else
+              const SizedBox(height: DabblerSpacing.space6),
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 start: DabblerSpacing.space6,
@@ -563,7 +565,9 @@ class ComposerSheetConfirm {
 /// `sheetP80`: `max-height: 80%`, `height: auto`). All composer pickers share
 /// one sheet chrome: the page-coloured panel, a title with an optional
 /// [subtitle], an optional text [onClear] and a neutral Cancel at the header's
-/// end, and an optional [confirm] footer (`Home Feed.dc.html:578-690`).
+/// end, and an optional [confirm] footer (`Home Feed.dc.html:578-690`). [wide]
+/// is what it becomes on a medium or wide window (a date or time picker is a
+/// menu beside its button).
 ///
 /// A picker the frame caps elsewhere (vibes at 82%, places at 74%) opens
 /// `showDabblerSheet` itself with the same chrome — [composerSheetTitle],
@@ -576,8 +580,10 @@ Future<T?> showComposerSheet<T>(
   String? subtitle,
   VoidCallback? onClear,
   ComposerSheetConfirm? confirm,
+  DabblerSheetWide wide = DabblerSheetWide.dialog,
 }) => showAppSheet<T>(
   context: context,
+  wide: wide,
   title: title,
   titleWidget: composerSheetTitle(title, subtitle: subtitle),
   detent: DabblerSheetDetent.content,

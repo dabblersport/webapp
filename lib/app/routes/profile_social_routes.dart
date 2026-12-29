@@ -5,6 +5,8 @@
 // `_PlaceholderScreen` -> `PlaceholderScreen` are renamed. Declaration order is
 // preserved by lib/app/app_router.dart's `_routes`, not by this file.
 
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageLayout, DabblerPageType;
 import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
@@ -111,7 +113,10 @@ RouteBase get profileEditRoute => GoRoute(
   path: '/profile/edit',
   pageBuilder: (context, state) => BottomSheetTransitionPage(
     key: state.pageKey,
-    child: const ProfileEditScreen(),
+    child: DabblerPageLayout.bare(
+      type: DabblerPageType.form,
+      child: const ProfileEditScreen(),
+    ),
   ),
 );
 
@@ -226,7 +231,10 @@ RouteBase get helpContactRoute => GoRoute(
   path: '/help/contact',
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
-    child: const ContactSupportScreen(),
+    child: DabblerPageLayout.bare(
+      type: DabblerPageType.form,
+      child: const ContactSupportScreen(),
+    ),
     type: SharedAxisType.horizontal,
   ),
 );
@@ -236,7 +244,10 @@ RouteBase get helpBugReportRoute => GoRoute(
   path: '/help/bug-report',
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
-    child: const BugReportScreen(),
+    child: DabblerPageLayout.bare(
+      type: DabblerPageType.form,
+      child: const BugReportScreen(),
+    ),
     type: SharedAxisType.horizontal,
   ),
 );

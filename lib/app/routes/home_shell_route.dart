@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/classes/presentation/screens/classes_screen.dart';
 import 'package:dabbler/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:dabbler/features/home/presentation/screens/home_screen.dart';
+import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart'
+    show BesideNavigation;
 import 'package:dabbler/features/explore/presentation/screens/venues_screen.dart';
 import 'package:dabbler/features/play/presentation/screens/play_screen.dart';
 import 'package:dabbler/features/social/presentation/screens/real_friends_screen.dart'
@@ -20,7 +22,9 @@ import 'package:dabbler/utils/transitions/page_transitions.dart';
 // ── Shell route: persistent bottom-nav tabs with per-tab URLs ──
 RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
   builder: (context, state, navigationShell) {
-    return MainNavigationScreen(navigationShell: navigationShell);
+    return BesideNavigation(
+      child: MainNavigationScreen(navigationShell: navigationShell),
+    );
   },
   branches: [
     // Branch 0 — Home / Feeds

@@ -217,6 +217,7 @@ class _ThemeSettingsScreenState extends State<ThemeSettingsScreen> {
   ) async {
     final time = await showAppSheet<TimeOfDay>(
       context: context,
+      wide: DabblerSheetWide.menu,
       title: title,
       detent: DabblerSheetDetent.content,
       showCloseButton: false,

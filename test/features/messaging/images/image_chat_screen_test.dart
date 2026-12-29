@@ -406,6 +406,11 @@ void main() {
         testWidgets('a settled image opens full screen and closes', (
           tester,
         ) async {
+          // The phone's drawer; a wider window has the full-screen viewer
+          // (KAN-1130, `web_layout_3_test.dart`).
+          tester.view.physicalSize = const Size(393, 852);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
           await h.prepare();
           await tester.pumpWidget(h.app(v));
           await _settle(tester);

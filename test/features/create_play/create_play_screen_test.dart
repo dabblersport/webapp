@@ -10,7 +10,7 @@ import 'package:dabbler/features/sports/presentation/providers/my_sports_provide
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
-    show DabblerSpinner;
+    show DabblerPageType, DabblerSpinner;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -225,7 +225,8 @@ void main() {
     await _pump(tester, size: const Size(1280, 800));
     expect(
       tester.getSize(find.byKey(CreatePlayScreen.continueKey)).width,
-      lessThanOrEqualTo(480),
+      // KAN-1130: the form's panel, not the phone's column.
+      lessThanOrEqualTo(DabblerPageType.form.column),
     );
   });
 

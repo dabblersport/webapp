@@ -22,7 +22,7 @@
 ///    `detent: DabblerSheetDetent.content`; must not pass `detents` or
 ///    `snapTo`; may pass only the options in [_sheetOptions].
 ///  * `showComposerSheet`: may pass only `title`, `builder`, `subtitle`,
-///    `onClear`, `confirm`; `tall` is outside the convention.
+///    `onClear`, `confirm`, `wide`; `tall` is outside the convention.
 ///  * `showModalBottomSheet` / `showBottomSheet` / a raw `DabblerSheet(`:
 ///    always outside the convention.
 ///
@@ -81,6 +81,8 @@ const Set<String> _sheetOptions = <String>{
   'settings',
   // KAN-1094: a routed sheet that may be the only route closes home.
   'onClose',
+  // KAN-1130: the sheet's form on a medium or wide window.
+  'wide',
 };
 
 const Set<String> _composerOptions = <String>{
@@ -89,6 +91,8 @@ const Set<String> _composerOptions = <String>{
   'subtitle',
   'onClear',
   'confirm',
+  // KAN-1130, as above.
+  'wide',
 };
 
 /// One sheet call found in a source file.

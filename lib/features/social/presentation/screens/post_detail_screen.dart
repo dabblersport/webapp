@@ -287,6 +287,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   void _showActionSheet(List<Widget> Function(BuildContext ctx) buttons) {
     showAppSheet<void>(
       context: context,
+      wide: DabblerSheetWide.menu,
       detent: DabblerSheetDetent.content,
       builder: (ctx) => DabblerSheetBody(
         spacing: DabblerSpacing.space3,

@@ -418,6 +418,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
       value: _audienceLabel(l10n, value),
       onTap: () => showAppSheet<void>(
         context: context,
+        wide: DabblerSheetWide.menu,
         title: title,
         detent: DabblerSheetDetent.content,
         builder: (sheetContext) => Column(

@@ -18,6 +18,7 @@ Future<DateTime?> showBirthDateSheet({
 }) {
   return showAppSheet<DateTime>(
     context: context,
+    wide: DabblerSheetWide.menu,
     title: AppLocalizations.of(context).onb_dob_label,
     detent: DabblerSheetDetent.content,
     showCloseButton: false,

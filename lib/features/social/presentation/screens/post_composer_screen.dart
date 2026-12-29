@@ -205,6 +205,7 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
     final now = DateTime.now();
     showComposerSheet<void>(
       _sheetContext,
+      wide: DabblerSheetWide.menu,
       title: AppLocalizations.of(context).composer_expiry,
       builder: (ctx) => _ExpiryPickerSheet(
         first: now,

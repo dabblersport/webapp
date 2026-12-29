@@ -142,8 +142,29 @@ class PushedPageFrame extends StatelessWidget {
   Widget build(BuildContext context) => DabblerAppFrame(
     pushed: true,
     navigation: const _PushedNavigation(),
-    child: child,
+    child: BesideNavigation(child: child),
   );
+}
+
+/// Says that [child] stands beside the side navigation, so a toast or a
+/// notification drawn over it is centred on the content (Web layout 3).
+class BesideNavigation extends ConsumerWidget {
+  const BesideNavigation({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final size = DabblerWindowSize.of(context);
+    return DabblerContentArea(
+      startInset: size.isPhone || !ref.watch(isAuthenticatedProvider)
+          ? 0
+          : size.isWide
+          ? DabblerSideNavigation.menuWidth
+          : DabblerSideNavigation.railWidth,
+      child: child,
+    );
+  }
 }
 
 class _PushedNavigation extends ConsumerWidget {

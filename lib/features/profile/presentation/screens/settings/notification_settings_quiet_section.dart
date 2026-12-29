@@ -93,6 +93,7 @@ class _NotificationSettingsQuietSectionState
     unawaited(
       showAppSheet<void>(
         context: context,
+        wide: DabblerSheetWide.menu,
         title: title,
         detent: DabblerSheetDetent.content,
         builder: (_) => _QuietTimeSheet(

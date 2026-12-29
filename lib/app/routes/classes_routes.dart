@@ -2,6 +2,8 @@
 // classes routes. The list is a shell branch in home_shell_route.dart. The
 // backend's notifications route to /classes/<id> and /courses/<id>.
 
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageLayout, DabblerPageType;
 import 'package:dabbler/app/app_router.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/classes/presentation/screens/class_composer_screen.dart';
@@ -72,7 +74,10 @@ GoRoute get _classEditRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
-    ClassEditScreen.ofClass(classId: state.pathParameters['classId']!),
+    DabblerPageLayout.bare(
+      type: DabblerPageType.form,
+      child: ClassEditScreen.ofClass(classId: state.pathParameters['classId']!),
+    ),
   ),
 );
 
@@ -83,7 +88,12 @@ GoRoute get _courseEditRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
-    ClassEditScreen.ofCourse(courseId: state.pathParameters['courseId']!),
+    DabblerPageLayout.bare(
+      type: DabblerPageType.form,
+      child: ClassEditScreen.ofCourse(
+        courseId: state.pathParameters['courseId']!,
+      ),
+    ),
   ),
 );
 
@@ -117,7 +127,10 @@ RouteBase get createClassRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
-    child: const ClassComposerScreen(),
+    child: DabblerPageLayout.bare(
+      type: DabblerPageType.form,
+      child: const ClassComposerScreen(),
+    ),
     type: SharedAxisType.vertical,
   ),
 );

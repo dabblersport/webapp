@@ -119,6 +119,7 @@ Future<DateTime?> showBenchEndDateSheet(
   final DateTime today = DateTime(now.year, now.month, now.day);
   return showAppSheet<DateTime>(
     context: context,
+    wide: DabblerSheetWide.menu,
     title: AppLocalizations.of(context).bench_end_label,
     detent: DabblerSheetDetent.content,
     builder: (_) => _BenchEndCalendar(

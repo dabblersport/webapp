@@ -1,3 +1,4 @@
+import 'package:dabbler/features/social/presentation/widgets/post_media_carousel.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -12,6 +13,8 @@ const double _heightFraction = 0.5;
 /// whole photo shows (contain), over the design system's dark ink, with a close
 /// target. The overflow menu (save, forward, report) is an unresolved product
 /// decision (Q7) and is not drawn.
+///
+/// On a medium or wide window it is the app's full-screen viewer (Web layout 3).
 Future<void> showChatImageViewer(
   BuildContext context, {
   required String url,
@@ -19,6 +22,17 @@ Future<void> showChatImageViewer(
   String? caption,
 }) {
   final l10n = AppLocalizations.of(context);
+  if (!DabblerWindowSize.of(context).isPhone) {
+    return PostMediaCarousel.openViewer(
+      context,
+      [url],
+      0,
+      key: ChatImageKeys.viewer,
+      headers: headers,
+      caption: caption,
+      semanticLabel: l10n.messaging_image_open,
+    );
+  }
   return showAppSheet<void>(
     context: context,
     detent: DabblerSheetDetent.content,

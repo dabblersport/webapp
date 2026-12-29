@@ -55,6 +55,7 @@ Future<void> showMeetupComposerSheet(
   }
   return showAppSheet<void>(
     context: context,
+    wide: DabblerSheetWide.form,
     // `max-height: 94%`, `height: auto` (`sheetP94`): as tall as the form,
     // up to the frame's cap.
     detent: DabblerSheetDetent.content,

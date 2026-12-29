@@ -39,6 +39,7 @@ class AppSheetRoute<T> extends PopupRoute<T> {
     this.hairlineOutside = false,
     this.showCloseButton = true,
     this.headerDivider = false,
+    this.wide = DabblerSheetWide.dialog,
     this.onClose,
     super.settings,
   });
@@ -71,6 +72,9 @@ class AppSheetRoute<T> extends PopupRoute<T> {
   final bool hairlineOutside;
   final bool showCloseButton;
   final bool headerDivider;
+
+  /// What the sheet becomes on a medium or wide window (Web layout 3).
+  final DabblerSheetWide wide;
 
   // The wash is the sheet's own [DabblerScrim]; the route barrier stays
   // transparent so there is exactly one scrim.
@@ -145,6 +149,7 @@ class AppSheetRoute<T> extends PopupRoute<T> {
               hairlineOutside: hairlineOutside,
               showCloseButton: showCloseButton,
               headerDivider: headerDivider,
+              wide: wide,
               child: body,
             ),
           ),
@@ -185,6 +190,7 @@ Future<T?> showAppSheet<T>({
   bool hairlineOutside = false,
   bool showCloseButton = true,
   bool headerDivider = false,
+  DabblerSheetWide wide = DabblerSheetWide.dialog,
 }) {
   return Navigator.of(context, rootNavigator: true).push<T>(
     AppSheetRoute<T>(
@@ -220,6 +226,7 @@ Future<T?> showAppSheet<T>({
       hairlineOutside: hairlineOutside,
       showCloseButton: showCloseButton,
       headerDivider: headerDivider,
+      wide: wide,
     ),
   );
 }

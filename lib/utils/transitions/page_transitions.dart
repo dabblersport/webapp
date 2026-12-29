@@ -5,13 +5,11 @@ import 'package:dabbler_design_system/dabbler_design_system.dart'
         DabblerMotion,
         DabblerRadius,
         DabblerScrimColors,
-        DabblerSheet;
+        DabblerSheet,
+        DabblerSizing,
+        DabblerWindowSize;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
-/// Below this width a route opens as a bottom sheet; at or above it, as a
-/// centred panel.
-const double _kCompactWidth = 600;
 
 /// Professional Page Transitions
 ///
@@ -238,7 +236,8 @@ class FadeThroughTransitionPage extends CustomTransitionPage<void> {
        );
 }
 
-/// Bottom Sheet Style Transition - Slides from bottom
+/// Bottom Sheet Style Transition - Slides from bottom. A full page, so on a
+/// medium or wide window the navigation stays beside it (Web layout 3).
 class BottomSheetTransitionPage extends CustomTransitionPage<void> {
   BottomSheetTransitionPage({
     required super.child,
@@ -252,20 +251,23 @@ class BottomSheetTransitionPage extends CustomTransitionPage<void> {
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
            // The barrier is the route's own ModalBarrier, built outside this
            // transition, so it stays put and fades; only the page slides.
-           if (DabblerMotion.reduceMotion(context)) return child;
-           return SlideTransition(
-             position:
-                 Tween<Offset>(
-                   begin: const Offset(0.0, 1.0),
-                   end: Offset.zero,
-                 ).animate(
-                   CurvedAnimation(
-                     parent: animation,
-                     curve: DabblerMotion.emphasizedDecelerate,
-                     reverseCurve: DabblerMotion.emphasizedAccelerate,
+           if (DabblerMotion.reduceMotion(context))
+             return PushedPageFrame(child: child);
+           return PushedPageFrame(
+             child: SlideTransition(
+               position:
+                   Tween<Offset>(
+                     begin: const Offset(0.0, 1.0),
+                     end: Offset.zero,
+                   ).animate(
+                     CurvedAnimation(
+                       parent: animation,
+                       curve: DabblerMotion.emphasizedDecelerate,
+                       reverseCurve: DabblerMotion.emphasizedAccelerate,
+                     ),
                    ),
-                 ),
-             child: child,
+               child: child,
+             ),
            );
          },
          transitionDuration: duration,
@@ -278,14 +280,16 @@ class BottomSheetTransitionPage extends CustomTransitionPage<void> {
 /// content, capped at [mobileHeightFactor] of the screen — by default the
 /// frames' create-drawer cap, `max-height: 94%`, `height: auto`
 /// (`Home Feed.dc.html` `sheetP94`, `DabblerSheet.contentMaxFractionFull`).
-/// On wide screens it renders as a centered modal dialog.
+/// On a medium or wide window it is a form's panel in the centre
+/// (`WEB-LAYOUT.md` §3, type 4, and §4): as wide as a form page, as tall as a
+/// sheet's dialog. A resize keeps what was typed.
 class AdaptiveModalPage extends CustomTransitionPage<void> {
   AdaptiveModalPage({
     required Widget child,
     super.key,
     Duration duration = DabblerMotion.pageTransition,
-    this.maxDialogWidth = 720,
-    this.maxDialogHeightFraction = 0.88,
+    this.maxDialogWidth = DabblerSheet.formPanelWidth,
+    this.maxDialogHeightFraction = DabblerSheet.widePanelMaxFraction,
     this.mobileHeightFactor = DabblerSheet.contentMaxFractionFull,
     Color? barrierColorValue,
     this.transparentSurface = false,
@@ -301,7 +305,7 @@ class AdaptiveModalPage extends CustomTransitionPage<void> {
            child: child,
          ),
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           final isWide = MediaQuery.sizeOf(context).width >= _kCompactWidth;
+           final isWide = !DabblerWindowSize.of(context).isPhone;
 
            if (isWide) {
              return FadeTransition(
@@ -342,7 +346,7 @@ class AdaptiveModalPage extends CustomTransitionPage<void> {
   final bool transparentSurface;
 }
 
-class _AdaptiveModalFrame extends StatelessWidget {
+class _AdaptiveModalFrame extends StatefulWidget {
   const _AdaptiveModalFrame({
     required this.child,
     required this.maxDialogWidth,
@@ -358,10 +362,18 @@ class _AdaptiveModalFrame extends StatelessWidget {
   final bool transparentSurface;
 
   @override
+  State<_AdaptiveModalFrame> createState() => _AdaptiveModalFrameState();
+}
+
+class _AdaptiveModalFrameState extends State<_AdaptiveModalFrame> {
+  /// Moves the form between the sheet and the panel with its state.
+  final GlobalKey _formKey = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final isWide = size.width >= _kCompactWidth;
-    final sheetColor = transparentSurface
+    final isWide = !DabblerWindowSize.of(context).isPhone;
+    final sheetColor = widget.transparentSurface
         ? DabblerScrimColors.none
         : DabblerColors.of(context).surfaceCard;
 
@@ -369,9 +381,26 @@ class _AdaptiveModalFrame extends StatelessWidget {
     // ancestor (ink, text selection, default text style) the routed content
     // needs; it draws nothing.
     final Widget sheet = ClipRRect(
-      borderRadius: isWide ? DabblerRadius.xxlAll : DabblerRadius.topSheet,
-      child: ColoredBox(color: sheetColor, child: child),
+      borderRadius: isWide ? DabblerRadius.xlAll : DabblerRadius.topSheet,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        // The panel's edge, as every dialog has it.
+        decoration: isWide
+            ? BoxDecoration(
+                borderRadius: DabblerRadius.xlAll,
+                border: Border.all(
+                  color: DabblerColors.of(context).borderDefault,
+                  width: DabblerSizing.borderDefault,
+                ),
+              )
+            : const BoxDecoration(),
+        child: ColoredBox(
+          color: sheetColor,
+          child: KeyedSubtree(key: _formKey, child: widget.child),
+        ),
+      ),
     );
+    final double keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
     // Keep the drawer below the status bar: cap its height so a gap of at
     // least the top safe area (plus a small breathing margin) stays exposed.
@@ -381,25 +410,26 @@ class _AdaptiveModalFrame extends StatelessWidget {
       type: MaterialType.transparency,
       child: isWide
           ? SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: maxDialogWidth,
-                    maxHeight: size.height * maxDialogHeightFraction,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: keyboard),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: widget.maxDialogWidth,
+                      maxHeight: size.height * widget.maxDialogHeightFraction,
+                    ),
+                    child: sheet,
                   ),
-                  child: sheet,
                 ),
               ),
             )
           : Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.viewInsetsOf(context).bottom,
-                ),
+                padding: EdgeInsets.only(bottom: keyboard),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight: (size.height * mobileHeightFactor).clamp(
+                    maxHeight: (size.height * widget.mobileHeightFactor).clamp(
                       0.0,
                       size.height - topGap,
                     ),

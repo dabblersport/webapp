@@ -28,8 +28,10 @@ Future<T?> showGamePickSheet<T>(
   ComposerSheetConfirm? secondary,
   double? contentMaxFraction,
   bool headerDivider = true,
+  DabblerSheetWide wide = DabblerSheetWide.dialog,
 }) => showAppSheet<T>(
   context: opener,
+  wide: wide,
   title: title,
   titleWidget: composerSheetTitle(title, subtitle: subtitle),
   detent: DabblerSheetDetent.content,

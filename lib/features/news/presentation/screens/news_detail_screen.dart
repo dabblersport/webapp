@@ -69,6 +69,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
     final url = widget.item.sourceUrl;
     showAppSheet<void>(
       context: context,
+      wide: DabblerSheetWide.menu,
       title: l10n.sfx_share_article,
       detent: DabblerSheetDetent.content,
       builder: (sheetContext) => Column(

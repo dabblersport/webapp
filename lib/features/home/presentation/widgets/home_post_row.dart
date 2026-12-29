@@ -280,6 +280,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
     final l10n = AppLocalizations.of(context);
     showAppSheet<void>(
       context: context,
+      wide: DabblerSheetWide.menu,
       detent: DabblerSheetDetent.content,
       builder: (ctx) => DabblerSheetBody(
         spacing: DabblerSpacing.space3,
@@ -313,6 +314,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
     final l10n = AppLocalizations.of(context);
     showAppSheet<void>(
       context: context,
+      wide: DabblerSheetWide.menu,
       detent: DabblerSheetDetent.content,
       dragHandle: true,
       pageBackground: true,

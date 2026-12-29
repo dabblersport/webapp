@@ -78,6 +78,7 @@ Future<bool?> showGameComposerSheet(
   }
   return showAppSheet<bool>(
     context: context,
+    wide: DabblerSheetWide.form,
     // `max-height: 94%`, `height: auto` (`sheetP94`), as Create meet-up.
     detent: DabblerSheetDetent.content,
     contentMaxFraction: DabblerSheet.contentMaxFractionFull,
@@ -1458,6 +1459,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     pending.addListener(() => canContinue.value = pending.value != null);
     await showGamePickSheet<void>(
       context,
+      wide: DabblerSheetWide.menu,
       title: l.recurring_end_date_label,
       subtitle: l.recurring_limit_hint(kMaxSeriesOccurrences),
       secondary: ComposerSheetConfirm(
@@ -1629,6 +1631,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     var advance = false;
     await showGamePickSheet<void>(
       context,
+      wide: DabblerSheetWide.menu,
       title: l.composer_pick_date,
       subtitle: l.composer_step_1,
       confirm: ComposerSheetConfirm(
@@ -1667,6 +1670,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     );
     await showGamePickSheet<void>(
       context,
+      wide: DabblerSheetWide.menu,
       title: l.composer_pick_time,
       subtitle: step == 2 ? l.composer_step_2 : l.composer_kickoff_time,
       confirm: ComposerSheetConfirm(

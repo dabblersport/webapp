@@ -61,6 +61,7 @@ Future<void> showGameChatMessageOptions(
   final l10n = AppLocalizations.of(context);
   final choice = await showAppSheet<_Choice>(
     context: context,
+    wide: DabblerSheetWide.menu,
     detent: DabblerSheetDetent.content,
     title: l10n.messaging_chat_message_options,
     builder: (sheet) => SingleChildScrollView(

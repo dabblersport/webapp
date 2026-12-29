@@ -17,6 +17,7 @@ Future<SquadMemberAction?> showSquadMemberSheet({
   final l = AppLocalizations.of(context);
   return showDabblerSheet<SquadMemberAction>(
     context: context,
+    wide: DabblerSheetWide.menu,
     title: squadPersonName(l, entry.person),
     detent: DabblerSheetDetent.content,
     builder: (sheetContext) => DabblerSheetBody(

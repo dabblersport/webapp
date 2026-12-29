@@ -1,3 +1,5 @@
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageLayout, DabblerPageType;
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
@@ -206,7 +208,10 @@ RouteBase get myVenueSubmissionsRoute => GoRoute(
             : null;
         return SharedAxisTransitionPage(
           key: state.pageKey,
-          child: CreateVenueSubmissionScreen(initial: initial),
+          child: DabblerPageLayout.bare(
+            type: DabblerPageType.form,
+            child: CreateVenueSubmissionScreen(initial: initial),
+          ),
           type: SharedAxisType.horizontal,
         );
       },

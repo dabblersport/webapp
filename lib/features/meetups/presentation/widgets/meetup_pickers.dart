@@ -3,6 +3,8 @@ import 'package:dabbler/features/games/presentation/screens/game_composer_screen
     show ComposerDateSheet, ComposerTimeSheet;
 import 'package:dabbler/features/social/presentation/widgets/composer_place_sheet.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerSheetWide;
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 
@@ -18,6 +20,7 @@ Future<DateTime?> pickMeetupDate(
   DateTime? picked;
   await showComposerSheet<void>(
     context,
+    wide: DabblerSheetWide.menu,
     title: l.composer_pick_date,
     confirm: ComposerSheetConfirm(
       label: l.composer_confirm,
@@ -49,6 +52,7 @@ Future<TimeOfDay?> pickMeetupTime(
   TimeOfDay? picked;
   await showComposerSheet<void>(
     context,
+    wide: DabblerSheetWide.menu,
     title: l.composer_pick_time,
     confirm: ComposerSheetConfirm(
       label: l.composer_confirm,

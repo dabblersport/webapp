@@ -44,6 +44,7 @@ class GameComposerSheetPage extends Page<void> {
   @override
   Route<void> createRoute(BuildContext context) => AppSheetRoute<void>(
     settings: this,
+    wide: DabblerSheetWide.form,
     detent: DabblerSheetDetent.content,
     contentMaxFraction: DabblerSheet.contentMaxFractionFull,
     pageBackground: true,

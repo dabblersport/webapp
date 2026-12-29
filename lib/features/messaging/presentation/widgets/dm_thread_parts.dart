@@ -87,6 +87,7 @@ Future<DmThreadAction?> showDmThreadOptions(
   final l10n = AppLocalizations.of(context);
   return showAppSheet<DmThreadAction>(
     context: context,
+    wide: DabblerSheetWide.menu,
     detent: DabblerSheetDetent.content,
     title: l10n.messaging_dm_options_title,
     builder: (sheet) => SingleChildScrollView(

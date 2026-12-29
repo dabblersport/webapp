@@ -1,5 +1,6 @@
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Media strip for a post: one image renders full-width (16:9). Two or more
@@ -25,11 +26,25 @@ class PostMediaCarousel extends StatelessWidget {
 
   /// Opens the full-screen viewer at [index] — the tap behaviour of a media
   /// tile, for callers that draw their own tiles.
-  static void openViewer(BuildContext context, List<String> urls, int index) {
-    Navigator.of(context, rootNavigator: true).push(
+  static Future<void> openViewer(
+    BuildContext context,
+    List<String> urls,
+    int index, {
+    Map<String, String>? headers,
+    String? caption,
+    String? semanticLabel,
+    Key? key,
+  }) {
+    return Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
-        pageBuilder: (_, __, ___) =>
-            MediaViewer(urls: urls, initialIndex: index),
+        pageBuilder: (_, __, ___) => MediaViewer(
+          key: key,
+          urls: urls,
+          initialIndex: index,
+          headers: headers,
+          caption: caption,
+          semanticLabel: semanticLabel,
+        ),
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
@@ -99,15 +114,30 @@ class PostMediaCarousel extends StatelessWidget {
 /// Full-screen media pager: swipe between images, pinch to zoom, drag up or
 /// down to dismiss (the image follows the finger and the header fades; release
 /// past the threshold, or fling, to close), or close from the top bar.
+///
+/// On a medium or wide window (Web layout 3, `WEB-LAYOUT.md` §4) an arrow at
+/// each side and the arrow keys change the picture and Esc closes; a picture is
+/// never drawn larger than it is.
 class MediaViewer extends StatefulWidget {
   const MediaViewer({
     super.key,
     required this.urls,
     required this.initialIndex,
+    this.headers,
+    this.caption,
+    this.semanticLabel,
   });
 
   final List<String> urls;
   final int initialIndex;
+
+  /// Request headers of the pictures, for a private one.
+  final Map<String, String>? headers;
+
+  /// A line under the picture.
+  final String? caption;
+
+  final String? semanticLabel;
 
   @override
   State<MediaViewer> createState() => _MediaViewerState();
@@ -181,8 +211,47 @@ class _MediaViewerState extends State<MediaViewer>
     }
   }
 
+  /// The picture [step] after (or before) this one; none at either end.
+  void _go(int step) {
+    final to = _index + step;
+    if (to < 0 || to >= widget.urls.length) return;
+    // The zoom belongs to the picture being left.
+    setState(() => _zoomed = false);
+    if (DabblerMotion.reduceMotion(context)) {
+      _pageController.jumpToPage(to);
+    } else {
+      _pageController.animateToPage(
+        to,
+        duration: DabblerMotion.contentSwap,
+        curve: DabblerMotion.easeOut,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final phone = DabblerWindowSize.of(context).isPhone;
+    final forward = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+    return CallbackShortcuts(
+      bindings: phone
+          ? const <ShortcutActivator, VoidCallback>{}
+          : <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.escape): () =>
+                  Navigator.of(context).maybePop(),
+              const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                  _go(forward),
+              const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                  _go(-forward),
+            },
+      child: Focus(
+        autofocus: true,
+        skipTraversal: true,
+        child: _page(context, phone),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context, bool phone) {
     final many = widget.urls.length > 1;
     final progress = _dismissProgress;
     return DabblerPage(
@@ -202,28 +271,46 @@ class _MediaViewerState extends State<MediaViewer>
       body: GestureDetector(
         onVerticalDragUpdate: _zoomed ? null : _onDragUpdate,
         onVerticalDragEnd: _zoomed ? null : _onDragEnd,
-        child: Transform.translate(
-          offset: Offset(0, _dragOffset),
-          child: Transform.scale(
-            scale: 1 - progress * 0.15,
-            child: PageView.builder(
-              controller: _pageController,
-              // While zoomed, the image owns pan/drag gestures.
-              physics: _zoomed
-                  ? const NeverScrollableScrollPhysics()
-                  : const BouncingScrollPhysics(),
-              itemCount: widget.urls.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (context, index) => _ZoomableImage(
-                url: widget.urls[index],
-                onZoomChanged: (zoomed) {
-                  if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
-                },
+        child: DabblerViewerArrows(
+          visible: many,
+          onPrevious: _index == 0 ? null : () => _go(-1),
+          onNext: _index == widget.urls.length - 1 ? null : () => _go(1),
+          child: Transform.translate(
+            offset: Offset(0, _dragOffset),
+            child: Transform.scale(
+              scale: 1 - progress * 0.15,
+              child: PageView.builder(
+                controller: _pageController,
+                // While zoomed, the image owns pan/drag gestures.
+                physics: _zoomed
+                    ? const NeverScrollableScrollPhysics()
+                    : const BouncingScrollPhysics(),
+                itemCount: widget.urls.length,
+                onPageChanged: (i) => setState(() => _index = i),
+                itemBuilder: (context, index) => _ZoomableImage(
+                  url: widget.urls[index],
+                  headers: widget.headers,
+                  semanticLabel: widget.semanticLabel,
+                  fit: phone ? BoxFit.contain : BoxFit.scaleDown,
+                  onZoomChanged: (zoomed) {
+                    if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
+                  },
+                ),
               ),
             ),
           ),
         ),
       ),
+      bottomBar: widget.caption == null || widget.caption!.isEmpty
+          ? null
+          : Padding(
+              padding: DabblerInsets.screen,
+              child: DabblerText(
+                widget.caption!,
+                style: DabblerType.body,
+                textAlign: TextAlign.center,
+              ),
+            ),
     );
   }
 }
@@ -231,9 +318,18 @@ class _MediaViewerState extends State<MediaViewer>
 /// One zoomable page; reports zoom state upward so the pager and
 /// drag-to-dismiss stay out of the way while zoomed.
 class _ZoomableImage extends StatefulWidget {
-  const _ZoomableImage({required this.url, required this.onZoomChanged});
+  const _ZoomableImage({
+    required this.url,
+    required this.fit,
+    required this.onZoomChanged,
+    this.headers,
+    this.semanticLabel,
+  });
 
   final String url;
+  final BoxFit fit;
+  final Map<String, String>? headers;
+  final String? semanticLabel;
   final ValueChanged<bool> onZoomChanged;
 
   @override
@@ -261,11 +357,13 @@ class _ZoomableImageState extends State<_ZoomableImage> {
   Widget build(BuildContext context) => InteractiveViewer(
     transformationController: _controller,
     maxScale: 4,
-    // `contain`: the whole image shows, as the pre-migration viewer did.
+    // `contain` on a phone, `scaleDown` above it: the whole image shows.
     child: DabblerImage(
       url: widget.url,
+      headers: widget.headers,
+      semanticLabel: widget.semanticLabel,
       radius: BorderRadius.zero,
-      fit: BoxFit.contain,
+      fit: widget.fit,
     ),
   );
 }

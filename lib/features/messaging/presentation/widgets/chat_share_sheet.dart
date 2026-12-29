@@ -31,6 +31,7 @@ Future<ChatShareChoice?> showChatShareSheet(BuildContext context) {
   );
   return showAppSheet<ChatShareChoice>(
     context: context,
+    wide: DabblerSheetWide.menu,
     detent: DabblerSheetDetent.content,
     title: l10n.messaging_share_title,
     builder: (sheet) => SingleChildScrollView(

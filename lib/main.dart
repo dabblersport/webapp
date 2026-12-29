@@ -20,7 +20,7 @@ import 'package:dabbler/core/services/theme_service.dart';
 import 'package:dabbler/core/services/app_lifecycle_manager.dart';
 import 'package:dabbler/core/services/auth_service.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
-    show DabblerColors, DabblerMotion;
+    show DabblerColors, DabblerMotion, DabblerPressTracker;
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler/services/notifications/push_notification_service.dart'
     as push_facade;
@@ -380,15 +380,18 @@ class MyApp extends ConsumerWidget {
                   builder: (context) => SystemChromeSync(
                     child: ColoredBox(
                       color: DabblerColors.of(context).bgPrimary,
-                      // Shell-aware: on the main shell a toast is presented by
-                      // the Action Area; elsewhere it is the standard toast.
-                      child: ShellAwareToastProvider(
-                        // KAN-993: the in-app pop-up for a notification that
-                        // arrives while the app is open.
-                        child: NotificationPopupPresenter(
-                          currentLocation: _routerLocation,
-                          openRoute: (String route) => appRouter.push(route),
-                          child: child,
+                      // Where a menu stands: beside the last thing pressed.
+                      child: DabblerPressTracker(
+                        // Shell-aware: on the main shell a toast is presented by
+                        // the Action Area; elsewhere it is the standard toast.
+                        child: ShellAwareToastProvider(
+                          // KAN-993: the in-app pop-up for a notification that
+                          // arrives while the app is open.
+                          child: NotificationPopupPresenter(
+                            currentLocation: _routerLocation,
+                            openRoute: (String route) => appRouter.push(route),
+                            child: child,
+                          ),
                         ),
                       ),
                     ),
