@@ -6,6 +6,7 @@
 // are always on: there is no mute and no toggle here. The card is the
 // inbox's card (W1-F2).
 
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/features/security/domain/security_sign_in.dart';
@@ -16,7 +17,6 @@ import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// The message for a refused answer.
 String securityRefusal(AppLocalizations l, Failure f) => switch (f.code) {
@@ -54,7 +54,7 @@ class SecurityReviewScreen extends ConsumerWidget {
     final topBar = DabblerNavigationTopBar.titled(
       title: l.sec6_review_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: onBack ?? () => backOrTab(context),
+      onBack: onBack ?? sectionBack(context, () => backOrTab(context)),
     );
     final Widget body = kind == SecurityNoticeKind.newSignIn
         ? _NewSignIn(signInId: signInId)
@@ -87,11 +87,13 @@ class SecurityReviewScreen extends ConsumerWidget {
             DabblerNotificationCardAction(
               l.sec6_wasnt_you,
               primary: true,
-              onPressed: () => context.push(RoutePaths.settingsAccountPassword),
+              onPressed: () =>
+                  openInSection(context, RoutePaths.settingsAccountPassword),
             ),
             DabblerNotificationCardAction(
               l.sec6_review_sign_ins,
-              onPressed: () => context.push(RoutePaths.securitySignIns),
+              onPressed: () =>
+                  openInSection(context, RoutePaths.securitySignIns),
             ),
           ],
         ),
@@ -136,7 +138,7 @@ class _NewSignIn extends ConsumerWidget {
       final f = await ctrl.notMe(s.id);
       if (!context.mounted) return;
       if (f == null) {
-        context.push(RoutePaths.settingsAccountPassword);
+        openInSection(context, RoutePaths.settingsAccountPassword);
         return;
       }
       if (f.code == 'busy') return;
@@ -165,7 +167,8 @@ class _NewSignIn extends ConsumerWidget {
           text: l.sec6_secured,
           tone: DabblerNotificationTone.warn,
           linkLabel: l.sec6_change_password,
-          onLink: () => context.push(RoutePaths.settingsAccountPassword),
+          onLink: () =>
+              openInSection(context, RoutePaths.settingsAccountPassword),
         ),
       ),
       _ when s.isCurrent => DabblerNotificationCard(

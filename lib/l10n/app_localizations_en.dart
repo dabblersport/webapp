@@ -15034,4 +15034,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classes_see_next => 'See next class';
+
+  @override
+  String get messaging_none_open_title => 'No conversation open';
+
+  @override
+  String get messaging_none_open_text =>
+      'Choose one from the list and it opens here.';
+
+  @override
+  String get settings_none_open_title => 'Nothing open yet';
+
+  @override
+  String get settings_none_open_text =>
+      'Choose from the menu and it opens here.';
 }

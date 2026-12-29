@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
+import 'package:dabbler/features/messaging/presentation/messages_section.dart';
 import 'package:dabbler/features/messaging/presentation/screens/game_chat_screen.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_access_state.dart';
-import 'package:dabbler/utils/transitions/page_transitions.dart';
 
 /// Path of the meetup chat (KAN-928), next to the meetup detail route.
 const String meetupChatRoutePath = '/meetups/:meetupId/chat';
@@ -36,9 +36,10 @@ GoRoute meetupChatRoute({
   parentNavigatorKey: parentNavigatorKey,
   path: meetupChatRoutePath,
   name: meetupChatRouteName,
-  pageBuilder: (context, state) => FadeThroughTransitionPage(
-    key: state.pageKey,
-    child: meetupChatRouteBody(
+  pageBuilder: (context, state) => messagesSectionPage(
+    state,
+    enabled: gameChatRouteEnabled(messaging: messaging, gameChat: gameChat),
+    chat: meetupChatRouteBody(
       meetupId: state.pathParameters['meetupId'] ?? '',
       title: state.extra is String ? state.extra as String : null,
       messaging: messaging,

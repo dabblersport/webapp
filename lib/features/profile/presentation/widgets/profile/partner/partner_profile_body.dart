@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/models/partner_profile_data.dart';
@@ -29,6 +30,11 @@ void invalidatePartnerProfile(
   );
 }
 
+/// What the two parts of a Partner profile on a wide window share.
+class PartnerProfileView {
+  final GlobalKey _venues = GlobalKey();
+}
+
 /// The Partner profile between the identity header and the feed
 /// (`Profiles.dc.html` partner frames, KAN-1115): the sports, the boxes, then
 /// venues, Upcoming, classes and games, each only when it has something.
@@ -48,6 +54,8 @@ class PartnerProfileBody extends ConsumerStatefulWidget {
     this.interests = const <Sport>[],
     this.onManageSports,
     this.now,
+    this.part = ProfilePart.all,
+    this.view,
   });
 
   final String userId;
@@ -66,6 +74,10 @@ class PartnerProfileBody extends ConsumerStatefulWidget {
   /// The clock Upcoming is cut at; tests pin it.
   final DateTime? now;
 
+  /// Which part to draw; both parts of one profile share a [view].
+  final ProfilePart part;
+  final PartnerProfileView? view;
+
   static const ValueKey<String> loadingKey = ValueKey<String>(
     'partner-loading',
   );
@@ -78,7 +90,8 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
   /// The chosen chip. In the frames it changes nothing else.
   String? _sportId;
 
-  final GlobalKey _venues = GlobalKey();
+  final PartnerProfileView _ownView = PartnerProfileView();
+  GlobalKey get _venues => (widget.view ?? _ownView)._venues;
 
   void _scrollToVenues() {
     final BuildContext? section = _venues.currentContext;
@@ -109,7 +122,10 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
         gamesRead.hasError && !gamesRead.isLoading ||
         played != null && played.games.isFailed;
 
+    final ProfilePart part = widget.part;
     if (failed) {
+      // The figures say so, with the retry for both.
+      if (part == ProfilePart.content) return const SizedBox.shrink();
       return _gapped(
         PartnerBoxesFailed(
           onRetry: () => invalidatePartnerProfile(
@@ -149,6 +165,7 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
       own: widget.own,
       now: now,
     );
+    final ProfilePart part = widget.part;
     final bool isNew = widget.own && lists.isEmpty && data.counts.isEmpty;
 
     final Map<String, Sport> byId = <String, Sport>{
@@ -174,52 +191,55 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (sports.isNotEmpty && !isNew)
+        if (part != ProfilePart.content) ...<Widget>[
+          if (sports.isNotEmpty && !isNew)
+            _gapped(
+              OwnProfileSportPicker(
+                title: widget.own ? null : l10n.profile_partner_sports_he_plays,
+                sports: sports,
+                selectedId: sports.any((Sport s) => s.id == _sportId)
+                    ? _sportId
+                    : null,
+                primaryId: widget.primarySportId,
+                onSelect: (String? id) => setState(() => _sportId = id),
+                onManage: widget.own ? widget.onManageSports : null,
+              ),
+            ),
           _gapped(
-            OwnProfileSportPicker(
-              title: widget.own ? null : l10n.profile_partner_sports_he_plays,
-              sports: sports,
-              selectedId: sports.any((Sport s) => s.id == _sportId)
-                  ? _sportId
+            PartnerBoxes(
+              data: data,
+              gamesOrganised: lists.gamesOrganised,
+              own: widget.own,
+              onVenues: widget.own ? _scrollToVenues : null,
+              onClasses: widget.own
+                  ? () => context.push(RoutePaths.classHistory)
                   : null,
-              primaryId: widget.primarySportId,
-              onSelect: (String? id) => setState(() => _sportId = id),
-              onManage: widget.own ? widget.onManageSports : null,
+              onGames: widget.own
+                  ? () => context.push(RoutePaths.gamesHistory)
+                  : null,
             ),
           ),
-        _gapped(
-          PartnerBoxes(
-            data: data,
-            gamesOrganised: lists.gamesOrganised,
-            own: widget.own,
-            onVenues: widget.own ? _scrollToVenues : null,
-            onClasses: widget.own
-                ? () => context.push(RoutePaths.classHistory)
-                : null,
-            onGames: widget.own
-                ? () => context.push(RoutePaths.gamesHistory)
-                : null,
-          ),
-        ),
-        if (followed.isNotEmpty) ...<Widget>[
-          OwnProfileFollowedSports(
-            sports: followed,
-            note: l10n.profile_partner_follows_note,
-          ),
-          // The frame sets the chips inside the first section, 12 above it.
-          const DabblerGap.v(DabblerSpacing.space4),
+          if (followed.isNotEmpty) ...<Widget>[
+            OwnProfileFollowedSports(
+              sports: followed,
+              note: l10n.profile_partner_follows_note,
+            ),
+            // The frame sets the chips inside the first section, 12 above it.
+            const DabblerGap.v(DabblerSpacing.space4),
+          ],
         ],
-        if (isNew)
-          _gapped(const PartnerEmptyCard())
-        else
-          PartnerSections(
-            lists: lists,
-            own: widget.own,
-            now: now,
-            venuesAnchor: _venues,
-            onOpen: (String path) => context.push(path),
-            onCalendar: () => context.go(RoutePaths.play),
-          ),
+        if (part != ProfilePart.figures)
+          if (isNew)
+            _gapped(const PartnerEmptyCard())
+          else
+            PartnerSections(
+              lists: lists,
+              own: widget.own,
+              now: now,
+              venuesAnchor: _venues,
+              onOpen: (String path) => context.push(path),
+              onCalendar: () => context.go(RoutePaths.play),
+            ),
       ],
     );
   }

@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/messaging/presentation/game_chat_route.dart';
+import 'package:dabbler/features/messaging/presentation/messages_section.dart';
 import 'package:dabbler/features/messaging/presentation/screens/game_chat_screen.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_access_state.dart';
-import 'package:dabbler/utils/transitions/page_transitions.dart';
 
 /// Path and name of the direct-message thread (KAN-556). Kept beside the game
 /// chat route's constants (`game_chat_route.dart`), as that route does.
@@ -34,9 +34,10 @@ GoRoute dmThreadRoute({
   parentNavigatorKey: parentNavigatorKey,
   path: dmThreadRoutePath,
   name: dmThreadRouteName,
-  pageBuilder: (context, state) => FadeThroughTransitionPage(
-    key: state.pageKey,
-    child: dmThreadRouteBody(
+  pageBuilder: (context, state) => messagesSectionPage(
+    state,
+    enabled: gameChatRouteEnabled(messaging: messaging, gameChat: gameChat),
+    chat: dmThreadRouteBody(
       conversationId: state.pathParameters[dmThreadRouteParam] ?? '',
       messaging: messaging,
       gameChat: gameChat,

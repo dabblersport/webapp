@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/bench/data/bench_status.dart';
 import 'package:dabbler/features/bench/presentation/providers/bench_providers.dart';
@@ -7,9 +8,9 @@ import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-void _openBench(BuildContext context) => context.push(RoutePaths.settingsBench);
+void _openBench(BuildContext context) =>
+    openInSection(context, RoutePaths.settingsBench);
 
 /// The viewer's bench status when it is loaded and benched, else null.
 BenchStatus? _benched(WidgetRef ref) {

@@ -4742,5 +4742,9 @@
   "profile_sport_level": "المستوى {level}",
   "profile_sport_tier": "{tier, select, challenger{تشالنجر} rookie{روكي} bronze{برونزي} silver{فضي} gold{ذهبي} elite{نخبة} other{{name}}}",
   "showup_rate_counted": "بنحسب بس الماتشات واللقاءات اللي الحضور فيها اتأكد. الغياب بيتحسب بعد ما فترة المراجعة (48 ساعة) تخلص. اللي اتلغى أو ماحصلش مش بيتحسب.",
-  "classes_see_next": "شوف أقرب حصة"
+  "classes_see_next": "شوف أقرب حصة",
+  "messaging_none_open_title": "مفيش محادثة مفتوحة",
+  "messaging_none_open_text": "اختار محادثة من القايمة وهتفتح هنا.",
+  "settings_none_open_title": "لسه مفتحتش حاجة",
+  "settings_none_open_text": "اختار من القايمة وهيفتح هنا."
 }

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/setting_sync_hint.dart';
 import 'package:dabbler/core/sync/settings_sync_handlers.dart' show SettingKeys;
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -83,29 +84,33 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => _page = _Page.hub);
       },
-      child: DabblerPage(
-        topBar: settingsTopBar(
-          context,
-          title: _title(l10n),
-          onBack: () => _page == _Page.hub
-              ? context.pop()
-              : setState(() => _page = _Page.hub),
+      child: SectionBackGuard(
+        blocking: _page != _Page.hub,
+        child: DabblerPage(
+          topBar: settingsTopBar(
+            context,
+            title: _title(l10n),
+            ownStep: _page != _Page.hub,
+            onBack: () => _page == _Page.hub
+                ? context.pop()
+                : setState(() => _page = _Page.hub),
+          ),
+          body: privacyState.isLoading
+              ? const Center(child: DabblerSpinner())
+              : ListView(
+                  padding: kSettingsBodyPadding,
+                  children: _page == _Page.blocked
+                      ? _blockedPage()
+                      : _page == _Page.banned
+                      ? const [BannedPeopleGroup()]
+                      : settings == null
+                      ? const []
+                      : [
+                          const SettingSyncHint([SettingKeys.privacy]),
+                          ..._pageBody(l10n, settings),
+                        ],
+                ),
         ),
-        body: privacyState.isLoading
-            ? const Center(child: DabblerSpinner())
-            : ListView(
-                padding: kSettingsBodyPadding,
-                children: _page == _Page.blocked
-                    ? _blockedPage()
-                    : _page == _Page.banned
-                    ? const [BannedPeopleGroup()]
-                    : settings == null
-                    ? const []
-                    : [
-                        const SettingSyncHint([SettingKeys.privacy]),
-                        ..._pageBody(l10n, settings),
-                      ],
-              ),
       ),
     );
   }

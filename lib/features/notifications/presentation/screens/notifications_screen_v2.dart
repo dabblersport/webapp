@@ -49,6 +49,14 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
   bool _refreshing = false;
   bool _loadingMore = false;
 
+  /// The two lists, wherever the window's size puts them, so a resize keeps
+  /// their scroll. A phone has one list for both tabs: it is the one of the
+  /// tab on show.
+  GlobalKey _notificationsList = GlobalKey();
+  GlobalKey _activityList = GlobalKey();
+  GlobalKey get _listOnPhone =>
+      _mode == ViewMode.activity ? _activityList : _notificationsList;
+
   @override
   void initState() {
     super.initState();
@@ -59,6 +67,14 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
 
   void _setMode(ViewMode mode) {
     setState(() {
+      if (mode != _mode && DabblerWindowSize.of(context).isPhone) {
+        final shown = _listOnPhone;
+        final other = shown == _activityList
+            ? _notificationsList
+            : _activityList;
+        _activityList = mode == ViewMode.activity ? shown : other;
+        _notificationsList = mode == ViewMode.activity ? other : shown;
+      }
       _mode = mode;
       _activityFilter = 'all';
       _chip = NotificationChip.all;
@@ -90,32 +106,47 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
     _skipHiddenPage(userId, notificationState);
     final activityState = ref.watch(activityLogControllerProvider);
     final offline = ref.watch(connectivityProvider) == ConnectionStatus.offline;
-    final isWide = MediaQuery.sizeOf(context).width >= 600;
+    final size = DabblerWindowSize.of(context);
 
-    Widget body(ViewMode? force) => _buildScrollBody(
+    Widget body(ViewMode? force, {bool toggle = false}) => _buildScrollBody(
       userId,
       notificationState,
       activityState,
       offline: offline,
-      hideToggle: force != null,
+      hideToggle: force != null && !toggle,
       forceMode: force,
+      showBack: force != ViewMode.activity || toggle,
     );
 
-    // KAN-420: the adaptive scaffold (side rail + header) is gone with the
-    // design-system migration; on wide screens the two lists keep their
-    // side-by-side panes.
-    return DabblerPage(
-      body: NotifCenterScope(
-        actionsEnabled: !offline,
-        child: isWide
-            ? Row(
-                children: [
-                  Expanded(child: body(ViewMode.notifications)),
-                  const DabblerDivider.vertical(),
-                  Expanded(child: body(ViewMode.activity)),
-                ],
-              )
-            : body(null),
+    // Web layout 4: the two lists stand side by side on a wide window; on a
+    // medium one the tab picks which of them fills the column.
+    if (size.isPhone) {
+      return DabblerPage(
+        body: NotifCenterScope(
+          actionsEnabled: !offline,
+          child: KeyedSubtree(key: _listOnPhone, child: body(null)),
+        ),
+      );
+    }
+    final alone = !size.isWide;
+    return NotifCenterScope(
+      actionsEnabled: !offline,
+      child: DabblerPageLayout.listAndDetail(
+        list: KeyedSubtree(
+          key: _notificationsList,
+          child: body(ViewMode.notifications, toggle: alone),
+        ),
+        detail: alone && _mode == ViewMode.notifications
+            ? null
+            : KeyedSubtree(
+                // Keeps the log's scroll while the other tab is open.
+                key: const PageStorageKey<String>('activity-log'),
+                child: KeyedSubtree(
+                  key: _activityList,
+                  child: body(ViewMode.activity, toggle: alone),
+                ),
+              ),
+        emptyDetail: const SizedBox.shrink(),
       ),
     );
   }
@@ -126,6 +157,7 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
     ActivityLogState activityState, {
     required bool offline,
     bool hideToggle = false,
+    bool showBack = true,
     ViewMode? forceMode,
   }) {
     final mode = forceMode ?? _mode;
@@ -150,6 +182,7 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
               onRefresh: () =>
                   isNotif ? _refreshFromHeader(userId) : _refreshActivity(),
               refreshing: isNotif && _refreshing,
+              showBack: showBack,
               // NC-02: mark all read clears the dots of notifications only.
               onMarkAllRead:
                   (isNotif && !offline && notificationState.unreadCount > 0)

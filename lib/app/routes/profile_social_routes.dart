@@ -5,6 +5,7 @@
 // `_PlaceholderScreen` -> `PlaceholderScreen` are renamed. Declaration order is
 // preserved by lib/app/app_router.dart's `_routes`, not by this file.
 
+import 'package:dabbler/features/profile/presentation/settings_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show DabblerPageLayout, DabblerPageType;
 import 'package:dabbler/utils/helpers/deep_links.dart';
@@ -20,7 +21,6 @@ import 'package:dabbler/features/social/presentation/screens/real_friends_screen
 import 'package:dabbler/features/profile/presentation/screens/profile/profile_screen.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile/sport_profile_screen.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile_edit_screen.dart';
-import 'package:dabbler/features/profile/presentation/screens/settings/settings_screen.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/profile_sports_screen.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/account_management_screen.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/privacy_settings_screen.dart';
@@ -128,10 +128,9 @@ RouteBase get profileSportsPreferencesRoute => GoRoute(
     final profileType = state.extra is Map<String, dynamic>
         ? (state.extra as Map<String, dynamic>)['profileType'] as String?
         : null;
-    return SharedAxisTransitionPage(
-      key: state.pageKey,
-      child: ProfileSportsScreen(profileType: profileType),
-      type: SharedAxisType.horizontal,
+    return settingsSectionPage(
+      state,
+      ProfileSportsScreen(profileType: profileType),
     );
   },
 );
@@ -140,34 +139,26 @@ RouteBase get profileSportsPreferencesRoute => GoRoute(
 RouteBase get settingsRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const SettingsScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) => settingsSectionPage(state),
 );
 
 // Settings sub-routes
 RouteBase get settingsAccountRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings/account',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: AccountManagementScreen(
+  pageBuilder: (context, state) => settingsSectionPage(
+    state,
+    AccountManagementScreen(
       openPassword: state.uri.queryParameters['password'] == '1',
     ),
-    type: SharedAxisType.horizontal,
   ),
 );
 
 RouteBase get settingsPrivacyRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings/privacy',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const PrivacySettingsScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const PrivacySettingsScreen()),
 );
 
 // /settings/bench — Bench mode (KAN-706), gated by FeatureFlags.benchMode.
@@ -176,21 +167,15 @@ RouteBase get settingsBenchRoute => GoRoute(
   path: RoutePaths.settingsBench,
   name: RouteNames.settingsBench,
   redirect: (context, state) => FeatureFlags.benchMode ? null : RoutePaths.home,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const BenchScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const BenchScreen()),
 );
 
 RouteBase get settingsNotificationsRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings/notifications',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const NotificationSettingsScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const NotificationSettingsScreen()),
 );
 
 /// Settings > Location (KAN-589): this device's location and the owner-private
@@ -198,57 +183,46 @@ RouteBase get settingsNotificationsRoute => GoRoute(
 RouteBase get settingsLocationRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings/location',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const SavedLocationsScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const SavedLocationsScreen()),
 );
 
 RouteBase get settingsThemeRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings/theme',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const ThemeSettingsScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const ThemeSettingsScreen()),
 );
 
 // Preferences routes
 RouteBase get preferencesGamesRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/preferences/games',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const GamePreferencesScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const GamePreferencesScreen()),
 );
 
 RouteBase get helpContactRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/help/contact',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: DabblerPageLayout.bare(
+  pageBuilder: (context, state) => settingsSectionPage(
+    state,
+    DabblerPageLayout.bare(
       type: DabblerPageType.form,
       child: const ContactSupportScreen(),
     ),
-    type: SharedAxisType.horizontal,
   ),
 );
 
 RouteBase get helpBugReportRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/help/bug-report',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: DabblerPageLayout.bare(
+  pageBuilder: (context, state) => settingsSectionPage(
+    state,
+    DabblerPageLayout.bare(
       type: DabblerPageType.form,
       child: const BugReportScreen(),
     ),
-    type: SharedAxisType.horizontal,
   ),
 );
 

@@ -1,27 +1,31 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 
 /// The bar every Settings sub-page wears (`Settings.dc.html:48-58`): the
 /// bordered back button, the page name, and the information action — the same
 /// destination the Settings root's information action opens.
+///
+/// [ownStep] marks an [onBack] that goes to an earlier step of the same page,
+/// which stays where it is beside the Settings menu on a wide window.
 DabblerNavigationTopBar settingsTopBar(
   BuildContext context, {
   required String title,
   required VoidCallback onBack,
+  bool ownStep = false,
 }) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   return DabblerNavigationTopBar.titled(
     border: true,
     title: title,
     backLabel: AppLocalizations.of(context).auth_back,
-    onBack: onBack,
+    onBack: ownStep ? onBack : sectionBack(context, onBack),
     actions: <DabblerNavigationAction>[
       DabblerNavigationAction(
         icon: 'information',
         label: l10n.settings_header_help_tooltip,
-        onPressed: () => context.push('/help/contact'),
+        onPressed: () => openInSection(context, '/help/contact'),
       ),
     ],
   );

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'dart:async';
 
@@ -106,6 +107,9 @@ class GameChatScreen extends ConsumerStatefulWidget {
   ConsumerState<GameChatScreen> createState() => _GameChatScreenState();
 }
 
+/// A message not sent yet.
+typedef _Unsent = ({String draft, List<PickedImage> tray});
+
 class _GameChatScreenState extends ConsumerState<GameChatScreen>
     with WidgetsBindingObserver {
   String _draft = '';
@@ -139,6 +143,13 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
   @override
   void initState() {
     super.initState();
+    // What was typed here before another conversation was opened beside the
+    // list (Web layout 4).
+    _memory = sectionMemory(context);
+    if (_memory?[_memoryKey] case final _Unsent unsent) {
+      _draft = unsent.draft;
+      _tray = unsent.tray;
+    }
     WidgetsBinding.instance.addObserver(this);
     final controller = ref.read(_provider.notifier);
     _controllerRef = controller;
@@ -162,6 +173,9 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
 
   bool get _isDm => widget.conversationId != null;
 
+  Map<Object, Object?>? _memory;
+  Object get _memoryKey => _provider;
+
   /// A one-to-one DM: opened by conversation id and not a class, course or
   /// meetup chat (KAN-1093).
   bool _isDirect(GameChatViewState? view) => _isDm && view?.group == null;
@@ -176,6 +190,7 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
 
   @override
   void dispose() {
+    _memory?[_memoryKey] = (draft: _draft, tray: _tray);
     _typing?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _controllerRef?.setOpen(false);
@@ -504,13 +519,18 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
           );
       }
     }
+    final back = sectionBack(
+      context,
+      () => context.canPop() ? context.pop() : null,
+    );
     final dm = view?.dm;
     if (_isDm && dm != null && view?.conversation != null) {
       return DabblerPage(
         topBar: dmThreadHeader(
           l10n: l10n,
           dm: dm,
-          onBack: () => context.canPop() ? context.pop() : null,
+          onBack: back,
+          showBack: back != null,
           onOverflow: () => _openDmOptions(view!),
           typing: typers.isNotEmpty,
           onOpenProfile: dm.counterpartUserId == null
@@ -541,7 +561,7 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
             ? widget.title!.trim()
             : groupThreadTitle(l10n, group),
         backLabel: l10n.auth_back,
-        onBack: () => context.canPop() ? context.pop() : null,
+        onBack: back,
         actions: [
           ?details,
           if (view?.conversation != null) _muteAction(l10n, view!),

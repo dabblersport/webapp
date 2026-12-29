@@ -31,6 +31,9 @@ class TopBar extends StatelessWidget {
   final VoidCallback? onRefresh;
   final bool refreshing;
 
+  /// Off for the second of two panes: one Back is enough for the page.
+  final bool showBack;
+
   const TopBar({
     super.key,
     required this.title,
@@ -39,6 +42,7 @@ class TopBar extends StatelessWidget {
     this.onMarkAllRead,
     this.onRefresh,
     this.refreshing = false,
+    this.showBack = true,
   });
 
   bool get _isNotifications => mode == ViewMode.notifications;
@@ -47,7 +51,7 @@ class TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final router = GoRouter.maybeOf(context);
-    final canBack = router?.canPop() ?? false;
+    final canBack = showBack && (router?.canPop() ?? false);
     // KAN-1028: design A header — display title, Refresh, and a text
     // "Mark all read" (Notifications tab only). No settings glyph (settings
     // live under Profile > Settings > Notifications) and no bottom border.

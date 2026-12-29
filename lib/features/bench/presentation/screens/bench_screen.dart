@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/bench/data/bench_status.dart';
 import 'package:dabbler/features/bench/presentation/controllers/bench_controller.dart';
 import 'package:dabbler/features/bench/presentation/providers/bench_providers.dart';
@@ -62,7 +63,7 @@ class _BenchScreenState extends ConsumerState<BenchScreen> {
       _controller.clearFailure();
       setState(() => _editing = false);
     } else {
-      context.pop();
+      closeSectionItem(context, () => context.pop());
     }
   }
 
@@ -77,7 +78,7 @@ class _BenchScreenState extends ConsumerState<BenchScreen> {
         border: true,
         title: editing ? l10n.bench_edit_title : l10n.bench_screen_title,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: _back,
+        onBack: editing ? _back : sectionBack(context, _back),
       ),
       body: status != null
           ? ListView(

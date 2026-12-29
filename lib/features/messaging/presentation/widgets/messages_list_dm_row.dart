@@ -47,6 +47,7 @@ class MessagesListDmRow extends StatelessWidget {
     this.muted = false,
     this.readOnlyLabel,
     this.divider = true,
+    this.selected = false,
     this.onTap,
   });
 
@@ -64,6 +65,9 @@ class MessagesListDmRow extends StatelessWidget {
   /// Shown as a neutral state badge when the DM is read-only; null otherwise.
   final String? readOnlyLabel;
   final bool divider;
+
+  /// Whether it is the conversation open beside the list.
+  final bool selected;
   final VoidCallback? onTap;
 
   /// The accessible name: name, time, muted, read-only, kind label.
@@ -87,6 +91,7 @@ class MessagesListDmRow extends StatelessWidget {
       state: label == null ? null : DabblerConversationState(label: label),
       kindLabel: kindLabel,
       divider: divider,
+      selected: selected,
       onTap: onTap,
       semanticLabel: composedLabel(),
     );

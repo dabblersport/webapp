@@ -4,6 +4,7 @@
 // one device only. "Recent sign-ins" lists the rest. Security notices are
 // always on: the note says so, and there is no toggle or mute here.
 
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/security/domain/security_sign_in.dart';
 import 'package:dabbler/features/security/presentation/security_format.dart';
 import 'package:dabbler/features/security/presentation/security_review_screen.dart'
@@ -28,7 +29,7 @@ class SignInsScreen extends ConsumerWidget {
     final topBar = DabblerNavigationTopBar.titled(
       title: l.sec6_list_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: onBack ?? () => context.pop(),
+      onBack: onBack ?? sectionBack(context, () => context.pop()),
     );
     final rows = state.rows;
     if (rows == null) {

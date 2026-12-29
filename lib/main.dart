@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/section_address.dart';
 import 'package:dabbler/core/sync/settings_sync.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'dart:async';
@@ -330,6 +331,10 @@ class MyApp extends ConsumerWidget {
   // Use a single ThemeService instance to avoid recreating listeners on rebuilds
   static final ThemeService _themeService = ThemeService();
 
+  static final RouterConfig<Object> _routerConfig = withSectionAddress(
+    appRouter,
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The one connection state stays alive for the whole app (KAN-603): it
@@ -350,7 +355,7 @@ class MyApp extends ConsumerWidget {
       builder: (context, child) {
         return MaterialApp.router(
           title: 'Dabbler',
-          routerConfig: appRouter,
+          routerConfig: _routerConfig,
           theme: DabblerDesignSystemTheme.withTokens(
             ThemeData(brightness: Brightness.light),
             theme: _themeService.dabblerTheme,

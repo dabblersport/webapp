@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/selected_country_provider.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notification_settings_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
@@ -11,7 +12,6 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// The short form of an app country shown on the Language & region tile.
 String settingsCountryShort(AppLocalizations l10n, String country) {
@@ -74,7 +74,7 @@ class SettingsTiles extends ConsumerWidget {
               value: _presetLabel(l10n, detectPrivacyPreset(privacy)),
               label: l10n.settings_tile_privacy_preset,
               fitValue: true,
-              onTap: () => context.push('/settings/privacy'),
+              onTap: () => openInSection(context, '/settings/privacy'),
             ),
           if (privacy != null)
             DabblerStatTile(
@@ -87,7 +87,7 @@ class SettingsTiles extends ConsumerWidget {
               ),
               label: l10n.settings_tile_profile_shown,
               fitValue: true,
-              onTap: () => context.push('/settings/privacy'),
+              onTap: () => openInSection(context, '/settings/privacy'),
             ),
           if (notifOn != null)
             DabblerStatTile(
@@ -98,7 +98,7 @@ class SettingsTiles extends ConsumerWidget {
               value: DabblerType.toWesternDigits(notifOn),
               label: l10n.settings_tile_notifications,
               fitValue: true,
-              onTap: () => context.push('/settings/notifications'),
+              onTap: () => openInSection(context, '/settings/notifications'),
             ),
           DabblerStatTile(
             size: DabblerStatTileSize.setting,
@@ -107,7 +107,7 @@ class SettingsTiles extends ConsumerWidget {
             value: _themeLabel(l10n, ThemeService().themeMode),
             label: l10n.settings_tile_appearance,
             fitValue: true,
-            onTap: () => context.push('/settings/theme'),
+            onTap: () => openInSection(context, '/settings/theme'),
           ),
           DabblerStatTile(
             size: DabblerStatTileSize.setting,
@@ -126,7 +126,7 @@ class SettingsTiles extends ConsumerWidget {
             value: l10n.settings_tile_location,
             label: l10n.location_saved_places,
             fitValue: true,
-            onTap: () => context.push('/settings/location'),
+            onTap: () => openInSection(context, '/settings/location'),
           ),
           if (privacy != null)
             DabblerStatTile(
@@ -139,7 +139,7 @@ class SettingsTiles extends ConsumerWidget {
               ),
               label: l10n.settings_tile_activity_shown,
               fitValue: true,
-              onTap: () => context.push('/settings/privacy'),
+              onTap: () => openInSection(context, '/settings/privacy'),
             ),
           if (blocked.valueOrNull != null)
             DabblerStatTile(
@@ -151,7 +151,7 @@ class SettingsTiles extends ConsumerWidget {
               ),
               label: l10n.settings_tile_blocked,
               fitValue: true,
-              onTap: () => context.push('/settings/privacy'),
+              onTap: () => openInSection(context, '/settings/privacy'),
             ),
         ],
       ),

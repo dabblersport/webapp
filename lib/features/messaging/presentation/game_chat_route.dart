@@ -2,9 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/core/config/feature_flags.dart';
+import 'package:dabbler/features/messaging/presentation/messages_section.dart';
 import 'package:dabbler/features/messaging/presentation/screens/game_chat_screen.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_access_state.dart';
-import 'package:dabbler/utils/transitions/page_transitions.dart';
 
 /// Path of the game chat skeleton route (KAN-507). Kept here because
 /// `route_constants.dart` is outside this ticket.
@@ -42,9 +42,10 @@ GoRoute gameChatRoute({
   parentNavigatorKey: parentNavigatorKey,
   path: gameChatRoutePath,
   name: gameChatRouteName,
-  pageBuilder: (context, state) => FadeThroughTransitionPage(
-    key: state.pageKey,
-    child: gameChatRouteBody(
+  pageBuilder: (context, state) => messagesSectionPage(
+    state,
+    enabled: gameChatRouteEnabled(messaging: messaging, gameChat: gameChat),
+    chat: gameChatRouteBody(
       gameId: state.pathParameters['gameId'] ?? '',
       gameEndAt: state.extra is DateTime ? state.extra as DateTime : null,
       messaging: messaging,

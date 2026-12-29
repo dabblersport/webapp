@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/core/services/app_version_provider.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
@@ -33,7 +34,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen>
     with SettingsProfilesMixin<SettingsScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final ScrollController _scroll = ScrollController();
+  late final ScrollController _scroll = ScrollController(
+    initialScrollOffset: sectionListOffset(context),
+  );
   final FocusNode _searchFocus = FocusNode();
   late final HeaderCollapseController _collapse;
   String _searchQuery = '';
@@ -50,12 +53,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       () => _collapse.pinnedCompact = _searchFocus.hasFocus,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _loadedBeside()) return;
       final uid = ref.read(currentUserIdProvider);
       if (uid != null) {
         ref.read(privacyControllerProvider.notifier).loadPrivacySettings(uid);
       }
     });
   }
+
+  /// Beside an open item the privacy settings may be on screen already, or be
+  /// loading for it: the menu does not ask for them a second time.
+  bool _loadedBeside() => switch (sectionOpenItem(context)) {
+    null => false,
+    '/settings/privacy' || '/settings/account' => true,
+    _ => ref.read(privacyControllerProvider).settings != null,
+  };
 
   @override
   void dispose() {
@@ -97,11 +109,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     bool searching,
   ) {
     return DabblerPage(
-      maxContentWidth: DabblerPage.readableWidth,
+      maxContentWidth: DabblerWindowSize.of(context).isPhone
+          ? DabblerPage.readableWidth
+          : null,
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_header_title,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => context.pop(),
+        onBack: sectionBack(context, () => context.pop()),
         scrollController: _scroll,
         titleRevealOffset: _collapse.revealOffset,
         heroTint: true,
@@ -109,7 +123,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           DabblerNavigationAction(
             icon: 'information',
             label: l10n.settings_header_help_tooltip,
-            onPressed: () => context.push('/help/contact'),
+            onPressed: () => openInSection(context, '/help/contact'),
           ),
         ],
       ),
@@ -126,7 +140,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                 identity: DabblerInputRow(
                   flat: true,
                   showDivider: false,
-                  onTap: () => context.push('/settings/account'),
+                  onTap: () => openInSection(context, '/settings/account'),
                   leading: DabblerAvatar(
                     seed: avatarName.isNotEmpty ? avatarName : 'User',
                     imageUrl: avatarImageUrl(activeProfile?.avatarUrl),
@@ -225,7 +239,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       label: label,
       path: path,
       terms: terms,
-      onTap: () => context.push(to),
+      onTap: () => openInSection(context, to),
     );
     return [
       route(

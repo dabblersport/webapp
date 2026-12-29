@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +32,10 @@ class SavedLocationsScreen extends ConsumerWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_tile_location,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: canPop ? () => Navigator.of(context).maybePop() : null,
+        onBack: sectionBack(
+          context,
+          canPop ? () => Navigator.of(context).maybePop() : null,
+        ),
       ),
       bottomOverlay: DabblerButton(
         label: l10n.location_add_place,

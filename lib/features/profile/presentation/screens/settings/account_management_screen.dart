@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
@@ -233,7 +234,8 @@ class _AccountManagementScreenState
                         title: l10n.sec6_acct_row,
                         subtitle: l10n.sec6_acct_row_sub,
                         trailing: const DabblerChevron(),
-                        onTap: () => context.push(RoutePaths.securitySignIns),
+                        onTap: () =>
+                            openInSection(context, RoutePaths.securitySignIns),
                       ),
                   ],
                 ),

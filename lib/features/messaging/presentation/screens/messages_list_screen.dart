@@ -1,3 +1,5 @@
+import 'package:dabbler/features/messaging/presentation/meetup_chat_route.dart';
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,7 +59,9 @@ class MessagesListScreen extends ConsumerStatefulWidget {
 }
 
 class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
-  final ScrollController _scroll = ScrollController();
+  late final ScrollController _scroll = ScrollController(
+    initialScrollOffset: sectionListOffset(context),
+  );
   late final HeaderCollapseController _collapse;
 
   @override
@@ -71,6 +75,33 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
     _collapse.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Opens a conversation: beside the list on a wide window, in its place on a
+  /// medium one, as a page on a phone.
+  void _open(
+    BuildContext context,
+    String route,
+    Map<String, String> parameters, [
+    Object? extra,
+  ]) => openInSection(
+    context,
+    context.namedLocation(route, pathParameters: parameters),
+    extra: extra,
+    push: () =>
+        context.pushNamed(route, pathParameters: parameters, extra: extra),
+  );
+
+  /// Whether [c] is the conversation open beside the list, whichever of its
+  /// addresses it was opened by.
+  bool _isOpen(BuildContext context, MyConversation c) {
+    final path = sectionOpenItem(context);
+    if (path == null) return false;
+    final meetupId = c.meetupId;
+    final gameId = c.gameId;
+    return path == '$messagesListRoutePath/thread/${c.conversationId}' ||
+        (gameId != null && path == '$messagesListRoutePath/game/$gameId') ||
+        (meetupId != null && path == meetupChatLocation(meetupId));
   }
 
   Widget _hero(BuildContext context, AppLocalizations l10n) => MeasuredHeader(
@@ -146,7 +177,10 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
         topBar: DabblerNavigationTopBar.titled(
           title: l10n.messaging_list_title,
           backLabel: l10n.auth_back,
-          onBack: () => context.canPop() ? context.pop() : null,
+          onBack: sectionBack(
+            context,
+            () => context.canPop() ? context.pop() : null,
+          ),
           scrollController: _scroll,
           titleRevealOffset: _collapse.revealOffset,
           heroTint: true,
@@ -194,10 +228,10 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
             stateLabel: messagesListStateLabel(l10n, c.state),
             divider: i < chats.length - 1,
             // KAN-559: the shared chat by conversation id, as a DM row opens.
-            onTap: () => context.pushNamed(
-              messagesListDmRouteName,
-              pathParameters: {messagesListDmRouteParam: c.conversationId},
-            ),
+            selected: _isOpen(context, c),
+            onTap: () => _open(context, messagesListDmRouteName, {
+              messagesListDmRouteParam: c.conversationId,
+            }),
           );
         }
         final gameId = c.gameId ?? '';
@@ -213,11 +247,9 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
             label: messagesListStateLabel(l10n, c.state),
           ),
           divider: i < chats.length - 1,
-          onTap: () => context.pushNamed(
-            gameChatRouteName,
-            pathParameters: {'gameId': gameId},
-            extra: c.endAt,
-          ),
+          selected: _isOpen(context, c),
+          onTap: () =>
+              _open(context, gameChatRouteName, {'gameId': gameId}, c.endAt),
         );
       },
     );
@@ -252,10 +284,10 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
         label: messagesListStateLabel(l10n, c.state),
       ),
       divider: divider,
-      onTap: () => context.pushNamed(
-        messagesListDmRouteName,
-        pathParameters: {messagesListDmRouteParam: c.conversationId},
-      ),
+      selected: _isOpen(context, c),
+      onTap: () => _open(context, messagesListDmRouteName, {
+        messagesListDmRouteParam: c.conversationId,
+      }),
     );
   }
 
@@ -281,10 +313,10 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
       muted: c.muted,
       readOnlyLabel: c.isDmReadOnly ? l10n.messaging_dm_read_only_label : null,
       divider: divider,
-      onTap: () => context.pushNamed(
-        messagesListDmRouteName,
-        pathParameters: {messagesListDmRouteParam: c.conversationId},
-      ),
+      selected: _isOpen(context, c),
+      onTap: () => _open(context, messagesListDmRouteName, {
+        messagesListDmRouteParam: c.conversationId,
+      }),
     );
   }
 }

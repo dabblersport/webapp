@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -60,7 +61,7 @@ class GameChatAccessState extends StatelessWidget {
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         backLabel: l10n.auth_back,
-        onBack: () => goBack(context),
+        onBack: sectionBack(context, () => goBack(context)),
       ),
       body: GameChatAccessBody(
         key: kind == GameChatAccessKind.unavailable
@@ -69,7 +70,7 @@ class GameChatAccessState extends StatelessWidget {
         icon: iconFor(kind),
         line: line,
         action: action,
-        onAction: () => goBack(context),
+        onAction: () => closeSectionItem(context, () => goBack(context)),
       ),
     );
   }

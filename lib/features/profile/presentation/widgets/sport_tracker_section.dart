@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:flutter/widgets.dart';
@@ -27,12 +28,17 @@ class SportTrackerSection extends ConsumerWidget {
     super.key,
     required this.args,
     required this.onSeeAll,
+    this.part = ProfilePart.all,
   });
 
   final SportProfileRouteArgs args;
 
   /// Opens the list of every game: the History tab.
   final VoidCallback onSeeAll;
+
+  /// Which part to draw: on a wide window the figures stand with the sport and
+  /// the recent games under the tab.
+  final ProfilePart part;
 
   static const _gutter = EdgeInsets.symmetric(
     horizontal: DabblerSpacing.space6,
@@ -50,15 +56,17 @@ class SportTrackerSection extends ConsumerWidget {
         .watch(sportTrackerProvider(args))
         .when(
           loading: () => const SportSectionLoading(),
-          error: (_, _) => Padding(
-            padding: _gutter,
-            child: DabblerEmptyState.error(
-              title: l.sport_trk_load_failed,
-              retryLabel: l.sport_overview_retry,
-              onRetry: () => ref.invalidate(sportTrackerProvider(args)),
-              size: DabblerEmptyStateSize.inline,
-            ),
-          ),
+          error: (_, _) => part == ProfilePart.figures
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: _gutter,
+                  child: DabblerEmptyState.error(
+                    title: l.sport_trk_load_failed,
+                    retryLabel: l.sport_overview_retry,
+                    onRetry: () => ref.invalidate(sportTrackerProvider(args)),
+                    size: DabblerEmptyStateSize.inline,
+                  ),
+                ),
           data: (tracker) => _content(l, tracker, profile),
         );
   }
@@ -92,7 +100,7 @@ class SportTrackerSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: DabblerSpacing.space5,
       children: [
-        if (played)
+        if (played && part != ProfilePart.content)
           Padding(
             padding: _gutter,
             child: _pair(
@@ -105,7 +113,7 @@ class SportTrackerSection extends ConsumerWidget {
               DabblerEfficiencyCard.width,
             ),
           )
-        else
+        else if (!played && part != ProfilePart.figures)
           Padding(
             padding: _gutter,
             child: SportEmptySection(
@@ -113,7 +121,7 @@ class SportTrackerSection extends ConsumerWidget {
               message: l.sport_trk_no_games,
             ),
           ),
-        if (stats != null || completed != null)
+        if (part != ProfilePart.content && (stats != null || completed != null))
           Padding(
             padding: _gutter,
             child: stats == null || completed == null
@@ -122,10 +130,11 @@ class SportTrackerSection extends ConsumerWidget {
           ),
       ],
     );
+    if (part == ProfilePart.figures) return cards;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        cards,
+        if (part == ProfilePart.all || !played) cards,
         if (tracker.recent.isNotEmpty) _recent(l, tracker.recent),
       ],
     );

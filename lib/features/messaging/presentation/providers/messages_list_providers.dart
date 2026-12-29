@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/core/cache/cache_providers.dart';
@@ -73,6 +74,12 @@ final messagesListProvider =
       final cached = await cache.loadList();
       return cached == null ? result : Ok(cached);
     });
+
+/// Whether the open chat stands beside the Messages list (Web layout 4). The
+/// chat then takes its row from the list instead of asking for the same rows.
+final chatBesideListProvider = Provider<ValueNotifier<bool>>(
+  (ref) => ValueNotifier<bool>(false),
+);
 
 /// Start a DM and mute (KAN-562), chosen exactly like
 /// [myConversationsRepositoryProvider].

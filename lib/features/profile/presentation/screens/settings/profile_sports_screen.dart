@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
 import 'package:dabbler/utils/enums/game_enums.dart'
     show kSkillBandWriteValues, skillBandIndexForValue;
@@ -489,7 +490,7 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
         );
         // Navigate back after successful save
         if (mounted) {
-          context.pop();
+          closeSectionItem(context, () => context.pop());
         }
       }
     } catch (e) {
@@ -662,8 +663,7 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
           (e) => throw Exception(e.message),
           (o) => o,
         );
-        if (outcome != SportOutcome.done &&
-            outcome != SportOutcome.unchanged) {
+        if (outcome != SportOutcome.done && outcome != SportOutcome.unchanged) {
           final l10n = AppLocalizations.of(context);
           throw Exception(
             outcome == SportOutcome.blockedPrimary

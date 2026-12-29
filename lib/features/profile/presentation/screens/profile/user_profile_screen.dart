@@ -1,3 +1,5 @@
+import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
+import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,14 +16,13 @@ import 'package:dabbler/features/profile/presentation/screens/profile/user_profi
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_feed.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_header.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_sport_picker.dart';
-import 'package:dabbler/features/profile/presentation/widgets/profile/own_profile_stats.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/partner/partner_profile_body.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_mutuals.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/contributor_visitor_sections.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile/visitor/visitor_stats.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/ratings/presentation/widgets/rating_summary.dart';
 import 'package:dabbler/features/showup_rate/presentation/widgets/showup_rate_section.dart';
-import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'open_sport_profile.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_message_action.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
@@ -57,7 +58,11 @@ class UserProfileScreen extends ConsumerStatefulWidget {
 
 class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     with UserProfileActions {
-  final _activitiesKey = GlobalKey();
+  final GlobalKey<ProfileLayoutState> _layout = GlobalKey();
+  // Shared by the panes of a wide window, and kept across a resize.
+  final ValueNotifier<int> _feedTab = ValueNotifier<int>(0);
+  final ValueNotifier<String?> _sport = ValueNotifier<String?>(null);
+  final PartnerProfileView _partnerView = PartnerProfileView();
 
   // Drives the top bar: tinted with no title until the identity block has
   // scrolled away, then the page ground with the handle.
@@ -70,6 +75,8 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
   @override
   void dispose() {
     _scroll.dispose();
+    _feedTab.dispose();
+    _sport.dispose();
     super.dispose();
   }
 
@@ -175,15 +182,19 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     final l10n = AppLocalizations.of(context);
 
     if (profileState.isLoading) {
-      return const DabblerPage(body: Center(child: DabblerSpinner()));
+      return const DabblerPageLayout(
+        type: DabblerPageType.profile,
+        child: Center(child: DabblerSpinner()),
+      );
     }
 
     if (profileState.errorMessage != null && profileState.profile == null) {
       // Neutral, not alarming: most of the time this fires because the
       // profile isn't visible to this viewer (a benched persona, per
       // P-028/KAN-100), not because anything actually failed.
-      return DabblerPage(
-        body: DabblerEmptyState(
+      return DabblerPageLayout(
+        type: DabblerPageType.profile,
+        child: DabblerEmptyState(
           icon: 'profile-circle',
           title: l10n.user_profile_error_not_found_title,
           text:
@@ -204,7 +215,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     final profile = profileState.profile;
     final username = profile?.username;
     final profileId = profile?.id;
-    final authUserId = profile?.userId;
 
     final postsAsync = profileId == null
         ? null
@@ -216,8 +226,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         ? null
         : ref.watch(visitedFollowersCountProvider(profileId));
 
-    final isContributor = _isContributor(profile);
-    final isPartner = _isPartner(profile);
     final hasFrame = _hasFrame(profile);
 
     final myId = ref.watch(myProfileIdProvider).valueOrNull;
@@ -228,11 +236,20 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         if (byId.containsKey(id)) byId[id]!,
     ];
 
-    return DabblerPage(
+    final split = ProfileLayout.isSplit(context);
+    List<Widget> body(ProfilePart part) => _body(
+      part,
+      profile: profile,
+      sportsState: sportsState,
+      mySports: mySports,
+    );
+
+    return ProfileLayout(
+      key: _layout,
       topBar: DabblerNavigationTopBar.titled(
         title: (username != null && username.isNotEmpty) ? '‎@$username' : null,
-        scrollController: _scroll,
-        heroTint: true,
+        scrollController: split ? null : _scroll,
+        heroTint: !split,
         metrics: DabblerFeedMetrics.drawn,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => context.canPop() ? context.pop() : context.go('/home'),
@@ -245,148 +262,136 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
           ),
         ],
       ),
-      body: DabblerRefresh(
-        onRefresh: _refresh,
-        child: ListView(
-          controller: _scroll,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: DabblerSpacing.space11),
-          children: [
-            OwnProfileHeader(
-              profile: profile,
-              posts: postsAsync?.valueOrNull ?? 0,
-              following: followingAsync?.valueOrNull ?? 0,
-              followers: followersAsync?.valueOrNull ?? 0,
-              postsState: _stateOf(postsAsync),
-              followingState: _stateOf(followingAsync),
-              followersState: _stateOf(followersAsync),
-              onRetryCounts: profileId == null
-                  ? null
-                  : () {
-                      ref.invalidate(visitedPostsCountProvider(profileId));
-                      ref.invalidate(visitedFollowingCountProvider(profileId));
-                      ref.invalidate(visitedFollowersCountProvider(profileId));
-                    },
-              // The agreed frames' third counter is Posts; the other
-              // personas keep their Sports counter.
-              sportsCount: hasFrame ? null : mySports.length,
-              sportsLabel: l10n.user_profile_stat_sports,
-              partner: hasFrame,
-              showPersonaBadge: !hasFrame,
-              onCopyLink: hasFrame && profileId != null
-                  ? () => copyProfileLink(confirmInPlace: true)
-                  : null,
-              linkCopied: linkCopied,
-              onPosts: _scrollToFeed,
-              onFollowing: profileId == null
-                  ? null
-                  : () => context.pushNamed(
-                      RouteNames.following,
-                      pathParameters: {'profileId': profileId},
-                    ),
-              onFollowers: profileId == null
-                  ? null
-                  : () => context.pushNamed(
-                      RouteNames.followers,
-                      pathParameters: {'profileId': profileId},
-                    ),
-              actions: _buildActionButtons(context),
-              mutuals: hasFrame && profileId != null && myId != null
-                  ? ContributorVisitorMutuals(
-                      profileId: profileId,
-                      myProfileId: myId,
-                    )
-                  : null,
-            ),
-            const DabblerGap.v(DabblerSpacing.space8),
-            if (!hasFrame) ShowUpRateSection(userId: authUserId),
-            if (isContributor && profileId != null && authUserId != null)
-              ContributorVisitorSections(
-                userId: authUserId,
-                profileId: profileId,
-                primarySportId: profile?.primarySport,
-                interests: mySports,
-                onOpenSport: (sport) =>
-                    openSportProfile(context, profile, sport),
-              )
-            else if (isPartner && profileId != null && authUserId != null)
-              PartnerProfileBody(
-                userId: authUserId,
-                profileId: profileId,
-                own: false,
-                primarySportId: profile?.primarySport,
-                interests: mySports,
-              )
-            else ...[
-              if (profile != null) _buildStats(profile, sportsState),
-              const DabblerGap.v(DabblerSpacing.space8),
-              RatingSummary(userId: profile?.userId),
-              if (mySports.isNotEmpty) ...[
-                OwnProfileSportPicker(
-                  title: l10n.profile_section_their_sports,
-                  sports: mySports,
-                  selectedId: null,
-                  primaryId: profile?.primarySport,
-                  onSelect: (id) {
-                    if (id == null) return;
-                    openSportProfile(
-                      context,
-                      profile,
-                      mySports.firstWhere((s) => s.id == id),
-                    );
-                  },
+      controller: _scroll,
+      physics: const AlwaysScrollableScrollPhysics(),
+      bottomPadding: DabblerSpacing.space11,
+      onRefresh: _refresh,
+      person: [
+        OwnProfileHeader(
+          profile: profile,
+          posts: postsAsync?.valueOrNull ?? 0,
+          following: followingAsync?.valueOrNull ?? 0,
+          followers: followersAsync?.valueOrNull ?? 0,
+          postsState: _stateOf(postsAsync),
+          followingState: _stateOf(followingAsync),
+          followersState: _stateOf(followersAsync),
+          onRetryCounts: profileId == null
+              ? null
+              : () {
+                  ref.invalidate(visitedPostsCountProvider(profileId));
+                  ref.invalidate(visitedFollowingCountProvider(profileId));
+                  ref.invalidate(visitedFollowersCountProvider(profileId));
+                },
+          // The agreed frames' third counter is Posts; the other
+          // personas keep their Sports counter.
+          sportsCount: hasFrame ? null : mySports.length,
+          sportsLabel: l10n.user_profile_stat_sports,
+          partner: hasFrame,
+          showPersonaBadge: !hasFrame,
+          onCopyLink: hasFrame && profileId != null
+              ? () => copyProfileLink(confirmInPlace: true)
+              : null,
+          linkCopied: linkCopied,
+          onPosts: _scrollToFeed,
+          onFollowing: profileId == null
+              ? null
+              : () => context.pushNamed(
+                  RouteNames.following,
+                  pathParameters: {'profileId': profileId},
                 ),
-                const DabblerGap.v(DabblerSpacing.space8),
-              ],
-            ],
-            if (profileId != null)
-              KeyedSubtree(
-                key: _activitiesKey,
-                child: OwnProfileFeed(profileId: profileId, partner: hasFrame),
-              ),
-          ],
+          onFollowers: profileId == null
+              ? null
+              : () => context.pushNamed(
+                  RouteNames.followers,
+                  pathParameters: {'profileId': profileId},
+                ),
+          actions: _buildActionButtons(context),
+          mutuals: hasFrame && profileId != null && myId != null
+              ? ContributorVisitorMutuals(
+                  profileId: profileId,
+                  myProfileId: myId,
+                )
+              : null,
         ),
-      ),
+        const DabblerGap.v(DabblerSpacing.space8),
+        ...body(split ? ProfilePart.figures : ProfilePart.all),
+      ],
+      content: [if (split) ...body(ProfilePart.content)],
+      feed: profileId == null
+          ? null
+          : OwnProfileFeed(
+              profileId: profileId,
+              partner: hasFrame,
+              tab: _feedTab,
+            ),
     );
   }
 
-  void _scrollToFeed() {
-    final ctx = _activitiesKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(
-        ctx,
-        duration: DabblerMotion.durationOf(context, DabblerMotion.scrollTo),
-        curve: DabblerMotion.standardInOut,
-      );
-    }
-  }
-
-  /// The legacy (non-Contributor) bento: Player and Organiser figures from
-  /// the profile's own statistics. Contributors never reach this.
-  Widget _buildStats(UserProfile profile, SportsProfileState sportsState) {
-    final statistics = profile.statistics;
-    final List<SportProfile> sports = sportsState.profiles;
-    final List<SportProfile> rated = [
-      for (final p in sports)
-        if (p.averageRating > 0) p,
+  /// Between the identity and the feed. On a wide window a Contributor's and a
+  /// Partner's lists are the content; other personas have figures only.
+  List<Widget> _body(
+    ProfilePart part, {
+    required UserProfile? profile,
+    required SportsProfileState sportsState,
+    required List<Sport> mySports,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final isContributor = _isContributor(profile);
+    final isPartner = _isPartner(profile);
+    final profileId = profile?.id;
+    final authUserId = profile?.userId;
+    final framed =
+        (isContributor || isPartner) && profileId != null && authUserId != null;
+    if (part == ProfilePart.content && !framed) return const <Widget>[];
+    return [
+      if (!_hasFrame(profile)) ShowUpRateSection(userId: authUserId),
+      if (isContributor && profileId != null && authUserId != null)
+        ContributorVisitorSections(
+          userId: authUserId,
+          profileId: profileId,
+          part: part,
+          sport: _sport,
+          primarySportId: profile?.primarySport,
+          interests: mySports,
+          onOpenSport: (sport) => openSportProfile(context, profile, sport),
+        )
+      else if (isPartner && profileId != null && authUserId != null)
+        PartnerProfileBody(
+          userId: authUserId,
+          profileId: profileId,
+          own: false,
+          part: part,
+          view: _partnerView,
+          primarySportId: profile?.primarySport,
+          interests: mySports,
+        )
+      else ...[
+        if (profile != null)
+          VisitorStats(profile: profile, sports: sportsState.profiles),
+        const DabblerGap.v(DabblerSpacing.space8),
+        RatingSummary(userId: profile?.userId),
+        if (mySports.isNotEmpty) ...[
+          OwnProfileSportPicker(
+            title: l10n.profile_section_their_sports,
+            sports: mySports,
+            selectedId: null,
+            primaryId: profile?.primarySport,
+            onSelect: (id) {
+              if (id == null) return;
+              openSportProfile(
+                context,
+                profile,
+                mySports.firstWhere((s) => s.id == id),
+              );
+            },
+          ),
+          const DabblerGap.v(DabblerSpacing.space8),
+        ],
+      ],
     ];
-    return OwnProfileStats(
-      posts: 0,
-      sportsCount: sports.length,
-      gamesPlayed: statistics.totalGamesPlayed,
-      rating: rated.isEmpty
-          ? null
-          : rated.fold<double>(0, (a, p) => a + p.averageRating) / rated.length,
-      minutesPlayed: (statistics.totalHoursPlayed * 60).round(),
-      primarySports: sports.where((p) => p.isPrimarySport).length,
-      heroSub: sports.isEmpty
-          ? null
-          : [
-              for (final p in sports)
-                if (p.isPrimarySport) p.sportName,
-            ].take(3).join(' · '),
-    );
   }
+
+  void _scrollToFeed() => _layout.currentState?.showFeed();
 
   // ── Actions ──────────────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -18,14 +19,14 @@ DabblerNavigationTopBar settingsInnerTopBar(
     border: true,
     title: title,
     backLabel: AppLocalizations.of(context).auth_back,
-    onBack: () => context.pop(),
+    onBack: sectionBack(context, () => context.pop()),
     actions: [
       ...extraActions,
       if (showHelp)
         DabblerNavigationAction(
           icon: 'information',
           label: l10n.settings_header_help_tooltip,
-          onPressed: () => context.push('/help/contact'),
+          onPressed: () => openInSection(context, '/help/contact'),
         ),
     ],
   );

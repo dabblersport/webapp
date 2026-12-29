@@ -23,6 +23,7 @@ class OwnProfileFeed extends ConsumerStatefulWidget {
     required this.profileId,
     this.own = false,
     this.partner = false,
+    this.tab,
   });
 
   final String profileId;
@@ -34,12 +35,16 @@ class OwnProfileFeed extends ConsumerStatefulWidget {
   /// differs from the other personas' in Arabic.
   final bool partner;
 
+  /// The open tab, held by the page so it survives the page being laid out
+  /// anew at another window size. Null keeps it here.
+  final ValueNotifier<int>? tab;
+
   @override
   ConsumerState<OwnProfileFeed> createState() => _OwnProfileFeedState();
 }
 
 class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
-  int _tab = 0;
+  late int _tab = widget.tab?.value ?? 0;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +62,10 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
             horizontal: DabblerSpacing.space6,
           ),
           value: '$_tab',
-          onChanged: (String id) => setState(() => _tab = int.parse(id)),
+          onChanged: (String id) => setState(() {
+            _tab = int.parse(id);
+            widget.tab?.value = _tab;
+          }),
           items: <DabblerTabItem>[
             DabblerTabItem(
               id: '0',

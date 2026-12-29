@@ -15201,4 +15201,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classes_see_next => 'شوف أقرب حصة';
+
+  @override
+  String get messaging_none_open_title => 'مفيش محادثة مفتوحة';
+
+  @override
+  String get messaging_none_open_text => 'اختار محادثة من القايمة وهتفتح هنا.';
+
+  @override
+  String get settings_none_open_title => 'لسه مفتحتش حاجة';
+
+  @override
+  String get settings_none_open_text => 'اختار من القايمة وهيفتح هنا.';
 }

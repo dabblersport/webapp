@@ -6358,5 +6358,13 @@
   "showup_rate_counted": "Only games and meetups where attendance was confirmed. A no-show counts after its 48h review window closes. Cancelled activities and ones that didn't happen don't count.",
   "@showup_rate_counted": {"description": "KAN-1119 profile boxes, sheets and lists; calendar empty states."},
   "classes_see_next": "See next class",
-  "@classes_see_next": {"description": "KAN-1119 profile boxes, sheets and lists; calendar empty states."}
+  "@classes_see_next": {"description": "KAN-1119 profile boxes, sheets and lists; calendar empty states."},
+  "messaging_none_open_title": "No conversation open",
+  "@messaging_none_open_title": {"description": "KAN-1131 wide window: the pane beside the list while nothing is open."},
+  "messaging_none_open_text": "Choose one from the list and it opens here.",
+  "@messaging_none_open_text": {"description": "KAN-1131 wide window: the pane beside the list while nothing is open."},
+  "settings_none_open_title": "Nothing open yet",
+  "@settings_none_open_title": {"description": "KAN-1131 wide window: the pane beside the list while nothing is open."},
+  "settings_none_open_text": "Choose from the menu and it opens here.",
+  "@settings_none_open_text": {"description": "KAN-1131 wide window: the pane beside the list while nothing is open."}
 }

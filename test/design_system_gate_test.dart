@@ -55,9 +55,6 @@ class GateAllow {
       (match == null || h.source.contains(match!));
 }
 
-const _maxWidthReason =
-    'Layout max/min-size constraint: the design system has no content '
-    'max-width or constraint role yet (filed as a DS gap).';
 const _aspectReason =
     'Media aspect ratio: the design system has no media aspect-ratio role '
     'yet (filed as a DS gap).';
@@ -146,12 +143,6 @@ const List<GateAllow> allowList = [
     ['numeric named arg'],
     'Drag-dismiss fade factor and clamp bounds of the gesture-driven opacity.',
     match: 'progress * 2.5',
-  ),
-  GateAllow(
-    'lib/features/profile/presentation/screens/profile/sport_profile_screen.dart',
-    ['numeric named arg'],
-    _maxWidthReason,
-    match: 'maxWidth: 700',
   ),
   GateAllow(
     'lib/features/home/presentation/widgets/home_post_row.dart',

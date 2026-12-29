@@ -18,6 +18,7 @@ class MessagesListMeetupRow extends StatelessWidget {
     required this.kindLabel,
     required this.stateLabel,
     this.divider = true,
+    this.selected = false,
     this.onTap,
   });
 
@@ -33,6 +34,9 @@ class MessagesListMeetupRow extends StatelessWidget {
   /// The state badge (open, read-only, left).
   final String stateLabel;
   final bool divider;
+
+  /// Whether it is the conversation open beside the list.
+  final bool selected;
   final VoidCallback? onTap;
 
   /// The accessible name: title, time, state, kind label.
@@ -52,6 +56,7 @@ class MessagesListMeetupRow extends StatelessWidget {
     kindLabel: kindLabel,
     state: DabblerConversationState(label: stateLabel),
     divider: divider,
+    selected: selected,
     onTap: onTap,
     semanticLabel: composedLabel(),
   );

@@ -30,15 +30,16 @@ import 'package:dabbler/features/social/block_providers.dart';
 class DmChatController extends GameChatController {
   @override
   Future<GameChatViewState> open(String arg) async {
-    final list = await ref
-        .read(myConversationsRepositoryProvider)
-        .listMyConversations(limit: dmLookupLimit);
-    if (list is Err<List<MyConversation>, Failure>) {
-      return failureFor(list.error);
+    var row = await _besideRow(arg);
+    if (row == null) {
+      final list = await ref
+          .read(myConversationsRepositoryProvider)
+          .listMyConversations(limit: dmLookupLimit);
+      if (list is Err<List<MyConversation>, Failure>) {
+        return failureFor(list.error);
+      }
+      row = list.requireValue.where((c) => c.conversationId == arg).firstOrNull;
     }
-    final row = list.requireValue
-        .where((c) => c.conversationId == arg)
-        .firstOrNull;
     if (row == null) {
       return const GameChatViewState(
         status: GameChatStatus.unavailable,
@@ -66,6 +67,16 @@ class DmChatController extends GameChatController {
         readOnly: readOnly,
       ),
     );
+  }
+
+  /// The conversation's row in the list beside this chat; null when no list
+  /// stands there, it failed, or it does not reach that far back.
+  Future<MyConversation?> _besideRow(String id) async {
+    if (!ref.read(chatBesideListProvider).value) return null;
+    final list = await ref.read(messagesListProvider.future);
+    return list is Ok<List<MyConversation>, Failure>
+        ? list.requireValue.where((c) => c.conversationId == id).firstOrNull
+        : null;
   }
 
   /// KAN-1093: a class, course, meetup or game chat opened by conversation id

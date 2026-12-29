@@ -3,32 +3,29 @@
 // email change happened); /security/sign-ins — the sign-in list. Root-level,
 // no shell; registered only while FeatureFlags.securityScreens.
 
-import 'package:dabbler/core/navigation/back_or_tab.dart';
+import 'package:dabbler/features/profile/presentation/settings_section.dart';
 import 'package:dabbler/app/app_router.dart';
 import 'package:dabbler/core/utils/instant.dart';
 import 'package:dabbler/features/security/domain/security_sign_in.dart';
 import 'package:dabbler/features/security/presentation/security_review_screen.dart';
 import 'package:dabbler/features/security/presentation/sign_ins_screen.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
-import 'package:dabbler/utils/transitions/page_transitions.dart';
 import 'package:go_router/go_router.dart';
 
 RouteBase get securityReviewRoute => GoRoute(
   path: '/security/review/:kind',
   name: RouteNames.securityReview,
   parentNavigatorKey: rootNavigatorKey,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: BackOrTabScope(
-      child: SecurityReviewScreen(
-        kind:
-            SecurityNoticeKind.parse(state.pathParameters['kind']) ??
-            SecurityNoticeKind.newSignIn,
-        signInId: state.uri.queryParameters['id'],
-        changedAt: parseInstantLocal(state.uri.queryParameters['at']),
-      ),
+  pageBuilder: (context, state) => settingsSectionPage(
+    state,
+    SecurityReviewScreen(
+      kind:
+          SecurityNoticeKind.parse(state.pathParameters['kind']) ??
+          SecurityNoticeKind.newSignIn,
+      signInId: state.uri.queryParameters['id'],
+      changedAt: parseInstantLocal(state.uri.queryParameters['at']),
     ),
-    type: SharedAxisType.horizontal,
+    true,
   ),
 );
 
@@ -36,9 +33,6 @@ RouteBase get securitySignInsRoute => GoRoute(
   path: RoutePaths.securitySignIns,
   name: RouteNames.securitySignIns,
   parentNavigatorKey: rootNavigatorKey,
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const SignInsScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const SignInsScreen()),
 );

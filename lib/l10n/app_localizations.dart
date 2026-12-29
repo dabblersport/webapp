@@ -25662,6 +25662,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See next class'**
   String get classes_see_next;
+
+  /// KAN-1131 wide window: the pane beside the list while nothing is open.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversation open'**
+  String get messaging_none_open_title;
+
+  /// KAN-1131 wide window: the pane beside the list while nothing is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one from the list and it opens here.'**
+  String get messaging_none_open_text;
+
+  /// KAN-1131 wide window: the pane beside the list while nothing is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing open yet'**
+  String get settings_none_open_title;
+
+  /// KAN-1131 wide window: the pane beside the list while nothing is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from the menu and it opens here.'**
+  String get settings_none_open_text;
 }
 
 class _AppLocalizationsDelegate

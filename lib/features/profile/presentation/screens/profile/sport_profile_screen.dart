@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,8 +34,6 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
   static const String _tabAchievements = 'achievements';
   static const String _tabHistory = 'history';
 
-  /// The page column: `max-width` of the app's wide layout.
-  static const _column = BoxConstraints(maxWidth: 700);
   static const _gutter = EdgeInsets.symmetric(
     horizontal: DabblerSpacing.space6,
   );
@@ -82,7 +81,13 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
 
     // The page paints immediately; each section resolves independently so a
     // slow query never blocks the header.
-    return DabblerPage(
+    final split = ProfileLayout.isSplit(context);
+    final header = Padding(
+      padding: _gutter,
+      child: _Header(sport: sport, data: core),
+    );
+    return DabblerPageLayout(
+      type: DabblerPageType.profile,
       topBar: DabblerNavigationTopBar.titled(
         title: sport,
         centerTitle: true,
@@ -103,36 +108,45 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
             ),
         ],
       ),
-      body: SingleChildScrollView(
+      side: !split
+          ? null
+          : SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: DabblerSpacing.space8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: DabblerSpacing.space5,
+                children: [
+                  header,
+                  SportTrackerSection(
+                    args: args,
+                    part: ProfilePart.figures,
+                    onSeeAll: () => setState(() => _tab = _tabHistory),
+                  ),
+                ],
+              ),
+            ),
+      child: SingleChildScrollView(
         controller: _scroll,
         padding: const EdgeInsets.only(bottom: DabblerSpacing.space8),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: _column,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: DabblerSpacing.space5,
-              children: [
-                Padding(
-                  padding: _gutter,
-                  child: _Header(sport: sport, data: core),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Padding(
-                    padding: _gutter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: DabblerSportTrackerFrame.tabsWidth,
-                      ),
-                      child: _tabs(l),
-                    ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: DabblerSpacing.space5,
+          children: [
+            if (!split) header,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: _gutter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: DabblerSportTrackerFrame.tabsWidth,
                   ),
+                  child: _tabs(l),
                 ),
-                ..._tabContent(),
-              ],
+              ),
             ),
-          ),
+            ..._tabContent(split),
+          ],
         ),
       ),
     );
@@ -153,7 +167,7 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
     ],
   );
 
-  List<Widget> _tabContent() => switch (_tab) {
+  List<Widget> _tabContent(bool split) => switch (_tab) {
     _tabAchievements => [
       Padding(
         padding: _gutter,
@@ -175,6 +189,7 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
     _ => [
       SportTrackerSection(
         args: args,
+        part: split ? ProfilePart.content : ProfilePart.all,
         onSeeAll: () => setState(() => _tab = _tabHistory),
       ),
     ],

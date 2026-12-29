@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/features/messaging/presentation/dm_thread_route.dart';
+import 'package:dabbler/features/messaging/presentation/messages_section.dart';
 import 'package:dabbler/features/messaging/presentation/providers/messages_list_providers.dart';
 import 'package:dabbler/features/messaging/presentation/screens/messages_list_screen.dart';
 import 'package:dabbler/features/messaging/presentation/widgets/game_chat_access_state.dart';
-import 'package:dabbler/utils/transitions/page_transitions.dart';
 
 /// Path and name of the Messages list (KAN-549). Kept beside the game chat
 /// route's constants (`game_chat_route.dart`), as that route does.
@@ -40,8 +40,13 @@ GoRoute messagesListRoute({GlobalKey<NavigatorState>? parentNavigatorKey}) =>
       parentNavigatorKey: parentNavigatorKey,
       path: messagesListRoutePath,
       name: messagesListRouteName,
-      pageBuilder: (context, state) => FadeThroughTransitionPage(
-        key: state.pageKey,
-        child: const MessagesListRouteBody(),
+      pageBuilder: (context, state) => messagesSectionPage(
+        state,
+        enabled: messagesListEnabled(
+          ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(messagesListFlagsProvider),
+        ),
       ),
     );

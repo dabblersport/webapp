@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/providers/contributor_profile_provider.dart';
@@ -38,6 +39,8 @@ class ContributorVisitorSections extends ConsumerStatefulWidget {
     this.onOpenSport,
     this.onOpenEntity,
     this.now,
+    this.part = ProfilePart.all,
+    this.sport,
   });
 
   /// The genuine auth user id of the viewed profile.
@@ -62,6 +65,10 @@ class ContributorVisitorSections extends ConsumerStatefulWidget {
   /// The clock the scope is cut at; tests pin it.
   final DateTime? now;
 
+  /// Which part to draw; both parts of one profile share the chosen [sport].
+  final ProfilePart part;
+  final ValueNotifier<String?>? sport;
+
   static const ValueKey<String> loadingKey = ValueKey<String>(
     'visitor-sections-loading',
   );
@@ -73,7 +80,8 @@ class ContributorVisitorSections extends ConsumerStatefulWidget {
 
 class _ContributorVisitorSectionsState
     extends ConsumerState<ContributorVisitorSections> {
-  String? _selectedSportId;
+  late final ValueNotifier<String?> _sport =
+      widget.sport ?? ValueNotifier<String?>(null);
 
   ContributorProfileArgs get _args =>
       (userId: widget.userId, profileId: widget.profileId);
@@ -101,25 +109,32 @@ class _ContributorVisitorSectionsState
         padding: EdgeInsets.all(DabblerSpacing.space11),
         child: Center(child: DabblerSpinner()),
       ),
-      error: (_, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          ContributorBento(
-            scope: null,
-            failed: true,
-            showUpRate: null,
-            selected: null,
-            sportsCount: null,
-            onRetry: _retry,
-          ),
-          const DabblerGap.v(DabblerSpacing.space8),
-        ],
+      // The figures say so, with the retry for both.
+      error: (_, _) => widget.part == ProfilePart.content
+          ? const SizedBox.shrink()
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                ContributorBento(
+                  scope: null,
+                  failed: true,
+                  showUpRate: null,
+                  selected: null,
+                  sportsCount: null,
+                  onRetry: _retry,
+                ),
+                const DabblerGap.v(DabblerSpacing.space8),
+              ],
+            ),
+      data: (ContributorProfileData data) => ValueListenableBuilder<String?>(
+        valueListenable: _sport,
+        builder: (_, String? sportId, _) => _body(data, sportId),
       ),
-      data: _body,
     );
   }
 
-  Widget _body(ContributorProfileData data) {
+  Widget _body(ContributorProfileData data, String? sportId) {
+    final ProfilePart part = widget.part;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Sport> all = ref.watch(sportsProvider).valueOrNull ?? <Sport>[];
     final Map<String, Sport> byId = <String, Sport>{
@@ -131,7 +146,7 @@ class _ContributorVisitorSectionsState
         if (byId[p.sportId] != null) byId[p.sportId]!,
     ];
     final Sport? selected = sports
-        .where((Sport s) => s.id == _selectedSportId)
+        .where((Sport s) => s.id == sportId)
         .firstOrNull;
     final String? primary = sports.any((s) => s.id == widget.primarySportId)
         ? widget.primarySportId
@@ -154,59 +169,62 @@ class _ContributorVisitorSectionsState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (sports.isNotEmpty) ...<Widget>[
-          OwnProfileSportPicker(
-            title: l10n.profile_partner_sports_he_plays,
-            sports: sports,
-            selectedId: selected?.id,
-            primaryId: primary,
-            onSelect: (String? id) => setState(() => _selectedSportId = id),
+        if (part != ProfilePart.content) ...<Widget>[
+          if (sports.isNotEmpty) ...<Widget>[
+            OwnProfileSportPicker(
+              title: l10n.profile_partner_sports_he_plays,
+              sports: sports,
+              selectedId: selected?.id,
+              primaryId: primary,
+              onSelect: (String? id) => _sport.value = id,
+            ),
+            const DabblerGap.v(DabblerSpacing.space8),
+          ],
+          ContributorBento(
+            scope: scope,
+            // Either source missing makes the hero's sum wrong.
+            failed: !eventsKnown,
+            showUpRate: ref
+                .watch(showUpRateProvider(widget.userId))
+                .valueOrNull
+                ?.rate,
+            selected: selected,
+            sportsCount: practicing?.length,
+            onRetry: _retry,
+            visitor: true,
+            onSports: openSport == null || sports.isEmpty
+                ? null
+                : () => showSportProfilesSheet(
+                    context,
+                    userId: widget.userId,
+                    profileId: widget.profileId,
+                    sports: sports,
+                    onOpen: openSport,
+                  ),
           ),
           const DabblerGap.v(DabblerSpacing.space8),
+          // KAN-1101. Which sports it plays must be known, or a played sport
+          // would be listed as only followed.
+          if (followed.isNotEmpty) ...<Widget>[
+            OwnProfileFollowedSports(
+              sports: followed,
+              note: l10n.profile_partner_follows_note,
+            ),
+            DabblerGap.v(
+              eventsKnown && upcoming.isEmpty
+                  ? DabblerSpacing.space8
+                  : DabblerSpacing.space4,
+            ),
+          ],
         ],
-        ContributorBento(
-          scope: scope,
-          // Either source missing makes the hero's sum wrong.
-          failed: !eventsKnown,
-          showUpRate: ref
-              .watch(showUpRateProvider(widget.userId))
-              .valueOrNull
-              ?.rate,
-          selected: selected,
-          sportsCount: practicing?.length,
-          onRetry: _retry,
-          visitor: true,
-          onSports: openSport == null || sports.isEmpty
-              ? null
-              : () => showSportProfilesSheet(
-                  context,
-                  userId: widget.userId,
-                  profileId: widget.profileId,
-                  sports: sports,
-                  onOpen: openSport,
-                ),
-        ),
-        const DabblerGap.v(DabblerSpacing.space8),
-        // KAN-1101. Which sports it plays must be known, or a played sport
-        // would be listed as only followed.
-        if (followed.isNotEmpty) ...<Widget>[
-          OwnProfileFollowedSports(
-            sports: followed,
-            note: l10n.profile_partner_follows_note,
-          ),
-          DabblerGap.v(
-            eventsKnown && upcoming.isEmpty
-                ? DabblerSpacing.space8
-                : DabblerSpacing.space4,
-          ),
-        ],
-        if (!eventsKnown) ...<Widget>[
-          ContributorVisitorUpcomingFailed(onRetry: _retry),
-          const DabblerGap.v(DabblerSpacing.space8),
-        ] else if (upcoming.isNotEmpty) ...<Widget>[
-          ContributorVisitorUpcoming(rows: upcoming, onOpen: _open),
-          const DabblerGap.v(DabblerSpacing.space8),
-        ],
+        if (part != ProfilePart.figures)
+          if (!eventsKnown) ...<Widget>[
+            ContributorVisitorUpcomingFailed(onRetry: _retry),
+            const DabblerGap.v(DabblerSpacing.space8),
+          ] else if (upcoming.isNotEmpty) ...<Widget>[
+            ContributorVisitorUpcoming(rows: upcoming, onOpen: _open),
+            const DabblerGap.v(DabblerSpacing.space8),
+          ],
       ],
     );
   }

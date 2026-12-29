@@ -5,6 +5,7 @@
 // `_PlaceholderScreen` -> `PlaceholderScreen` are renamed. Declaration order is
 // preserved by lib/app/app_router.dart's `_routes`, not by this file.
 
+import 'package:dabbler/features/profile/presentation/settings_section.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/landing_screen.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/auth_welcome_screen.dart';
@@ -327,11 +328,8 @@ RouteBase get onboardingPrimarySportRoute => GoRoute(
 RouteBase get settingsLanguageRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/settings/language',
-  pageBuilder: (context, state) => SharedAxisTransitionPage(
-    key: state.pageKey,
-    child: const LanguageSelectionScreen(),
-    type: SharedAxisType.horizontal,
-  ),
+  pageBuilder: (context, state) =>
+      settingsSectionPage(state, const LanguageSelectionScreen()),
 );
 
 // Social Onboarding Routes
