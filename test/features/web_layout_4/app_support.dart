@@ -95,6 +95,9 @@ Future<void> initApp() async {
     authOptions: const FlutterAuthClientOptions(
       localStorage: EmptyLocalStorage(),
       autoRefreshToken: false,
+      // The deep-link plugin is not there in a test, and its error lands in
+      // whichever test is running by then.
+      detectSessionInUri: false,
     ),
   );
   await signInFakeUser();
