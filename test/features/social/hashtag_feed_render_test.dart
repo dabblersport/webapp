@@ -7,6 +7,8 @@ import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/data/models/social/post_enums.dart';
 import 'package:dabbler/data/repositories/post_repository.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/social/data/hashtag_follow_repository.dart';
+import 'package:dabbler/features/social/presentation/providers/hashtag_follow_providers.dart';
 import 'package:dabbler/features/social/presentation/screens/hashtag_feed_screen.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -52,6 +54,19 @@ class _Repo extends Fake implements PostRepository {
   }) async => Ok(offset == 0 ? posts : const <Post>[]);
 }
 
+class _Follow implements HashtagFollowRepository {
+  bool fail = true;
+  final writes = <bool>[];
+  @override
+  Future<Result<bool, Failure>> isFollowing(String slug) async =>
+      const Ok(false);
+  @override
+  Future<Result<bool, Failure>> setFollowing(String slug, bool f) async {
+    writes.add(f);
+    return fail ? const Err(ServerFailure(message: 'x')) : Ok(f);
+  }
+}
+
 Post _post(String id, String body) => Post(
   id: id,
   authorProfileId: 'prof-$id',
@@ -75,8 +90,9 @@ Future<void> _pump(
   WidgetTester tester,
   List<Post> posts,
   Locale locale,
-  Key key,
-) async {
+  Key key, {
+  HashtagFollowRepository? follow,
+}) async {
   tester.view.physicalSize = const Size(393, 852);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -90,6 +106,8 @@ Future<void> _pump(
         myProfileIdProvider.overrideWith((ref) async => 'me'),
         sportsProvider.overrideWith((ref) async => []),
         vibesProvider.overrideWith((ref) async => []),
+        if (follow != null)
+          hashtagFollowRepositoryProvider.overrideWithValue(follow),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -120,25 +138,56 @@ void main() {
 
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
+  testWidgets('Retry on the failed-follow toast answers a tap', (tester) async {
+    final follow = _Follow();
+    await _pump(
+      tester,
+      [_post('p1', 'Who is up for #padel tonight?')],
+      const Locale('en'),
+      const Key('shot'),
+      follow: follow,
+    );
+    await tester.tap(find.text('Follow'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DabblerToast), findsOneWidget);
+    follow.fail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(follow.writes, [true, true]);
+    expect(find.text('Following'), findsOneWidget);
+    expect(find.byType(DabblerToast), findsNothing);
+  }, variant: desktop);
+
   for (final Locale locale in const <Locale>[Locale('en'), Locale('ar')]) {
     final String dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
 
     testWidgets('hashtag feed with posts — $dir', (tester) async {
       const Key key = Key('shot');
-      await _pump(tester, [
-        _post('p1', 'Who is up for #padel tonight?'),
-        _post('p2', 'Great #padel session at the club.'),
-      ], locale, key);
+      await _pump(
+        tester,
+        [
+          _post('p1', 'Who is up for #padel tonight?'),
+          _post('p2', 'Great #padel session at the club.'),
+        ],
+        locale,
+        key,
+      );
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerPage), findsOneWidget);
       expect(find.textContaining('#padel'), findsWidgets);
-      expect(find.text(lookupAppLocalizations(locale).sfx_posts_count(2)), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).sfx_posts_count(2)),
+        findsOneWidget,
+      );
       expect(find.byType(DabblerPostRow), findsNWidgets(2));
       // The rows sit inside the Home gutter, not edge to edge.
       final Rect row = tester.getRect(find.byType(DabblerPostRow).first);
       expect(row.left, DabblerSpacing.space6);
       expect(row.right, 393 - DabblerSpacing.space6);
-      expect(find.text(lookupAppLocalizations(locale).persona_label_contributor), findsNWidgets(2));
+      expect(
+        find.text(lookupAppLocalizations(locale).persona_label_contributor),
+        findsNWidgets(2),
+      );
       expect(find.text('Nad Al Sheba'), findsNWidgets(2));
       await _shoot(tester, key, 'hashtag-feed-posts-$dir');
     }, variant: desktop);
@@ -148,7 +197,10 @@ void main() {
       await _pump(tester, const <Post>[], locale, key);
       expect(tester.takeException(), isNull);
       expect(find.byType(DabblerEmptyState), findsOneWidget);
-      expect(find.text(lookupAppLocalizations(locale).sfx_hashtag_empty('padel')), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).sfx_hashtag_empty('padel')),
+        findsOneWidget,
+      );
       await _shoot(tester, key, 'hashtag-feed-empty-$dir');
     }, variant: desktop);
   }

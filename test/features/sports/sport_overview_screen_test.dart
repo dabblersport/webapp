@@ -657,11 +657,7 @@ void main() {
 
         h.follow.followResult = const Ok(SportFollowOutcome.followed);
         h.profile.interestsOnRefresh = <String>[kFootball, kTennis];
-        // The toast's Retry action: what a tap on it runs.
-        tester
-            .widget<DabblerToast>(find.byType(DabblerToast))
-            .action!
-            .onPressed!();
+        await tester.tap(find.text('Retry'));
         await settle(tester);
         expect(h.follow.follows.length, 2);
         expect(find.text('Following'), findsOneWidget);

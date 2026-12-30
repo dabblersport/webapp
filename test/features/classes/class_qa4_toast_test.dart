@@ -113,6 +113,37 @@ void main() {
     });
   }
 
+  testWidgets('Undo on "You left" answers a tap and books again', (
+    tester,
+  ) async {
+    final ds = _LeavingDataSource()
+      ..classes['c1'] = classRow(
+        myStatus: 'booked',
+        start: DateTime(2030, 1, 6, 10),
+      );
+    await pumpClasses(
+      tester,
+      const ClassDetailScreen(classId: 'c1'),
+      ds,
+      size: const Size(390, 844),
+      toastHost: (child) => ShellAwareToastProvider(child: child),
+    );
+    await tester.tap(inAction('Leave class'));
+    await settle(tester);
+    await tester.tap(find.text('Leave').last);
+    await settle(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    int bookings() =>
+        ds.calls.where((c) => c.$1 == SupabaseConfig.rpcBookClassFn).length;
+    expect(bookings(), 0);
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(bookings(), 1);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
   testWidgets('"Book this class to chat" sits above the bar on the margin', (
     tester,
   ) async {
