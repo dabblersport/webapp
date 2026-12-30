@@ -4,7 +4,6 @@
 -- English until somebody names it.
 -- Reading: areas already grants SELECT on the whole table to anon and authenticated with a "true" policy, and neither
 -- role can write it; the new column follows that. No grant changes here.
--- "-- ?" marks the 20 names whose Arabic needs a person's eye before this is applied.
 
 DO $guard$
 BEGIN
@@ -35,10 +34,10 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Ajman', 'Ajman', 'عجمان'),
   ('Ajman', 'Ajman Academy', 'أكاديمية عجمان'),
   ('Ajman', 'Ajman City Centre', 'سيتي سنتر عجمان'),
-  ('Ajman', 'Ajman Downtown', 'وسط مدينة عجمان'),  -- ?
-  ('Ajman', 'Ajman Oval Area', 'منطقة عجمان أوفال'),  -- ?
+  ('Ajman', 'Ajman Downtown', 'وسط مدينة عجمان'),
+  ('Ajman', 'Ajman Oval Area', 'منطقة عجمان أوفال'),
   ('Ajman', 'Al Jerf Industrial 1', 'الجرف الصناعية 1'),
-  ('Ajman', 'Al Jurf 1, Mid Sector', 'الجرف 1، القطاع الأوسط'),  -- ?
+  ('Ajman', 'Al Jurf 1, Mid Sector', 'الجرف 1، القطاع الأوسط'),
   ('Ajman', 'Al Jurf 2', 'الجرف 2'),
   ('Ajman', 'City Centre Ajman', 'سيتي سنتر عجمان'),
   ('Dubai', 'Abu Hail', 'أبو هيل'),
@@ -66,7 +65,7 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Dubai', 'Al Mizhar 1', 'المزهر 1'),
   ('Dubai', 'Al Muraqqabat', 'المرقبات'),
   ('Dubai', 'Al Muteena', 'المطينة'),
-  ('Dubai', 'Al Nahda / Olympia Gym area', 'النهدة / منطقة أولمبيا جيم'),  -- ?
+  ('Dubai', 'Al Nahda / Olympia Gym area', 'النهدة / منطقة أولمبيا جيم'),
   ('Dubai', 'Al Nahda 1', 'النهدة 1'),
   ('Dubai', 'Al Nahda 2', 'النهدة 2'),
   ('Dubai', 'Al Quoz', 'القوز'),
@@ -78,12 +77,12 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Dubai', 'Al Quoz Industrial Area 2', 'القوز الصناعية 2'),
   ('Dubai', 'Al Quoz Industrial Area 3', 'القوز الصناعية 3'),
   ('Dubai', 'Al Quoz Industrial Area 4', 'القوز الصناعية 4'),
-  ('Dubai', 'Al Quoz Pond Park', 'حديقة بحيرة القوز'),  -- ?
+  ('Dubai', 'Al Quoz Pond Park', 'حديقة بحيرة القوز'),
   ('Dubai', 'Al Qusais', 'القصيص'),
   ('Dubai', 'Al Qusais 2', 'القصيص 2'),
   ('Dubai', 'Al Qusais Industrial 1', 'القصيص الصناعية 1'),
   ('Dubai', 'Al Qusais Industrial Area', 'القصيص الصناعية'),
-  ('Dubai', 'Al Raffa', 'الرفاعة'),  -- ?
+  ('Dubai', 'Al Raffa', 'الرفاعة'),
   ('Dubai', 'Al Rashidiya', 'الراشدية'),
   ('Dubai', 'Al Rigga', 'الرقة'),
   ('Dubai', 'Al Safa', 'الصفا'),
@@ -120,7 +119,7 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Dubai', 'Dubai Silicon Oasis', 'واحة دبي للسيليكون'),
   ('Dubai', 'Dubai South', 'دبي الجنوب'),
   ('Dubai', 'Dubai Sports City', 'مدينة دبي الرياضية'),
-  ('Dubai', 'Dubai Sports City - Sports Village', 'مدينة دبي الرياضية - القرية الرياضية'),  -- ?
+  ('Dubai', 'Dubai Sports City - Sports Village', 'مدينة دبي الرياضية - القرية الرياضية'),
   ('Dubai', 'Dubai Sports City (Al Hebiah 4)', 'مدينة دبي الرياضية (الحبية 4)'),
   ('Dubai', 'Dubai Studio City', 'مدينة دبي للاستوديوهات'),
   ('Dubai', 'Dubai World Trade Centre', 'مركز دبي التجاري العالمي'),
@@ -137,7 +136,7 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Dubai', 'Jumeirah 2', 'جميرا 2'),
   ('Dubai', 'Jumeirah 3', 'جميرا 3'),
   ('Dubai', 'Jumeirah Beach Residence', 'جميرا بيتش ريزيدنس'),
-  ('Dubai', 'Jumeirah Golf Estates', 'عقارات جميرا للجولف'),  -- ?
+  ('Dubai', 'Jumeirah Golf Estates', 'عقارات جميرا للجولف'),
   ('Dubai', 'Jumeirah Islands', 'جزر جميرا'),
   ('Dubai', 'Jumeirah Park', 'جميرا بارك'),
   ('Dubai', 'Jumeirah Village Circle', 'قرية جميرا الدائرية'),
@@ -149,7 +148,7 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Dubai', 'Mina Rashid', 'ميناء راشد'),
   ('Dubai', 'Mirdif', 'مردف'),
   ('Dubai', 'Motor City', 'موتور سيتي'),
-  ('Dubai', 'Mudon', 'مدن'),  -- ?
+  ('Dubai', 'Mudon', 'مدن'),
   ('Dubai', 'Muhaisnah 1', 'المحيصنة 1'),
   ('Dubai', 'Muhaisnah 4', 'المحيصنة 4'),
   ('Dubai', 'Nad Al Sheba', 'ند الشبا'),
@@ -160,20 +159,20 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Dubai', 'Naif', 'نايف'),
   ('Dubai', 'One Central / DWTC', 'وان سنترال / مركز دبي التجاري العالمي'),
   ('Dubai', 'Oud Metha', 'عود ميثاء'),
-  ('Dubai', 'Pace International School area', 'منطقة مدرسة بيس الدولية'),  -- ?
+  ('Dubai', 'Pace International School area', 'منطقة مدرسة بيس الدولية'),
   ('Dubai', 'Palm Jumeirah', 'نخلة جميرا'),
-  ('Dubai', 'Pearl Jumeirah', 'جميرا بيرل'),  -- ?
+  ('Dubai', 'Pearl Jumeirah', 'لؤلؤة جميرا'),
   ('Dubai', 'Port Rashid', 'ميناء راشد'),
-  ('Dubai', 'Port Rashid / Marina Cubes Street', 'ميناء راشد / شارع مارينا كيوبز'),  -- ?
-  ('Dubai', 'Port Saeed', 'بورسعيد'),
+  ('Dubai', 'Port Rashid / Marina Cubes Street', 'ميناء راشد / شارع مارينا كيوبز'),
+  ('Dubai', 'Port Saeed', 'بور سعيد'),
   ('Dubai', 'Ras Al Khor Industrial Area 3', 'رأس الخور الصناعية 3'),
   ('Dubai', 'Riggat Al Buteen', 'رقة البطين'),
   ('Dubai', 'Silicon Oasis', 'واحة السيليكون'),
   ('Dubai', 'Sobha Hartland', 'شوبا هارتلاند'),
-  ('Dubai', 'Sports Village, Dubai Sports City', 'القرية الرياضية، مدينة دبي الرياضية'),  -- ?
-  ('Dubai', 'The Greens', 'الروضة'),  -- ?
+  ('Dubai', 'Sports Village, Dubai Sports City', 'القرية الرياضية، مدينة دبي الرياضية'),
+  ('Dubai', 'The Greens', 'ذا جرينز'),
   ('Dubai', 'The Lakes', 'البحيرات'),
-  ('Dubai', 'The Meadows', 'المروج'),  -- ?
+  ('Dubai', 'The Meadows', 'ذا ميدوز'),
   ('Dubai', 'Tilal Al Ghaf', 'تلال الغاف'),
   ('Dubai', 'Town Square', 'تاون سكوير'),
   ('Dubai', 'Trade Centre 2', 'المركز التجاري 2'),
@@ -186,7 +185,7 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Dubai', 'Warsan 2', 'ورسان 2'),
   ('Dubai', 'Zabeel 1', 'زعبيل 1'),
   ('Dubai', 'Zabeel 2', 'زعبيل 2'),
-  ('Dubai', 'Zabeel Park / Ripe Market', 'حديقة زعبيل / سوق رايب'),  -- ?
+  ('Dubai', 'Zabeel Park / Ripe Market', 'حديقة زعبيل / سوق رايب'),
   ('Sharjah', 'Al Majaz', 'المجاز'),
   ('Sharjah', 'Al Majaz 1', 'المجاز 1'),
   ('Sharjah', 'Al Montazah', 'المنتزه'),
@@ -194,11 +193,11 @@ UPDATE public.areas a SET name_ar = v.ar
   ('Sharjah', 'Al Zahia', 'الزاهية'),
   ('Sharjah', 'Al Zahia / Muwaileh Commercial', 'الزاهية / مويلح التجارية'),
   ('Sharjah', 'Industrial Area 5', 'المنطقة الصناعية 5'),
-  ('Sharjah', 'Maliha Rd / Warehouses Lands', 'شارع مليحة / أراضي المستودعات'),  -- ?
+  ('Sharjah', 'Maliha Rd / Warehouses Lands', 'شارع مليحة / أراضي المستودعات'),
   ('Sharjah', 'Muweilah', 'مويلح'),
-  ('Sharjah', 'Muweilah School Zone', 'مويلح، منطقة المدارس'),  -- ?
+  ('Sharjah', 'Muweilah School Zone', 'مويلح، منطقة المدارس'),
   ('Sharjah', 'Sharjah', 'الشارقة'),
-  ('Sharjah', 'Sharjah Downtown', 'وسط مدينة الشارقة'),  -- ?
-  ('Sharjah', 'Sharjah Stadium Area', 'منطقة استاد الشارقة')  -- ?
+  ('Sharjah', 'Sharjah Downtown', 'وسط مدينة الشارقة'),
+  ('Sharjah', 'Sharjah Stadium Area', 'منطقة استاد الشارقة')
   ) AS v(city, name, ar)
  WHERE a.city = v.city AND a.name = v.name;
