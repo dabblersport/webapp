@@ -1,4 +1,5 @@
 import 'package:dabbler/core/navigation/list_detail_section.dart';
+import 'package:dabbler/core/navigation/section_address.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart';
 import 'package:dabbler/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
@@ -130,7 +131,10 @@ class _AppSideNavigationState extends ConsumerState<AppSideNavigation> {
         extended: DabblerWindowSize.of(context).isWide,
         items: shellNavItems(l, showsPlay: ref.watch(playTabVisibleProvider)),
         active: _outside ? null : shellNavIdOf(_branch),
-        onSelect: (id) => widget.router.go(_tabPaths[id] ?? RoutePaths.home),
+        onSelect: (id) {
+          recordAddress(widget.router);
+          widget.router.go(_tabPaths[id] ?? RoutePaths.home);
+        },
         menuOpen: _menuOpen,
         onAction: (open) => setState(() => _menuOpen = open),
         actionLabel: l.nav_create_action,

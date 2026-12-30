@@ -3,6 +3,7 @@ import 'package:dabbler/core/constants/timing/play_timing.dart';
 import 'package:dabbler/core/feedback/feedback_center.dart';
 import 'package:dabbler/core/feedback/feedback_intent.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/core/navigation/section_address.dart';
 import 'package:dabbler/features/classes/presentation/widgets/classes_theme.dart';
 import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
@@ -236,6 +237,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   String get _activeId => shellNavIdOf(NavigationBranch.values[_currentIndex]);
 
   void _onSelect(String id) {
+    recordAddress(GoRouter.of(context));
     switch (id) {
       case ShellNavIds.home:
         _goBranch(NavigationBranch.home);

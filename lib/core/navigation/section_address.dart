@@ -22,6 +22,21 @@ RouterConfig<RouteMatchList> withSectionAddress(GoRouter router) =>
       backButtonDispatcher: router.backButtonDispatcher,
     );
 
+/// Puts the page on screen in the browser's history now, before a tab of the
+/// navigation replaces it (KAN-1136).
+///
+/// Flutter tells the browser the address once a frame, after it is drawn. Tabs
+/// tapped faster than the frames left only the last one in the history, and the
+/// browser's Back skipped the others. An address the browser has already is not
+/// told twice.
+void recordAddress(GoRouter router) {
+  final info = SectionAddressParser(
+    router.routeInformationParser,
+  ).restoreRouteInformation(router.routerDelegate.currentConfiguration);
+  if (info == null) return;
+  router.routeInformationProvider.routerReportsNewRouteInformation(info);
+}
+
 /// See [withSectionAddress].
 class SectionAddressParser extends RouteInformationParser<RouteMatchList> {
   SectionAddressParser(this._inner, {bool Function()? isPhone})
