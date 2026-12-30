@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/features/activities/data/models/activity_feed_event.dart';
 import 'package:dabbler/features/activities/domain/activity_log_time.dart';
+import 'package:dabbler/features/activities/domain/activity_title.dart';
 import 'notif_visual.dart';
 
 class ActivityRow extends StatelessWidget {
@@ -46,7 +47,7 @@ class ActivityRow extends StatelessWidget {
           tone: visual.tone,
           size: DabblerActivitySystemTile.size,
         ),
-        actor: _activityTitle(event),
+        actor: activityTitle(l10n, event),
         subject: _activityMeta(context, event),
         when: activityClockOf(context, event.happenedAt),
         live: event.timeBucket == 'present',
@@ -55,14 +56,6 @@ class ActivityRow extends StatelessWidget {
         onTap: onTap,
       ),
     );
-  }
-
-  String _activityTitle(ActivityFeedEvent a) {
-    final p = a.payload ?? {};
-    if (p['title'] is String) return p['title'] as String;
-    final verb = a.verb.replaceAll('_', ' ');
-    final subj = a.subjectType;
-    return '${verb[0].toUpperCase()}${verb.substring(1)} $subj';
   }
 
   String? _activityMeta(BuildContext context, ActivityFeedEvent a) {

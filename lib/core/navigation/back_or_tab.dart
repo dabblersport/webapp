@@ -61,6 +61,28 @@ String fallbackTabFor(String path) {
   return RoutePaths.home;
 }
 
+/// [GoRouter.canPop] for a widget that asks while it builds.
+///
+/// A page leaving for a tab can be built once more before the tab's navigator
+/// is. Nothing is under it then, and go_router throws "Null check operator used
+/// on a null value" looking for that navigator (KAN-1137).
+bool canPopInBuild(GoRouter router) {
+  final matches = router.routerDelegate.currentConfiguration.matches;
+  for (var i = matches.length - 1; i > 0; i--) {
+    final route = matches[i].route;
+    // Drawn over the tabs: go_router doesn't look inside them.
+    if (route.parentNavigatorKey != null) break;
+    final shell = matches[i - 1].route;
+    if (shell is ShellRouteBase) {
+      if (shell.navigatorKeyForSubRoute(route).currentContext == null) {
+        return false;
+      }
+      break;
+    }
+  }
+  return router.canPop();
+}
+
 /// Pops when there is a previous route, else goes to [fallbackTabFor] the
 /// current location.
 void backOrTab(BuildContext context) {
@@ -92,7 +114,7 @@ class BackOrTabScope extends StatelessWidget {
     // Always the same tree: wrapping only the lone route rebuilt the screen,
     // and lost its state, as soon as another was pushed over it (KAN-1119).
     return PopScope(
-      canPop: router == null || router.canPop(),
+      canPop: router == null || canPopInBuild(router),
       onPopInvokedWithResult: (didPop, _) {
         // A form off a phone asks about what was typed first.
         if (!didPop && !FormCloseScope.answers(context)) backOrTab(context);

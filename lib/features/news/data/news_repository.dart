@@ -12,6 +12,9 @@ abstract class NewsRepository {
     List<String>? sportIds,
   });
 
+  /// One published item, or null when there is none with this id.
+  Future<Result<FeedNewsItem?, Failure>> fetchNewsItem(String newsId);
+
   Future<Result<List<NewsComment>, Failure>> fetchComments(
     String newsId, {
     int limit = 50,

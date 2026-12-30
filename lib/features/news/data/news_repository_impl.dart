@@ -5,6 +5,7 @@ import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/data/models/feed/feed_item.dart';
 import 'package:dabbler/data/models/news/news_comment.dart';
 import 'package:dabbler/data/repositories/base_repository.dart';
+import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'news_repository.dart';
 
 class NewsRepositoryImpl extends BaseRepository implements NewsRepository {
@@ -30,6 +31,20 @@ class NewsRepositoryImpl extends BaseRepository implements NewsRepository {
         .map((row) => FeedNewsItem.fromJson(_normalizeRow(row)))
         .toList();
   });
+
+  @override
+  Future<Result<FeedNewsItem?, Failure>> fetchNewsItem(String newsId) =>
+      guard(() async {
+        // The id comes from an address; the server answers one that is not a
+        // UUID with an error, not with no row.
+        if (!DeepLinks.isValidId(newsId)) return null;
+        final row = await svc.client
+            .from(SupabaseConfig.publishedNewsTable)
+            .select()
+            .eq('id', newsId)
+            .maybeSingle();
+        return row == null ? null : FeedNewsItem.fromJson(_normalizeRow(row));
+      });
 
   // ── Comments ──────────────────────────────────────────────────────────────
 

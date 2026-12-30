@@ -25716,6 +25716,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get form_discard_action;
+
+  /// Title of a news story's page until the story is loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get news_page_title;
+
+  /// A news story opened by its address failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this story'**
+  String get news_load_failed;
+
+  /// A news story that doesn't exist or isn't published.
+  ///
+  /// In en, this message translates to:
+  /// **'This story isn\'t available.'**
+  String get news_not_found;
+
+  /// Activity log row: the user created a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Created game'**
+  String get activity_title_game_created;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined game'**
+  String get activity_title_game_joined;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Left game'**
+  String get activity_title_game_left;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared a post'**
+  String get activity_title_post_posted;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Reposted a post'**
+  String get activity_title_post_reposted;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Commented on a post'**
+  String get activity_title_post_commented;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked a post'**
+  String get activity_title_social_liked;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed someone'**
+  String get activity_title_social_followed;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Created meetup'**
+  String get activity_title_meetup_created;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined meetup'**
+  String get activity_title_meetup_joined;
+
+  /// Activity log row for a social activity with no words of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'New activity'**
+  String get activity_title_social_active;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned reward'**
+  String get activity_title_reward_earned;
+
+  /// Activity log row.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment succeeded'**
+  String get activity_title_payment_succeeded;
+
+  /// Activity history card.
+  ///
+  /// In en, this message translates to:
+  /// **'You hosted a game'**
+  String get activity_card_game_created;
+
+  /// Activity history card.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined a game'**
+  String get activity_card_game_joined;
+
+  /// Activity history card.
+  ///
+  /// In en, this message translates to:
+  /// **'You left a game'**
+  String get activity_card_game_left;
+
+  /// Activity history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get activity_card_payment_succeeded;
+
+  /// Activity history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward earned'**
+  String get activity_card_reward_earned;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,16 @@ final newsRepositoryProvider = Provider<NewsRepository>((ref) {
   return NewsRepositoryImpl(svc);
 });
 
+/// One news item by its id, for a story opened by its address. Null when there
+/// is no such published story.
+final newsItemProvider = FutureProvider.autoDispose
+    .family<FeedNewsItem?, String>((ref, newsId) async {
+      final result = await ref
+          .watch(newsRepositoryProvider)
+          .fetchNewsItem(newsId);
+      return result.fold((err) => throw err, (item) => item);
+    });
+
 // ---------------------------------------------------------------------------
 // News tab feed state
 // ---------------------------------------------------------------------------

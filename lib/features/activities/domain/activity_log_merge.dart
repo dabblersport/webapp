@@ -1,5 +1,8 @@
 import 'package:dabbler/data/models/social/public_activity.dart';
 import 'package:dabbler/features/activities/data/models/activity_feed_event.dart';
+import 'package:dabbler/features/activities/domain/activity_title.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:flutter/widgets.dart' show Locale;
 
 /// KAN-852: the Activity log behind the Home bell combines two existing,
 /// authenticated sources:
@@ -123,18 +126,15 @@ List<ActivityFeedEvent> filterActivityLog(
 /// KAN-874: the text an Activity log row shows, as searchable strings.
 ///
 /// Mirrors `ActivityRow` (`notifications/presentation/widgets/activity_row.dart`):
-/// the title is `payload.title`, else "<Verb> <subject>"; the detail is the
+/// the title is [activityTitle]; the detail is the
 /// first non-blank of description / game_name / venue_name / user_name, plus
 /// `location`. The localized participant count is not searchable text.
 List<String> _activityLogSearchText(ActivityFeedEvent e) {
   final Map<String, dynamic> p = e.payload ?? const <String, dynamic>{};
-  final Object? title = p['title'];
-  final String verb = e.verb.replaceAll('_', ' ');
   final List<String> out = <String>[
-    if (title is String)
-      title
-    else if (verb.isNotEmpty)
-      '${verb[0].toUpperCase()}${verb.substring(1)} ${e.subjectType}',
+    // Whichever of the app's languages the row reads in.
+    for (final Locale locale in AppLocalizations.supportedLocales)
+      activityTitle(lookupAppLocalizations(locale), e),
   ];
   for (final String key in const <String>[
     'description',

@@ -26,8 +26,19 @@ const Map<String, String> _skipped = <String, String>{
 };
 
 /// What is wrong with the way back from the page at [r], or null.
-Future<String?> _problem(WidgetTester tester, RoutedPage r, Size size) async {
-  final open = await openRoutedPage(tester, r, size: size, elsewhere: true);
+Future<String?> _problem(
+  WidgetTester tester,
+  RoutedPage r,
+  Size size, {
+  bool withExtra = true,
+}) async {
+  final open = await openRoutedPage(
+    tester,
+    r,
+    size: size,
+    elsewhere: true,
+    withExtra: withExtra,
+  );
   await tester.pump(const Duration(milliseconds: 500));
   await settle(tester, 4);
   String at() => open.router.routerDelegate.currentConfiguration.uri.path;
@@ -37,7 +48,10 @@ Future<String?> _problem(WidgetTester tester, RoutedPage r, Size size) async {
       .bySemanticsLabel(RegExp(r'^(Back|Go back|Close|Cancel)$'))
       .hitTestable();
   String? problem;
-  if (back.evaluate().isNotEmpty) {
+  final unopened = tester.takeException();
+  if (!withExtra && unopened != null) {
+    problem = 'does not open without its extra: $unopened';
+  } else if (back.evaluate().isNotEmpty) {
     await tester.tap(back.first, warnIfMissed: false);
     await settle(tester, 4);
     final thrown = tester.takeException();
@@ -64,6 +78,14 @@ void main() {
       testWidgets('${r.path} at ${size.width.toInt()}', (tester) async {
         expect(await _problem(tester, r, size), isNull);
       });
+      // A reload or a link brings no extra (KAN-1137).
+      if (opensWithExtra(r.path)) {
+        testWidgets('${r.path} at ${size.width.toInt()}, no extra', (
+          tester,
+        ) async {
+          expect(await _problem(tester, r, size, withExtra: false), isNull);
+        });
+      }
     }
   }
 }

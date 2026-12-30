@@ -13,6 +13,7 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 
@@ -53,7 +54,7 @@ class TopBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final router = GoRouter.maybeOf(context);
     final size = DabblerWindowSize.of(context);
-    final canPop = router?.canPop() ?? false;
+    final canPop = router != null && canPopInBuild(router);
     // Opened by its address on a phone there is no bar or menu either: Back
     // goes home (KAN-1127).
     final canBack = showBack && router != null && (canPop || size.isPhone);

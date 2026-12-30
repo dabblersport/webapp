@@ -342,7 +342,7 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
           ? DabblerButton(
               label: 'Find Sports Games',
               icon: 'search-normal',
-              onPressed: () => context.go('/sports'),
+              onPressed: () => context.go(RoutePaths.play),
             )
           : null,
     );

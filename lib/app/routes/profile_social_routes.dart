@@ -12,6 +12,7 @@ import 'package:dabbler/utils/helpers/deep_links.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/error/presentation/pages/error_page.dart';
+import 'package:dabbler/features/news/presentation/screens/news_by_id_screen.dart';
 import 'package:dabbler/features/news/presentation/screens/news_detail_screen.dart';
 import 'package:dabbler/data/models/feed/feed_item.dart';
 import 'package:dabbler/features/social/presentation/screens/real_friends_screen.dart'
@@ -49,11 +50,14 @@ RouteBase get newsNewsIdRoute => GoRoute(
   name: RouteNames.newsDetail,
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) {
-    final item = state.extra as FeedNewsItem;
+    final extra = state.extra;
     return CupertinoTransitionPage(
       key: state.pageKey,
       pageType: DabblerPageType.reading,
-      child: NewsDetailScreen(item: item),
+      // Opened by its address or reloaded, there is no item to hand over.
+      child: extra is FeedNewsItem
+          ? NewsDetailScreen(item: extra)
+          : NewsByIdScreen(newsId: state.pathParameters['newsId'] ?? ''),
     );
   },
 );

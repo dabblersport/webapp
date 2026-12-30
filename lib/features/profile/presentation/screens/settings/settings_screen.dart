@@ -55,7 +55,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       () => _collapse.pinnedCompact = _searchFocus.hasFocus,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _loadedBeside()) return;
+      // The profile's own load asks for the privacy settings too.
+      if (!mounted ||
+          _loadedBeside() ||
+          ref.read(currentUserProfileProvider) == null &&
+              ref.read(initializeProfileDataProvider).isLoading) {
+        return;
+      }
       final uid = ref.read(currentUserIdProvider);
       if (uid != null) {
         ref.read(privacyControllerProvider.notifier).loadPrivacySettings(uid);
@@ -87,6 +93,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     // The same active-profile source the Profile header reads, so both
     // surfaces show one avatar (KAN-600).
     final activeProfile = ref.watch(currentUserProfileProvider);
+    // Opened by its address, no page before it loaded the profile, and the row
+    // showed a stand-in portrait (KAN-1137).
+    if (activeProfile == null) ref.watch(initializeProfileDataProvider);
     final avatarName = activeProfile?.getDisplayName() ?? '';
     final searching = _searchQuery.isNotEmpty;
     return ListenableBuilder(

@@ -2,6 +2,7 @@
 // pending invites, and Create squad.
 
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
     show ListingCards;
@@ -23,7 +24,6 @@ class MySquadsScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final cards = ref.watch(visibleSquadCardsProvider);
     final invites = ref.watch(mySquadInvitesViewProvider).valueOrNull;
-    final canPop = Navigator.of(context).canPop();
 
     return DabblerPageLayout(
       type: DabblerPageType.cards,
@@ -31,7 +31,7 @@ class MySquadsScreen extends ConsumerWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_title,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: canPop ? () => Navigator.of(context).maybePop() : null,
+        onBack: () => backOrTab(context),
         actions: [
           DabblerNavigationAction(
             icon: 'add',

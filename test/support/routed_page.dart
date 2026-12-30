@@ -59,6 +59,9 @@ final Map<String, ({String query, Object? extra})> _opensWith = {
   ),
 };
 
+/// Whether the page at [path] is handed something by the page before it.
+bool opensWithExtra(String path) => _opensWith[path]?.extra != null;
+
 class _NoRegister extends Fake implements RegisterUseCase {}
 
 typedef RoutedPage = ({String path, GoRoute route});
@@ -97,7 +100,9 @@ class OpenPage {
 
 /// Opens the page at [r] alone: no redirects, so a page behind sign-in, a flag
 /// or an admin check opens too. With [elsewhere] every other address opens an
-/// empty page, for a test that leaves this one.
+/// empty page, for a test that leaves this one. With [withExtra] off the page is
+/// not handed its extra, as when its address is opened or reloaded, and the
+/// route's own redirect runs.
 Future<OpenPage> openRoutedPage(
   WidgetTester tester,
   RoutedPage r, {
@@ -106,6 +111,7 @@ Future<OpenPage> openRoutedPage(
   Brightness brightness = Brightness.light,
   bool signedIn = true,
   bool elsewhere = false,
+  bool withExtra = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -115,11 +121,12 @@ Future<OpenPage> openRoutedPage(
   open.router = GoRouter(
     initialLocation:
         r.path.replaceAll(RegExp(r':\w+'), _id) + (needs?.query ?? ''),
-    initialExtra: needs?.extra,
+    initialExtra: withExtra ? needs?.extra : null,
     errorBuilder: elsewhere ? (_, __) => const SizedBox() : null,
     routes: [
       GoRoute(
         path: r.path,
+        redirect: withExtra ? null : r.route.redirect,
         pageBuilder: (c, s) => open.page = r.route.pageBuilder!(c, s),
       ),
     ],

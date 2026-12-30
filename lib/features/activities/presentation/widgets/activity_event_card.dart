@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import 'package:dabbler/features/activities/domain/activity_log_time.dart';
+import 'package:dabbler/features/activities/domain/activity_title.dart';
 import 'package:dabbler/features/notifications/presentation/widgets/activity_row.dart'
     show activityClockOf;
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -28,7 +29,7 @@ class ActivityEventCard extends StatelessWidget {
 
     return DabblerActivityRow(
       leading: DabblerActivitySystemTile(_iconName()),
-      actor: _getTitleText(),
+      actor: _getTitleText(AppLocalizations.of(context)),
       subject: _getSubtitleText(),
       when: _formatDate(context, event.happenedAt),
       sportLabel: role?.toUpperCase(),
@@ -52,34 +53,16 @@ class ActivityEventCard extends StatelessWidget {
     }
   }
 
-  /// Generates the title text based on subject type and verb.
-  String _getTitleText() {
-    // Handle known combinations
-    if (event.subjectType == 'game' && event.verb == 'created') {
-      return 'You hosted a game';
-    } else if (event.subjectType == 'game' && event.verb == 'joined') {
-      return 'You joined a game';
-    } else if (event.subjectType == 'game' && event.verb == 'left') {
-      return 'You left a game';
-    } else if (event.subjectType == 'payment' &&
-        event.verb == 'payment_succeeded') {
-      return 'Payment successful';
-    } else if (event.subjectType == 'reward' && event.verb == 'earned') {
-      return 'Reward earned';
-    }
-
-    // Fallback for unknown combinations - be descriptive
-    final subjectTypeFormatted = event.subjectType
-        .split('_')
-        .map((word) => word[0].toUpperCase() + word.substring(1))
-        .join(' ');
-    final verbFormatted = event.verb
-        .split('_')
-        .map((word) => word[0].toUpperCase() + word.substring(1))
-        .join(' ');
-
-    return '$verbFormatted $subjectTypeFormatted';
-  }
+  /// The title for the event's type; the one the log uses for the others.
+  String _getTitleText(AppLocalizations l) =>
+      switch ((event.subjectType, event.verb)) {
+        ('game', 'created') => l.activity_card_game_created,
+        ('game', 'joined') => l.activity_card_game_joined,
+        ('game', 'left') => l.activity_card_game_left,
+        ('payment', 'payment_succeeded') => l.activity_card_payment_succeeded,
+        ('reward', 'earned') => l.activity_card_reward_earned,
+        _ => activityTitle(l, event),
+      };
 
   /// Generates the subtitle text based on event data.
   String? _getSubtitleText() {

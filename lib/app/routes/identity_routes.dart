@@ -74,18 +74,25 @@ RouteBase get emailInputRoute => GoRoute(
   ),
 );
 
+/// Who the code was sent to: an email or a phone number.
+String? _otpIdentifier(Object? extra) {
+  final Object? id = extra is Map
+      ? extra['identifier'] ?? extra['phone']
+      : extra;
+  return id is String ? id : null;
+}
+
 // OTP verification route
 RouteBase get otpVerificationRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: RoutePaths.otpVerification,
+  // Opened by its address or reloaded, it doesn't know who the code was sent
+  // to, and the page can't open: sign-in starts again (KAN-1137).
+  redirect: (context, state) =>
+      _otpIdentifier(state.extra) == null ? RoutePaths.authWelcome : null,
   pageBuilder: (context, state) {
     final extra = state.extra;
-    final identifier = extra is Map
-        ? extra['identifier'] as String?
-        : extra is Map
-        ? extra['phone']
-              as String? // Legacy support
-        : extra as String?;
+    final identifier = _otpIdentifier(extra);
     final identifierTypeStr = extra is Map
         ? extra['identifierType'] as String?
         : null;
@@ -121,7 +128,9 @@ RouteBase get enterPasswordRoute => GoRoute(
   path: RoutePaths.enterPassword,
   pageBuilder: (context, state) {
     final extra = state.extra;
-    final email = extra is Map ? extra['email'] as String? : extra as String?;
+    final email = extra is Map
+        ? extra['email'] as String?
+        : (extra is String ? extra : null);
     return FadeTransitionPage(
       key: state.pageKey,
       pageType: DabblerPageType.focus,

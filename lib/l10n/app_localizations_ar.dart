@@ -15187,4 +15187,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get form_discard_action => 'اخرج من غير حفظ';
+
+  @override
+  String get news_page_title => 'الأخبار';
+
+  @override
+  String get news_load_failed => 'معرفناش نحمّل الخبر ده';
+
+  @override
+  String get news_not_found => 'الخبر ده مش متاح.';
+
+  @override
+  String get activity_title_game_created => 'عملت ماتش';
+
+  @override
+  String get activity_title_game_joined => 'انضميت لماتش';
+
+  @override
+  String get activity_title_game_left => 'خرجت من ماتش';
+
+  @override
+  String get activity_title_post_posted => 'نشرت بوست';
+
+  @override
+  String get activity_title_post_reposted => 'أعدت نشر بوست';
+
+  @override
+  String get activity_title_post_commented => 'علّقت على بوست';
+
+  @override
+  String get activity_title_social_liked => 'عجبك بوست';
+
+  @override
+  String get activity_title_social_followed => 'تابعت حد جديد';
+
+  @override
+  String get activity_title_meetup_created => 'عملت لقاء';
+
+  @override
+  String get activity_title_meetup_joined => 'انضميت للقاء';
+
+  @override
+  String get activity_title_social_active => 'نشاط جديد';
+
+  @override
+  String get activity_title_reward_earned => 'كسبت مكافأة';
+
+  @override
+  String get activity_title_payment_succeeded => 'الدفع تم';
+
+  @override
+  String get activity_card_game_created => 'استضفت ماتش';
+
+  @override
+  String get activity_card_game_joined => 'انضميت لماتش';
+
+  @override
+  String get activity_card_game_left => 'خرجت من ماتش';
+
+  @override
+  String get activity_card_payment_succeeded => 'الدفع تم';
+
+  @override
+  String get activity_card_reward_earned => 'كسبت مكافأة';
 }

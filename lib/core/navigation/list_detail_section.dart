@@ -196,7 +196,7 @@ class ListDetailSectionState extends State<ListDetailSection> {
     final size = DabblerWindowSize.of(context);
     if (!_listShown && _atRoot) _offsets.remove(widget.root);
     _listShown |= size.isWide || _atRoot;
-    final canPop = GoRouter.maybeOf(context)?.canPop() ?? true;
+    final canPop = _canPop(context);
     // A page on a phone that opened nothing in place is the plain page.
     final plain = size.isPhone && _trail.isEmpty;
 
@@ -287,6 +287,11 @@ void openInSection(
   scope.section._open(location, extra, fromList: scope.isList);
 }
 
+bool _canPop(BuildContext context) {
+  final router = GoRouter.maybeOf(context);
+  return router == null || canPopInBuild(router);
+}
+
 /// What a header's Back does here, or null when it has none: beside the list
 /// there is nothing to go back to. [page] is what it does on a page that was
 /// pushed over another.
@@ -294,8 +299,7 @@ VoidCallback? sectionBack(BuildContext context, VoidCallback? page) {
   final scope = _PaneScope.of(context);
   // On a phone, a page opened by its address has nothing under it: its Back is
   // the section's own, to the list and from there home.
-  if (scope == null ||
-      scope.plain && (GoRouter.maybeOf(context)?.canPop() ?? true)) {
+  if (scope == null || scope.plain && _canPop(context)) {
     return page;
   }
   final section = scope.section;

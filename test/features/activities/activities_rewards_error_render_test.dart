@@ -238,7 +238,10 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(DabblerActivityRow), findsNWidgets(5));
         expect(find.byType(DabblerChip), findsNWidgets(6));
-        expect(find.text('You hosted a game'), findsOneWidget);
+        expect(
+          find.text(lookupAppLocalizations(locale).activity_card_game_created),
+          findsOneWidget,
+        );
         expect(find.text('HOST'), findsOneWidget);
         expect(find.text('Upcoming'), findsOneWidget);
         expect(find.text('No more activities'), findsOneWidget);

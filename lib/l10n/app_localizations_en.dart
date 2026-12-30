@@ -15028,4 +15028,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get form_discard_action => 'Discard';
+
+  @override
+  String get news_page_title => 'News';
+
+  @override
+  String get news_load_failed => 'Couldn\'t load this story';
+
+  @override
+  String get news_not_found => 'This story isn\'t available.';
+
+  @override
+  String get activity_title_game_created => 'Created game';
+
+  @override
+  String get activity_title_game_joined => 'Joined game';
+
+  @override
+  String get activity_title_game_left => 'Left game';
+
+  @override
+  String get activity_title_post_posted => 'Shared a post';
+
+  @override
+  String get activity_title_post_reposted => 'Reposted a post';
+
+  @override
+  String get activity_title_post_commented => 'Commented on a post';
+
+  @override
+  String get activity_title_social_liked => 'Liked a post';
+
+  @override
+  String get activity_title_social_followed => 'Followed someone';
+
+  @override
+  String get activity_title_meetup_created => 'Created meetup';
+
+  @override
+  String get activity_title_meetup_joined => 'Joined meetup';
+
+  @override
+  String get activity_title_social_active => 'New activity';
+
+  @override
+  String get activity_title_reward_earned => 'Earned reward';
+
+  @override
+  String get activity_title_payment_succeeded => 'Payment succeeded';
+
+  @override
+  String get activity_card_game_created => 'You hosted a game';
+
+  @override
+  String get activity_card_game_joined => 'You joined a game';
+
+  @override
+  String get activity_card_game_left => 'You left a game';
+
+  @override
+  String get activity_card_payment_succeeded => 'Payment successful';
+
+  @override
+  String get activity_card_reward_earned => 'Reward earned';
 }
