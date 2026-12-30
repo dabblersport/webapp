@@ -337,6 +337,9 @@ class SupabaseConfig {
   static const String markFeedImpressionsFn = 'rpc_mark_feed_impressions';
   static const String homeFeedImpressionsTable = 'home_feed_impressions';
   static const int markFeedImpressionsMaxItems = 200;
+
+  /// The most rows one read returns (`max_rows` in `supabase/config.toml`).
+  static const int maxRowsPerRead = 1000;
   // KAN-103: SECURITY DEFINER wrappers over auth.audit_log_entries /
   // auth.identities, scoped to auth.uid() — see
   // 20260901170000_kan103_login_history_and_linked_identities_wrappers.sql

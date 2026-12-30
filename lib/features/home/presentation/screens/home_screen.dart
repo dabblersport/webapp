@@ -105,9 +105,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
     _loadUserProfile();
     _checkNotificationPermission();
 
-    // For You is the default tab — pre-load it.
+    // For You is the default tab — pre-load it. The feed loads itself when it
+    // is first made: join that load instead of sending a second one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(feedNotifierProvider.notifier).load();
+      ref.read(feedNotifierProvider.notifier).joinLoad();
     });
   }
 

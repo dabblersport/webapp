@@ -47,6 +47,9 @@ class FakeFeed extends StateNotifier<FeedState> implements FeedNotifier {
   }
 
   @override
+  Future<bool> joinLoad() => load();
+
+  @override
   Future<void> loadMore() async => loadMores++;
   @override
   void clearNewPostsBadge() {}

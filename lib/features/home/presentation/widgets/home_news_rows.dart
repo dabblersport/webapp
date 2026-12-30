@@ -4,13 +4,12 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
-import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/providers/locale_provider.dart';
 import 'package:dabbler/data/models/feed/feed_item.dart';
 import 'package:dabbler/data/models/social/public_activity.dart';
+import 'package:dabbler/features/social/providers/post_card_reads.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show myReactionsProvider, postActionsProvider;
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -96,33 +95,22 @@ class _NewsReaction {
   final String label;
 }
 
-const List<_NewsReaction> _newsReactions = <_NewsReaction>[
-  _NewsReaction('bbcccbeb-e506-4906-8a58-018659d0a43d', 'Loving'),
-  _NewsReaction('477472a9-7535-42b6-b08d-d6054eee9856', 'Determined'),
-  _NewsReaction('350a7cca-b044-4b22-8c96-add0dd39c059', 'Motivated'),
-  _NewsReaction('177211d5-73a4-4835-a7f2-48fd238c778d', 'Proud'),
-  _NewsReaction('f4a9f402-2dbd-40a9-8a6c-61cbea065145', 'Disappointed'),
-  _NewsReaction('4af43b42-a0f3-4008-812b-0b40548e32f6', 'Angry'),
+final List<_NewsReaction> _newsReactions = <_NewsReaction>[
+  for (final (i, label) in const [
+    'Loving',
+    'Determined',
+    'Motivated',
+    'Proud',
+    'Disappointed',
+    'Angry',
+  ].indexed)
+    _NewsReaction(newsVibeIds[i], label),
 ];
 
 final homeNewsReactionCountsProvider = FutureProvider.autoDispose
-    .family<Map<String, int>, String>((ref, newsId) async {
-      final db = Supabase.instance.client;
-      final allowedIds = _newsReactions.map((r) => r.id).toList();
-      final rows =
-          await db
-                  .from(SupabaseConfig.reactionsTable)
-                  .select('vibe_id')
-                  .eq('parent_activity_id', newsId)
-                  .inFilter('vibe_id', allowedIds)
-              as List;
-      final counts = <String, int>{};
-      for (final row in rows) {
-        final id = row['vibe_id'] as String;
-        counts[id] = (counts[id] ?? 0) + 1;
-      }
-      return counts;
-    });
+    .family<Map<String, int>, String>(
+      (ref, newsId) => ref.watch(postCardReadsProvider).newsCounts(newsId),
+    );
 
 /// The six-reaction picker the news heart opens on a long press (it was a
 /// floating overlay before; it is a design-system sheet now). Choosing one

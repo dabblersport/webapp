@@ -28,6 +28,7 @@ import '../../data/repositories/profile_repository_impl.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_profile_providers.dart'
     show currentUserIdProvider;
 import 'package:dabbler/features/social/block_providers.dart';
+import 'package:dabbler/features/social/providers/post_card_reads.dart';
 
 // Domain layer imports
 import 'package:dabbler/data/models/profile/user_profile.dart';
@@ -815,6 +816,13 @@ final isFollowingProvider = FutureProvider.autoDispose
         SupabaseConfig.rpcIsFollowingUserFn,
         params: {'p_target_profile_id': params.targetProfileId},
       );
+      // KAN-1139: a follow that just changed changes whose replies show under
+      // the feed's posts.
+      if (ref.exists(postCardReadsProvider)) {
+        ref
+            .read(postCardReadsProvider)
+            .noteFollowing(params.targetProfileId, result == true);
+      }
       return result == true;
     });
 

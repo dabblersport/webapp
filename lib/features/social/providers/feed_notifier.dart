@@ -18,6 +18,7 @@ import 'package:dabbler/data/repositories/post_repository.dart';
 import 'package:dabbler/features/home/presentation/providers/home_feed_scopes.dart'
     show forYouSportIdsProvider;
 import 'home_feed_cursor.dart';
+import 'post_card_reads.dart';
 import 'post_providers.dart';
 
 export 'home_feed_cursor.dart';
@@ -128,31 +129,35 @@ typedef _Page = ({List<FeedItem> items, HomeFeedCursor? cursor, int rawCount});
 ///
 /// On instantiation it:
 ///   1. Opens a Realtime channel subscribed to INSERT/DELETE/UPDATE on [posts].
-///   2. Calls [load] to fetch the initial page via [get_home_feed].
+///   2. Calls [joinLoad] to fetch the initial page via [get_home_feed].
 class FeedNotifier extends StateNotifier<FeedState> {
   /// [cache] / [accountId] (KAN-605): the first page is shown from the
   /// on-device cache at once, then [load] refreshes it in the background.
   /// [sportIds] (KAN-962): the For you "My sports" filter, read on every
   /// page; null is "All sports", empty is "follows none" (no call, no rows).
   /// Only the unfiltered feed is cached.
+  /// [onPostChanged] (KAN-1139) hears of every post reported as changed.
   FeedNotifier(
     this._repo,
     this._db, {
     OfflineCache? cache,
     String? accountId,
     List<String>? Function()? sportIds,
+    void Function(String postId)? onPostChanged,
   }) : _cache = cache,
        _accountId = accountId,
        _sportIds = sportIds ?? (() => null),
+       _onPostChanged = onPostChanged,
        super(const FeedLoading()) {
     _subscribeRealtime();
     _hydrate();
-    load();
+    joinLoad();
   }
 
   final OfflineCache? _cache;
   final String? _accountId;
   final List<String>? Function() _sportIds;
+  final void Function(String postId)? _onPostChanged;
   static const String _cacheKey = 'feed.foryou';
 
   bool get _cacheOn =>
@@ -223,6 +228,9 @@ class FeedNotifier extends StateNotifier<FeedState> {
   /// Bumped by every [load]; a next page that lands after a reload started
   /// belongs to the old list and is dropped.
   int _generation = 0;
+
+  /// The [load] in progress, if any.
+  Future<bool>? _loading;
 
   // ── Realtime ────────────────────────────────────────────────────────────────
 
@@ -348,6 +356,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
   }
 
   Future<void> refreshPost(String postId) async {
+    _onPostChanged?.call(postId);
     final idx = state.items.indexWhere(
       (item) => item is FeedPostItem && item.post.id == postId,
     );
@@ -373,17 +382,37 @@ class FeedNotifier extends StateNotifier<FeedState> {
   /// to show goes through [FeedLoading] and [FeedFailure]. Returns whether the
   /// load succeeded, so a pull-to-refresh can say a failed refresh kept the
   /// items.
-  Future<bool> load() async {
+  ///
+  /// It always asks the server again and drops a load in progress (a pull to
+  /// refresh, a post just made); [joinLoad] is for a screen that only needs
+  /// the feed loaded.
+  Future<bool> load() {
+    late final Future<bool> loading;
+    loading = _load().whenComplete(() {
+      if (identical(_loading, loading)) _loading = null;
+    });
+    return _loading = loading;
+  }
+
+  /// Waits for the load in progress, or starts one (KAN-1139).
+  Future<bool> joinLoad() => _loading ?? load();
+
+  Future<bool> _load() async {
     if (!mounted) return false;
     final generation = ++_generation;
+    var done = false;
+    bool live() => !done && mounted && generation == _generation;
     if (state.items.isEmpty) state = const FeedLoading();
 
     final started = DateTime.now();
     try {
-      final page = await _fetchPage(cursor: null).timeout(kRequestTimeout);
-      if (!mounted || generation != _generation) return false;
-      final first = await _fillFirstPage(page, generation);
-      if (!mounted || generation != _generation) return false;
+      final page = await _fetchPage(
+        cursor: null,
+        live: live,
+      ).timeout(kRequestTimeout);
+      if (!live()) return false;
+      final first = await _fillFirstPage(page, live);
+      if (!live()) return false;
       final data = FeedData(
         items: first.items,
         hasMore: first.hasMore,
@@ -394,8 +423,8 @@ class FeedNotifier extends StateNotifier<FeedState> {
       _persist(data, started);
       return true;
     } catch (e, st) {
+      if (!live()) return false;
       Logger.error('For You feed failed to load', e, st);
-      if (!mounted || generation != _generation) return false;
       final current = state;
       if (current is FeedData && current.items.isNotEmpty) {
         // The items stay; a running next page was dropped by the generation.
@@ -404,6 +433,8 @@ class FeedNotifier extends StateNotifier<FeedState> {
         state = FeedFailure(e);
       }
       return false;
+    } finally {
+      done = true;
     }
   }
 
@@ -422,6 +453,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
     }
 
     final generation = _generation;
+    bool live() => mounted && generation == _generation;
     state = data.copyWith(loadingMore: true, loadMoreFailed: false);
 
     try {
@@ -431,8 +463,8 @@ class FeedNotifier extends StateNotifier<FeedState> {
       // is truly exhausted, or a safety cap is hit.
       var cursor = data.cursor;
       for (var attempt = 0; attempt < 5; attempt++) {
-        final page = await _fetchPage(cursor: cursor);
-        if (!mounted || generation != _generation) return;
+        final page = await _fetchPage(cursor: cursor, live: live);
+        if (!live()) return;
         final current = state;
         if (current is! FeedData) return;
 
@@ -463,7 +495,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
         state = current.copyWith(loadingMore: false, cursor: cursor);
       }
     } catch (e) {
-      if (!mounted || generation != _generation) return;
+      if (!live()) return;
       final current = state;
       // A load-more failure keeps existing data; the list ends in a retry row
       // (KAN-606) and [loadMore] is the retry.
@@ -477,7 +509,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
   /// [loadMore] would never fire. Walk the cursor as [loadMore] does; a failed
   /// extra page keeps what was read and the next scroll resumes.
   Future<({List<FeedItem> items, HomeFeedCursor? cursor, bool hasMore})>
-  _fillFirstPage(_Page page, int generation) async {
+  _fillFirstPage(_Page page, bool Function() live) async {
     final items = [...page.items];
     var cursor = page.cursor;
     var hasMore = page.rawCount >= _pageSize;
@@ -488,11 +520,14 @@ class FeedNotifier extends StateNotifier<FeedState> {
     ) {
       final _Page next;
       try {
-        next = await _fetchPage(cursor: cursor).timeout(kRequestTimeout);
+        next = await _fetchPage(
+          cursor: cursor,
+          live: live,
+        ).timeout(kRequestTimeout);
       } catch (_) {
         break;
       }
-      if (!mounted || generation != _generation) break;
+      if (!live()) break;
       final seen = _itemIds(items);
       items.addAll(next.items.where((i) => !seen.contains(_itemId(i))));
       cursor = next.cursor;
@@ -512,15 +547,20 @@ class FeedNotifier extends StateNotifier<FeedState> {
 
   /// KAN-1075 D18: on a cold start the app fires a burst of requests and the
   /// database can briefly stall, so a feed call occasionally hits the 8 s
-  /// statement timeout (Postgres 57014, HTTP 500). Retry such a failure once.
-  Future<dynamic> _rpcWithRetry(Map<String, dynamic> params) async {
+  /// statement timeout (Postgres 57014, HTTP 500). Retry such a failure once,
+  /// unless nobody waits for it any more: [live] is false (KAN-1139).
+  Future<dynamic> _rpcWithRetry(
+    Map<String, dynamic> params,
+    bool Function() live,
+  ) async {
     try {
       return await _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
     } on PostgrestException catch (e) {
-      if (e.code != '57014') rethrow;
+      if (e.code != '57014' || !live()) rethrow;
       // KAN-1077: one retry only, after a short pause so a stalled database
       // is not hit again at once.
       await Future<void>.delayed(DabblerMotion.delayRetryLong);
+      if (!live()) rethrow;
       return _db.rpc(SupabaseConfig.getHomeFeedFn, params: params);
     }
   }
@@ -529,7 +569,13 @@ class FeedNotifier extends StateNotifier<FeedState> {
   /// merging drops unsupported activity types or unfetchable posts. Pagination
   /// (`hasMore`) must be judged on rawCount — a full raw page can merge down to
   /// fewer visible items without meaning the feed is exhausted.
-  Future<_Page> _fetchPage({required HomeFeedCursor? cursor}) async {
+  ///
+  /// Once [live] is false the page is not wanted: nothing more is asked for,
+  /// and the caller, who checks it too, drops what comes back.
+  Future<_Page> _fetchPage({
+    required HomeFeedCursor? cursor,
+    required bool Function() live,
+  }) async {
     final sports = _sportIds();
     // KAN-962: My sports with no followed sport has no rows; no call.
     if (sports != null && sports.isEmpty) {
@@ -542,13 +588,13 @@ class FeedNotifier extends StateNotifier<FeedState> {
       if (cursor == null) 'p_cursor': null,
       // KAN-962: only sent with My sports; absent = every sport.
       if (sports != null) 'p_sport_ids': sports,
-    });
+    }, live);
 
     final rows = (response as List<dynamic>)
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
 
-    if (rows.isEmpty) {
+    if (rows.isEmpty || !live()) {
       return (items: const <FeedItem>[], cursor: cursor, rawCount: 0);
     }
 
@@ -673,7 +719,12 @@ class FeedNotifier extends StateNotifier<FeedState> {
 final feedNotifierProvider = StateNotifierProvider<FeedNotifier, FeedState>((
   ref,
 ) {
-  final repo = ref.watch(postRepositoryProvider);
+  // KAN-1139: a new feed for another account or persona. The repository is
+  // read, not watched: it is remade when the persona becomes known, and
+  // nothing this feed asks of it depends on the persona.
+  ref.watch(feedViewerProvider);
+  final repo = ref.read(postRepositoryProvider);
+  final reads = ref.watch(postCardReadsProvider);
   final db = Supabase.instance.client;
   final notifier = FeedNotifier(
     repo,
@@ -681,6 +732,16 @@ final feedNotifierProvider = StateNotifierProvider<FeedNotifier, FeedState>((
     cache: ref.watch(offlineCacheProvider),
     accountId: ref.watch(cacheAccountIdProvider),
     sportIds: () => ref.read(forYouSportIdsProvider),
+    onPostChanged: reads.forget,
+  );
+  // The cards ask the server a page at a time.
+  notifier.addListener(
+    (state) => reads.addShown(
+      [for (final i in state.items.whereType<FeedPostItem>()) i.post],
+      newsIds: [
+        for (final i in state.items.whereType<FeedNewsItem>()) i.newsId,
+      ],
+    ),
   );
   ref.listen<List<String>?>(forYouSportIdsProvider, (prev, next) {
     final same = prev == null

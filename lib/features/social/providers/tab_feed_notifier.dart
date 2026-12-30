@@ -22,6 +22,7 @@ import 'package:dabbler/features/social/domain/nearby_ranking.dart';
 import 'package:dabbler/features/home/presentation/providers/home_feed_scopes.dart'
     show nearbyAreaProvider, NearbyArea;
 
+import 'post_card_reads.dart';
 import 'post_providers.dart';
 
 // =============================================================================
@@ -318,6 +319,12 @@ class TabFeedNotifier extends StateNotifier<TabFeedState> {
   }
 }
 
+/// KAN-1139: the cards of [notifier]'s posts ask the server a page at a time.
+void _readCardsByPage(Ref ref, TabFeedNotifier notifier) {
+  final reads = ref.watch(postCardReadsProvider);
+  notifier.addListener((state) => reads.addShown(state.posts));
+}
+
 // =============================================================================
 // FOLLOWING FEED PROVIDER
 // =============================================================================
@@ -328,7 +335,7 @@ final followingFeedProvider =
     StateNotifierProvider<TabFeedNotifier, TabFeedState>((ref) {
       final repo = ref.watch(postRepositoryProvider);
       final account = ref.watch(cacheAccountIdProvider);
-      return TabFeedNotifier(
+      final notifier = TabFeedNotifier(
         ({required limit, required offset}) =>
             repo.getFollowingFeed(limit: limit, offset: offset),
         autoLoad: false, // lazy: only load when user opens the tab
@@ -336,6 +343,8 @@ final followingFeedProvider =
         accountId: account,
         cacheKey: 'feed.following',
       );
+      _readCardsByPage(ref, notifier);
+      return notifier;
     });
 
 // =============================================================================
@@ -389,7 +398,7 @@ final nearbyFeedProvider = StateNotifierProvider<TabFeedNotifier, TabFeedState>(
             area: area,
             countryCode: listing?.countryCode,
           );
-    return _buildNearbyNotifier(
+    final notifier = _buildNearbyNotifier(
       NearbyFeedLoader(
         fetchCandidates: ref.watch(nearbyCandidateFetchProvider),
         postsByIds: repo.getPostsByIds,
@@ -398,6 +407,8 @@ final nearbyFeedProvider = StateNotifierProvider<TabFeedNotifier, TabFeedState>(
       cache: ref.watch(offlineCacheProvider),
       accountId: ref.watch(cacheAccountIdProvider),
     );
+    _readCardsByPage(ref, notifier);
+    return notifier;
   },
 );
 

@@ -21,6 +21,7 @@ import 'package:dabbler/core/data/supabase_remote_data_source.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
+import 'package:dabbler/features/social/providers/post_card_reads.dart';
 import 'package:dabbler/services/post_service.dart';
 
 // =============================================================================
@@ -164,14 +165,12 @@ final postDetailProvider = FutureProvider.autoDispose.family<Post, String>((
 // =============================================================================
 
 /// Whether the current user has liked a post.
-final hasLikedProvider = FutureProvider.autoDispose.family<bool, String>((
-  ref,
-  postId,
-) async {
-  final repo = ref.watch(postRepositoryProvider);
-  final result = await repo.hasLiked(postId);
-  return result.fold((err) => false, (liked) => liked);
-});
+final hasLikedProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, postId) => ref
+      .watch(postCardReadsProvider)
+      .liked(postId)
+      .catchError((Object _) => false),
+);
 
 /// Comments for a post.
 final postCommentsProvider = FutureProvider.autoDispose
@@ -186,91 +185,33 @@ final postCommentsProvider = FutureProvider.autoDispose
 /// Returns null if neither exists — no random comments shown.
 final latestCommentProvider = FutureProvider.autoDispose
     .family<PostComment?, String>((ref, postId) async {
-      final db = Supabase.instance.client;
-      final currentUserId = db.auth.currentUser?.id;
-      if (currentUserId == null) return null;
+      if (Supabase.instance.client.auth.currentUser == null) return null;
+      final reads = ref.watch(postCardReadsProvider);
 
-      // Helper: enrich a raw DB row with joined profile data → PostComment
-      PostComment enrich(Map<String, dynamic> raw) {
-        final row = Map<String, dynamic>.from(raw);
-        final profile = row.remove('profiles');
-        if (profile is Map) {
-          if (profile['display_name'] != null) {
-            row['author_display_name'] = profile['display_name'];
-          }
-          if (profile['avatar_url'] != null) {
-            row['author_avatar_url'] = profile['avatar_url'];
-          }
-        }
-        return PostComment.fromJson(row);
-      }
+      final own = await reads.ownComment(postId);
+      if (own != null) return own;
 
-      const selectWithProfile =
-          '*, profiles!post_comments_author_profile_id_fkey(display_name, avatar_url)';
-
-      // ── 1. Own reply ──────────────────────────────────────────────────
-      final ownRows = await db
-          .from(SupabaseConfig.commentsTable)
-          .select(selectWithProfile)
-          .eq('parent_activity_id', postId)
-          .eq('author_user_id', currentUserId)
-          .eq('is_deleted', false)
-          .eq('is_hidden_admin', false)
-          .order('created_at', ascending: false)
-          .limit(1);
-
-      if (ownRows.isNotEmpty) return enrich(ownRows.first);
-
-      // ── 2. Reply from someone we follow ───────────────────────────────
-      // Get profile IDs the current user follows.
       final myProfileId = await ref.watch(myProfileIdProvider.future);
       if (myProfileId == null) return null;
-
-      final followRows = await db
-          .from(SupabaseConfig.profileFollowsTable)
-          .select('following_profile_id')
-          .eq('follower_profile_id', myProfileId);
-
-      final followedProfileIds = (followRows as List)
-          .map((r) => r['following_profile_id'] as String)
-          .toList();
-
-      if (followedProfileIds.isEmpty) return null;
-
-      final followedCommentRows = await db
-          .from(SupabaseConfig.commentsTable)
-          .select(selectWithProfile)
-          .eq('parent_activity_id', postId)
-          .eq('is_deleted', false)
-          .eq('is_hidden_admin', false)
-          .inFilter('author_profile_id', followedProfileIds)
-          .order('created_at', ascending: false)
-          .limit(1);
-
-      if (followedCommentRows.isNotEmpty) {
-        return enrich(followedCommentRows.first);
-      }
-
-      return null;
+      return reads.followedComment(myProfileId, postId);
     });
 
 /// Whether the current user has reposted a post.
-final hasRepostedProvider = FutureProvider.autoDispose.family<bool, String>((
-  ref,
-  postId,
-) async {
-  final repo = ref.watch(postRepositoryProvider);
-  final result = await repo.hasReposted(postId);
-  return result.fold((err) => false, (v) => v);
-});
+final hasRepostedProvider = FutureProvider.autoDispose.family<bool, String>(
+  (ref, postId) => ref
+      .watch(postCardReadsProvider)
+      .reposted(postId)
+      .catchError((Object _) => false),
+);
 
 /// Set of vibe IDs the current user has reacted with on a post.
 final myReactionsProvider = FutureProvider.autoDispose
-    .family<Set<String>, String>((ref, postId) async {
-      final repo = ref.watch(postRepositoryProvider);
-      final result = await repo.getMyReactions(postId);
-      return result.fold((err) => <String>{}, (vibes) => vibes);
-    });
+    .family<Set<String>, String>(
+      (ref, postId) => ref
+          .watch(postCardReadsProvider)
+          .myReactions(postId)
+          .catchError((Object _) => <String>{}),
+    );
 
 // =============================================================================
 // VIBES — typed provider backed by VibesRepository
@@ -563,6 +504,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
       (err) => debugPrint('[PostActions] likePost FAILED: ${err.message}'),
       (_) => null,
     );
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(hasLikedProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     if (result.isSuccess) {
@@ -580,6 +522,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
       (err) => debugPrint('[PostActions] unlikePost FAILED: ${err.message}'),
       (_) => null,
     );
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(hasLikedProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     if (result.isSuccess) {
@@ -619,6 +562,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
       locationLat: locationLat,
       locationLng: locationLng,
     );
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(postCommentsProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     await _ref.read(feedNotifierProvider.notifier).broadcastPostUpdate(postId);
@@ -630,6 +574,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
     required String postId,
   }) async {
     await _repo.deleteComment(commentId);
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(postCommentsProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     await _ref.read(feedNotifierProvider.notifier).broadcastPostUpdate(postId);
@@ -637,6 +582,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
 
   Future<void> repostPost(String postId, {String? commentary}) async {
     await _repo.repostPost(postId, commentary: commentary);
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(hasRepostedProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     _ref.invalidate(homeFeedProvider);
@@ -644,6 +590,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
 
   Future<void> undoRepost(String postId) async {
     await _repo.undoRepost(postId);
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(hasRepostedProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     _ref.invalidate(homeFeedProvider);
@@ -659,6 +606,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
   /// optimistic chip back on false).
   Future<bool> reactToPost(String postId, String vibeId) async {
     final result = await _repo.reactToPost(postId, vibeId);
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(myReactionsProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     _ref.invalidate(homeFeedProvider);
@@ -671,6 +619,7 @@ class PostActionsNotifier extends StateNotifier<AsyncValue<void>> {
   /// optimistic chip back on false).
   Future<bool> removeReaction(String postId, String vibeId) async {
     final result = await _repo.removeReaction(postId, vibeId);
+    _ref.read(postCardReadsProvider).forget(postId);
     _ref.invalidate(myReactionsProvider(postId));
     _ref.invalidate(postDetailProvider(postId));
     _ref.invalidate(homeFeedProvider);
