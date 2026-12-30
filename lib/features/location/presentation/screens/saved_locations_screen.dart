@@ -163,8 +163,8 @@ class _LocationTile extends ConsumerWidget {
         child: Row(
           children: [
             Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: DabblerTabStop.pressable(
+                borderRadius: DabblerRadius.smAll,
                 onTap: () => ref
                     .read(activeLocationProvider.notifier)
                     .useSavedLocation(location),

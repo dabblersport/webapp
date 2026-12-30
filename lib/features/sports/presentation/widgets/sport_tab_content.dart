@@ -210,8 +210,8 @@ class _SubHeader extends StatelessWidget {
           Semantics(
             button: true,
             label: l.sport_overview_tab_overview,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: DabblerTabStop.pressable(
+              borderRadius: DabblerRadius.smAll,
               onTap: onBack,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
@@ -271,8 +271,8 @@ class _Pill extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: DabblerTabStop.pressable(
+        borderRadius: DabblerRadius.pillAll,
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(

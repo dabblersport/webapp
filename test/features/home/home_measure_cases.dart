@@ -57,9 +57,13 @@ void addHeaderRows(MeasureTable t, WidgetTester tester, {required bool rtl}) {
   const String s = 'Header (y 50-113)';
   final Finder bar = find.byType(DabblerNavigationTopBar);
   final Finder icons = _icons(DabblerNavigationTopBar);
+  // The round buttons' rings: the location line, a Tab stop of its own, has
+  // one as well (KAN-1140).
   final Finder rings = _within(
     DabblerNavigationTopBar,
-    find.byType(DabblerFocusRing),
+    find.byWidgetPredicate(
+      (Widget w) => w is DabblerFocusRing && !w.keyboardOnly,
+    ),
   );
   row(
     t,

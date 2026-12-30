@@ -76,8 +76,8 @@ class ActiveEventCard extends ConsumerWidget {
     link: route != null,
     container: true,
     label: label,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: DabblerTabStop.pressable(
+      borderRadius: DabblerRadius.smAll,
       onTap: route == null ? null : () => context.push(route),
       child: Padding(
         padding: gap

@@ -485,8 +485,8 @@ class _CityChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: DabblerTabStop.pressable(
+        borderRadius: DabblerRadius.pillAll,
         onTap: onTap,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
@@ -566,8 +566,8 @@ class _Counter extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$value $label',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: DabblerTabStop.pressable(
+        borderRadius: DabblerRadius.smAll,
         onTap: onTap,
         child: row,
       ),

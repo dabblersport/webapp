@@ -187,9 +187,9 @@ class ClassManageActions extends StatelessWidget {
               child: Center(
                 child: Semantics(
                   button: true,
-                  child: GestureDetector(
+                  child: DabblerTabStop.pressable(
                     key: cancelKey,
-                    behavior: HitTestBehavior.opaque,
+                    borderRadius: DabblerRadius.smAll,
                     onTap: busy ? null : onCancel,
                     child: DabblerText(
                       cancelLabel!,
@@ -238,6 +238,7 @@ class ClassSessionChip extends StatelessWidget {
         child: DabblerFocusSemantics(
           child: ExcludeSemantics(
             child: DabblerFocusRing(
+              onActivate: onTap,
               borderRadius: DabblerRadius.pillAll,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,

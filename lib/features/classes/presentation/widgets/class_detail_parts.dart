@@ -44,8 +44,8 @@ class ClassLinkLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: DabblerTabStop.pressable(
+      borderRadius: DabblerRadius.smAll,
       onTap: onTap,
       child: DabblerText(
         label,

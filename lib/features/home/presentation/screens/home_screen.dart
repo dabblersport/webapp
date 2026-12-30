@@ -1185,8 +1185,8 @@ class _HomeHeader extends ConsumerWidget {
           ),
           const SizedBox(height: DabblerHomeFrame.logoToLocation),
         ],
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        DabblerTabStop.pressable(
+          borderRadius: DabblerRadius.smAll,
           onTap: () => denied
               ? showSetLocationDrawer(context)
               : _openLocationPicker(context),

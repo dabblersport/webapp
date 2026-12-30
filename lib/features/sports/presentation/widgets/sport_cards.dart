@@ -230,8 +230,8 @@ class _SportRailGameCardState extends ConsumerState<SportRailGameCard>
 
     return SizedBox(
       width: kSportRailGameWidth,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: DabblerTabStop.pressable(
+        borderRadius: DabblerRadius.xlAll,
         onTap: () => context.push(RoutePaths.gameDetail(game.id)),
         child: Semantics(
           button: true,
@@ -377,8 +377,8 @@ class _VenueCardBody extends StatelessWidget {
     final String lang = Localizations.localeOf(context).languageCode;
     final double? rating = venue.rating;
     final int? reviews = venue.ratingCount;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return DabblerTabStop.pressable(
+      borderRadius: DabblerRadius.xlAll,
       onTap: () => context.push(RoutePaths.venueDetail(venue.id)),
       child: Semantics(
         button: true,
@@ -606,8 +606,8 @@ class SportRow extends StatelessWidget {
       ),
     );
     if (onTap == null) return body;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return DabblerTabStop.pressable(
+      borderRadius: DabblerRadius.lgAll,
       onTap: onTap,
       child: Semantics(
         button: true,

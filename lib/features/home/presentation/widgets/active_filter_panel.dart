@@ -155,9 +155,9 @@ class _ResetLink extends StatelessWidget {
     final colors = DabblerColors.of(context);
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: DabblerTabStop.pressable(
         key: const ValueKey<String>('active-reset-filters'),
-        behavior: HitTestBehavior.opaque,
+        borderRadius: DabblerRadius.smAll,
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: DabblerSpacing.space9),
@@ -271,9 +271,9 @@ class _CityRow extends StatelessWidget {
     return Semantics(
       button: true,
       selected: on,
-      child: GestureDetector(
+      child: DabblerTabStop.pressable(
         key: ValueKey<String>('active-city-row-$label'),
-        behavior: HitTestBehavior.opaque,
+        borderRadius: DabblerRadius.smAll,
         onTap: onTap,
         child: Column(
           mainAxisSize: MainAxisSize.min,

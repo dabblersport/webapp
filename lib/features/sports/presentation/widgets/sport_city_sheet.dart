@@ -122,8 +122,8 @@ class _CitySheetState extends State<_CitySheet> {
           Semantics(
             button: true,
             label: l.sport_overview_city_use_device(device),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: DabblerTabStop.pressable(
+              borderRadius: DabblerRadius.smAll,
               onTap: () => Navigator.of(context).pop(const _UseDevice()),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(

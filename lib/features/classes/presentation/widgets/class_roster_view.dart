@@ -169,9 +169,9 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
                   trailing: Semantics(
                     button: true,
                     enabled: canPromote,
-                    child: GestureDetector(
+                    child: DabblerTabStop.pressable(
                       key: ClassRosterView.promoteKey(w.profileId),
-                      behavior: HitTestBehavior.opaque,
+                      borderRadius: DabblerRadius.smAll,
                       onTap: canPromote
                           ? () => _run((l) async {
                               final res = await actions.promote(

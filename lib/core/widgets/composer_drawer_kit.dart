@@ -673,20 +673,21 @@ class _ComposerClearLink extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: label,
-    excludeSemantics: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: DabblerTabStop.pressable(
       onTap: onTap,
+      borderRadius: DabblerRadius.smAll,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
           minWidth: DabblerSizing.touchTargetMin,
           minHeight: DabblerSizing.touchTargetMin,
         ),
         child: Center(
-          child: DabblerText(
-            label,
-            style: DabblerType.footnote,
-            tone: DabblerTextTone.secondary,
+          child: ExcludeSemantics(
+            child: DabblerText(
+              label,
+              style: DabblerType.footnote,
+              tone: DabblerTextTone.secondary,
+            ),
           ),
         ),
       ),

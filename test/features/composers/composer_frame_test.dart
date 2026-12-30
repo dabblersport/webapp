@@ -369,6 +369,13 @@ void main() {
       expect(text.style!.fontSize, 13);
       expect(text.style!.height! * text.style!.fontSize!, closeTo(18, 0.01));
       expect(text.style!.color, colors.textSecondary);
+      // KAN-1140: the keyboard reaches it, and Enter presses it.
+      Focus.of(tester.element(clear)).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _settle(tester);
+      expect(clear, findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Sport: Padel')), findsNothing);
     }, variant: desktop);
   });
 

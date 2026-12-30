@@ -173,8 +173,8 @@ class SearchHashtagCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = DabblerColors.of(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return DabblerTabStop.pressable(
+      borderRadius: DabblerRadius.lgAll,
       onTap: () => context.pushNamed(
         RouteNames.hashtagFeed,
         pathParameters: {'slug': hashtag.slug},
@@ -478,8 +478,8 @@ class SearchPostRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final created = post.createdAt;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return DabblerTabStop.pressable(
+      borderRadius: DabblerRadius.smAll,
       onTap: () => context.push('${RoutePaths.socialPostDetail}/${post.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

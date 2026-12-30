@@ -116,8 +116,8 @@ class ClassMonthCard extends StatelessWidget {
                                 button: true,
                                 selected: d == selected,
                                 label: '${d.day}',
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
+                                child: DabblerTabStop.pressable(
+                                  borderRadius: DabblerRadius.smAll,
                                   onTap: () => onSelect(d),
                                   child: DabblerCalendarDayCell(
                                     key: dayKey(d),
@@ -247,8 +247,8 @@ class ClassTimelineRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: DabblerTabStop.pressable(
+            borderRadius: DabblerRadius.lgAll,
             onTap: onTap,
             child: DabblerSurface(
               radius: DabblerRadius.lg,

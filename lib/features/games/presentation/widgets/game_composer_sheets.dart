@@ -142,8 +142,8 @@ class GameSheetOptionRow extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: DabblerTabStop.pressable(
+        borderRadius: DabblerRadius.smAll,
         onTap: onTap,
         child: Column(
           mainAxisSize: MainAxisSize.min,

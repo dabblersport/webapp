@@ -228,8 +228,8 @@ class _SessionRow extends StatelessWidget {
           )
         : null;
     final past = done || session.isCancelled;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return DabblerTabStop.pressable(
+      borderRadius: DabblerRadius.smAll,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
