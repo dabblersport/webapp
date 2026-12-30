@@ -26404,6 +26404,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Western'**
   String get sport_category_western;
+
+  /// KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get appr_color_main;
+
+  /// KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get appr_color_social;
+
+  /// KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get appr_color_sports;
+
+  /// KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get appr_color_activity;
+
+  /// KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get appr_color_profile;
+
+  /// KAN-1142 what a screen reader says for the button in a date field that opens the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open picker'**
+  String get date_field_open;
 }
 
 class _AppLocalizationsDelegate

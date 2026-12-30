@@ -24,22 +24,28 @@ void main() {
       expect(spec.tone, DabblerToastTone.success);
       expect(spec.duration, DabblerToastSpec.defaultDuration);
     });
-    test('error with retry is a sticky error toast carrying the action', () {
-      var hit = false;
-      final spec = toastSpecFor(
-        _e(
-          FeedbackResult.error(
-            'e',
-            action: FeedbackAction(label: 'Retry', onPressed: () => hit = true),
+    test(
+      'error with retry is a longer error toast carrying the action (KAN-1142)',
+      () {
+        var hit = false;
+        final spec = toastSpecFor(
+          _e(
+            FeedbackResult.error(
+              'e',
+              action: FeedbackAction(
+                label: 'Retry',
+                onPressed: () => hit = true,
+              ),
+            ),
+            FeedbackTarget.toast,
           ),
-          FeedbackTarget.toast,
-        ),
-      )!;
-      expect(spec.tone, DabblerToastTone.error);
-      expect(spec.duration, DabblerToastSpec.sticky);
-      spec.action!.onPressed!();
-      expect(hit, isTrue);
-    });
+        )!;
+        expect(spec.tone, DabblerToastTone.error);
+        expect(spec.duration, DabblerToastSpec.actionDuration);
+        spec.action!.onPressed!();
+        expect(hit, isTrue);
+      },
+    );
     test('information tones map 1:1', () {
       for (final (t, d) in [
         (InfoTone.info, DabblerToastTone.info),

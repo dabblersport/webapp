@@ -9,6 +9,7 @@ import 'package:dabbler/features/sports/presentation/widgets/sport_city_sheet.da
 import 'package:dabbler/features/sports/presentation/widgets/sport_header.dart';
 import 'package:dabbler/features/sports/presentation/widgets/sport_tab_content.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/core/feedback/page_toast.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +98,7 @@ class _SportOverviewScreenState extends ConsumerState<SportOverviewScreen> {
             null => null,
           };
     if (spec == null) return;
-    DabblerToastProvider.of(context).show(spec);
+    showPageToast(context, spec);
     controller.clearNotice();
   }
 

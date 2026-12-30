@@ -1,6 +1,7 @@
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/core/feedback/page_toast.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -227,7 +228,8 @@ void classLeftToast(
   String message, {
   VoidCallback? onUndo,
   GlobalKey? above,
-}) => DabblerToastProvider.maybeOf(context)?.show(
+}) => showPageToast(
+  context,
   _classSpec(
     context,
     message,

@@ -19,6 +19,7 @@ import 'package:dabbler/features/social/presentation/composer_emoji.dart';
 import 'package:dabbler/features/social/presentation/widgets/composer_game_link_sheet.dart';
 import 'package:dabbler/features/social/presentation/widgets/composer_place_sheet.dart';
 import 'package:dabbler/features/social/presentation/widgets/composer_posted_from_sheet.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/social/domain/posted_from.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/features/social/presentation/widgets/composer_vibes_sheet.dart';
@@ -532,7 +533,7 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
         postedFromOfActive(ref.watch(activeLocationProvider).valueOrNull);
     final postedFromLabel = postedFrom == null
         ? l.composer_posted_from_choose
-        : l.composer_posted_from_pill(postedFrom.city);
+        : l.composer_posted_from_pill(localizedCityName(l, postedFrom.city));
     return Wrap(
       spacing: DabblerSpacing.space3,
       runSpacing: DabblerSpacing.space3,

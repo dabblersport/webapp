@@ -321,6 +321,7 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: DabblerSpacing.space3),
           child: DabblerSearchField(
+            clearLabel: AppLocalizations.of(context).sfx_clear,
             controller: _venueController,
             autofocus: true,
             placeholder: 'Search venues...',

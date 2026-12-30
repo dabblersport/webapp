@@ -100,6 +100,7 @@ class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
               top: DabblerSpacing.space4,
             ),
             child: DabblerSearchField(
+              clearLabel: AppLocalizations.of(context).sfx_clear,
               key: const ValueKey<String>('squad-invite-search'),
               controller: _search,
               focusNode: _searchFocus,

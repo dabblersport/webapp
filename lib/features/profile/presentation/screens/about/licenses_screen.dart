@@ -142,6 +142,7 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
           ),
           const SizedBox(height: DabblerSpacing.space5),
           DabblerSearchField(
+            clearLabel: AppLocalizations.of(context).sfx_clear,
             controller: _searchController,
             placeholder: l10n.licenses_search_hint,
             onChanged: (value) => setState(() => _searchQuery = value),

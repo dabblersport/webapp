@@ -134,6 +134,7 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
                 vertical: DabblerSpacing.space4,
               ),
               child: DabblerSearchField(
+                clearLabel: AppLocalizations.of(context).sfx_clear,
                 controller: _searchController,
                 placeholder: 'Search by name or username',
                 onChanged: (v) => setState(() => _searchQuery = v.trim()),

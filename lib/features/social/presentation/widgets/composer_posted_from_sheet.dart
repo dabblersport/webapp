@@ -5,18 +5,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/core/constants/uae_locations.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/social/domain/posted_from.dart';
 import 'package:dabbler/features/social/providers/post_composer_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// The cities a post can be posted from, one row per city, in list order.
-List<String> composerPostedFromCities(String query) {
+/// [query] is matched with the stored name and with the one shown.
+List<String> composerPostedFromCities(
+  String query, {
+  String Function(String city)? shown,
+}) {
   final needle = query.trim().toLowerCase();
   final seen = <String>{};
   return <String>[
     for (final entry in UAELocations.cities)
       if (seen.add(entry.city) &&
-          (needle.isEmpty || entry.city.toLowerCase().contains(needle)))
+          (needle.isEmpty ||
+              entry.city.toLowerCase().contains(needle) ||
+              (shown?.call(entry.city).toLowerCase().contains(needle) ??
+                  false)))
         entry.city,
   ];
 }
@@ -74,7 +82,10 @@ class _ComposerPostedFromSheetState
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final cities = composerPostedFromCities(_query);
+    final cities = composerPostedFromCities(
+      _query,
+      shown: (city) => localizedCityName(l, city),
+    );
     final current = ref.watch(composerPostedFromProvider)?.city;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -97,7 +108,7 @@ class _ComposerPostedFromSheetState
             ComposerPickerRow(
               key: ValueKey('composer-posted-from-$city'),
               icon: 'location',
-              title: city,
+              title: localizedCityName(l, city),
               selected: city == current,
               onTap: () {
                 ref

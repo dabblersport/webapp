@@ -123,6 +123,7 @@ class _PlacePickerSheetState extends ConsumerState<PlacePickerSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: DabblerSpacing.space3),
           child: DabblerSearchField(
+            clearLabel: AppLocalizations.of(context).sfx_clear,
             controller: _controller,
             autofocus: true,
             placeholder: 'Search places...',

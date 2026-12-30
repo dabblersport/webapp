@@ -35,8 +35,8 @@ const _pins = [
       '_cityController.text.trim(),',
   // country: the payload carries countryToSave, nothing else
   "'country': countryToSave,",
-  // countryToSave derives only from the trimmed country field
-  'final rawCountry = _countryController.text.trim();',
+  // countryToSave derives only from the country field, back to its stored name
+  'final rawCountry = storedCountryName(l10n, _countryController.text);',
   'if (rawCountry.isNotEmpty) { if (rawCountry.length == 2) { '
       'countryToSave = rawCountry.toUpperCase();',
   ".eq('name_en', rawCountry)",

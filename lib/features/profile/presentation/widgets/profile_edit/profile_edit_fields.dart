@@ -159,6 +159,7 @@ class ProfileEditDobField extends StatelessWidget {
             maximum: maximum,
             onChanged: onChanged,
             onOpenPicker: onOpenPicker,
+            openLabel: AppLocalizations.of(context).date_field_open,
           ),
         ),
         if (value != null) ...[

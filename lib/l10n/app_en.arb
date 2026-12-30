@@ -6566,5 +6566,17 @@
   "sport_category_water_sport": "Water Sport",
   "@sport_category_water_sport": {"description": "KAN-1141 Edit profile: the heading of a group of sports, `sports.category`."},
   "sport_category_western": "Western",
-  "@sport_category_western": {"description": "KAN-1141 Edit profile: the heading of a group of sports, `sports.category`."}
+  "@sport_category_western": {"description": "KAN-1141 Edit profile: the heading of a group of sports, `sports.category`."},
+  "appr_color_main": "Main",
+  "@appr_color_main": {"description": "KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use."},
+  "appr_color_social": "Social",
+  "@appr_color_social": {"description": "KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use."},
+  "appr_color_sports": "Sports",
+  "@appr_color_sports": {"description": "KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use."},
+  "appr_color_activity": "Activity",
+  "@appr_color_activity": {"description": "KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use."},
+  "appr_color_profile": "Profile",
+  "@appr_color_profile": {"description": "KAN-1142 Settings > Appearance: the name of a colour theme, also inside appr_color_use."},
+  "date_field_open": "Open picker",
+  "@date_field_open": {"description": "KAN-1142 what a screen reader says for the button in a date field that opens the calendar."}
 }

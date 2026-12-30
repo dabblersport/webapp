@@ -1,6 +1,7 @@
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
 import 'package:dabbler/data/models/active_location.dart';
 import 'package:dabbler/data/models/area.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/social/presentation/screens/post_composer_screen.dart';
 import 'package:dabbler/features/social/providers/post_composer_providers.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
@@ -101,7 +102,10 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(pill, findsOneWidget);
-      expect(find.text(l.composer_posted_from_pill('Dubai')), findsOneWidget);
+      expect(
+        find.text(l.composer_posted_from_pill(localizedCityName(l, 'Dubai'))),
+        findsOneWidget,
+      );
     });
 
     testWidgets('[$tag] TC2 denied: Post asks for a city, the draft is kept, '
@@ -136,7 +140,9 @@ void main() {
         findsNothing,
       );
       expect(
-        find.text(l.composer_posted_from_pill('Abu Dhabi')),
+        find.text(
+          l.composer_posted_from_pill(localizedCityName(l, 'Abu Dhabi')),
+        ),
         findsOneWidget,
       );
       expect(container.read(postComposerProvider).body, 'Padel tonight');

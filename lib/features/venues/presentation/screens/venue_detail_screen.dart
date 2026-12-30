@@ -424,7 +424,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         if (venue.description.isNotEmpty)
           DabblerSection(
             style: DabblerSectionStyle.label,
-            title: AppLocalizations.of(context).settings_section_about,
+            title: AppLocalizations.of(context).meetups_about,
             children: [
               DabblerContentDirection(
                 text: venue.description,

@@ -114,6 +114,7 @@ class _CitySheetState extends State<_CitySheet> {
         ),
         const DabblerGap.v(DabblerSpacing.space4),
         DabblerSearchField(
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           controller: _search,
           placeholder: l.manual_location_search_placeholder,
         ),

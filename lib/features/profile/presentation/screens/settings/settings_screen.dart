@@ -178,6 +178,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                 DabblerSpacing.space3,
               ),
               child: DabblerSearchField(
+                clearLabel: AppLocalizations.of(context).sfx_clear,
                 controller: _searchController,
                 focusNode: _searchFocus,
                 placeholder: l10n.settings_search_hint,

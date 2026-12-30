@@ -129,6 +129,7 @@ class _InvitePlayerSheetState extends ConsumerState<InvitePlayerSheet> {
         DabblerTextField(
           key: const ValueKey<String>('invite-search'),
           variant: DabblerTextFieldVariant.search,
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           placeholder: l.inv_search_hint,
           autofocus: true,
           onChanged: _changed,

@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/constants/timing/profile_timing.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -168,6 +169,7 @@ class _TransactionsHistoryViewState extends State<TransactionsHistoryView> {
           ),
           const DabblerGap.v(DabblerSpacing.space6),
           DabblerSearchField(
+            clearLabel: AppLocalizations.of(context).sfx_clear,
             controller: _searchController,
             placeholder: 'Search transactions...',
             onChanged: (_) => setState(() {}),

@@ -21,6 +21,7 @@ import 'package:dabbler/features/profile/services/image_upload_service.dart'
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/utils/birth_date_limits.dart';
 import 'package:dabbler/core/utils/validators.dart';
+import 'package:dabbler/features/auth_onboarding/presentation/service_region_labels.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_availability.dart';
@@ -179,7 +180,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         _usernameController.text = (response['username'] as String?) ?? '';
         _bioController.text = (response['bio'] as String?) ?? '';
         _cityController.text = (response['city'] as String?) ?? '';
-        final storedCountry = (response['country'] as String?) ?? '';
+        var storedCountry = (response['country'] as String?) ?? '';
         // If stored as ISO code, resolve to display name
         if (storedCountry.length == 2) {
           try {
@@ -188,15 +189,16 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 .select('name_en')
                 .eq('code', storedCountry.toUpperCase())
                 .limit(1);
-            _countryController.text = rows.isNotEmpty
-                ? (rows.first['name_en'] as String? ?? storedCountry)
-                : storedCountry;
-          } catch (_) {
-            _countryController.text = storedCountry;
-          }
-        } else {
-          _countryController.text = storedCountry;
+            if (rows.isNotEmpty) {
+              storedCountry = rows.first['name_en'] as String? ?? storedCountry;
+            }
+          } catch (_) {}
+          if (!mounted) return;
         }
+        _countryController.text = countryName(
+          AppLocalizations.of(context),
+          storedCountry,
+        );
         _ageController.text = response['age'] != null
             ? response['age'].toString()
             : '';
@@ -868,6 +870,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   void _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final l10n = AppLocalizations.of(context);
     setState(() => _isLoading = true);
 
     try {
@@ -908,7 +911,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       if (user != null && _profileId != null) {
         // Resolve country name → ISO code before saving
         String? countryToSave;
-        final rawCountry = _countryController.text.trim();
+        final rawCountry = storedCountryName(l10n, _countryController.text);
         if (rawCountry.isNotEmpty) {
           if (rawCountry.length == 2) {
             countryToSave = rawCountry.toUpperCase();

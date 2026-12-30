@@ -347,6 +347,7 @@ class _ManualLocationDrawerState extends ConsumerState<ManualLocationDrawer> {
       ),
       const DabblerGap.v(DabblerSpacing.space4),
       DabblerSearchField(
+        clearLabel: AppLocalizations.of(context).sfx_clear,
         controller: _searchController,
         placeholder: l.manual_location_search_city,
       ),
@@ -423,6 +424,7 @@ class _ManualLocationDrawerState extends ConsumerState<ManualLocationDrawer> {
       ),
       const DabblerGap.v(DabblerSpacing.space4),
       DabblerSearchField(
+        clearLabel: AppLocalizations.of(context).sfx_clear,
         controller: _searchController,
         placeholder: l.manual_location_search_area(city.label),
       ),

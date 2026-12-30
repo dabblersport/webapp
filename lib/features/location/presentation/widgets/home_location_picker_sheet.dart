@@ -183,6 +183,7 @@ class _HomeLocationPickerSheetState
         ] else
           const SizedBox(height: DabblerSpacing.space4),
         DabblerSearchField(
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           controller: _searchController,
           metrics: widget.frameHeader
               ? DabblerFeedMetrics.drawn

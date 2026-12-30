@@ -125,6 +125,7 @@ class _SocialSearchScreenState extends ConsumerState<SocialSearchScreen> {
         onBack: _onBack,
         border: !hasQuery,
         titleWidget: DabblerSearchField(
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           controller: _searchController,
           focusNode: _searchFocus,
           placeholder: AppLocalizations.of(context).sfx_search_placeholder,

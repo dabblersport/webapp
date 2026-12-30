@@ -2100,7 +2100,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_section_display => 'العرض';
 
   @override
-  String get settings_section_about => 'نبذة';
+  String get settings_section_about => 'عن دابلر';
 
   @override
   String get settings_section_profiles => 'البروفايلات';
@@ -3620,7 +3620,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listing_tomorrow => 'غدًا';
 
   @override
-  String get listing_this_week => 'هذا الأسبوع';
+  String get listing_this_week => 'الأسبوع ده';
 
   @override
   String listing_distance_km(String km) {
@@ -5615,7 +5615,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sfx_today => 'اليوم';
 
   @override
-  String get sfx_this_week => 'هذا الأسبوع';
+  String get sfx_this_week => 'الأسبوع ده';
 
   @override
   String get sfx_friends_only => 'الأصدقاء بس';
@@ -6651,7 +6651,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listing_badge_verified => 'موثّق';
 
   @override
-  String get listing_badge_open_now => 'مفتوح الآن';
+  String get listing_badge_open_now => 'مفتوح دلوقتي';
 
   @override
   String get listing_group_setting => 'داخلي / خارجي';
@@ -15527,4 +15527,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sport_category_western => 'رياضات رعاة البقر';
+
+  @override
+  String get appr_color_main => 'الرئيسية';
+
+  @override
+  String get appr_color_social => 'المجتمع';
+
+  @override
+  String get appr_color_sports => 'الرياضة';
+
+  @override
+  String get appr_color_activity => 'النشاط';
+
+  @override
+  String get appr_color_profile => 'البروفايل';
+
+  @override
+  String get date_field_open => 'افتح اختيار التاريخ';
 }

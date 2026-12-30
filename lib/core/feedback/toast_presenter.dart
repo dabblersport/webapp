@@ -25,7 +25,7 @@ DabblerToastSpec? toastSpecFor(FeedbackEntry entry) {
           InfoTone.neutral => DabblerToastTone.neutral,
         },
         action: _action(action),
-        duration: duration ?? DabblerToastSpec.defaultDuration,
+        duration: duration,
       ),
     final FeedbackResult r => DabblerToastSpec(
       message: r.message,
@@ -33,11 +33,9 @@ DabblerToastSpec? toastSpecFor(FeedbackEntry entry) {
           ? DabblerToastTone.error
           : DabblerToastTone.success,
       action: _action(r.action),
-      duration:
-          r.duration ??
-          (r.isSticky
-              ? DabblerToastSpec.sticky
-              : DabblerToastSpec.defaultDuration),
+      // Not sticky, as the shell's banner is: a toast has no dismiss, so one
+      // with Retry stayed for good (KAN-1142). It gets the longer default.
+      duration: r.duration,
     ),
     FeedbackProcessing() || FeedbackIdle() => null,
   };

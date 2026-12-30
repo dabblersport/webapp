@@ -82,6 +82,7 @@ class _CityRequiredSheetState extends ConsumerState<CityRequiredSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         DabblerSearchField(
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           controller: _search,
           placeholder: l.manual_location_search_placeholder,
         ),

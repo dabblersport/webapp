@@ -67,6 +67,7 @@ class _ActivitySearchRowState extends State<ActivitySearchRow> {
       child: SizedBox(
         width: double.infinity,
         child: DabblerSearchField(
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           controller: _controller,
           placeholder: AppLocalizations.of(context).activity_search_hint,
           onChanged: (String value) => widget.onChanged?.call(value),

@@ -883,6 +883,7 @@ class ComposerSearchField extends StatelessWidget {
         ),
         child: DabblerTextField(
           variant: DabblerTextFieldVariant.search,
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           metrics: DabblerFeedMetrics.drawn,
           controller: controller,
           placeholder: placeholder,
@@ -898,6 +899,7 @@ class ComposerSearchField extends StatelessWidget {
       ),
       child: DabblerTextField(
         variant: DabblerTextFieldVariant.search,
+        clearLabel: AppLocalizations.of(context).sfx_clear,
         controller: controller,
         placeholder: placeholder,
         onChanged: onChanged,

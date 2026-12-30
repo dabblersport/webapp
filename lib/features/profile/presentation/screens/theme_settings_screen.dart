@@ -37,6 +37,15 @@ class _ThemeSettingsScreenState extends State<ThemeSettingsScreen> {
     ThemeMode.system => l10n.appr_system,
   };
 
+  String _categoryName(AppLocalizations l10n, String category) =>
+      switch (category) {
+        'social' => l10n.appr_color_social,
+        'sports' => l10n.appr_color_sports,
+        'activity' => l10n.appr_color_activity,
+        'profile' => l10n.appr_color_profile,
+        _ => l10n.appr_color_main,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -117,7 +126,7 @@ class _ThemeSettingsScreenState extends State<ThemeSettingsScreen> {
     final normalized = ThemeCategories.normalize(category);
     final isSelected = _themeService.themeCategory == normalized;
     final colors = DabblerColors.of(context);
-    final name = ThemeService.getThemeCategoryDisplayName(normalized);
+    final name = _categoryName(l10n, normalized);
 
     return DabblerInputRow(
       flat: true,

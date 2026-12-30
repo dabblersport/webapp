@@ -148,6 +148,7 @@ class _InterestsSelectionScreenState
       subtitleStyle: DabblerType.copy,
       content: [
         DabblerSearchField(
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           borderOutside: true,
           initialValue: _query,
           placeholder: l10n.onb_sports_search,

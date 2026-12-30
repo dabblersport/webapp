@@ -266,6 +266,7 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
         ),
         const DabblerGap.v(DabblerSpacing.space4),
         DabblerSearchField(
+          clearLabel: AppLocalizations.of(context).sfx_clear,
           controller: _searchController,
           enabled: !_isSaving,
           placeholder: l10n.manage_sports_search,

@@ -15,9 +15,11 @@ FeedbackState feedbackFromToastSpec(DabblerToastSpec spec) {
           label: spec.action!.label,
           onPressed: spec.action!.onPressed!,
         );
-  final duration = spec.duration == DabblerToastSpec.defaultDuration
-      ? null
-      : spec.duration;
+  // The spec's own default leaves the time to the presenter.
+  final standard = spec.action == null
+      ? DabblerToastSpec.defaultDuration
+      : DabblerToastSpec.actionDuration;
+  final duration = spec.duration == standard ? null : spec.duration;
   return switch (spec.tone) {
     DabblerToastTone.success => FeedbackResult(
       kind: ResultKind.success,
@@ -71,6 +73,9 @@ class ShellAwareToastController extends DabblerToastController {
   final FeedbackCenterState Function() readState;
   final FeedbackCenter Function() center;
   int _ids = 0;
+
+  /// The shell's own id of a toast that went to it after [show] returned.
+  final Map<String, String> _inShell = <String, String>{};
   bool _disposed = false;
 
   @override
@@ -104,7 +109,7 @@ class ShellAwareToastController extends DabblerToastController {
       Future.microtask(() {
         if (_disposed) return;
         if (_shellUp) {
-          _toCenter(keyed);
+          _inShell[id] = _toCenter(keyed);
         } else {
           super.show(keyed);
         }
@@ -112,6 +117,17 @@ class ShellAwareToastController extends DabblerToastController {
     });
     binding.scheduleFrame();
     return id;
+  }
+
+  /// Also takes back a toast the shell presents.
+  @override
+  void dismiss(String id) {
+    super.dismiss(id);
+    final shown = _inShell.remove(id) ?? id;
+    final now = readState();
+    if (now.current?.id == shown || now.queue.any((e) => e.id == shown)) {
+      center().consumed(shown);
+    }
   }
 
   /// The standard toast, never re-routed: for entries the center already

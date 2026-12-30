@@ -334,7 +334,7 @@ void main() {
         expect(find.text(ar ? '(126 تقييم)' : '(126 ratings)'), findsOneWidget);
         expect(find.text(ar ? 'الأعلى تقييمًا' : 'Top rated'), findsOneWidget);
         expect(find.text(ar ? 'موثّق' : 'Verified'), findsOneWidget);
-        expect(find.text(ar ? 'مفتوح الآن' : 'Open now'), findsOneWidget);
+        expect(find.text(ar ? 'مفتوح دلوقتي' : 'Open now'), findsOneWidget);
         expect(find.textContaining('Instant'), findsNothing);
         expect(
           find.text(ar ? 'ساحة النخبة لكرة القدم' : 'Elite Football Arena'),

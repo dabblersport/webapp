@@ -122,9 +122,7 @@ void main() {
       );
     });
 
-    testWidgets('language & region and about sheets — $dir', (
-      tester,
-    ) async {
+    testWidgets('language & region and about sheets — $dir', (tester) async {
       await _pump(tester, const SettingsScreen(), locale);
       final l10n = AppLocalizations.of(
         tester.element(find.byType(SettingsScreen)),
@@ -140,14 +138,19 @@ void main() {
       ).pop();
       await _settle(tester);
 
+      // The row, not the section's header: in Arabic both say the same.
+      final about = find.descendant(
+        of: find.byType(DabblerInputRow),
+        matching: find.text(l10n.settings_about_title),
+      );
       await tester.scrollUntilVisible(
-        find.text(l10n.settings_about_title),
+        about,
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.text(l10n.settings_about_title));
+      await tester.ensureVisible(about);
       await _settle(tester);
-      await tester.tap(find.text(l10n.settings_about_title));
+      await tester.tap(about);
       await _settle(tester);
       expect(find.text(l10n.settings_item_licenses_title), findsOneWidget);
       await _shoot(tester, _key, 'settings-about-sheet-$dir');

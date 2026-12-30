@@ -94,6 +94,7 @@ class _BenchFormState extends State<BenchForm> {
                 : _settings.copyWith(benchUntil: day),
           ),
           onOpenPicker: widget.submitting ? null : _pickEndDate,
+          openLabel: l10n.date_field_open,
         ),
         const DabblerGap.v(DabblerSpacing.space6),
         DabblerRowGroup(

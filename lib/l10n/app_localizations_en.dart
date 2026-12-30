@@ -15424,4 +15424,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sport_category_western => 'Western';
+
+  @override
+  String get appr_color_main => 'Main';
+
+  @override
+  String get appr_color_social => 'Social';
+
+  @override
+  String get appr_color_sports => 'Sports';
+
+  @override
+  String get appr_color_activity => 'Activity';
+
+  @override
+  String get appr_color_profile => 'Profile';
+
+  @override
+  String get date_field_open => 'Open picker';
 }

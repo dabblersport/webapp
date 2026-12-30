@@ -164,6 +164,7 @@ class _LocationSearchFieldState extends ConsumerState<LocationSearchField> {
     return CompositedTransformTarget(
       link: _layerLink,
       child: DabblerSearchField(
+        clearLabel: AppLocalizations.of(context).sfx_clear,
         controller: _controller,
         focusNode: _focusNode,
         autofocus: widget.autofocus,

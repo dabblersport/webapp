@@ -1,4 +1,5 @@
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/feedback/page_toast.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -134,7 +135,8 @@ class _HashtagFeedScreenState extends ConsumerState<HashtagFeedScreen> {
     if (!mounted || next.error == null) return;
     final AppLocalizations l = AppLocalizations.of(context);
     final provider = hashtagFollowControllerProvider(widget.hashtagSlug);
-    DabblerToastProvider.of(context).show(
+    showPageToast(
+      context,
       DabblerToastSpec(
         message: l.hashtag_follow_failed,
         tone: DabblerToastTone.error,

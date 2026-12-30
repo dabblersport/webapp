@@ -872,6 +872,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         children: [
           Expanded(
             child: DabblerSearchField(
+              clearLabel: AppLocalizations.of(context).sfx_clear,
               controller: _searchController,
               placeholder: FeatureFlags.enableGameBrowsing
                   ? AppLocalizations.of(context).explore_search_games_venues

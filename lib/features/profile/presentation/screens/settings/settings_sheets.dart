@@ -13,8 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 const _kSupportedLanguages = [
-  (code: 'en', label: 'English', native: 'English'),
-  (code: 'ar', label: 'Arabic', native: 'العربية'),
+  (code: 'en', native: 'English'),
+  (code: 'ar', native: 'العربية'),
 ];
 
 /// `Settings.dc.html` Language & region page, as a sheet: the language group
@@ -44,7 +44,7 @@ void showSettingsLanguageRegionSheet(BuildContext context, WidgetRef ref) {
         const DabblerGap.v(DabblerSpacing.space3),
         for (final lang in _kSupportedLanguages)
           _PickerRow(
-            label: lang.label,
+            label: l10n.profile_edit_language_name(lang.code),
             sublabel: lang.native,
             selected: langCode == lang.code,
             onTap: () {
