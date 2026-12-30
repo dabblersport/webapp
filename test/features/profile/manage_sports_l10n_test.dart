@@ -85,10 +85,7 @@ void main() {
       'Tap a sport to add or remove it from your profile.',
       'Search sports',
     ),
-    'ar': (
-      'اضغط على رياضة لإضافتها إلى ملفك الشخصي أو إزالتها منه.',
-      'ابحث عن رياضة',
-    ),
+    'ar': ('اضغط على رياضة عشان تضيفها لبروفايلك أو تشيلها.', 'دوّر على رياضة'),
   }.entries) {
     testWidgets('sheet copy in ${entry.key}', (tester) async {
       await pump(tester, Locale(entry.key));

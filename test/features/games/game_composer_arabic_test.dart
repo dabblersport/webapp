@@ -261,7 +261,7 @@ void main() {
       expect(tile.semanticLabel, l.game_sport_tile_semantic(padel));
       expect(
         tile.semanticLabel,
-        ar ? 'الرياضة: بادل، اضغط للاختيار' : 'Sport: Padel, tap to select',
+        ar ? 'الرياضة: بادل، اضغط عشان تختارها' : 'Sport: Padel, tap to select',
       );
       expect(find.text(ar ? 'Padel' : 'بادل'), findsNothing);
     });
@@ -280,7 +280,7 @@ void main() {
       expect(
         find.text(
           ar
-              ? 'لا توجد ملاعب متاحة لهذه الصيغة'
+              ? 'مفيش ملاعب متاحة للشكل ده'
               : 'No venues available for this format',
         ),
         findsOneWidget,
@@ -311,11 +311,11 @@ void main() {
     test('failure toast words are the ARB ones - $dir', () {
       expect(
         l.game_create_failed,
-        ar ? 'تعذّر إنشاء المباراة' : 'Failed to create game',
+        ar ? 'مقدرناش نعمل الماتش' : 'Failed to create game',
       );
       expect(
         l.game_save_failed,
-        ar ? 'تعذّر حفظ التغييرات' : 'Failed to save changes',
+        ar ? 'مقدرناش نحفظ التغييرات' : 'Failed to save changes',
       );
     });
   }

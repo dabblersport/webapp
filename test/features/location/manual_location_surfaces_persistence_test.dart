@@ -284,7 +284,7 @@ void main() {
     );
     expect(
       lookupAppLocalizations(const Locale('ar')).listing_set_location,
-      'حدد الموقع',
+      'حدد المكان',
     );
   });
 }

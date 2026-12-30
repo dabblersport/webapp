@@ -1,3 +1,4 @@
+import 'package:dabbler/features/explore/presentation/widgets/listing_filter_item.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -60,19 +61,22 @@ List<DabblerFilterRailItem> classFilterRail(
   return <DabblerFilterRailItem>[
     for (final s in sports)
       if (picked.contains(s.id))
-        DabblerFilterRailItem(
+        listingFilterItem(
+          l,
           label: s.name(ar),
           onRemove: () => ref.read(classesSportFilterProvider.notifier).state =
               <String>{...picked}..remove(s.id),
         ),
     if (level != null)
-      DabblerFilterRailItem(
+      listingFilterItem(
+        l,
         label: classLevelLabel(l, level.name)!,
         onRemove: () =>
             ref.read(classesLevelFilterProvider.notifier).state = null,
       ),
     for (final d in (days.toList()..sort()))
-      DabblerFilterRailItem(
+      listingFilterItem(
+        l,
         label: classWeekday(context, d),
         onRemove: () =>
             ref.read(classesDayFilterProvider.notifier).state = <int>{...days}

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -27,16 +28,16 @@ String searchNeedle(String query) => query
     .replaceAll(RegExp(r'^/[a-z]\s*'), '')
     .trim();
 
-String _formatWhen(DateTime dt) {
+String _formatWhen(BuildContext context, DateTime dt) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(dt.year, dt.month, dt.day);
   final diff = day.difference(today).inDays;
-  final time = DateFormat('h:mm a').format(dt);
+  final time = plainClock(context, dt);
   if (diff == 0) return 'Today · $time';
   if (diff == 1) return 'Tomorrow · $time';
   if (diff > 0 && diff < 7) return '${DateFormat('EEE').format(dt)} · $time';
-  return DateFormat('d MMM · h:mm a').format(dt);
+  return '${DateFormat('d MMM').format(dt)} · $time';
 }
 
 /// The white result card every result list is drawn on
@@ -345,7 +346,7 @@ class SearchGameCard extends StatelessWidget {
           DabblerBadge(label: game.sport, tone: DabblerBadgeTone.warning),
           Expanded(
             child: DabblerText(
-              _formatWhen(game.scheduledDate),
+              _formatWhen(context, game.scheduledDate),
               style: DabblerType.caption1,
               tone: DabblerTextTone.secondary,
               maxLines: 1,
@@ -418,7 +419,7 @@ class SearchMeetupCard extends StatelessWidget {
     meta: meetup.startAt == null
         ? null
         : DabblerText(
-            _formatWhen(meetup.startAt!),
+            _formatWhen(context, meetup.startAt!),
             style: DabblerType.caption1,
             tone: DabblerTextTone.secondary,
           ),
@@ -610,7 +611,7 @@ class SearchGameEventCard extends ConsumerWidget {
       day: DateFormat('d').format(d),
       kind: AppLocalizations.of(context).sfx_kind_game,
       kindIcon: 'game',
-      time: _formatWhen(d),
+      time: _formatWhen(context, d),
       title: game.title,
       query: searchNeedle(query),
       place: (game.venueName ?? '').isEmpty ? null : game.venueName,
@@ -646,7 +647,7 @@ class SearchMeetupEventCard extends StatelessWidget {
       day: d == null ? '' : DateFormat('d').format(d),
       kind: AppLocalizations.of(context).sfx_kind_meetup,
       kindIcon: 'calendar',
-      time: d == null ? '' : _formatWhen(d),
+      time: d == null ? '' : _formatWhen(context, d),
       title: meetup.title,
       query: searchNeedle(query),
       onTap: () => context.push(RoutePaths.meetupDetail(meetup.id)),

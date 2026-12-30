@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/render_mode.dart';
 
 /// KAN-614: the Message info stat tiles read "All" / "Nobody" (EN) and
-/// "الجميع" / "لا أحد" (AR) where a bare count reads worse. Counting and
+/// "الكل" / "محدش" (AR) where a bare count reads worse. Counting and
 /// states are the Worker's and untouched; only the tile value changes.
 class _Transport implements ReceiptsTransport {
   _Transport(this.people);
@@ -162,7 +162,7 @@ void main() {
     });
   });
 
-  testWidgets('Arabic in RTL and dark: الجميع / لا أحد', (tester) async {
+  testWidgets('Arabic in RTL and dark: الكل / محدش', (tester) async {
     final handle = tester.ensureSemantics();
     await _open(
       tester,
@@ -172,10 +172,10 @@ void main() {
     );
     expect(
       [for (var i = 0; i < 3; i++) _tile(tester, i)],
-      ['الجميع', '0', 'لا أحد'],
+      ['الكل', '0', 'محدش'],
     );
-    expect(find.bySemanticsLabel('شوهدت: الجميع'), findsOneWidget);
-    expect(find.bySemanticsLabel('لم تصل: لا أحد'), findsOneWidget);
+    expect(find.bySemanticsLabel('اتشافت: الكل'), findsOneWidget);
+    expect(find.bySemanticsLabel('موصلتش: محدش'), findsOneWidget);
     expect(
       Directionality.of(tester.element(find.byType(DabblerReceiptsSheet))),
       TextDirection.rtl,

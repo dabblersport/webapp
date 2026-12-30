@@ -179,7 +179,7 @@ void main() {
     );
 
     expect(find.byType(ActivityNoMatchState), findsOneWidget);
-    expect(find.text('لا توجد نتائج'), findsOneWidget);
+    expect(find.text('مفيش نتايج'), findsOneWidget);
     final AppLocalizations ar = lookupAppLocalizations(const Locale('ar'));
     expect(
       find.text(ar.activity_search_no_match_body('zzzz', ar.notif_chip_all)),

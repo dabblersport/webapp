@@ -409,7 +409,7 @@ void main() {
     test('AR reuses approved wording for Organise and Continue', () async {
       final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
       expect(l10n.onb_intention_organise, 'نظّم فعاليات رياضية');
-      expect(l10n.onb_intention_continue, 'المتابعة');
+      expect(l10n.onb_intention_continue, 'متابعة');
     });
   });
 }

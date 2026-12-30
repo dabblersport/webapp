@@ -1,4 +1,5 @@
 import 'package:dabbler/core/utils/bidi_isolate.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/games/presentation/utils/games_listing_copy.dart'
     show gamesDistanceLabel;
@@ -120,7 +121,7 @@ class UpcomingRow extends StatelessWidget {
     final time = at == null
         ? null
         : DabblerType.toWesternDigits(
-            DateFormat.jm(locale).format(at),
+            clockFormat(locale, use24h: use24HourClock(context)).format(at),
           ).replaceAll('\u202f', '\u00a0');
     return DabblerCardUpcoming(
       key: ValueKey<String>('upcoming-${e.id}'),

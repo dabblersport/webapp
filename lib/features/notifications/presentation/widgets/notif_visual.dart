@@ -8,6 +8,7 @@
 // payload (`context`) and template args. User and venue names are shown as
 // entered, never translated.
 
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -221,13 +222,10 @@ class NotifCardView {
   }
 
   /// A clock time in the device's 12/24-hour setting, with the weekday.
-  String clock(BuildContext context, DateTime at) {
-    final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
-    return (h24
-            ? DateFormat('EEE HH:mm', l.localeName)
-            : DateFormat('EEE jm', l.localeName))
-        .format(at);
-  }
+  String clock(BuildContext context, DateTime at) => DateFormat(
+    'EEE ${clockPattern(use24h: use24HourClock(context))}',
+    l.localeName,
+  ).format(at);
 
   /// The event the row is about has started (a reminder, a confirm-attendance
   /// or a waitlist card): its CTAs are gone.

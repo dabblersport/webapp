@@ -4,6 +4,7 @@
 // overriding MediaQuery.alwaysUse24HourFormat, so every clock that reads
 // MediaQuery.alwaysUse24HourFormatOf follows it.
 
+import 'package:dabbler/core/utils/browser_hour_cycle.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,10 +46,18 @@ final hourFormatProvider =
       (ref) => HourFormatNotifier(),
     );
 
-/// [data] with alwaysUse24HourFormat set by [format]; unchanged for system.
-MediaQueryData applyHourFormat(MediaQueryData data, HourFormat format) =>
-    switch (format) {
-      HourFormat.system => data,
-      HourFormat.h12 => data.copyWith(alwaysUse24HourFormat: false),
-      HourFormat.h24 => data.copyWith(alwaysUse24HourFormat: true),
-    };
+/// [data] with alwaysUse24HourFormat set by [format]. For system it is the
+/// platform's own flag, except on the web, where Flutter always reports false:
+/// there [browser24h], the browser locale's hour cycle, decides (KAN-1096).
+MediaQueryData applyHourFormat(
+  MediaQueryData data,
+  HourFormat format, {
+  bool? Function() browser24h = browserUses24HourClock,
+}) => switch (format) {
+  HourFormat.system => switch (browser24h()) {
+    null => data,
+    final bool h24 => data.copyWith(alwaysUse24HourFormat: h24),
+  },
+  HourFormat.h12 => data.copyWith(alwaysUse24HourFormat: false),
+  HourFormat.h24 => data.copyWith(alwaysUse24HourFormat: true),
+};

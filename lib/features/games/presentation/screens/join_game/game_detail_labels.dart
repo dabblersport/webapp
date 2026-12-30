@@ -1,8 +1,9 @@
 // KAN-1074 D3: the game detail screen's words, times and dates in the app's
-// language. Times follow the device's 12/24-hour setting in the locale
-// (`DateFormat.jm`/`Hm`), always with Western digits (the check-in and venue
+// language. Times follow the chosen 12/24-hour format in the locale
+// (`localeClock`), always with Western digits (the check-in and venue
 // hours convention).
 
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/games/presentation/controllers/game_view_controller.dart';
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart'
     show gamesSkillTierFor, gamesSkillTierLabel;
@@ -18,12 +19,7 @@ String _locale(BuildContext context) =>
     Localizations.localeOf(context).toLanguageTag();
 
 /// `4:00 PM` / `4:00 م`, Western digits.
-String gameClock(BuildContext context, DateTime t) {
-  final f = MediaQuery.alwaysUse24HourFormatOf(context)
-      ? DateFormat.Hm(_locale(context))
-      : DateFormat.jm(_locale(context));
-  return DabblerType.toWesternDigits(f.format(t));
-}
+String gameClock(BuildContext context, DateTime t) => localeClock(context, t);
 
 /// `Thursday, 17 Dec` / `الخميس، 17 ديسمبر`, Western digits.
 String gameDay(BuildContext context, DateTime t) => DabblerType.toWesternDigits(

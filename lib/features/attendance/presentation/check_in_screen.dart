@@ -3,6 +3,7 @@
 
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/attendance/domain/check_in_models.dart';
@@ -11,17 +12,11 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 /// [t]'s clock time in the device's 12/24-hour setting (decision I-7),
 /// Western digits.
-String checkInClock(BuildContext context, DateTime t) {
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final f = MediaQuery.alwaysUse24HourFormatOf(context)
-      ? DateFormat.Hm(locale)
-      : DateFormat.jm(locale);
-  return DabblerType.toWesternDigits(f.format(t));
-}
+String checkInClock(BuildContext context, DateTime t) =>
+    localeClock(context, t);
 
 class CheckInScreen extends ConsumerWidget {
   const CheckInScreen({super.key, required this.eventId, this.onBack});

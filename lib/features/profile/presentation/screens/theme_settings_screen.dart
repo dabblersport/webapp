@@ -1,4 +1,6 @@
 import 'package:dabbler/core/navigation/back_or_tab.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
+import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/setting_sync_hint.dart';
 import 'package:dabbler/core/sync/settings_sync_handlers.dart' show SettingKeys;
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -207,7 +209,7 @@ class _ThemeSettingsScreenState extends State<ThemeSettingsScreen> {
       leading: settingsRowIcon(context, 'sun-fog'),
       title: title,
       subtitle: subtitle,
-      value: _themeService.formatTime(time),
+      value: localeTimeChip(context, time),
     );
   }
 
@@ -242,8 +244,13 @@ class _TimeSheetState extends State<_TimeSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final meridiem = localeMeridiem(context);
     return DabblerTimePicker(
       value: _value,
+      amLabel: meridiem.am,
+      pmLabel: meridiem.pm,
+      formatter: (t) => localeTimeChip(context, t),
+      use24HourFormat: use24HourClock(context),
       minuteStep: 1,
       onChanged: (t) => setState(() => _value = t),
       onConfirm: () => Navigator.pop(context, _value),

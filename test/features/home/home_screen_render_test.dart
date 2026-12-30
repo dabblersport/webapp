@@ -273,7 +273,7 @@ void main() {
         inShell: true,
       );
       await tester.tap(
-        find.bySemanticsLabel(RegExp('^(More options|خيارات أخرى)\$')).first,
+        find.bySemanticsLabel(RegExp('^(More options|خيارات تانية)\$')).first,
       );
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -296,7 +296,7 @@ void main() {
         upcoming: _upcoming,
         inShell: true,
       );
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }

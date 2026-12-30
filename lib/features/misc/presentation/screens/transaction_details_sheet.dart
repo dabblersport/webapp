@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -98,7 +99,7 @@ class TransactionDetailsSheet extends StatelessWidget {
         ),
         _detailRow(
           'Date',
-          DateFormat('MMM d, yyyy • h:mm a').format(transaction['date']),
+          '${DateFormat('MMM d, yyyy').format(transaction['date'])} • ${plainClock(context, transaction['date'])}',
         ),
         _detailRow('Payment Method', transaction['paymentMethod'] as String),
         _detailRow('Recipient', transaction['recipient'] as String),

@@ -1,5 +1,6 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_post_row.dart';
@@ -14,7 +15,7 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show NumberFormat;
 
 // KAN-591: the content under the Sport Overview v2 identity block. The design
 // has no tab bar: the Overview is a bento of counters plus rails, and each
@@ -475,8 +476,9 @@ class _Loaded extends ConsumerWidget {
     AppLocalizations l,
     String locale,
     List<NearbyGameModel>? games,
-    List<MeetupListItem>? meetups,
-  ) {
+    List<MeetupListItem>? meetups, {
+    required bool use24h,
+  }) {
     final DateTime now = DateTime.now();
     DateTime? soonest;
     for (final NearbyGameModel g in games ?? const <NearbyGameModel>[]) {
@@ -489,7 +491,7 @@ class _Loaded extends ConsumerWidget {
     if (soonest == null) return null;
     return l.sport_overview_hero_next(
       '${meetupDayLabel(l, soonest, now, locale)} '
-      '${DateFormat.jm(locale).format(soonest)}',
+      '${clockFormat(locale, use24h: use24h).format(soonest)}',
     );
   }
 
@@ -510,7 +512,8 @@ class _Loaded extends ConsumerWidget {
         .watch(sportVenuesProvider(scope))
         .valueOrNull;
     String num(int n) => NumberFormat.decimalPattern(locale).format(n);
-    final String next = _next(l, locale, games, meetups) ?? '';
+    final String next =
+        _next(l, locale, games, meetups, use24h: use24HourClock(context)) ?? '';
     final String heroSub = <String>[
       l.sport_overview_count_games(counts.gamesNext7),
       l.sport_overview_count_meetups(counts.meetupsNext7),

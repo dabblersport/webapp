@@ -42,7 +42,7 @@ Future<void> _pump(WidgetTester tester, Locale locale, Widget child) async {
 void main() {
   final cases = <Locale, List<String>>{
     const Locale('en'): ['Hour', 'Minute', 'AM or PM', 'Dismiss'],
-    const Locale('ar'): ['الساعة', 'الدقيقة', 'صباحًا أو مساءً', 'إخفاء'],
+    const Locale('ar'): ['الساعة', 'الدقيقة', 'صباحًا أو مساءً', 'اخفي'],
   };
 
   for (final entry in cases.entries) {

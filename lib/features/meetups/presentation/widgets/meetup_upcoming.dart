@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_formatters.dart';
@@ -44,7 +45,7 @@ class MeetupUpcoming extends StatelessWidget {
             countdownUnit: c.unit,
             title: m.title ?? '',
             when:
-                '${DateFormat.MMMd(locale).format(m.startAt)} · ${DateFormat.jm(locale).format(m.startAt)}'
+                '${DateFormat.MMMd(locale).format(m.startAt)} · ${clockFormat(locale, use24h: use24HourClock(context)).format(m.startAt)}'
                 '${end == null ? '' : ' · ${end.difference(m.startAt).inMinutes} ${l.listing_unit_min}'}',
             place: place,
             onTap: () => onOpen(m),
@@ -57,7 +58,10 @@ class MeetupUpcoming extends StatelessWidget {
             month: DateFormat.MMM(locale).format(m.startAt).toUpperCase(),
             day: '${m.startAt.day}',
             title: m.title ?? '',
-            time: DateFormat.jm(locale).format(m.startAt),
+            time: clockFormat(
+              locale,
+              use24h: use24HourClock(context),
+            ).format(m.startAt),
             place: place,
             fraction: c.fraction,
             countdownValue: c.value,

@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 
 import 'package:dabbler/features/activities/data/models/activity_feed_event.dart';
 import 'package:dabbler/features/activities/domain/activity_log_merge.dart';
@@ -54,7 +54,4 @@ String formatActivityClock(
   DateTime t, {
   required bool use24h,
   required String locale,
-}) {
-  final DateFormat f = use24h ? DateFormat.Hm(locale) : DateFormat.jm(locale);
-  return f.format(t.toLocal());
-}
+}) => clockFormat(locale, use24h: use24h).format(t.toLocal());

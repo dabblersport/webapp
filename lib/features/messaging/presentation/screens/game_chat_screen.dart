@@ -1,5 +1,6 @@
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'dart:async';
 
@@ -607,6 +608,7 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
       isDm: _isDirect(view),
       receipts: receipts,
       freshIds: ids.difference(_baselineIds!),
+      use24h: use24HourClock(context),
     );
     // KAN-579: the "is typing" row is the thread's last message; a real
     // message takes its place.

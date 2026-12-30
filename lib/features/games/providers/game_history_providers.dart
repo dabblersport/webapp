@@ -1,6 +1,6 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/core/utils/instant.dart';
-import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/core/config/supabase_config.dart';
@@ -25,7 +25,6 @@ const _historyColumns =
     'venue_name, area_name, capacity, roster_count';
 
 PastGame _rowToGame(Map<String, dynamic> row) {
-  final timeFormat = DateFormat('h:mm a');
   final startAt = parseInstantLocal(row['start_at']) ?? DateTime.now();
   final endAt = parseInstantLocal(row['end_at']);
   return PastGame(
@@ -33,8 +32,8 @@ PastGame _rowToGame(Map<String, dynamic> row) {
     title: row['title'] as String? ?? 'Untitled Game',
     sport: row['sport_name_en'] as String? ?? 'Sport',
     scheduledDate: startAt,
-    startTime: timeFormat.format(startAt),
-    endTime: endAt != null ? timeFormat.format(endAt) : '',
+    startTime: toHm(startAt),
+    endTime: endAt != null ? toHm(endAt) : '',
     currentPlayers: row['roster_count'] as int? ?? 0,
     maxPlayers: row['capacity'] as int? ?? 0,
     venueName: (row['venue_name'] ?? row['area_name']) as String?,

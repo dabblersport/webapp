@@ -53,7 +53,7 @@ void main() {
     expect(en.nav_create_class, 'Create class');
     expect(ar.nav_create_post, 'اعمل بوست');
     expect(ar.nav_create_play, 'أنشئ ماتش أو لقاء');
-    expect(ar.nav_create_class, 'اعمل كلاس');
+    expect(ar.nav_create_class, 'أنشئ حصة');
   });
 
   group('ClassDraft', () {
@@ -161,7 +161,7 @@ void main() {
       await next(tester);
       expect(rich(ar ? 'المكان والمستوى' : 'Place and level'), findsOneWidget);
       // No place yet: Continue is disabled and says why.
-      expect(rich(ar ? 'اختر الموقع' : 'Choose a location'), findsOneWidget);
+      expect(rich(ar ? 'اختار المكان' : 'Choose a location'), findsOneWidget);
       await tester.tap(classContinue());
       await settle(tester);
       expect(rich(ar ? 'المكان والمستوى' : 'Place and level'), findsOneWidget);

@@ -2,23 +2,11 @@ import 'package:intl/intl.dart';
 
 class DateFormatter {
   static final DateFormat _dateFormat = DateFormat('MMM d, yyyy');
-  static final DateFormat _timeFormat = DateFormat('h:mm a');
-  static final DateFormat _dateTimeFormat = DateFormat('MMM d, yyyy h:mm a');
   static final DateFormat _shortDateFormat = DateFormat('M/d/yy');
 
   /// Formats a date in a readable format (e.g., "Jan 15, 2024")
   static String formatDate(DateTime date) {
     return _dateFormat.format(date);
-  }
-
-  /// Formats time in 12-hour format (e.g., "2:30 PM")
-  static String formatTime(DateTime date) {
-    return _timeFormat.format(date);
-  }
-
-  /// Formats both date and time (e.g., "Jan 15, 2024 2:30 PM")
-  static String formatDateTime(DateTime date) {
-    return _dateTimeFormat.format(date);
   }
 
   /// Formats date in short format (e.g., "1/15/24")

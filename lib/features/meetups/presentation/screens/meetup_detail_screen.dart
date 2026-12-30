@@ -1,5 +1,6 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -103,7 +104,9 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             card.title ?? '',
             if (at != null)
               DabblerType.toWesternDigits(
-                DateFormat.MMMd(locale).add_jm().format(at),
+                DateFormat.MMMd(
+                  locale,
+                ).addClock(use24h: use24HourClock(context)).format(at),
               ),
             ?card.locationName,
           ].where((s) => s.isNotEmpty).join(' · '),
@@ -316,6 +319,8 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     final tier = gamesSkillTierFor(c.minSkill, c.maxSkill);
     final skillLabel = tier == null ? null : gamesSkillTierLabel(l, tier);
     Widget glyph(String n) => DabblerIcon(n, size: DabblerSizing.iconSm);
+    final f = clockFormat(locale, use24h: use24HourClock(context));
+    String clock(DateTime t) => f.format(t);
     return DabblerDetailPage(
       header: SystemChromeSurface.detailHeader(
         tile: DabblerDetailHeaderTile.amber,
@@ -351,7 +356,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
           extra: at == null
               ? null
               : DabblerType.toWesternDigits(
-                  '${meetupDayLabel(l, at, now, locale)} ${DateFormat.jm(locale).format(at)}',
+                  '${meetupDayLabel(l, at, now, locale)} ${clock(at)}',
                 ),
         ),
       ),
@@ -361,8 +366,8 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             icon: 'calendar',
             text: DabblerType.toWesternDigits(
               '${meetupDayLabel(l, at, now, locale)} · '
-              '${DateFormat.jm(locale).format(at)}'
-              '${end == null ? '' : ' – ${DateFormat.jm(locale).format(end)}'}',
+              '${clock(at)}'
+              '${end == null ? '' : ' – ${clock(end)}'}',
             ),
           ),
         if (c.locationName ?? c.venueName case final place?)
@@ -427,16 +432,14 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
                 tone: DabblerStatTileTone.accent,
                 icon: glyph('clock'),
                 value: end == null
-                    ? DabblerType.toWesternDigits(
-                        DateFormat.jm(locale).format(at),
-                      )
+                    ? DabblerType.toWesternDigits(clock(at))
                     : '${end.difference(at).inMinutes} ${l.listing_unit_min}',
                 label: end == null
                     ? DabblerType.toWesternDigits(
                         DateFormat.yMMMEd(locale).format(at),
                       )
                     : DabblerType.toWesternDigits(
-                        '${DateFormat.jm(locale).format(at)} – ${DateFormat.jm(locale).format(end)}',
+                        '${clock(at)} – ${clock(end)}',
                       ),
                 fitValue: true,
               ),

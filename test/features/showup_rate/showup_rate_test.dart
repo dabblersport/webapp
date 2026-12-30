@@ -1,4 +1,5 @@
-import 'package:dabbler_design_system/dabbler_design_system.dart' show DabblerSpacing;
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerSpacing;
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/showup_rate/data/showup_rate_repository.dart';
@@ -101,9 +102,7 @@ void main() {
             ),
           );
           expect(
-            find.text(
-              ar ? 'لا توجد مباريات كافية بعد' : 'Not enough games yet',
-            ),
+            find.text(ar ? 'لسه مفيش ماتشات كفاية' : 'Not enough games yet'),
             findsOneWidget,
           );
           expect(find.textContaining(ar ? '%' : '%'), findsNothing);
@@ -116,7 +115,7 @@ void main() {
         expect(repo.asked, 'u1');
         expect(find.text(ar ? '86%' : '86%'), findsOneWidget);
         expect(
-          find.text(ar ? 'من 14 مباراة مؤكدة' : 'from 14 confirmed games'),
+          find.text(ar ? 'من 14 ماتش مؤكد' : 'from 14 confirmed games'),
           findsOneWidget,
         );
         final how = ar ? 'بتتحسب إزاي' : "How it's counted";
@@ -125,7 +124,7 @@ void main() {
         await t.pump();
         expect(
           find.textContaining(
-            ar ? 'لا تُحتسب الفعاليات الملغاة' : 'Cancelled events',
+            ar ? 'الفعاليات الملغاة، والانسحاب بعذر' : 'Cancelled events',
           ),
           findsOneWidget,
         );
@@ -144,10 +143,13 @@ void main() {
         );
         expect(find.text(ar ? '86%' : '86%'), findsOneWidget);
         expect(
-          find.text(ar ? 'من 14 مباراة مؤكدة' : 'from 14 confirmed games'),
+          find.text(ar ? 'من 14 ماتش مؤكد' : 'from 14 confirmed games'),
           findsOneWidget,
         );
-        expect(find.text(ar ? 'بتتحسب إزاي' : "How it's counted"), findsNothing);
+        expect(
+          find.text(ar ? 'بتتحسب إزاي' : "How it's counted"),
+          findsNothing,
+        );
       });
     });
   }

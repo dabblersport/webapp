@@ -1,5 +1,6 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart'
     show FramedPageRoute;
@@ -205,7 +206,7 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
                         title: game.title,
                         sport: DabblerSport.fromKey(game.sport.toLowerCase()),
                         dateTime:
-                            '${DateFormatter.formatDate(game.scheduledDate)} • ${game.startTime} - ${game.endTime}',
+                            '${DateFormatter.formatDate(game.scheduledDate)} • ${localeClockFromHm(context, game.startTime)} - ${localeClockFromHm(context, game.endTime)}',
                         location: game.venueName ?? 'Venue TBD',
                         onTap: () {
                           Navigator.of(context).push(

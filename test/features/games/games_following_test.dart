@@ -109,9 +109,9 @@ void main() {
     setUp(() => mock = MockGamesFollowingRepository());
 
     test('requests only the visible ids, merged onto the cards', () async {
-      when(mock.getFollowingJoined(any)).thenAnswer(
-        (_) async => const Ok<Map<String, int>, Failure>({'g2': 3}),
-      );
+      when(
+        mock.getFollowingJoined(any),
+      ).thenAnswer((_) async => const Ok<Map<String, int>, Failure>({'g2': 3}));
       final visible = [_game('g2'), _game('g1')];
       final c = container();
       final key = gamesFollowingKey(visible);
@@ -174,9 +174,9 @@ void main() {
     });
 
     test('re-requests only when the set of ids changes', () async {
-      when(mock.getFollowingJoined(any)).thenAnswer(
-        (_) async => const Ok<Map<String, int>, Failure>({}),
-      );
+      when(
+        mock.getFollowingJoined(any),
+      ).thenAnswer((_) async => const Ok<Map<String, int>, Failure>({}));
       final c = container();
       final a = gamesFollowingKey([_game('g1'), _game('g2')]);
       final sub = c.listen(gamesFollowingJoinedProvider(a), (_, _) {});
@@ -235,9 +235,9 @@ void main() {
       final ar = lookupAppLocalizations(const Locale('ar'));
       expect(en.listing_following_joined(2), '2 following');
       expect(en.listing_following_joined(1), '1 following');
-      expect(ar.listing_following_joined(1), '1 ممّن تتابعهم');
-      expect(ar.listing_following_joined(3), '3 ممّن تتابعهم');
-      expect(ar.listing_following_joined(11), '11 ممّن تتابعهم');
+      expect(ar.listing_following_joined(1), '1 من اللي بتتابعهم');
+      expect(ar.listing_following_joined(3), '3 من اللي بتتابعهم');
+      expect(ar.listing_following_joined(11), '11 من اللي بتتابعهم');
       expect(
         gamesCardNote(en, GamesCardStatus.open, 3, 2),
         '3 spots left · 2 following',

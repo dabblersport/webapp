@@ -3,7 +3,7 @@ import 'package:dabbler/core/sync/settings_sync_handlers.dart' show SettingKeys;
 import 'dart:async';
 import 'package:dabbler/core/config/supabase_config.dart';
 
-import 'package:flutter/material.dart' show DayPeriod, ThemeMode, TimeOfDay;
+import 'package:flutter/material.dart' show ThemeMode, TimeOfDay;
 import 'package:flutter/widgets.dart';
 import 'package:dabbler/core/services/theme_categories.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
@@ -345,14 +345,6 @@ class ThemeService extends ChangeNotifier {
       default:
         return 'Main';
     }
-  }
-
-  // Format time for display
-  String formatTime(TimeOfDay time) {
-    final hour = time.hourOfPeriod;
-    final minute = time.minute.toString().padLeft(2, '0');
-    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
-    return '$hour:$minute $period';
   }
 
   ThemeMode _parseThemeMode(dynamic rawValue) {

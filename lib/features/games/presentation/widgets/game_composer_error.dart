@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -107,12 +108,17 @@ class GameComposerError {
     _ => GameComposerError(GameComposerErrorCode.unknown, raw: message),
   };
 
-  /// The message in [l]'s language; [locale] formats the daily-limit reset.
-  String text(AppLocalizations l, String locale) => switch (code) {
+  /// The message in [l]'s language; [locale] and [use24h] format the
+  /// daily-limit reset.
+  String text(
+    AppLocalizations l,
+    String locale, {
+    bool use24h = true,
+  }) => switch (code) {
     GameComposerErrorCode.loadFailed => l.game_load_failed,
     GameComposerErrorCode.dailyLimit => l.game_error_daily_limit(
       DateFormat(
-        'MMM d, HH:mm',
+        'MMM d, ${clockPattern(use24h: use24h)}',
         locale,
       ).format((resetAt ?? DateTime.fromMillisecondsSinceEpoch(0)).toLocal()),
     ),

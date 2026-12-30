@@ -185,7 +185,7 @@ void main() {
     (tester) async {
       final semantics = tester.ensureSemantics();
       await _pump(tester);
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
       await tester.pumpAndSettle();
       expect(find.text('Create post'), findsOneWidget);
       expect(find.text('Create game or meetup'), findsOneWidget);
@@ -208,7 +208,7 @@ void main() {
         '${rtl ? 'rtl' : 'ltr'}', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pump(tester, locale: locale, persona: PersonaType.partner);
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
       await tester.pumpAndSettle();
       final items = tester
           .widget<DabblerNavigationBottomBar>(
@@ -237,10 +237,10 @@ void main() {
     final post = rtl ? 'اعمل بوست' : 'Create post';
     // KAN-1091: one entry replaces Create game and Create meetup.
     final play = rtl ? 'أنشئ ماتش أو لقاء' : 'Create game or meetup';
-    final game = rtl ? 'مباراة جديدة' : 'Create game';
-    final meetup = rtl ? 'لقاء جديد' : 'Create meetup';
+    final game = rtl ? 'أنشئ ماتش' : 'Create game';
+    final meetup = rtl ? 'أنشئ اللقاء' : 'Create meetup';
     // KAN-1086: partners (host, partner) also create classes.
-    final klass = rtl ? 'اعمل كلاس' : 'Create class';
+    final klass = rtl ? 'أنشئ حصة' : 'Create class';
     for (final c in <(String, PersonaType?, bool, List<String>)>[
       ('player', PersonaType.player, true, [post, play]),
       ('organiser', PersonaType.organiser, true, [post, play]),
@@ -264,7 +264,7 @@ void main() {
       testWidgets('create menu for ${c.$1} - $dir', (tester) async {
         final semantics = tester.ensureSemantics();
         await _pump(tester, locale: locale, persona: c.$2, meetupsOn: c.$3);
-        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
         await tester.pumpAndSettle();
         final items = tester
             .widget<DabblerNavigationBottomBar>(
@@ -310,12 +310,12 @@ void main() {
             .widget<AnimatedRotation>(find.byType(AnimatedRotation))
             .turns;
         expect(glyph(), <String>['add']);
-        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
         await tester.pumpAndSettle();
         expect(glyph(), <String>['add']);
         expect(turns(), 0.125);
         await tester.tap(
-          find.bySemanticsLabel(RegExp(r'^(Close menu|إغلاق القائمة)$')),
+          find.bySemanticsLabel(RegExp(r'^(Close menu|اقفل القائمة)$')),
         );
         await tester.pumpAndSettle();
         expect(glyph(), <String>['add']);
@@ -339,7 +339,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         const key = Key('shot');
         await _pump(tester, locale: locale, boundaryKey: key, persona: c.$2);
-        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+        await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
         await tester.pump();
         for (var i = 0; i < 6; i++) {
           await tester.pump(const Duration(milliseconds: 100));
@@ -366,7 +366,7 @@ void main() {
       const key = Key('shot');
       await _pump(tester, locale: locale, boundaryKey: key);
       await _shoot(tester, key, 'shell-$dir');
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|إنشاء)$')));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^(Create|أنشئ)$')));
       await tester.pump();
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));

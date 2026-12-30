@@ -8,9 +8,9 @@
 // empty-filter state, and the scope that tells rows whether actions run.
 
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 import 'package:dabbler/l10n/app_localizations.dart';
 
@@ -142,10 +142,10 @@ class NotifOfflineBanner extends StatelessWidget {
     final time = at == null
         ? null
         : DabblerType.toWesternDigits(
-            (MediaQuery.alwaysUse24HourFormatOf(context)
-                    ? DateFormat.Hm(l.localeName)
-                    : DateFormat.jm(l.localeName))
-                .format(at.toLocal()),
+            clockFormat(
+              l.localeName,
+              use24h: use24HourClock(context),
+            ).format(at.toLocal()),
           );
     return _BannerPad(
       child: DabblerBanner(

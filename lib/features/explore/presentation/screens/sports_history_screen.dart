@@ -1,6 +1,6 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/core/utils/instant.dart';
-import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/core/config/supabase_config.dart';
@@ -24,7 +24,11 @@ class PastGame {
   final String title;
   final String sport;
   final DateTime scheduledDate;
+
+  /// `HH:mm`; the card formats it (`clockFromHm`).
   final String startTime;
+
+  /// `HH:mm`, or empty when unknown.
   final String endTime;
   final int currentPlayers;
   final int maxPlayers;
@@ -57,7 +61,6 @@ final pastGamesProvider = FutureProvider.autoDispose<List<PastGame>>((
               .limit(100)
           as List<dynamic>;
 
-  final timeFormat = DateFormat('h:mm a');
   return rows.map((r) {
     final row = Map<String, dynamic>.from(r as Map);
     final startAt = parseInstantLocal(row['start_at']) ?? DateTime.now();
@@ -67,8 +70,8 @@ final pastGamesProvider = FutureProvider.autoDispose<List<PastGame>>((
       title: row['title'] as String? ?? 'Untitled Game',
       sport: row['sport_name_en'] as String? ?? 'Sport',
       scheduledDate: startAt,
-      startTime: timeFormat.format(startAt),
-      endTime: endAt != null ? timeFormat.format(endAt) : '',
+      startTime: toHm(startAt),
+      endTime: endAt != null ? toHm(endAt) : '',
       currentPlayers: row['roster_count'] as int? ?? 0,
       maxPlayers: row['capacity'] as int? ?? 0,
       venueName: (row['venue_name'] ?? row['area_name']) as String?,

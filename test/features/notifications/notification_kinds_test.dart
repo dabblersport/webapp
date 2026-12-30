@@ -489,7 +489,7 @@ void main() {
         NotificationKinds.title(en, named),
         'Friday 5-a-side was cancelled',
       );
-      expect(NotificationKinds.title(ar, named), 'تم إلغاء خماسي الجمعة');
+      expect(NotificationKinds.title(ar, named), 'خماسي الجمعة اتلغى');
       expect(
         NotificationKinds.title(
           en,
@@ -508,7 +508,7 @@ void main() {
       );
       expect(
         NotificationKinds.title(ar, _n('game.updated')),
-        'ألغى المنظّم هذه المباراة.',
+        'المنظّم لغى الماتش ده.',
       );
     });
 
@@ -539,7 +539,7 @@ void main() {
         args: {'title': 'Friday 5-a-side', 'title_ar': 'خماسي الجمعة'},
       );
       expect(NotificationKinds.title(en, row), 'Friday 5-a-side is full');
-      expect(NotificationKinds.title(ar, row), 'اكتمل العدد في خماسي الجمعة');
+      expect(NotificationKinds.title(ar, row), 'خماسي الجمعة مكتمل');
       expect(NotificationKinds.title(en, _n('game.full')), 'Server title');
       // KAN-987: the template reads the row's args, not the context payload.
       expect(
@@ -577,7 +577,7 @@ void main() {
           'old': '6 PM',
           'new': '7 PM',
         }),
-        'كان 6 PM، والآن 7 PM.',
+        'كان 6 PM، ودلوقتي 7 PM.',
       );
       expect(NotificationKinds.body(en, 'game.time_changed', {}), isNull);
     });

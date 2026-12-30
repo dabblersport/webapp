@@ -1,4 +1,5 @@
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart'
     show FramedPageRoute;
@@ -132,7 +133,13 @@ class _GameHistoryTile extends StatelessWidget {
       captionFirst: true,
       title: game.title,
       subtitle: [
-        context.isolate(game.startTime),
+        context.isolate(
+          clockFromHm(
+            game.startTime,
+            locale: locale,
+            use24h: use24HourClock(context),
+          ),
+        ),
         if (game.venueName != null) context.isolate(game.venueName),
         context.isolate('${game.currentPlayers}/${game.maxPlayers}'),
       ].join(' · '),

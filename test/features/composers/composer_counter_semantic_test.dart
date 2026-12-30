@@ -76,11 +76,11 @@ void main() {
     await _pump(tester, const Locale('ar'));
     final l = lookupAppLocalizations(const Locale('ar'));
     expect(_label(tester), l.composer_counter_semantic(0, 2000));
-    expect(_label(tester), 'الأحرف المستخدمة: 0 من 2000');
+    expect(_label(tester), 'كتبت 0 حرف من 2000');
     expect(_label(tester), isNot(contains('characters')));
     await tester.enterText(find.byType(EditableText).first, 'مرحبا');
     await tester.pump();
-    expect(_label(tester), 'الأحرف المستخدمة: 5 من 2000');
+    expect(_label(tester), 'كتبت 5 حرف من 2000');
     // The visible counter is unchanged by the locale.
     expect(_counter(tester), '5/2000');
   });

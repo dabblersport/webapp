@@ -60,7 +60,7 @@ void main() {
     expect(ar.act_stat_spots_left(2), isNot(ar.act_stat_spots_left(8)));
     expect(ar.act_stat_spots_left(8), isNot(ar.act_stat_spots_left(11)));
     expect(ar.act_venue_spaces(4), contains('ملاعب'));
-    expect(ar.act_venue_spaces(12), contains('ملعبًا'));
+    expect(ar.act_venue_spaces(12), '12 ملعب');
     final en = lookupAppLocalizations(const Locale('en'));
     expect(en.act_stat_spots_left(1), '1 spot left');
     expect(en.act_venue_spaces(1), '1 court');

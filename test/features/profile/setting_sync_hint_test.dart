@@ -70,7 +70,7 @@ void main() {
 
   for (final c in [
     (const Locale('en'), 'Will sync when online'),
-    (const Locale('ar'), 'ستتم المزامنة عند الاتصال'),
+    (const Locale('ar'), 'هيتحفظ أول ما الإنترنت يرجع'),
   ]) {
     testWidgets('shown while queued (${c.$1.languageCode}), tap retries', (
       tester,

@@ -86,8 +86,8 @@ void main() {
 
   testWidgets('AR open: 12-hour with ص/م, Western digits', (tester) async {
     await _pump(tester, _ar, _venue(), _dubai(12));
-    expect(_text('مفتوح حتى 10:00 م'), findsOneWidget);
-    expect(_text('يوميًا من 8:00 ص إلى 10:00 م'), findsOneWidget);
+    expect(_text('مفتوح لحد 10:00 م'), findsOneWidget);
+    expect(_text('يوميًا من 8:00 ص لـ 10:00 م'), findsOneWidget);
   });
 
   testWidgets('EN closed', (tester) async {
@@ -98,7 +98,7 @@ void main() {
 
   testWidgets('AR closed', (tester) async {
     await _pump(tester, _ar, _venue(), _dubai(7));
-    expect(_text('مغلق'), findsOneWidget);
+    expect(_text('مقفول'), findsOneWidget);
   });
 
   testWidgets('EN closes at 23:59 reads midnight', (tester) async {
@@ -119,7 +119,7 @@ void main() {
       _venue(open: '06:00', close: '23:59'),
       _dubai(23, 30),
     );
-    expect(_text('مفتوح حتى منتصف الليل'), findsOneWidget);
+    expect(_text('مفتوح لحد نص الليل'), findsOneWidget);
   });
 
   testWidgets('EN overnight, after midnight', (tester) async {
@@ -130,7 +130,7 @@ void main() {
 
   testWidgets('AR overnight, after midnight', (tester) async {
     await _pump(tester, _ar, _venue(open: '18:00', close: '02:00'), _dubai(1));
-    expect(_text('مفتوح حتى 2:00 ص'), findsOneWidget);
+    expect(_text('مفتوح لحد 2:00 ص'), findsOneWidget);
   });
 
   testWidgets('day groups: today\'s row names its group', (tester) async {
@@ -151,10 +151,10 @@ void main() {
     expect(_text('Open until 11:00 PM'), findsOneWidget);
     // Sunday 2026-12-06, closed.
     await _pump(tester, _ar, _venue(rows: rows), _dubai(15, 0, 6));
-    expect(_text('مغلق'), findsOneWidget);
-    expect(_text('الأحد: مغلق'), findsOneWidget);
+    expect(_text('مقفول'), findsOneWidget);
+    expect(_text('الأحد: مقفول'), findsOneWidget);
     // Wednesday, weekdays.
     await _pump(tester, _ar, _venue(rows: rows), _dubai(10));
-    expect(_text('أيام الأسبوع من 8:00 ص إلى 10:00 م'), findsOneWidget);
+    expect(_text('أيام الأسبوع من 8:00 ص لـ 10:00 م'), findsOneWidget);
   });
 }

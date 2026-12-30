@@ -1,5 +1,6 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/attendance/presentation/check_in_bar.dart';
@@ -109,7 +110,8 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   }
 
   Future<void> _shareGame(GameView game) async {
-    final when = DateFormat('EEE, MMM d · h:mm a').format(game.startAt);
+    final when =
+        '${DateFormat('EEE, MMM d').format(game.startAt)} · ${plainClock(context, game.startAt)}';
     final where = [
       game.venueName,
       game.areaName,

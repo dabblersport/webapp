@@ -176,7 +176,7 @@ void main() {
       _host(status: ConnectionStatus.offline, locale: const Locale('ar')),
     );
     await tester.pumpAndSettle();
-    const String ar = 'لا يوجد اتصال بالإنترنت – وضع عدم الاتصال';
+    const String ar = 'مفيش إنترنت – وضع عدم الاتصال';
     expect(find.text(ar), findsOneWidget);
     final double iconX = tester.getCenter(find.byType(DabblerIcon)).dx;
     final double textX = tester.getCenter(find.text(ar)).dx;
@@ -186,7 +186,7 @@ void main() {
       _host(status: ConnectionStatus.poor, locale: const Locale('ar')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('الاتصال ضعيف – قد يتأخر التحديث'), findsOneWidget);
+    expect(find.text('الإنترنت ضعيف – التحديثات ممكن تتأخر'), findsOneWidget);
   });
 
   testWidgets('dark theme renders both states', (tester) async {

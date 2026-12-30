@@ -147,7 +147,7 @@ void main() {
   for (final (String lang, String age, String type, String like)
       in <(String, String, String, String)>[
         ('en', '2h', 'Dab', 'Like'),
-        ('ar', '2 س', 'داب', 'إعجاب'),
+        ('ar', '2 س', 'داب', 'لايك'),
       ]) {
     testWidgets('$lang: age, type pill, role, hashtags, sport emoji, actions', (
       tester,
@@ -183,7 +183,7 @@ void main() {
     testWidgets('$lang: the moderation badge is localised', (tester) async {
       await _pump(tester, _post(moderation: true), Locale(lang));
       expect(
-        find.text(lang == 'ar' ? 'قيد المراجعة' : 'Pending review'),
+        find.text(lang == 'ar' ? 'تحت المراجعة' : 'Pending review'),
         findsOneWidget,
       );
     });

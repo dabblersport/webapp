@@ -1,6 +1,7 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -705,7 +706,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       title: game.title as String,
       sport: DabblerSport.fromKey((game.sport as String).toLowerCase()),
       dateTime:
-          '${DateFormatter.formatDate(game.scheduledDate)} • ${game.startTime} - ${game.endTime}',
+          '${DateFormatter.formatDate(game.scheduledDate)} • ${localeClockFromHm(context, game.startTime as String)} - ${localeClockFromHm(context, game.endTime as String)}',
       location: game.venueName ?? 'Venue TBD',
       onTap: () => _openGame(game.id as String),
       // The card's listing slots (DS gaps 6): players with the sport,

@@ -63,7 +63,7 @@ void main() {
         'in place ($tag)', (tester) async {
       final repo = await _open(tester, locale: locale);
       expect(
-        find.text(tag == 'ar' ? 'لقاء جديد' : 'Create meet-up'),
+        find.text(tag == 'ar' ? 'أنشئ لقاء' : 'Create meet-up'),
         findsWidgets,
       );
       // The frame's rule (`meetupCtaBg`): live once an activity is chosen,
@@ -239,7 +239,7 @@ void main() {
     (
       'persona_not_allowed',
       const Locale('ar'),
-      'لا يمكنك إنشاء هذا اللقاء الآن. حاول مرة أخرى لاحقًا.',
+      'مش هتقدر تعمل اللقاء ده دلوقتي. جرّب تاني بعدين.',
     ),
   ]) {
     testWidgets('server ${e.$1} is the generic refusal - ${e.$2}', (
@@ -261,7 +261,7 @@ void main() {
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
     final refusal = locale.languageCode == 'ar'
-        ? 'لا يمكنك إنشاء هذا اللقاء الآن. حاول مرة أخرى لاحقًا.'
+        ? 'مش هتقدر تعمل اللقاء ده دلوقتي. جرّب تاني بعدين.'
         : "You can't create this meet-up right now. Try again later.";
     for (final persona in <PersonaType?>[
       PersonaType.socialiser,

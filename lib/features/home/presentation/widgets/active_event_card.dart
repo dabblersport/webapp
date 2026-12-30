@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -35,11 +36,16 @@ class ActiveEventCard extends ConsumerWidget {
   /// The design's `e.time` (`ACT_EVENTS`): under an hour `3 min ago`,
   /// otherwise the clock time (`8:30 AM`); the day is the group header's.
   /// Under a minute: `just now`.
-  static String timeLabel(AppLocalizations l, DateTime at, DateTime now) {
+  static String timeLabel(
+    AppLocalizations l,
+    DateTime at,
+    DateTime now, {
+    bool use24h = false,
+  }) {
     final diff = now.difference(at);
     if (diff.inMinutes < 1) return l.time_just_now;
     if (diff.inMinutes < 60) return l.act_time_minutes(diff.inMinutes);
-    return DateFormat.jm(l.localeName).format(at);
+    return clockFormat(l.localeName, use24h: use24h).format(at);
   }
 
   /// The date tile's month (`a.month`): `OCT`, the short English month in
@@ -109,6 +115,7 @@ class ActiveEventCard extends ConsumerWidget {
     final look = ActiveLook.of(event, now);
     final tone = look.tone(DabblerColors.of(context));
     final route = _route();
+    final use24h = use24HourClock(context);
 
     // KAN-967: the trending strip, and the award, feature and review cards.
     if (look.isSlim) {
@@ -135,9 +142,10 @@ class ActiveEventCard extends ConsumerWidget {
             event: event,
             look: look,
             tone: tone,
+            use24h: use24h,
             time:
                 ActiveHonours.time(l, event, look) ??
-                timeLabel(l, event.eventAt, now),
+                timeLabel(l, event.eventAt, now, use24h: use24h),
           ),
         ),
       );
@@ -166,7 +174,8 @@ class ActiveEventCard extends ConsumerWidget {
       final start = event.startAt;
       sub = <String>[
         ?event.detail,
-        if (start != null) DateFormat.jm(l.localeName).format(start),
+        if (start != null)
+          clockFormat(l.localeName, use24h: use24h).format(start),
         if (name.isNotEmpty) l.act_by(_first(name)),
       ].join(' · ');
     }
@@ -189,7 +198,7 @@ class ActiveEventCard extends ConsumerWidget {
             ),
             const DabblerGap.h(DabblerSpacing.space2),
             DabblerText(
-              timeLabel(l, event.eventAt, now),
+              timeLabel(l, event.eventAt, now, use24h: use24h),
               style: DabblerType.caption1,
               tone: DabblerTextTone.secondary,
               maxLines: 1,

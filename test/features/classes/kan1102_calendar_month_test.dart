@@ -63,8 +63,8 @@ void main() {
       String header(DateTime d) => tester
           .widget<DabblerText>(find.byKey(ClassesScreen.monthDayHeaderKey(d)))
           .data!;
-      expect(header(DateTime(2030, 2, 3)), ar ? 'كلاسين' : '2 classes');
-      expect(header(DateTime(2030, 2, 10)), ar ? 'كلاس واحد' : '1 class');
+      expect(header(DateTime(2030, 2, 3)), ar ? 'حصتين' : '2 classes');
+      expect(header(DateTime(2030, 2, 10)), ar ? 'حصة واحدة' : '1 class');
       expect(find.byType(ClassTimelineRow), findsNWidgets(3));
       // Another month's session is not in this month's list.
       expect(find.text('January class'), findsNothing);

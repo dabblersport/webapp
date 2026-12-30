@@ -129,7 +129,7 @@ class _HarnessState extends State<_Harness> {
     final scope = _scope;
     final origin = resolveNearbyOrigin(scope, _now);
     final label = scope.city == null
-        ? (ar ? 'اختر المدينة' : 'Choose city')
+        ? (ar ? 'اختار المدينة' : 'Choose city')
         : origin == null
         ? (ar ? 'الأحدث أولاً' : 'Newest first (city only)')
         : scope.lastKnown

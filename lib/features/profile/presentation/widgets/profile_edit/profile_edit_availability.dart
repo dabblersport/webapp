@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -37,18 +38,20 @@ class ProfileEditAvailabilitySection extends StatelessWidget {
             text: 'No availability set. Add times when you\'re free to play.',
           )
         else
-          for (var i = 0; i < slots.length; i++) _slotRow(slots[i], i),
+          for (var i = 0; i < slots.length; i++) _slotRow(context, slots[i], i),
       ],
     );
   }
 
-  Widget _slotRow(ProfileEditTimeSlot slot, int index) {
+  Widget _slotRow(BuildContext context, ProfileEditTimeSlot slot, int index) {
     final dayName = ProfileEditSports.dayName(slot.dayOfWeek);
+    final use24h = use24HourClock(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
     return DabblerInputRow(
       leading: const DabblerIconTile.named('calendar-1'),
       title: dayName,
       subtitle:
-          '${ProfileEditSports.formatHour(slot.startHour)} - ${ProfileEditSports.formatHour(slot.endHour)}',
+          '${ProfileEditSports.formatHour(slot.startHour, use24h: use24h, locale: locale)} - ${ProfileEditSports.formatHour(slot.endHour, use24h: use24h, locale: locale)}',
       trailing: DabblerButton.icon(
         icon: 'trash',
         tone: DabblerButtonTone.text,
@@ -78,14 +81,16 @@ class _ProfileEditAddAvailabilitySheetState
   int _startHour = 9;
   int _endHour = 17;
 
-  static final List<DabblerSelectOption<int>> _hours =
-      <DabblerSelectOption<int>>[
-        for (var h = 0; h < 24; h++)
-          DabblerSelectOption<int>(
-            value: h,
-            label: ProfileEditSports.formatHour(h),
-          ),
-      ];
+  static List<DabblerSelectOption<int>> _hours({
+    required bool use24h,
+    required String locale,
+  }) => <DabblerSelectOption<int>>[
+    for (var h = 0; h < 24; h++)
+      DabblerSelectOption<int>(
+        value: h,
+        label: ProfileEditSports.formatHour(h, use24h: use24h, locale: locale),
+      ),
+  ];
 
   void _submit() {
     if (_startHour >= _endHour) {
@@ -109,6 +114,10 @@ class _ProfileEditAddAvailabilitySheetState
 
   @override
   Widget build(BuildContext context) {
+    final hours = _hours(
+      use24h: use24HourClock(context),
+      locale: Localizations.localeOf(context).toLanguageTag(),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -139,7 +148,7 @@ class _ProfileEditAddAvailabilitySheetState
               child: DabblerSelect<int>(
                 label: 'Start Time',
                 value: _startHour,
-                options: _hours,
+                options: hours,
                 searchable: true,
                 onChanged: (h) => setState(() => _startHour = h),
               ),
@@ -149,7 +158,7 @@ class _ProfileEditAddAvailabilitySheetState
               child: DabblerSelect<int>(
                 label: 'End Time',
                 value: _endHour,
-                options: _hours,
+                options: hours,
                 searchable: true,
                 onChanged: (h) => setState(() => _endHour = h),
               ),

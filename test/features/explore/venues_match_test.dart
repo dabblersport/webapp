@@ -97,7 +97,7 @@ const List<Sport> _sports = <Sport>[
 ];
 
 const Map<String, VenueAmenityLabel> _catalog = {
-  'parking': (en: 'Parking Available', ar: 'مواقف سيارات'),
+  'parking': (en: 'Parking Available', ar: 'مواقف'),
   'showers': (en: 'Showers', ar: 'مرشات'),
   'cafeteria': (en: 'Cafeteria', ar: 'كافتيريا'),
   'lighting': (en: 'Flood Lighting', ar: 'إضاءة'),
@@ -342,20 +342,17 @@ void main() {
         );
         expect(find.text(ar ? 'بادل' : 'Padel'), findsWidgets);
         expect(find.text(ar ? 'كرة السلة' : 'Basketball'), findsOneWidget);
-        expect(
-          find.text(ar ? 'مواقف سيارات' : 'Parking Available'),
-          findsWidgets,
-        );
+        expect(find.text(ar ? 'مواقف' : 'Parking Available'), findsWidgets);
         // The Indoor/Outdoor card tag stays.
         expect(find.text(ar ? 'خارجي' : 'Outdoor'), findsWidgets);
         // Distance chip on every venue that has coordinates (two of three).
         expect(find.textContaining(ar ? 'على بعد' : 'away'), findsNWidgets(2));
         if (filters) {
           expect(
-            find.text(ar ? 'حتى 150 د.إ' : 'Up to AED 150'),
+            find.text(ar ? 'لحد 150 د.إ' : 'Up to AED 150'),
             findsOneWidget,
           );
-          expect(find.text(ar ? '4.5 فأكثر' : '4.5 and up'), findsOneWidget);
+          expect(find.text(ar ? '4.5 أو أكتر' : '4.5 and up'), findsOneWidget);
         }
         await _shoot(tester, const Key('shot'), 'venues-$dir-$fs');
       }, variant: desktop);
@@ -365,7 +362,7 @@ void main() {
       await _pump(tester, locale, filters: true, venues: const []);
       expect(tester.takeException(), isNull);
       expect(
-        find.text(ar ? 'وسّع نطاق البحث' : 'Expand search area'),
+        find.text(ar ? 'وسّع منطقة البحث' : 'Expand search area'),
         findsOneWidget,
       );
       expect(find.textContaining('Instant'), findsNothing);
@@ -474,7 +471,7 @@ void main() {
     for (final (String code, String unavailable, String away)
         in <(String, String, String)>[
           ('en', 'Distance unavailable', 'away'),
-          ('ar', 'المسافة غير متاحة', 'على بعد'),
+          ('ar', 'المسافة مش متاحة', 'على بعد'),
         ]) {
       final Locale locale = Locale(code);
 

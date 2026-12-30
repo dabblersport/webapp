@@ -8,6 +8,7 @@
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/post_activity/domain/post_activity_models.dart';
 import 'package:dabbler/features/post_activity/presentation/post_activity_screen.dart'
@@ -18,15 +19,6 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-
-String _clock(BuildContext context, DateTime t) {
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final f = MediaQuery.alwaysUse24HourFormatOf(context)
-      ? DateFormat.Hm(locale)
-      : DateFormat.jm(locale);
-  return DabblerType.toWesternDigits(f.format(t));
-}
 
 class FinalScoreScreen extends ConsumerStatefulWidget {
   const FinalScoreScreen({
@@ -125,7 +117,7 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
             if (t.deadlineAt != null) ...[
               const DabblerGap.v(DabblerSpacing.space2),
               DabblerText(
-                l.g03f_deadline(_clock(context, t.deadlineAt!)),
+                l.g03f_deadline(localeClock(context, t.deadlineAt!)),
                 key: const ValueKey<String>('g03f-deadline'),
                 tone: DabblerTextTone.secondary,
               ),
