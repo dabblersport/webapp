@@ -50,6 +50,7 @@ List<RouteBase> _routes() {
       );
   Page<void> axis(GoRouterState s, Widget child) => SharedAxisTransitionPage(
     key: s.pageKey,
+    pageType: DabblerPageType.form,
     type: SharedAxisType.vertical,
     child: child,
   );
@@ -75,6 +76,7 @@ List<RouteBase> _routes() {
       '/me/edit',
       (s) => BottomSheetTransitionPage(
         key: s.pageKey,
+        pageType: DabblerPageType.form,
         child: _form(const ProfileEditScreen()),
       ),
     ),

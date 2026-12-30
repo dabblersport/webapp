@@ -1,3 +1,5 @@
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageType;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,6 +41,7 @@ GoRoute adminMessageReportsRoute({
   ),
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.feed,
     child: const AdminMessageReportsScreen(),
     type: SharedAxisType.horizontal,
   ),

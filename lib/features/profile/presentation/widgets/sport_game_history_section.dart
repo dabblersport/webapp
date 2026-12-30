@@ -1,5 +1,6 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
-import 'package:flutter/material.dart' show MaterialPageRoute;
+import 'package:dabbler/utils/transitions/page_transitions.dart'
+    show FramedPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -127,7 +128,8 @@ class _GameHistoryTile extends StatelessWidget {
       ].join(' · '),
       onTap: () {
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
+          FramedPageRoute<void>(
+            pageType: DabblerPageType.details,
             builder: (context) => GameDetailScreen(gameId: game.id),
           ),
         );

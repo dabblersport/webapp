@@ -108,7 +108,8 @@ class _SportOverviewScreenState extends ConsumerState<SportOverviewScreen> {
     );
     ref.listen<SportFollowState>(sportFollowControllerProvider, _noticeFollow);
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
         title: info.valueOrNull?.name(lang) ?? l.sport_overview_title,
         scrollController: _scroll,
@@ -121,7 +122,7 @@ class _SportOverviewScreenState extends ConsumerState<SportOverviewScreen> {
           }
         },
       ),
-      body: info.when(
+      child: info.when(
         loading: () => const SingleChildScrollView(
           physics: NeverScrollableScrollPhysics(),
           child: SportPendingContent(),

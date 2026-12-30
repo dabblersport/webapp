@@ -14,6 +14,7 @@ SharedAxisTransitionPage settingsSectionPage(
   bool tabOnPhoneBack = false,
 ]) => SharedAxisTransitionPage(
   key: sectionPageKey(state, '/settings'),
+  pageType: DabblerPageType.listAndDetail,
   child: ListDetailSection(
     root: '/settings',
     location: state.uri.toString(),

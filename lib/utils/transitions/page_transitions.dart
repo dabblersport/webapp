@@ -1,8 +1,10 @@
 import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
+import 'package:dabbler/utils/transitions/typed_page.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show
         DabblerColors,
         DabblerMotion,
+        DabblerPageType,
         DabblerRadius,
         DabblerScrimColors,
         DabblerSheet,
@@ -11,43 +13,47 @@ import 'package:dabbler_design_system/dabbler_design_system.dart'
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Professional Page Transitions
-///
-/// Provides smooth, Material Design 3 compliant transitions
-/// between screens with customizable animations and durations.
+export 'package:dabbler/utils/transitions/typed_page.dart';
 
-/// Keeps the main navigation beside a pushed page on a medium or wide window
-/// (Web layout 2). [framed] is off for a page that stands alone (`WEB-LAYOUT.md`
-/// §3, type 8) and for the tabs, which the shell frames.
-Widget _inFrame(bool framed, Widget page) =>
-    framed ? PushedPageFrame(child: page) : page;
+/// The pages the routes return: a transition and a page type each.
 
 /// Fade Transition - Smooth opacity change
-class FadeTransitionPage extends CustomTransitionPage<void> {
+class FadeTransitionPage extends CustomTransitionPage<void>
+    implements TypedPage {
   FadeTransitionPage({
     required super.child,
+    required this.pageType,
     super.key,
     Duration duration = DabblerMotion.pageTransition,
   }) : super(
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return FadeTransition(
-             opacity: animation.drive(
-               Tween<double>(
-                 begin: 0.0,
-                 end: 1.0,
-               ).chain(CurveTween(curve: DabblerMotion.standardInOut)),
+           return inPageFrame(
+             true,
+             pageType,
+             FadeTransition(
+               opacity: animation.drive(
+                 Tween<double>(
+                   begin: 0.0,
+                   end: 1.0,
+                 ).chain(CurveTween(curve: DabblerMotion.standardInOut)),
+               ),
+               child: child,
              ),
-             child: child,
            );
          },
          transitionDuration: duration,
        );
+
+  @override
+  final DabblerPageType pageType;
 }
 
 /// Slide Transition - Slides from right (default) or other directions
-class SlideTransitionPage extends CustomTransitionPage<void> {
+class SlideTransitionPage extends CustomTransitionPage<void>
+    implements TypedPage {
   SlideTransitionPage({
     required super.child,
+    required this.pageType,
     super.key,
     Duration duration = DabblerMotion.pageTransitionSlide,
     SlideDirection direction = SlideDirection.fromRight,
@@ -60,24 +66,34 @@ class SlideTransitionPage extends CustomTransitionPage<void> {
              ).chain(CurveTween(curve: DabblerMotion.emphasizedDecelerate)),
            );
 
-           return SlideTransition(position: offsetAnimation, child: child);
+           return inPageFrame(
+             true,
+             pageType,
+             SlideTransition(position: offsetAnimation, child: child),
+           );
          },
          transitionDuration: duration,
        );
+
+  @override
+  final DabblerPageType pageType;
 }
 
 /// Scale Transition - Scales from center
-class ScaleTransitionPage extends CustomTransitionPage<void> {
+class ScaleTransitionPage extends CustomTransitionPage<void>
+    implements TypedPage {
   ScaleTransitionPage({
     required super.child,
+    required this.pageType,
     super.key,
     Duration duration = DabblerMotion.pageTransition,
     Alignment alignment = Alignment.center,
     bool framed = true,
   }) : super(
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return _inFrame(
+           return inPageFrame(
              framed,
+             pageType,
              ScaleTransition(
                scale: animation.drive(
                  Tween<double>(
@@ -92,20 +108,26 @@ class ScaleTransitionPage extends CustomTransitionPage<void> {
          },
          transitionDuration: duration,
        );
+
+  @override
+  final DabblerPageType pageType;
 }
 
 /// Shared Axis Transition - Material Design 3 recommended
-class SharedAxisTransitionPage extends CustomTransitionPage<void> {
+class SharedAxisTransitionPage extends CustomTransitionPage<void>
+    implements TypedPage {
   SharedAxisTransitionPage({
     required super.child,
+    required this.pageType,
     super.key,
     Duration duration = DabblerMotion.pageTransitionSlide,
     SharedAxisType type = SharedAxisType.horizontal,
     bool framed = true,
   }) : super(
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return _inFrame(
+           return inPageFrame(
              framed,
+             pageType,
              _buildSharedAxisTransition(
                animation: animation,
                secondaryAnimation: secondaryAnimation,
@@ -116,6 +138,9 @@ class SharedAxisTransitionPage extends CustomTransitionPage<void> {
          },
          transitionDuration: duration,
        );
+
+  @override
+  final DabblerPageType pageType;
 
   static Widget _buildSharedAxisTransition({
     required Animation<double> animation,
@@ -199,16 +224,19 @@ class SharedAxisTransitionPage extends CustomTransitionPage<void> {
 }
 
 /// Fade Through Transition - Material Design 3 pattern
-class FadeThroughTransitionPage extends CustomTransitionPage<void> {
+class FadeThroughTransitionPage extends CustomTransitionPage<void>
+    implements TypedPage {
   FadeThroughTransitionPage({
     required super.child,
+    required this.pageType,
     super.key,
     Duration duration = DabblerMotion.pageTransition,
     bool framed = true,
   }) : super(
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-           return _inFrame(
+           return inPageFrame(
              framed,
+             pageType,
              FadeTransition(
                opacity: animation.drive(
                  Tween<double>(begin: 0.0, end: 1.0).chain(
@@ -234,13 +262,18 @@ class FadeThroughTransitionPage extends CustomTransitionPage<void> {
          },
          transitionDuration: duration,
        );
+
+  @override
+  final DabblerPageType pageType;
 }
 
 /// Bottom Sheet Style Transition - Slides from bottom. A full page, so on a
 /// medium or wide window the navigation stays beside it (Web layout 3).
-class BottomSheetTransitionPage extends CustomTransitionPage<void> {
+class BottomSheetTransitionPage extends CustomTransitionPage<void>
+    implements TypedPage {
   BottomSheetTransitionPage({
     required super.child,
+    required this.pageType,
     super.key,
     Duration duration = DabblerMotion.pageTransitionModal,
   }) : super(
@@ -272,6 +305,9 @@ class BottomSheetTransitionPage extends CustomTransitionPage<void> {
          },
          transitionDuration: duration,
        );
+
+  @override
+  final DabblerPageType pageType;
 }
 
 /// Adaptive modal route.
@@ -283,7 +319,8 @@ class BottomSheetTransitionPage extends CustomTransitionPage<void> {
 /// On a medium or wide window it is a form's panel in the centre
 /// (`WEB-LAYOUT.md` §3, type 4, and §4): as wide as a form page, as tall as a
 /// sheet's dialog. A resize keeps what was typed.
-class AdaptiveModalPage extends CustomTransitionPage<void> {
+class AdaptiveModalPage extends CustomTransitionPage<void>
+    implements TypedPage {
   AdaptiveModalPage({
     required Widget child,
     super.key,
@@ -339,6 +376,10 @@ class AdaptiveModalPage extends CustomTransitionPage<void> {
          },
          transitionDuration: duration,
        );
+
+  /// A form's panel (type 4).
+  @override
+  DabblerPageType get pageType => DabblerPageType.form;
 
   final double maxDialogWidth;
   final double maxDialogHeightFraction;

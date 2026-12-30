@@ -120,7 +120,8 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
         const <String, int>{};
     final likes = counts.values.fold<int>(0, (a, b) => a + b);
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.reading,
       topBar: DabblerNavigationTopBar.titled(
         title: title,
         scrollController: _scrollController,
@@ -175,7 +176,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
           ),
         ],
       ),
-      body: ListView(
+      child: ListView(
         controller: _scrollController,
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: DabblerSpacing.space6,

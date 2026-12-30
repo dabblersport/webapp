@@ -31,7 +31,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
     // One layout at every width: the wide-screen rail wrapper is
     // not a DS component; the app shell owns wide navigation.
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: Navigator.of(context).canPop()
@@ -45,7 +46,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           ),
         ],
       ),
-      body: user == null
+      child: user == null
           ? const TransactionsSignInPrompt()
           : const TransactionsHistoryView(),
     );

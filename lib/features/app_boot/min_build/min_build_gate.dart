@@ -90,8 +90,9 @@ class _UpdateRequiredScreen extends StatelessWidget {
     }
     return PopScope(
       canPop: false,
-      child: DabblerPage(
-        body: Center(
+      child: DabblerPageLayout(
+        type: DabblerPageType.focus,
+        child: Center(
           child: SingleChildScrollView(
             padding: DabblerInsets.screen,
             child: DabblerEmptyState(

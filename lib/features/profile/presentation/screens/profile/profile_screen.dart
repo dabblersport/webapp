@@ -331,7 +331,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     );
 
     return ProfileLayout(
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: topBar,
       controller: _scroll,
       physics: const AlwaysScrollableScrollPhysics(

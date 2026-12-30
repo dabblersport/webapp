@@ -49,9 +49,13 @@ class VenuesScreen extends ConsumerWidget {
     final sportsAsync = ref.watch(activeSportsByProfileCountryProvider);
 
     return sportsAsync.when(
-      loading: () => const DabblerPage(body: Center(child: DabblerSpinner())),
-      error: (_, __) => DabblerPage(
-        body: Center(
+      loading: () => const DabblerPageLayout(
+        type: DabblerPageType.cards,
+        child: Center(child: DabblerSpinner()),
+      ),
+      error: (_, __) => DabblerPageLayout(
+        type: DabblerPageType.cards,
+        child: Center(
           child: DabblerEmptyState.error(
             title: AppLocalizations.of(context).listing_load_sports_failed,
             retryLabel: AppLocalizations.of(context).feed_retry,
@@ -167,7 +171,10 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
     return SetLocationWhenDenied(
       child: DabblerPage(
         body: sports.isEmpty
-            ? const SizedBox.shrink()
+            ? const DabblerPageLayout.bare(
+                type: DabblerPageType.cards,
+                child: SizedBox.shrink(),
+              )
             : ListingScaffold(
                 head: DabblerListingHead.tint,
                 header: DabblerPageHeader(

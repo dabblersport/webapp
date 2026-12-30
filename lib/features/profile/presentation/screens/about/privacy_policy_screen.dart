@@ -15,7 +15,8 @@ class PrivacyPolicyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.reading,
       topBar: settingsInnerTopBar(
         context,
         title: l10n.settings_item_privacy_policy_title,
@@ -27,7 +28,7 @@ class PrivacyPolicyScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: LegalDocContent(
+      child: LegalDocContent(
         intro: l10n.about_privacy_intro,
         sections: kPrivacyPolicySections,
       ),

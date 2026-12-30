@@ -42,8 +42,9 @@ class BootstrapErrorApp extends StatelessWidget {
       theme: ThemeData(extensions: <ThemeExtension<dynamic>>[colors]),
       home: Builder(
         builder: (context) {
-          return DabblerPage(
-            body: Center(
+          return DabblerPageLayout(
+            type: DabblerPageType.focus,
+            child: Center(
               child: SingleChildScrollView(
                 padding: DabblerInsets.screen,
                 child: Column(

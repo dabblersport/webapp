@@ -28,7 +28,8 @@ class SafetyOverviewScreen extends ConsumerWidget {
 
     // One layout at every width: the Material adaptive-scaffold rail wrapper is
     // not a DS component; the app shell owns wide navigation.
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
         title: 'Safety Overview',
         backLabel: AppLocalizations.of(context).auth_back,
@@ -51,7 +52,7 @@ class SafetyOverviewScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: isAdminAsync.when(
+      child: isAdminAsync.when(
         data: (isAdmin) {
           if (!isAdmin) return const AdminAccessDenied();
 

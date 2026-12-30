@@ -14,9 +14,10 @@ class ErrorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.focus,
       topBar: const DabblerNavigationTopBar.titled(title: 'Error'),
-      body: Center(
+      child: Center(
         child: DabblerEmptyState.error(
           title: AppLocalizations.of(context).error_generic,
           text: 'Please try again or contact support if the problem persists.',

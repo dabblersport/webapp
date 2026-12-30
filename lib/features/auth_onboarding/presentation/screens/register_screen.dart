@@ -14,9 +14,10 @@ class RegisterScreen extends ConsumerWidget {
     final state = ref.watch(registerControllerProvider);
     final controller = ref.read(registerControllerProvider.notifier);
     final l10n = AppLocalizations.of(context);
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.focus,
       topBar: DabblerNavigationTopBar.titled(title: l10n.register_title),
-      body: SingleChildScrollView(
+      child: SingleChildScrollView(
         padding: EdgeInsetsDirectional.fromSTEB(
           DabblerSpacing.space6,
           DabblerSpacing.space6,

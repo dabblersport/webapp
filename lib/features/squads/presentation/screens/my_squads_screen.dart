@@ -26,7 +26,7 @@ class MySquadsScreen extends ConsumerWidget {
 
     return DabblerPageLayout(
       type: DabblerPageType.cards,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_title,
         backLabel: AppLocalizations.of(context).auth_back,

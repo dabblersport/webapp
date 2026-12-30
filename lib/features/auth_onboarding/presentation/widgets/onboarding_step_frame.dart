@@ -31,7 +31,10 @@ class OnboardingLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DabblerPage(body: Center(child: DabblerSpinner()));
+    return const DabblerPageLayout(
+      type: DabblerPageType.focus,
+      child: Center(child: DabblerSpinner()),
+    );
   }
 }
 

@@ -137,7 +137,7 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
 
     return DabblerPageLayout(
       type: DabblerPageType.details,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       // Beside the content on a wide window; on the page itself elsewhere,
       // where the squad has no action bar.
       side: loaded == null

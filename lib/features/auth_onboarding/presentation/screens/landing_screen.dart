@@ -91,9 +91,10 @@ class _LandingPageState extends State<LandingPage> {
     final List<_Vignette> vignettes = _vignettes(l10n);
     final _Vignette v = vignettes[_index];
 
-    return DabblerPage(
-      maxContentWidth: DabblerPage.readableWidth,
-      body: Column(
+    return DabblerPageLayout(
+      type: DabblerPageType.focus,
+      phoneColumn: true,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Expanded(

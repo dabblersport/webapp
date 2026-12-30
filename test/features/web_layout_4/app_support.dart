@@ -88,6 +88,15 @@ Future<void> initApp() async {
         const MethodChannel('dev.fluttercommunity.plus/connectivity_status'),
         (_) async => null,
       );
+  // Supabase listens for links as it starts; with no plugin here, that failed
+  // the first test when the machine was busy.
+  for (final channel in const ['messages', 'events']) {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          MethodChannel('com.llfbandit.app_links/$channel'),
+          (_) async => null,
+        );
+  }
   await Supabase.initialize(
     url: 'https://test.supabase.co',
     anonKey: 'test-anon-key',

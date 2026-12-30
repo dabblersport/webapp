@@ -9,10 +9,8 @@ import 'package:dabbler/features/profile/presentation/settings_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show DabblerPageLayout, DabblerPageType;
 import 'package:dabbler/utils/helpers/deep_links.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
-import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
 import 'package:dabbler/features/error/presentation/pages/error_page.dart';
 import 'package:dabbler/features/news/presentation/screens/news_detail_screen.dart';
 import 'package:dabbler/data/models/feed/feed_item.dart';
@@ -52,9 +50,10 @@ RouteBase get newsNewsIdRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) {
     final item = state.extra as FeedNewsItem;
-    return CupertinoPage(
+    return CupertinoTransitionPage(
       key: state.pageKey,
-      child: PushedPageFrame(child: NewsDetailScreen(item: item)),
+      pageType: DabblerPageType.reading,
+      child: NewsDetailScreen(item: item),
     );
   },
 );
@@ -75,6 +74,7 @@ RouteBase get profileRoute => GoRoute(
   name: RouteNames.profile,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.profile,
     child: const ProfileScreen(),
     type: SharedAxisType.horizontal,
   ),
@@ -94,6 +94,7 @@ RouteBase get sportProfileRoute => GoRoute(
     if (args == null) {
       return SharedAxisTransitionPage(
         key: state.pageKey,
+        pageType: DabblerPageType.focus,
         child: const ErrorPage(),
         type: SharedAxisType.horizontal,
       );
@@ -101,6 +102,7 @@ RouteBase get sportProfileRoute => GoRoute(
 
     return SharedAxisTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.profile,
       child: SportProfileScreen(args: args),
       type: SharedAxisType.horizontal,
     );
@@ -113,6 +115,7 @@ RouteBase get profileEditRoute => GoRoute(
   path: '/profile/edit',
   pageBuilder: (context, state) => BottomSheetTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.form,
     child: DabblerPageLayout.bare(
       type: DabblerPageType.form,
       child: const ProfileEditScreen(),
@@ -232,6 +235,7 @@ RouteBase get aboutTermsRoute => GoRoute(
   path: RoutePaths.aboutTerms,
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.reading,
     child: const TermsOfServiceScreen(),
   ),
 );
@@ -241,6 +245,7 @@ RouteBase get aboutPrivacyRoute => GoRoute(
   path: RoutePaths.aboutPrivacy,
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.reading,
     child: const PrivacyPolicyScreen(),
   ),
 );
@@ -250,6 +255,7 @@ RouteBase get aboutLicensesRoute => GoRoute(
   path: '/about/licenses',
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.reading,
     child: const LicensesScreen(),
   ),
 );
@@ -289,6 +295,7 @@ RouteBase get socialSearchRoute => GoRoute(
   },
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.cards,
     child: const SocialSearchScreen(),
   ),
 );
@@ -304,6 +311,7 @@ RouteBase get hashtagFeedSlugRoute => GoRoute(
     );
     return FadeThroughTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.feed,
       child: HashtagFeedScreen(
         hashtagSlug: Uri.decodeComponent(slug),
         initialPostCount: initialPostCount,
@@ -320,6 +328,7 @@ RouteBase get socialPostDetailPostIdRoute => GoRoute(
     final postId = state.pathParameters['postId'] ?? '';
     return ScaleTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.feed,
       child: PostDetailScreen(postId: postId),
     );
   },
@@ -349,6 +358,7 @@ RouteBase get userProfileUserIdRoute => GoRoute(
     final profileId = state.uri.queryParameters['profileId'];
     return SharedAxisTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.profile,
       child: UserProfileScreen(userId: userId, profileId: profileId),
       type: SharedAxisType.horizontal,
     );
@@ -362,6 +372,7 @@ RouteBase get socialFriendsRoute => GoRoute(
   name: RouteNames.socialFriends,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.feed,
     child: const RealFriendsScreen(),
     type: SharedAxisType.horizontal,
   ),
@@ -376,6 +387,7 @@ RouteBase get followingProfileIdRoute => GoRoute(
     final profileId = state.pathParameters['profileId']!;
     return SharedAxisTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.feed,
       child: RealFriendsScreen(profileId: profileId, initialTab: 0),
       type: SharedAxisType.horizontal,
     );
@@ -391,6 +403,7 @@ RouteBase get followersProfileIdRoute => GoRoute(
     final profileId = state.pathParameters['profileId']!;
     return SharedAxisTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.feed,
       child: RealFriendsScreen(profileId: profileId, initialTab: 1),
       type: SharedAxisType.horizontal,
     );

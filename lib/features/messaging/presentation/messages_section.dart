@@ -17,6 +17,7 @@ FadeThroughTransitionPage messagesSectionPage(
   required bool enabled,
 }) => FadeThroughTransitionPage(
   key: sectionPageKey(state, messagesListRoutePath),
+  pageType: DabblerPageType.listAndDetail,
   child: _MessagesSection(state: state, chat: chat, enabled: enabled),
 );
 

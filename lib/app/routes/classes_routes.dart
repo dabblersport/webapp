@@ -20,11 +20,13 @@ import 'package:dabbler/utils/transitions/page_transitions.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-Page<void> _page(GoRouterState state, Widget child) => SharedAxisTransitionPage(
-  key: state.pageKey,
-  child: ClassesThemed(child: BackOrTabScope(child: child)),
-  type: SharedAxisType.horizontal,
-);
+Page<void> _page(GoRouterState state, DabblerPageType pageType, Widget child) =>
+    SharedAxisTransitionPage(
+      key: state.pageKey,
+      pageType: pageType,
+      child: ClassesThemed(child: BackOrTabScope(child: child)),
+      type: SharedAxisType.horizontal,
+    );
 
 // /classes/history — the viewer's classes (KAN-1116); `?filter=` opens it on a
 // box (KAN-1119, HistoryFilter's names). Declared before /classes/:classId,
@@ -35,6 +37,7 @@ RouteBase get classHistoryRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
+    DabblerPageType.cards,
     ClassHistoryScreen(
       filter: HistoryFilter.parse(state.uri.queryParameters['filter']),
     ),
@@ -51,6 +54,7 @@ RouteBase get classDetailRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
+    DabblerPageType.details,
     ClassDetailScreen(classId: state.pathParameters['classId']!),
   ),
   routes: [_classManageRoute, _classEditRoute],
@@ -63,6 +67,7 @@ GoRoute get _classManageRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
+    DabblerPageType.details,
     ClassManageScreen(classId: state.pathParameters['classId']!),
   ),
 );
@@ -74,6 +79,7 @@ GoRoute get _classEditRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
+    DabblerPageType.form,
     DabblerPageLayout.bare(
       type: DabblerPageType.form,
       child: ClassEditScreen.ofClass(classId: state.pathParameters['classId']!),
@@ -88,6 +94,7 @@ GoRoute get _courseEditRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
+    DabblerPageType.form,
     DabblerPageLayout.bare(
       type: DabblerPageType.form,
       child: ClassEditScreen.ofCourse(
@@ -104,6 +111,7 @@ RouteBase get courseDetailRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
+    DabblerPageType.details,
     CourseDetailScreen(courseId: state.pathParameters['courseId']!),
   ),
   routes: [_courseManageRoute, _courseEditRoute],
@@ -116,6 +124,7 @@ GoRoute get _courseManageRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => _page(
     state,
+    DabblerPageType.details,
     CourseManageScreen(courseId: state.pathParameters['courseId']!),
   ),
 );
@@ -127,6 +136,7 @@ RouteBase get createClassRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.form,
     child: DabblerPageLayout.bare(
       type: DabblerPageType.form,
       child: const ClassComposerScreen(),
@@ -141,5 +151,6 @@ RouteBase get myClassesRoute => GoRoute(
   path: RoutePaths.myClasses,
   name: RouteNames.myClasses,
   parentNavigatorKey: rootNavigatorKey,
-  pageBuilder: (context, state) => _page(state, const MyClassesScreen()),
+  pageBuilder: (context, state) =>
+      _page(state, DabblerPageType.cards, const MyClassesScreen()),
 );

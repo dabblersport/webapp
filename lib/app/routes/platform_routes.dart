@@ -44,8 +44,10 @@ RouteBase get languageSelectionRoute => GoRoute(
   path: '/language_selection',
   pageBuilder: (context, state) => FadeTransitionPage(
     key: state.pageKey,
-    child: const DabblerPage(
-      body: Center(
+    pageType: DabblerPageType.focus,
+    child: const DabblerPageLayout(
+      type: DabblerPageType.focus,
+      child: Center(
         child: DabblerEmptyState(text: 'Language Selection - Coming Soon'),
       ),
     ),
@@ -65,6 +67,7 @@ RouteBase get rewardsRoute => GoRoute(
   },
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: const RewardsScreen(),
   ),
 );
@@ -81,6 +84,7 @@ RouteBase get transactionsRoute => GoRoute(
   },
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.feed,
     child: const TransactionsScreen(),
   ),
 );
@@ -105,6 +109,7 @@ RouteBase get socialNotificationsRoute => GoRoute(
   },
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: const PlaceholderScreen(title: 'Social Notifications'),
   ),
 );
@@ -119,6 +124,7 @@ RouteBase get socialMessagesRoute => GoRoute(
   },
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: const PlaceholderScreen(title: 'Messages'),
   ),
 );
@@ -135,6 +141,7 @@ RouteBase get socialChatConversationIdRoute => GoRoute(
     final conversationId = state.pathParameters['conversationId'] ?? '';
     return FadeThroughTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.details,
       child: PlaceholderScreen(
         title: 'Chat: ${conversationId.substring(0, 8)}...',
       ),
@@ -148,6 +155,7 @@ RouteBase get socialEditPostRoute => GoRoute(
   name: RouteNames.socialEditPost,
   pageBuilder: (context, state) => BottomSheetTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: const PlaceholderScreen(title: 'Edit Post'),
   ),
 );
@@ -158,6 +166,7 @@ RouteBase get socialAnalyticsRoute => GoRoute(
   name: RouteNames.socialAnalytics,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: const PlaceholderScreen(title: 'Social Analytics'),
     type: SharedAxisType.horizontal,
   ),
@@ -187,6 +196,7 @@ RouteBase get adminModerationQueueRoute => GoRoute(
   },
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.feed,
     child: const ModerationQueueScreen(),
     type: SharedAxisType.horizontal,
   ),
@@ -215,6 +225,7 @@ RouteBase get adminSafetyOverviewRoute => GoRoute(
   },
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: const SafetyOverviewScreen(),
     type: SharedAxisType.horizontal,
   ),
@@ -237,6 +248,10 @@ RouteBase get errorMessageRoute => GoRoute(
   path: '${RoutePaths.error}:message',
   name: RouteNames.error,
   pageBuilder: (context, state) {
-    return FadeTransitionPage(key: state.pageKey, child: const ErrorPage());
+    return FadeTransitionPage(
+      key: state.pageKey,
+      pageType: DabblerPageType.focus,
+      child: const ErrorPage(),
+    );
   },
 );

@@ -331,7 +331,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     final l10n = AppLocalizations.of(context);
     final email = _userEmail;
 
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.focus,
       topBar: DabblerNavigationTopBar.titled(title: l10n.email_verify_appbar),
       bottomBar: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
@@ -348,7 +349,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           onPressed: () => context.go(RoutePaths.authWelcome),
         ),
       ),
-      body: SingleChildScrollView(
+      child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.fromSTEB(
           DabblerSpacing.space8,
           DabblerSpacing.space8,

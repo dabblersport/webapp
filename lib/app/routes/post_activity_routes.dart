@@ -11,6 +11,8 @@ import 'package:dabbler/features/post_activity/presentation/result_approval_scre
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart';
 import 'package:flutter/widgets.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageType;
 import 'package:go_router/go_router.dart';
 
 GoRoute _route(
@@ -23,6 +25,7 @@ GoRoute _route(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.form,
     child: child(
       state.pathParameters['eventId']!,
       state.uri.queryParameters['title'],

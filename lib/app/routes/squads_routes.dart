@@ -11,16 +11,20 @@ import 'package:dabbler/features/squads/presentation/screens/squad_invites_scree
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart';
 import 'package:flutter/widgets.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageType;
 import 'package:go_router/go_router.dart';
 
 String? _gate(BuildContext context, GoRouterState state) =>
     FeatureFlags.enableSquads ? null : RoutePaths.home;
 
-Page<void> _page(GoRouterState state, Widget child) => SharedAxisTransitionPage(
-  key: state.pageKey,
-  child: child,
-  type: SharedAxisType.horizontal,
-);
+Page<void> _page(GoRouterState state, DabblerPageType pageType, Widget child) =>
+    SharedAxisTransitionPage(
+      key: state.pageKey,
+      pageType: pageType,
+      child: child,
+      type: SharedAxisType.horizontal,
+    );
 
 /// Every Squads route, in declaration order.
 List<RouteBase> get squadsRoutes => [
@@ -29,21 +33,24 @@ List<RouteBase> get squadsRoutes => [
     path: RoutePaths.squads,
     name: RouteNames.squads,
     redirect: _gate,
-    pageBuilder: (context, state) => _page(state, const MySquadsScreen()),
+    pageBuilder: (context, state) =>
+        _page(state, DabblerPageType.cards, const MySquadsScreen()),
   ),
   GoRoute(
     parentNavigatorKey: rootNavigatorKey,
     path: RoutePaths.squadCreate,
     name: RouteNames.squadCreate,
     redirect: _gate,
-    pageBuilder: (context, state) => _page(state, const CreateSquadScreen()),
+    pageBuilder: (context, state) =>
+        _page(state, DabblerPageType.form, const CreateSquadScreen()),
   ),
   GoRoute(
     parentNavigatorKey: rootNavigatorKey,
     path: RoutePaths.squadInvites,
     name: RouteNames.squadInvites,
     redirect: _gate,
-    pageBuilder: (context, state) => _page(state, const SquadInvitesScreen()),
+    pageBuilder: (context, state) =>
+        _page(state, DabblerPageType.cards, const SquadInvitesScreen()),
   ),
   GoRoute(
     parentNavigatorKey: rootNavigatorKey,
@@ -52,6 +59,7 @@ List<RouteBase> get squadsRoutes => [
     redirect: _gate,
     pageBuilder: (context, state) => _page(
       state,
+      DabblerPageType.details,
       SquadDetailScreen(squadId: state.pathParameters['squadId'] ?? ''),
     ),
   ),
@@ -62,6 +70,7 @@ List<RouteBase> get squadsRoutes => [
     redirect: _gate,
     pageBuilder: (context, state) => _page(
       state,
+      DabblerPageType.details,
       SquadInviteScreen(squadId: state.pathParameters['squadId'] ?? ''),
     ),
   ),

@@ -105,7 +105,8 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
     final filtered = _filteredLicenses;
 
     final l10n = AppLocalizations.of(context);
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.reading,
       topBar: settingsInnerTopBar(
         context,
         title: l10n.licenses_title,
@@ -118,7 +119,7 @@ class _LicensesScreenState extends ConsumerState<LicensesScreen> {
           ),
         ],
       ),
-      body: ListView(
+      child: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(
           DabblerSpacing.space6,
           DabblerSpacing.space4,

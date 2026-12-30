@@ -196,7 +196,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       hasPlace: ctrl.isOnRoster || ctrl.isOnWaitlist || state.hasPendingRequest,
     );
     return DabblerDetailPage(
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       controller: _scroll,
       banner: showBanner ? _openInAppBanner(game.id) : null,
       header: SystemChromeSurface.detailHeader(
@@ -299,7 +299,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
 
   Widget _loading() {
     return DabblerDetailPage(
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       loading: true,
       header: DabblerImage(
         height: DabblerSizing.heroCoverHeight,
@@ -336,7 +336,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
   Widget _error(String message) {
     return DabblerPageLayout(
       type: DabblerPageType.details,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),

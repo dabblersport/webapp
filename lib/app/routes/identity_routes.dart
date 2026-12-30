@@ -6,6 +6,8 @@
 // preserved by lib/app/app_router.dart's `_routes`, not by this file.
 
 import 'package:dabbler/features/profile/presentation/settings_section.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageType;
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/landing_screen.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/auth_welcome_screen.dart';
@@ -43,24 +45,33 @@ import 'package:dabbler/app/app_router.dart';
 RouteBase get landingRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: '/landing',
-  pageBuilder: (context, state) =>
-      FadeTransitionPage(key: state.pageKey, child: const LandingPage()),
+  pageBuilder: (context, state) => FadeTransitionPage(
+    key: state.pageKey,
+    pageType: DabblerPageType.focus,
+    child: const LandingPage(),
+  ),
 );
 
 // Auth-choice welcome screen (after landing)
 RouteBase get authWelcomeRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: RoutePaths.authWelcome,
-  pageBuilder: (context, state) =>
-      FadeTransitionPage(key: state.pageKey, child: const AuthWelcomeScreen()),
+  pageBuilder: (context, state) => FadeTransitionPage(
+    key: state.pageKey,
+    pageType: DabblerPageType.focus,
+    child: const AuthWelcomeScreen(),
+  ),
 );
 
 // Email input route
 RouteBase get emailInputRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: RoutePaths.emailInput,
-  pageBuilder: (context, state) =>
-      FadeTransitionPage(key: state.pageKey, child: const EmailInputScreen()),
+  pageBuilder: (context, state) => FadeTransitionPage(
+    key: state.pageKey,
+    pageType: DabblerPageType.focus,
+    child: const EmailInputScreen(),
+  ),
 );
 
 // OTP verification route
@@ -93,6 +104,7 @@ RouteBase get otpVerificationRoute => GoRoute(
 
     return FadeTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: OtpVerificationScreen(
         identifier: identifier,
         identifierType: identifierType,
@@ -112,6 +124,7 @@ RouteBase get enterPasswordRoute => GoRoute(
     final email = extra is Map ? extra['email'] as String? : extra as String?;
     return FadeTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: EnterPasswordScreen(email: email ?? ''),
     );
   },
@@ -123,6 +136,7 @@ RouteBase get forgotPasswordRoute => GoRoute(
   path: RoutePaths.forgotPassword,
   pageBuilder: (context, state) => FadeTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const ForgotPasswordScreen(),
   ),
 );
@@ -133,6 +147,7 @@ RouteBase get resetPasswordRoute => GoRoute(
   path: RoutePaths.resetPassword,
   pageBuilder: (context, state) => FadeTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const ResetPasswordScreen(),
   ),
 );
@@ -141,8 +156,11 @@ RouteBase get resetPasswordRoute => GoRoute(
 RouteBase get registerRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: RoutePaths.register,
-  pageBuilder: (context, state) =>
-      FadeTransitionPage(key: state.pageKey, child: const RegisterScreen()),
+  pageBuilder: (context, state) => FadeTransitionPage(
+    key: state.pageKey,
+    pageType: DabblerPageType.focus,
+    child: const RegisterScreen(),
+  ),
 );
 
 // Create user information route
@@ -158,6 +176,7 @@ RouteBase get createUserInfoRoute => GoRoute(
     final forceNew = extra is Map ? extra['forceNew'] as bool? : false;
     return SlideTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: CreateUserInformation(
         email: email,
         phone: phone,
@@ -175,6 +194,7 @@ RouteBase get interestsSelectionRoute => GoRoute(
   pageBuilder: (context, state) {
     return SlideTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: const InterestsSelectionScreen(),
       direction: SlideDirection.fromLeft,
     );
@@ -188,6 +208,7 @@ RouteBase get intentSelectionRoute => GoRoute(
   pageBuilder: (context, state) {
     return SlideTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: const IntentSelectionScreen(),
       direction: SlideDirection.fromLeft,
     );
@@ -205,6 +226,7 @@ RouteBase get onboardingPersonaSelectionRoute => GoRoute(
   pageBuilder: (context, state) {
     return SlideTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: const IntentSelectionScreen(),
       direction: SlideDirection.fromLeft,
     );
@@ -218,6 +240,7 @@ RouteBase get setUsernameRoute => GoRoute(
   pageBuilder: (context, state) {
     return SlideTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: const SetUsernameScreen(),
       direction: SlideDirection.fromLeft,
     );
@@ -233,7 +256,7 @@ RouteBase get locationIntroRoute => GoRoute(
   name: RouteNames.locationIntro,
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
-    framed: false,
+    pageType: DabblerPageType.focus,
     child: Consumer(
       builder: (context, ref, _) =>
           LocationIntroScreen(userId: ref.read(locationIntroUserIdProvider)),
@@ -263,7 +286,7 @@ RouteBase get welcomeRoute => GoRoute(
           );
     return ScaleTransitionPage(
       key: state.pageKey,
-      framed: false,
+      pageType: DabblerPageType.focus,
       child: WelcomeScreen(
         displayName: data?['displayName'] as String? ?? '',
         personaType: data?['personaType'] as String?,
@@ -284,6 +307,7 @@ RouteBase get emailVerificationRoute => GoRoute(
     final onboardingData = extra is Map<String, dynamic> ? extra : null;
     return FadeTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.focus,
       child: EmailVerificationScreen(onboardingData: onboardingData),
     );
   },
@@ -296,6 +320,7 @@ RouteBase get onboardingWelcomeRoute => GoRoute(
   name: RouteNames.onboardingWelcome,
   pageBuilder: (context, state) => SlideTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const ProfileOnboardingWelcomeScreen(),
     direction: SlideDirection.fromLeft,
   ),
@@ -309,6 +334,7 @@ RouteBase get onboardingInterestsSelectionRoute => GoRoute(
   name: RouteNames.onboardingInterestsSelection,
   pageBuilder: (context, state) => FadeTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const InterestsSelectionScreen(),
   ),
 );
@@ -321,6 +347,7 @@ RouteBase get onboardingPrimarySportRoute => GoRoute(
   name: RouteNames.onboardingPrimarySport,
   pageBuilder: (context, state) => FadeTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const PrimarySportSelectionScreen(),
   ),
 );
@@ -339,6 +366,7 @@ RouteBase get socialOnboardingWelcomeRoute => GoRoute(
   name: RouteNames.socialOnboardingWelcome,
   pageBuilder: (context, state) => SlideTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const SocialOnboardingWelcomeScreen(),
     direction: SlideDirection.fromLeft,
   ),
@@ -350,6 +378,7 @@ RouteBase get socialOnboardingFriendsRoute => GoRoute(
   name: RouteNames.socialOnboardingFriends,
   pageBuilder: (context, state) => SlideTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const SocialOnboardingFriendsScreen(),
     direction: SlideDirection.fromLeft,
   ),
@@ -361,6 +390,7 @@ RouteBase get socialOnboardingPrivacyRoute => GoRoute(
   name: RouteNames.socialOnboardingPrivacy,
   pageBuilder: (context, state) => SlideTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const SocialOnboardingPrivacyScreen(),
     direction: SlideDirection.fromLeft,
   ),
@@ -372,6 +402,7 @@ RouteBase get socialOnboardingNotificationsRoute => GoRoute(
   name: RouteNames.socialOnboardingNotifications,
   pageBuilder: (context, state) => SlideTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.focus,
     child: const SocialOnboardingNotificationsScreen(),
     direction: SlideDirection.fromLeft,
   ),
@@ -383,7 +414,7 @@ RouteBase get socialOnboardingCompleteRoute => GoRoute(
   name: RouteNames.socialOnboardingComplete,
   pageBuilder: (context, state) => ScaleTransitionPage(
     key: state.pageKey,
-    framed: false,
+    pageType: DabblerPageType.focus,
     child: const SocialOnboardingCompleteScreen(),
   ),
 );

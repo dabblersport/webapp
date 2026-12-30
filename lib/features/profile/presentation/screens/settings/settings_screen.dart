@@ -111,9 +111,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     bool searching,
   ) {
     return DabblerPage(
-      maxContentWidth: DabblerWindowSize.of(context).isPhone
-          ? DabblerPage.readableWidth
-          : null,
+      maxContentWidth: DabblerPageLayout.contentWidthOf(
+        DabblerWindowSize.of(context),
+        DabblerPageType.listAndDetail,
+        phoneColumn: true,
+      ),
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_header_title,
         backLabel: AppLocalizations.of(context).auth_back,

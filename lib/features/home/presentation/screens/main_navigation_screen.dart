@@ -389,9 +389,11 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           child: DabblerPage(
             // A phone keeps the design's phone column; beside the navigation
             // the content fills the space left, capped on a wide window.
-            maxContentWidth: phone
-                ? DabblerPage.readableWidth
-                : DabblerPageLayout.contentWidthOf(size, DabblerPageType.cards),
+            maxContentWidth: DabblerPageLayout.contentWidthOf(
+              size,
+              DabblerPageType.cards,
+              phoneColumn: true,
+            ),
             // The strip around the bar is transparent: the feed scrolls behind
             // it, and only the pill and the "+" are opaque (CEO 2026-10-11).
             //

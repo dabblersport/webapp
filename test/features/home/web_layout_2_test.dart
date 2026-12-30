@@ -42,6 +42,7 @@ Future<void> _pushClass(
         parentNavigatorKey: shellRootKey,
         pageBuilder: (_, s) => SharedAxisTransitionPage(
           key: s.pageKey,
+          pageType: DabblerPageType.details,
           type: SharedAxisType.horizontal,
           child: ClassDetailScreen(classId: s.pathParameters['id']!),
         ),

@@ -188,7 +188,7 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
     // On a medium or wide window the form's panel is the width.
     return DabblerPageLayout(
       type: DabblerPageType.form,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         title: l.create_play_header,
         backLabel: l.create_play_close,

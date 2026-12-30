@@ -5,6 +5,8 @@
 // `_PlaceholderScreen` -> `PlaceholderScreen` are renamed. Declaration order is
 // preserved by lib/app/app_router.dart's `_routes`, not by this file.
 
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageType;
 import 'package:go_router/go_router.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/notifications/presentation/screens/notifications_screen_v2.dart';
@@ -29,6 +31,7 @@ RouteBase get notificationsRoute => GoRoute(
   },
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.listAndDetail,
     child: const NotificationsScreenV2(),
   ),
 );

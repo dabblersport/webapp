@@ -56,6 +56,7 @@ RouteBase get sportsGamesGameIdRoute => GoRoute(
     final lt = state.uri.queryParameters[DeepLinks.linkTokenParam];
     return SharedAxisTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.details,
       child: BackOrTabScope(
         child: GameDetailScreen(
           gameId: gameId,
@@ -76,6 +77,7 @@ RouteBase get gamesHistoryRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.cards,
     child: BackOrTabScope(
       child: GamesHistoryScreen(
         filter: HistoryFilter.parse(state.uri.queryParameters['filter']),
@@ -96,6 +98,7 @@ RouteBase get favouritesRoute => GoRoute(
     final tab = state.uri.queryParameters['tab'];
     return SharedAxisTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.cards,
       child: FavouritesScreen(
         initialKind: FavouriteKind.values.firstWhere(
           (k) => k.name == tab,
@@ -116,6 +119,7 @@ RouteBase get sportsVenuesVenueIdRoute => GoRoute(
     final venueId = state.pathParameters['venueId']!;
     return SharedAxisTransitionPage(
       key: state.pageKey,
+      pageType: DabblerPageType.details,
       child: VenueDetailScreen(venueId: venueId),
       type: SharedAxisType.horizontal,
     );
@@ -153,6 +157,7 @@ RouteBase get sportsExploreRoute => GoRoute(
   },
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.cards,
     child: const ExploreScreen(),
   ),
 );
@@ -167,6 +172,7 @@ RouteBase get sportOverviewRoute => GoRoute(
       FeatureFlags.sportOverview ? null : RoutePaths.home,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: SportOverviewScreen(sportId: state.pathParameters['sportId']!),
     type: SharedAxisType.horizontal,
   ),
@@ -194,6 +200,7 @@ RouteBase get myVenueSubmissionsRoute => GoRoute(
   },
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.cards,
     child: const MyVenueSubmissionsScreen(),
     type: SharedAxisType.horizontal,
   ),
@@ -208,6 +215,7 @@ RouteBase get myVenueSubmissionsRoute => GoRoute(
             : null;
         return SharedAxisTransitionPage(
           key: state.pageKey,
+          pageType: DabblerPageType.form,
           child: DabblerPageLayout.bare(
             type: DabblerPageType.form,
             child: CreateVenueSubmissionScreen(initial: initial),
@@ -224,6 +232,7 @@ RouteBase get myVenueSubmissionsRoute => GoRoute(
         final id = state.pathParameters[RouteParams.submissionId] ?? '';
         return SharedAxisTransitionPage(
           key: state.pageKey,
+          pageType: DabblerPageType.details,
           child: VenueSubmissionDetailScreen(submissionId: id),
           type: SharedAxisType.horizontal,
         );
@@ -239,6 +248,7 @@ RouteBase get activitiesRoute => GoRoute(
   name: RouteNames.activities,
   pageBuilder: (context, state) => FadeThroughTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: const ActivitiesScreenV2(),
   ),
 );
@@ -277,6 +287,7 @@ RouteBase get createPlayRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.form,
     child: CreatePlayScreen(initialSportId: state.uri.queryParameters['sport']),
     type: SharedAxisType.vertical,
   ),

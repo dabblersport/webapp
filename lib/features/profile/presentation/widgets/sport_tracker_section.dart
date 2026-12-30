@@ -1,6 +1,7 @@
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
-import 'package:flutter/material.dart' show MaterialPageRoute;
+import 'package:dabbler/utils/transitions/page_transitions.dart'
+    show FramedPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
@@ -240,7 +241,8 @@ class _SportMatchCard extends StatelessWidget {
         DabblerMatchOutcome.draw => l.sport_trk_draw,
       },
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        FramedPageRoute<void>(
+          pageType: DabblerPageType.details,
           builder: (_) => GameDetailScreen(gameId: match.game.id),
         ),
       ),

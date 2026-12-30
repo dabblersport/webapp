@@ -170,7 +170,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         ];
 
     return DabblerDetailPage(
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       header: DabblerGalleryHero(
         slides: [
           if (sports.isEmpty)
@@ -438,7 +438,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
 
   Widget _loading() {
     return DabblerDetailPage(
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       loading: true,
       header: DabblerImage(
         height: DabblerSizing.heroCoverHeight,
@@ -465,7 +465,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     final l10n = AppLocalizations.of(context);
     return DabblerPageLayout(
       type: DabblerPageType.details,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),

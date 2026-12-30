@@ -12,7 +12,8 @@ class RewardsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).notif_chip_rewards,
         backLabel: AppLocalizations.of(context).auth_back,
@@ -20,7 +21,7 @@ class RewardsScreen extends StatelessWidget {
             ? () => Navigator.of(context).pop()
             : null,
       ),
-      body: Center(
+      child: Center(
         child: DabblerEmptyState(
           icon: 'medal-star',
           title: AppLocalizations.of(context).notif_chip_rewards,

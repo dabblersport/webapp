@@ -46,7 +46,7 @@ class _SquadInvitesScreenState extends ConsumerState<SquadInvitesScreen> {
     final async = ref.watch(mySquadInvitesViewProvider);
     return DabblerPageLayout(
       type: DabblerPageType.cards,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_invites_title,
         backLabel: AppLocalizations.of(context).auth_back,

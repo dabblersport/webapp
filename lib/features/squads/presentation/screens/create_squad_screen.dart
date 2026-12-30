@@ -111,7 +111,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
 
     return DabblerPageLayout(
       type: DabblerPageType.form,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_create,
         backLabel: AppLocalizations.of(context).auth_back,

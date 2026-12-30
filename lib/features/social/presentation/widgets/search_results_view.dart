@@ -377,9 +377,10 @@ class _ReadingColumn extends StatelessWidget {
     alignment: AlignmentDirectional.topStart,
     child: ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: DabblerWindowSize.of(context).isPhone
-            ? double.infinity
-            : DabblerPageType.feed.column,
+        maxWidth: DabblerPageLayout.contentWidthOf(
+          DabblerWindowSize.of(context),
+          DabblerPageType.feed,
+        ),
       ),
       child: child,
     ),

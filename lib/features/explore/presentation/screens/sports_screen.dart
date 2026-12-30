@@ -3,9 +3,10 @@ import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
-// Material is imported for one non-visual symbol only: the
-// `MaterialPageRoute` route type the existing pushes use (no behaviour change).
-import 'package:flutter/material.dart' show MaterialPageRoute;
+import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
+    show ListingCards;
+import 'package:dabbler/utils/transitions/page_transitions.dart'
+    show FramedPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -552,8 +553,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
     // One layout at every width (the Material adaptive-scaffold rail wrapper
     // is not a DS component; the app shell owns wide navigation).
-    return DabblerPage(
-      body: DabblerRefresh(
+    return DabblerPageLayout(
+      type: DabblerPageType.cards,
+      child: DabblerRefresh(
         onRefresh: _handleRefresh,
         child: CustomScrollView(
           controller: _mainScrollController,
@@ -658,11 +660,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 );
               }
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final game in searchFilteredGames) _buildGameCard(game),
-                ],
+              return Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  bottom: DabblerSpacing.space3,
+                ),
+                child: ListingCards(
+                  gap: DabblerSpacing.space3,
+                  cards: [
+                    for (final game in searchFilteredGames)
+                      _buildGameCard(game),
+                  ],
+                ),
               );
             },
             loading: () => const Padding(
@@ -684,43 +692,38 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   void _openGame(String gameId) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => GameDetailScreen(gameId: gameId)),
+      FramedPageRoute(
+        pageType: DabblerPageType.details,
+        builder: (context) => GameDetailScreen(gameId: gameId),
+      ),
     );
   }
 
   Widget _buildGameCard(game) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DabblerCardEventMedium(
-            title: game.title as String,
-            sport: DabblerSport.fromKey((game.sport as String).toLowerCase()),
-            dateTime:
-                '${DateFormatter.formatDate(game.scheduledDate)} • ${game.startTime} - ${game.endTime}',
-            location: game.venueName ?? 'Venue TBD',
-            onTap: () => _openGame(game.id as String),
-            // The card's listing slots (DS gaps 6): players with the sport,
-            // skill and time-from-now line under the bar, and Join.
-            progress: DabblerCardEventPlayers(
-              label: '${game.currentPlayers}/${game.maxPlayers}',
-              joined: game.currentPlayers as int,
-              capacity: game.maxPlayers as int,
-              note:
-                  '${game.sport} · ${game.skillLevel} · ${_getTimeFromNow(game.scheduledDate)}',
-            ),
-            // Only show Join button for players with permission; it opens
-            // the game detail to join.
-            action: _shouldShowJoinButton()
-                ? DabblerCardEventListing.joinButton(
-                    label: AppLocalizations.of(context).sfx_join,
-                    onPressed: () => _openGame(game.id as String),
-                  )
-                : null,
-          ),
-        ],
+    return DabblerCardEventMedium(
+      title: game.title as String,
+      sport: DabblerSport.fromKey((game.sport as String).toLowerCase()),
+      dateTime:
+          '${DateFormatter.formatDate(game.scheduledDate)} • ${game.startTime} - ${game.endTime}',
+      location: game.venueName ?? 'Venue TBD',
+      onTap: () => _openGame(game.id as String),
+      // The card's listing slots (DS gaps 6): players with the sport,
+      // skill and time-from-now line under the bar, and Join.
+      progress: DabblerCardEventPlayers(
+        label: '${game.currentPlayers}/${game.maxPlayers}',
+        joined: game.currentPlayers as int,
+        capacity: game.maxPlayers as int,
+        note:
+            '${game.sport} · ${game.skillLevel} · ${_getTimeFromNow(game.scheduledDate)}',
       ),
+      // Only show Join button for players with permission; it opens
+      // the game detail to join.
+      action: _shouldShowJoinButton()
+          ? DabblerCardEventListing.joinButton(
+              label: AppLocalizations.of(context).sfx_join,
+              onPressed: () => _openGame(game.id as String),
+            )
+          : null,
     );
   }
 
@@ -847,7 +850,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             semanticLabel: AppLocalizations.of(context).explore_library,
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(
+                FramedPageRoute(
+                  pageType: DabblerPageType.feed,
                   builder: (context) =>
                       const SportsLibraryScreen(initialTabIndex: 1),
                 ),
@@ -1044,7 +1048,8 @@ class _VenuesTabContentState extends ConsumerState<_VenuesTabContent> {
 
   void _onVenueTap(String venueId) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      FramedPageRoute(
+        pageType: DabblerPageType.details,
         builder: (context) => VenueDetailScreen(venueId: venueId),
       ),
     );
@@ -1091,11 +1096,10 @@ class _VenuesTabContentState extends ConsumerState<_VenuesTabContent> {
 
           return Padding(
             padding: _gutter,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < filteredVenues.length; i++) ...[
-                  if (i > 0) const DabblerGap.v(DabblerSpacing.space3),
+            child: ListingCards(
+              gap: DabblerSpacing.space3,
+              cards: [
+                for (var i = 0; i < filteredVenues.length; i++)
                   VenueCard(
                     venue: {
                       'id': filteredVenues[i].id,
@@ -1118,7 +1122,6 @@ class _VenuesTabContentState extends ConsumerState<_VenuesTabContent> {
                     onTap: () => _onVenueTap(filteredVenues[i].id),
                     isLoading: false,
                   ),
-                ],
               ],
             ),
           );
@@ -1130,18 +1133,9 @@ class _VenuesTabContentState extends ConsumerState<_VenuesTabContent> {
   Widget _buildLoadingState() {
     return Padding(
       padding: _gutter,
-      child: Column(
-        children: List.generate(
-          5,
-          (index) => Padding(
-            padding: index == 4
-                ? EdgeInsets.zero
-                : const EdgeInsetsDirectional.only(
-                    bottom: DabblerSpacing.space3,
-                  ),
-            child: const VenueCard(venue: {}, isLoading: true),
-          ),
-        ),
+      child: ListingCards(
+        gap: DabblerSpacing.space3,
+        cards: List.filled(5, const VenueCard(venue: {}, isLoading: true)),
       ),
     );
   }

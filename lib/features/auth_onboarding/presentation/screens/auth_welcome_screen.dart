@@ -177,9 +177,10 @@ class _AuthWelcomeScreenState extends ConsumerState<AuthWelcomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return DabblerPage(
-      maxContentWidth: DabblerPage.readableWidth,
-      body: Column(
+    return DabblerPageLayout(
+      type: DabblerPageType.focus,
+      phoneColumn: true,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Expanded(

@@ -1,8 +1,7 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
-// Material is imported for one non-visual symbol only: the
-// `MaterialPageRoute` route type the existing pushes use (no behaviour change).
-import 'package:flutter/material.dart' show MaterialPageRoute;
+import 'package:dabbler/utils/transitions/page_transitions.dart'
+    show FramedPageRoute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,13 +44,14 @@ class _SportsLibraryScreenState extends State<SportsLibraryScreen> {
   Widget build(BuildContext context) {
     // One layout at every width (the Material adaptive-scaffold rail wrapper
     // is not a DS component).
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).sports_prefs_my_sports,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
-      body: Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -206,7 +206,8 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
                         location: game.venueName ?? 'Venue TBD',
                         onTap: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute(
+                            FramedPageRoute(
+                              pageType: DabblerPageType.details,
                               builder: (_) => GameDetailScreen(gameId: game.id),
                             ),
                           );
@@ -291,7 +292,8 @@ class _VenueBookmarksTab extends ConsumerWidget {
               location: location,
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(
+                  FramedPageRoute(
+                    pageType: DabblerPageType.details,
                     builder: (_) => VenueDetailScreen(venueId: venue.id),
                   ),
                 );

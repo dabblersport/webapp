@@ -118,13 +118,14 @@ class _AdminMessageReportsScreenState
         ),
       );
     }
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.admin_message_reports_title,
         backLabel: l10n.auth_back,
         onBack: () => context.canPop() ? context.pop() : null,
       ),
-      body: body,
+      child: body,
     );
   }
 

@@ -41,9 +41,10 @@ class _SchemaMismatchScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final db = ref.watch(dbSchemaMetaProvider).valueOrNull;
     final app = ref.watch(appSchemaHashProvider).valueOrNull;
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.focus,
       topBar: const DabblerNavigationTopBar.titled(title: 'Update required'),
-      body: Padding(
+      child: Padding(
         padding: const EdgeInsets.all(DabblerSpacing.space5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

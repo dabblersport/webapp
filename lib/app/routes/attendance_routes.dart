@@ -8,6 +8,8 @@ import 'package:dabbler/features/attendance/presentation/attendance_list_screen.
 import 'package:dabbler/features/attendance/presentation/no_show_screen.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart';
+import 'package:dabbler_design_system/dabbler_design_system.dart'
+    show DabblerPageType;
 import 'package:go_router/go_router.dart';
 
 RouteBase get attendanceRoute => GoRoute(
@@ -16,6 +18,7 @@ RouteBase get attendanceRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.details,
     child: BackOrTabScope(
       child: AttendanceListScreen(
         eventId: state.pathParameters['eventId']!,
@@ -32,6 +35,7 @@ RouteBase get noShowRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   pageBuilder: (context, state) => SharedAxisTransitionPage(
     key: state.pageKey,
+    pageType: DabblerPageType.form,
     child: NoShowScreen(
       eventId: state.pathParameters['eventId']!,
       title: state.uri.queryParameters['title'],

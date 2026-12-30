@@ -91,13 +91,15 @@ class _NotificationsScreenV2State extends ConsumerState<NotificationsScreenV2> {
     final userId = _authService.getCurrentUserId();
 
     if (userId == null) {
-      return DabblerPage(
-        body: Center(
+      return DabblerPageLayout.listAndDetail(
+        list: Center(
           child: DabblerText(
             AppLocalizations.of(context).notif_signin_required,
             style: DabblerType.body,
           ),
         ),
+        detail: null,
+        emptyDetail: const SizedBox.shrink(),
       );
     }
 

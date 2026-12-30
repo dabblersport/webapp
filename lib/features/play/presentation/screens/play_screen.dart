@@ -94,8 +94,9 @@ class PlayScreen extends ConsumerWidget {
     final scopeAsync = ref.watch(playScopeProvider);
     final scope = scopeAsync.valueOrNull;
     if (scope == null) {
-      return DabblerPage(
-        body: Center(
+      return DabblerPageLayout(
+        type: DabblerPageType.cards,
+        child: Center(
           child: scopeAsync.isLoading
               ? const DabblerSpinner()
               : DabblerEmptyState.error(

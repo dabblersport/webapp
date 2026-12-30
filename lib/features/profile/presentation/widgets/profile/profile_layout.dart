@@ -30,7 +30,7 @@ class ProfileLayout extends StatefulWidget {
     required this.person,
     required this.content,
     this.feed,
-    this.phoneWidth = double.infinity,
+    this.phoneColumn = false,
   });
 
   final Widget topBar;
@@ -47,8 +47,8 @@ class ProfileLayout extends StatefulWidget {
   /// The tabs and their list, last on the page.
   final Widget? feed;
 
-  /// See [DabblerPageLayout.phoneWidth].
-  final double phoneWidth;
+  /// See [DabblerPageLayout.phoneColumn].
+  final bool phoneColumn;
 
   /// Whether the person stands in a pane of their own.
   static bool isSplit(BuildContext context) =>
@@ -155,7 +155,7 @@ class ProfileLayoutState extends State<ProfileLayout> {
     final feed = widget.feed;
     return DabblerPageLayout(
       type: DabblerPageType.profile,
-      phoneWidth: widget.phoneWidth,
+      phoneColumn: widget.phoneColumn,
       topBar: widget.topBar,
       side: split ? _list(_person, widget.person) : null,
       child: _list(widget.controller, <Widget>[

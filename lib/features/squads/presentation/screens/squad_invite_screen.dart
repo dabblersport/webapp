@@ -82,7 +82,7 @@ class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
 
     return DabblerPageLayout(
       type: DabblerPageType.details,
-      phoneWidth: DabblerPage.readableWidth,
+      phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_invite_players,
         onBack: () => Navigator.of(context).maybePop(),

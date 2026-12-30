@@ -48,7 +48,8 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
 
     // One layout at every width: the wide-screen rail wrapper is
     // not a DS component; the app shell owns wide navigation.
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         title: 'Moderation Queue',
         backLabel: AppLocalizations.of(context).auth_back,
@@ -65,7 +66,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
           ),
         ],
       ),
-      body: isAdminAsync.when(
+      child: isAdminAsync.when(
         data: (isAdmin) {
           if (!isAdmin) return const AdminAccessDenied();
 

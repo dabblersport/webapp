@@ -17,13 +17,14 @@ class PlaceholderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DabblerPage(
+    return DabblerPageLayout(
+      type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
         title: title,
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).pop(),
       ),
-      body: Center(
+      child: Center(
         child: DabblerEmptyState(
           icon: 'setting-2',
           title: '$title\nComing Soon',

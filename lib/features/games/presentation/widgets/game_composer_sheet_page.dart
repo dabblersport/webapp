@@ -1,5 +1,6 @@
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
+import 'package:dabbler/utils/transitions/page_transitions.dart' show TypedPage;
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -28,7 +29,7 @@ void closeComposerRoute<T>(BuildContext context, [T? result]) {
 ///
 /// Only the presentation changes: the go_router route keeps its path, name,
 /// redirect and gate; [child] is what the route built before.
-class GameComposerSheetPage extends Page<void> {
+class GameComposerSheetPage extends Page<void> implements TypedPage {
   const GameComposerSheetPage({
     super.key,
     required this.child,
@@ -40,6 +41,9 @@ class GameComposerSheetPage extends Page<void> {
 
   /// Titles the sheet "Edit Game" instead of "Create game".
   final bool editing;
+
+  @override
+  DabblerPageType get pageType => DabblerPageType.form;
 
   @override
   Route<void> createRoute(BuildContext context) => AppSheetRoute<void>(

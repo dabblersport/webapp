@@ -33,7 +33,7 @@ class HistoryPage<T> extends StatefulWidget {
     required this.onRetry,
     required this.emptyAction,
     this.filter = HistoryFilter.all,
-    this.phoneWidth = double.infinity,
+    this.phoneColumn = false,
   });
 
   final HistoryCopy copy;
@@ -61,8 +61,8 @@ class HistoryPage<T> extends StatefulWidget {
   /// The box to open on, from the link.
   final HistoryFilter filter;
 
-  /// See [DabblerPageLayout.phoneWidth].
-  final double phoneWidth;
+  /// See [DabblerPageLayout.phoneColumn].
+  final bool phoneColumn;
 
   @override
   State<HistoryPage<T>> createState() => _HistoryPageState<T>();
@@ -104,7 +104,7 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
     // The frames write one size for both scripts.
     child: DabblerPageLayout(
       type: DabblerPageType.cards,
-      phoneWidth: widget.phoneWidth,
+      phoneColumn: widget.phoneColumn,
       child: DabblerCardGridBuilder(
         builder: (context, columns) => CustomScrollView(
           slivers: <Widget>[
