@@ -49,6 +49,15 @@ DateTime venueWallClock(DateTime now, String? timeZone) {
   return now.toUtc().add(Duration(minutes: offset));
 }
 
+/// [at] as a wall clock in [timeZone], or null for a zone whose offset is not
+/// fixed or not known here (Egypt has daylight saving again since 2023).
+DateTime? fixedZoneWallClock(DateTime at, String timeZone) {
+  final offset = timeZone == 'Africa/Cairo'
+      ? null
+      : _zoneOffsetMinutes[timeZone];
+  return offset == null ? null : at.toUtc().add(Duration(minutes: offset));
+}
+
 /// The `opening_hours.day_group` for a venue wall-clock day.
 String venueDayGroup(DateTime wallClock) => switch (wallClock.weekday) {
   DateTime.friday => 'fri',

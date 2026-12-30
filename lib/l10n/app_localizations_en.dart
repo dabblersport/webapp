@@ -14107,6 +14107,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get ready and check the time and place.';
 
   @override
+  String notif_b_class_rescheduled(
+    String when,
+    String oldWhen,
+    String leaveLine,
+  ) {
+    return 'New time: $when (was $oldWhen). $leaveLine';
+  }
+
+  @override
   String get activities_filter_booking => 'Booking';
 
   @override

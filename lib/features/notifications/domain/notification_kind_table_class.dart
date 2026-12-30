@@ -168,8 +168,7 @@ const Map<String, List<String>> classNotificationTitleArgs =
 const Set<String> notificationOptionalBodyArgs = <String>{'is_free'};
 
 /// A class kind's body line in the app's language, or null for another kind
-/// and for the cancellations and the new time, whose server line carries the
-/// partner's reason or the old and new times.
+/// and for the cancellations, whose server line carries the partner's reason.
 /// A missing argument makes the caller keep the server's line, except the
 /// [notificationOptionalBodyArgs].
 String? classNotificationBody(AppLocalizations l, String kind, NotifArg a) =>
@@ -195,6 +194,11 @@ String? classNotificationBody(AppLocalizations l, String kind, NotifArg a) =>
             : l.notif_b_class_booked,
       'class.waitlist_promoted' => l.notif_b_class_waitlist_promoted,
       'class.reminder' => l.notif_b_class_reminder,
+      'class.rescheduled' => l.notif_b_class_rescheduled(
+        a('when'),
+        a('old_when'),
+        a('leave_line'),
+      ),
       _ => null,
     };
 

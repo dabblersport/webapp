@@ -13,10 +13,12 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/features/notifications/data/models/notification_model.dart';
 import 'package:dabbler/features/notifications/data/models/notification_settings.dart';
 import 'package:dabbler/features/notifications/data/notification_realtime_service.dart';
 import 'package:dabbler/features/notifications/domain/notification_kinds.dart';
+import 'package:dabbler/features/notifications/domain/notification_times.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notification_settings_providers.dart';
 import 'package:dabbler/features/notifications/presentation/providers/notifications_providers.dart';
 import 'package:dabbler/features/notifications/presentation/providers/own_sign_in_notices.dart';
@@ -329,13 +331,26 @@ class NotificationPopupBanner extends StatelessWidget {
     final bool message =
         spec?.category == NotificationCategory.messages ||
         notification.kindKey.startsWith('message.');
-    final String title = NotificationKinds.title(l10n, notification);
+    // KAN-1104: the times inside the texts follow Settings > Time format.
+    final Map<String, dynamic> args = <String, dynamic>{
+      ...notification.args,
+      ...notificationClockArgs(
+        notification.args,
+        locale: l10n.localeName,
+        use24h: use24HourClock(context),
+      ),
+    };
+    final String title = NotificationKinds.title(
+      l10n,
+      notification,
+      args: args.isEmpty ? null : args,
+    );
     final String? body = (message && previewSenderOnly)
         ? null
         : (NotificationKinds.body(
                 l10n,
                 notification.kindKey,
-                notification.args.isEmpty ? null : notification.args,
+                args.isEmpty ? null : args,
               ) ??
               notification.body);
     final Widget banner = DabblerBanner(

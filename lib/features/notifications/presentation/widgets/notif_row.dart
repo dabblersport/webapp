@@ -10,6 +10,7 @@
 // the row without an action.
 
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,7 +133,7 @@ class _NotificationRowState extends ConsumerState<NotificationRow> {
     // KAN-1010 (F-12): booking and payment cards stay hidden behind the flag.
     if (!NotificationKinds.isShown(n.kindKey)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    final view = NotifCardView.of(l, n);
+    final view = NotifCardView.of(l, n, use24h: use24HourClock(context));
     final unread = !(_read ?? n.isRead);
     final head = view.head();
     final ctas = NotificationKinds.of(n.kindKey)?.ctas ?? const [];

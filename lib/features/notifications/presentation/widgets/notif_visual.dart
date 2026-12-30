@@ -15,6 +15,7 @@ import 'package:intl/intl.dart';
 
 import 'package:dabbler/features/notifications/data/models/notification_model.dart';
 import 'package:dabbler/features/notifications/domain/notification_kinds.dart';
+import 'package:dabbler/features/notifications/domain/notification_times.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 class NotifVisual {
@@ -46,19 +47,32 @@ typedef NotifPerson = ({String name, String? avatarUrl, DateTime? at});
 
 /// A notification read into the row's parts.
 class NotifCardView {
-  NotifCardView._(this.n, this.l);
+  NotifCardView._(this.n, this.l, this.use24h);
 
   final AppNotification n;
   final AppLocalizations l;
 
-  factory NotifCardView.of(AppLocalizations l, AppNotification n) =>
-      NotifCardView._(n, l);
+  /// Settings > Time format, for the times inside the server's texts.
+  final bool use24h;
+
+  factory NotifCardView.of(
+    AppLocalizations l,
+    AppNotification n, {
+    required bool use24h,
+  }) => NotifCardView._(n, l, use24h);
+
+  /// KAN-1104: the texts with a clock, in the reader's format.
+  late final Map<String, String> _clocks = notificationClockArgs(
+    <String, dynamic>{...n.args, ...?n.payload},
+    locale: l.localeName,
+    use24h: use24h,
+  );
 
   String get kind => NotificationKinds.canonical(n.kindKey);
   NotificationKindSpec? get spec => NotificationKinds.of(n.kindKey);
 
   /// Payload first, then the v2 template args.
-  Object? _raw(String k) => n.payload?[k] ?? n.args[k];
+  Object? _raw(String k) => _clocks[k] ?? n.payload?[k] ?? n.args[k];
 
   String? str(String k) {
     final lang = l.localeName.split('_').first;
@@ -148,7 +162,11 @@ class NotifCardView {
     return (actor: title.replaceFirst(name, who), verb: '');
   }
 
-  Map<String, dynamic> _args() => <String, dynamic>{...n.args, ...?n.payload};
+  Map<String, dynamic> _args() => <String, dynamic>{
+    ...n.args,
+    ...?n.payload,
+    ..._clocks,
+  };
 
   /// The 2-line sub: the kind's body (template, else the row's), unless the
   /// row shows a change (the body would repeat it).

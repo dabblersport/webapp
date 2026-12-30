@@ -4450,6 +4450,7 @@
   "notif_b_class_waitlist_promoted": "فضي مكان وبقى ليك. مش هتقدر تيجي؟ تقدر تلغي لحد 12 ساعة قبل البداية.",
   "notif_t_class_rescheduled": "ميعاد {title} اتغيّر",
   "notif_b_class_reminder": "جهّز نفسك وراجع الوقت والمكان.",
+  "notif_b_class_rescheduled": "الميعاد الجديد: {when} (كان {oldWhen}). {leaveLine}",
   "activities_filter_booking": "الحجز",
   "activities_filter_payment": "المدفوعات",
   "tab_tracker": "المتابعة",

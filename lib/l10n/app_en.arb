@@ -5863,6 +5863,8 @@
   "notif_t_class_rescheduled": "{title} has a new time",
   "@notif_t_class_rescheduled": {"placeholders": {"title": {"type": "String"}}},
   "notif_b_class_reminder": "Get ready and check the time and place.",
+  "notif_b_class_rescheduled": "New time: {when} (was {oldWhen}). {leaveLine}",
+  "@notif_b_class_rescheduled": {"placeholders": {"when": {"type": "String"}, "oldWhen": {"type": "String"}, "leaveLine": {"type": "String"}}},
   "activities_filter_booking": "Booking",
   "@activities_filter_booking": {"description": "KAN-1098 Activities filter chip."},
   "activities_filter_payment": "Payment",

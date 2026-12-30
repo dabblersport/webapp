@@ -24273,6 +24273,16 @@ abstract class AppLocalizations {
   /// **'Get ready and check the time and place.'**
   String get notif_b_class_reminder;
 
+  /// No description provided for @notif_b_class_rescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'New time: {when} (was {oldWhen}). {leaveLine}'**
+  String notif_b_class_rescheduled(
+    String when,
+    String oldWhen,
+    String leaveLine,
+  );
+
   /// KAN-1098 Activities filter chip.
   ///
   /// In en, this message translates to:

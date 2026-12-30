@@ -14183,6 +14183,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notif_b_class_reminder => 'جهّز نفسك وراجع الوقت والمكان.';
 
   @override
+  String notif_b_class_rescheduled(
+    String when,
+    String oldWhen,
+    String leaveLine,
+  ) {
+    return 'الميعاد الجديد: $when (كان $oldWhen). $leaveLine';
+  }
+
+  @override
   String get activities_filter_booking => 'الحجز';
 
   @override
