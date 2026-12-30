@@ -53,7 +53,7 @@ The agreed design wins. Copy that appears in the design is used word for word, e
 
 | English | Arabic |
 |---|---|
-| Couldn't load … | مقدرناش نحمّل … (the error texts of KAN-1135 say معرفناش and stay as agreed) |
+| Couldn't load … | مقدرناش نحمّل … |
 | Try again | جرّب تاني |
 | Something went wrong | حصلت مشكلة. جرّب تاني. |
 | Check your connection | شوف الإنترنت عندك |

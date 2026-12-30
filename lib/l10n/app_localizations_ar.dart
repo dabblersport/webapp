@@ -161,7 +161,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auth_welcome_google_error =>
-      'معرفناش ندخّلك بحساب Google. جرّب تاني.';
+      'مقدرناش ندخّلك بحساب Google. جرّب تاني.';
 
   @override
   String get auth_welcome_country_picker_title => 'اختار بلدك';
@@ -2172,7 +2172,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_sign_out_dialog_cancel => 'إلغاء';
 
   @override
-  String get settings_sign_out_error => 'معرفناش نسجّل خروجك. جرّب تاني.';
+  String get settings_sign_out_error => 'مقدرناش نسجّل خروجك. جرّب تاني.';
 
   @override
   String get account_delete_dialog_warning =>
@@ -2264,13 +2264,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_btn_edit => 'تعديل البروفايل';
 
   @override
-  String get profile_edit_load_failed => 'معرفناش نحمّل بروفايلك. جرّب تاني.';
+  String get profile_edit_load_failed => 'مقدرناش نحمّل بروفايلك. جرّب تاني.';
 
   @override
-  String get profile_edit_save_failed => 'معرفناش نحفظ بروفايلك. جرّب تاني.';
+  String get profile_edit_save_failed => 'مقدرناش نحفظ بروفايلك. جرّب تاني.';
 
   @override
-  String get profile_edit_avatar_failed => 'معرفناش نغيّر صورتك. جرّب تاني.';
+  String get profile_edit_avatar_failed => 'مقدرناش نغيّر صورتك. جرّب تاني.';
 
   @override
   String get profile_btn_share => 'شارك البروفايل';
@@ -3001,7 +3001,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_delete_type_error => 'اكتب «DELETE» عشان تأكّد';
 
   @override
-  String get acct_delete_failed => 'معرفناش نحذف حسابك. جرّب تاني.';
+  String get acct_delete_failed => 'مقدرناش نحذف حسابك. جرّب تاني.';
 
   @override
   String get acct_email_sheet_title => 'الإيميل';
@@ -3032,7 +3032,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_email_sent => 'بعتنا رسالة التأكيد';
 
   @override
-  String get acct_email_failed => 'معرفناش نغيّر إيميلك. جرّب تاني.';
+  String get acct_email_failed => 'مقدرناش نغيّر إيميلك. جرّب تاني.';
 
   @override
   String get acct_password_change_title => 'تغيير كلمة السر';
@@ -3095,10 +3095,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_password_err_incorrect => 'كلمة السر الحالية غلط';
 
   @override
-  String get acct_password_failed => 'معرفناش نغيّر كلمة السر. جرّب تاني.';
+  String get acct_password_failed => 'مقدرناش نغيّر كلمة السر. جرّب تاني.';
 
   @override
-  String get acct_load_failed => 'معرفناش نحمّل بيانات حسابك.';
+  String get acct_load_failed => 'مقدرناش نحمّل بيانات حسابك.';
 
   @override
   String get acct_export_title => 'صدّر بياناتي';
@@ -3112,13 +3112,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'بنجهّز نسخة من بياناتك. هنبعتلك إيميل أول ما تجهز.';
 
   @override
-  String get acct_export_failed => 'معرفناش نطلب نسخة بياناتك. جرّب تاني.';
+  String get acct_export_failed => 'مقدرناش نطلب نسخة بياناتك. جرّب تاني.';
 
   @override
-  String get settings_load_failed => 'معرفناش نحمّل إعداداتك.';
+  String get settings_load_failed => 'مقدرناش نحمّل إعداداتك.';
 
   @override
-  String get gd_players_failed => 'معرفناش نحمّل اللاعبين.';
+  String get gd_players_failed => 'مقدرناش نحمّل اللاعبين.';
 
   @override
   String get priv_title => 'الخصوصية';
@@ -4089,7 +4089,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get blocked_accounts_unblocked => 'الحظر اتلغى';
 
   @override
-  String get blocked_accounts_unblock_failed => 'معرفناش نفك الحظر. جرّب تاني.';
+  String get blocked_accounts_unblock_failed => 'مقدرناش نفك الحظر. جرّب تاني.';
 
   @override
   String get notif_settings_push => 'الإشعارات الفورية';
@@ -4259,7 +4259,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notif_settings_update_failed =>
-      'معرفناش نحدّث الإعدادات. جرّب تاني.';
+      'مقدرناش نحدّث الإعدادات. جرّب تاني.';
 
   @override
   String get notif_settings_categories_header => 'اللي يوصلك';
@@ -5437,21 +5437,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sports_prefs_level_advanced => 'متقدم';
 
   @override
-  String get sports_prefs_load_failed => 'معرفناش نحمّل رياضاتك.';
+  String get sports_prefs_load_failed => 'مقدرناش نحمّل رياضاتك.';
 
   @override
   String get sports_prefs_saved => 'تفضيلات الرياضات اتحفظت';
 
   @override
-  String get sports_prefs_save_failed => 'معرفناش نحفظ رياضاتك. جرّب تاني.';
+  String get sports_prefs_save_failed => 'مقدرناش نحفظ رياضاتك. جرّب تاني.';
 
   @override
   String get sports_prefs_enable_failed =>
-      'معرفناش نضيف الرياضة دي. جرّب تاني.';
+      'مقدرناش نضيف الرياضة دي. جرّب تاني.';
 
   @override
   String get sports_prefs_remove_failed =>
-      'معرفناش نشيل الرياضة دي. جرّب تاني.';
+      'مقدرناش نشيل الرياضة دي. جرّب تاني.';
 
   @override
   String get sports_prefs_need_one =>
@@ -6157,16 +6157,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sport_trk_organiser_level => 'مستواك كمنظم';
 
   @override
-  String get sport_trk_save_failed => 'معرفناش نحفظ. جرّب تاني.';
+  String get sport_trk_save_failed => 'مقدرناش نحفظ. جرّب تاني.';
 
   @override
-  String get sport_trk_load_failed => 'معرفناش نحمّل بروفايل الرياضة دي.';
+  String get sport_trk_load_failed => 'مقدرناش نحمّل بروفايل الرياضة دي.';
 
   @override
   String get sport_trk_no_games => 'لسه مفيش ماتشات في الرياضة دي.';
 
   @override
-  String get sport_trk_history_failed => 'معرفناش نحمّل سجل الماتشات.';
+  String get sport_trk_history_failed => 'مقدرناش نحمّل سجل الماتشات.';
 
   @override
   String get sport_trk_no_achievements => 'لسه مفيش إنجازات في الرياضة دي.';
@@ -6903,13 +6903,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get manual_location_set_failed => 'معرفناش نغيّر مكانك. جرّب تاني.';
+  String get manual_location_set_failed => 'مقدرناش نغيّر مكانك. جرّب تاني.';
 
   @override
   String get manual_location_updated_toast => 'الموقع اتحدّث';
 
   @override
-  String get manual_location_fetch_failed => 'معرفناش نحدد مكانك. جرّب تاني.';
+  String get manual_location_fetch_failed => 'مقدرناش نحدد مكانك. جرّب تاني.';
 
   @override
   String get messaging_chat_title => 'دردشة الماتش';
@@ -13068,7 +13068,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String classes_save_vs_dropin(String amount) {
-    return 'وفّر $amount درهمًا مقارنة بالحضور الفردي';
+    return 'وفّر $amount درهم عن الحضور الفردي';
   }
 
   @override
@@ -13396,7 +13396,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get games_history_played => 'لعبتها';
 
   @override
-  String get games_history_failed => 'معرفناش نحمّل ماتشاتك السابقة';
+  String get games_history_failed => 'مقدرناش نحمّل ماتشاتك السابقة';
 
   @override
   String get games_history_per_player => 'للاعب';
@@ -14897,7 +14897,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لسه مفيش حاجة هنا. اعمل أول حصة أو ضيف ملعبك.';
 
   @override
-  String get profile_partner_load_failed => 'معرفناش نحمّل البروفايل';
+  String get profile_partner_load_failed => 'مقدرناش نحمّل البروفايل';
 
   @override
   String profile_partner_weekly(String days, String time) {
@@ -15100,7 +15100,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'في مشكلة في الاتصال. اتأكد من النت وجرّب تاني.';
 
   @override
-  String get auth_apple_failed => 'معرفناش ندخّلك بحساب Apple. جرّب تاني.';
+  String get auth_apple_failed => 'مقدرناش ندخّلك بحساب Apple. جرّب تاني.';
 
   @override
   String get acct_email_taken => 'الإيميل ده مستخدم في حساب تاني.';
@@ -15111,21 +15111,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get email_verify_resend_failed =>
-      'معرفناش نبعت إيميل التأكيد. جرّب تاني.';
+      'مقدرناش نبعت إيميل التأكيد. جرّب تاني.';
 
   @override
   String get email_verify_profile_failed =>
-      'إيميلك اتأكد، بس معرفناش نعمل بروفايلك. جرّب تاني.';
+      'إيميلك اتأكد، بس مقدرناش نعمل بروفايلك. جرّب تاني.';
 
   @override
-  String get email_verify_check_failed => 'معرفناش نتأكد من إيميلك. جرّب تاني.';
+  String get email_verify_check_failed => 'مقدرناش نتأكد من إيميلك. جرّب تاني.';
 
   @override
   String get forgot_password_failed =>
-      'معرفناش نبعت إيميل تغيير كلمة السر. جرّب تاني.';
+      'مقدرناش نبعت إيميل تغيير كلمة السر. جرّب تاني.';
 
   @override
-  String get share_failed => 'معرفناش نشارك ده. جرّب تاني.';
+  String get share_failed => 'مقدرناش نشارك ده. جرّب تاني.';
 
   @override
   String get form_discard_title => 'تسيب اللي كتبته؟';
@@ -15143,7 +15143,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get news_page_title => 'الأخبار';
 
   @override
-  String get news_load_failed => 'معرفناش نحمّل الخبر ده';
+  String get news_load_failed => 'مقدرناش نحمّل الخبر ده';
 
   @override
   String get news_not_found => 'الخبر ده مش متاح.';
