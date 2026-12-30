@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -156,27 +157,29 @@ class ActiveEventCard extends ConsumerWidget {
     final String headline;
     final String sub;
     if (event.entityKind == 'profile') {
-      headline = l.act_welcome(_first(name.isEmpty ? event.title ?? '' : name));
+      headline = l.act_welcome(
+        context.isolate(_first(name.isEmpty ? event.title ?? '' : name)),
+      );
       sub = <String>[
         if (sports.isNotEmpty) l.act_plays(_list(l, sports)),
-        ?event.city,
+        if (event.city != null) context.isolate(event.city),
       ].join(' · ');
     } else if (event.isVenue) {
-      headline = event.title ?? '';
+      headline = context.isolate(event.title);
       final spaces = event.spaceCount;
       sub = <String>[
-        ?event.detail,
+        if (event.detail != null) context.isolate(event.detail),
         if (spaces != null) l.act_venue_spaces(spaces),
-        ?event.city,
+        if (event.city != null) context.isolate(event.city),
       ].join(' · ');
     } else {
-      headline = event.title ?? '';
+      headline = context.isolate(event.title);
       final start = event.startAt;
       sub = <String>[
-        ?event.detail,
+        if (event.detail != null) context.isolate(event.detail),
         if (start != null)
           clockFormat(l.localeName, use24h: use24h).format(start),
-        if (name.isNotEmpty) l.act_by(_first(name)),
+        if (name.isNotEmpty) l.act_by(context.isolate(_first(name))),
       ].join(' · ');
     }
 

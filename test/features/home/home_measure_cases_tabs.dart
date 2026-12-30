@@ -262,6 +262,9 @@ void addActiveRows(MeasureTable t, WidgetTester tester, {required bool rtl}) {
     rtl: rc(18, 59, 253, 25),
     basis: Basis.line,
     token: 'DabblerType.title3',
-    app: () => rel(_r(tester, inCard(find.text(FrameData.of(rtl).gameTitle)))),
+    // Isolated in Arabic, so found by the words inside.
+    app: () => rel(
+      _r(tester, inCard(find.textContaining(FrameData.of(rtl).gameTitle))),
+    ),
   );
 }

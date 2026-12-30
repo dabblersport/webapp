@@ -1,6 +1,6 @@
 import 'package:dabbler/data/models/profile.dart';
 import 'package:dabbler/data/models/venue.dart';
-import 'package:dabbler/data/models/games/game_model.dart';
+import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/post_search_result.dart';
 import 'package:dabbler/data/models/search/comment_search_result.dart';
 import 'package:dabbler/data/models/search/hashtag_search_result.dart';
@@ -14,7 +14,7 @@ import 'package:dabbler/data/models/search/meetup_search_result.dart';
 /// the UI can safely read `.isEmpty`.
 class SearchResultBundle {
   final List<Profile> profiles;
-  final List<GameModel> games;
+  final List<GameSearchResult> games;
   final List<Venue> venues;
   final List<PostSearchResult> posts;
   final List<CommentSearchResult> comments;
@@ -30,6 +30,18 @@ class SearchResultBundle {
     this.hashtags = const [],
     this.meetups = const [],
   });
+
+  /// This bundle with [games] in place of its own.
+  SearchResultBundle withGames(List<GameSearchResult> games) =>
+      SearchResultBundle(
+        profiles: profiles,
+        games: games,
+        venues: venues,
+        posts: posts,
+        comments: comments,
+        hashtags: hashtags,
+        meetups: meetups,
+      );
 
   bool get hasResults =>
       profiles.isNotEmpty ||

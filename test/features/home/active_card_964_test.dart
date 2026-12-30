@@ -37,6 +37,8 @@ void main() {
   for (final locale in activeLocales) {
     final dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
     final ar = locale.languageCode == 'ar';
+    // The data's own words, isolated in Arabic.
+    String own(String s) => ar ? '\u2068$s\u2069' : s;
 
     testWidgets('upcoming, live and finished games look different — $dir', (
       tester,
@@ -230,11 +232,11 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(_in(id, find.text('Sunday 5-a-side')), findsOneWidget);
+      expect(_in(id, find.text(own('Sunday 5-a-side'))), findsOneWidget);
       final sub = <String>[
-        'Al Wasl Sports Club',
+        own('Al Wasl Sports Club'),
         DateFormat.jm(l.localeName).format(start),
-        l.act_by('Omar'),
+        l.act_by(own('Omar')),
       ].join(' · ');
       expect(
         _in(id, find.text(DabblerType.toWesternDigits(sub))),
@@ -274,9 +276,15 @@ void main() {
         _in(player, find.text(l.act_kicker_player_joined)),
         findsOneWidget,
       );
-      expect(_in(player, find.text(l.act_welcome('Moataz'))), findsOneWidget);
       expect(
-        _in(player, find.text('${l.act_plays('Tennis')} · Abu Dhabi')),
+        _in(player, find.text(l.act_welcome(own('Moataz')))),
+        findsOneWidget,
+      );
+      expect(
+        _in(
+          player,
+          find.text('${l.act_plays('Tennis')} · ${own('Abu Dhabi')}'),
+        ),
         findsOneWidget,
       );
       final avatar = tester.widget<DabblerAvatar>(
@@ -287,9 +295,12 @@ void main() {
 
       const venue = 'venue_added:v1';
       expect(_in(venue, find.text(l.act_kicker_venue_added)), findsOneWidget);
-      expect(_in(venue, find.text('JLT Padel Club')), findsOneWidget);
+      expect(_in(venue, find.text(own('JLT Padel Club'))), findsOneWidget);
       expect(
-        _in(venue, find.text('Jumeirah Lake Towers · Dubai')),
+        _in(
+          venue,
+          find.text('${own('Jumeirah Lake Towers')} · ${own('Dubai')}'),
+        ),
         findsOneWidget,
       );
       expect(_in(venue, find.byType(DabblerAvatar)), findsNothing);
@@ -327,4 +338,23 @@ void main() {
       },
     );
   });
+
+  testWidgets('AR: a Latin venue keeps its words together', (tester) async {
+    await openActiveTab(
+      tester,
+      locale: const Locale('ar'),
+      state: ActiveFeedData(
+        events: <ActiveItem>[activeGame(id: 'g', detail: '321 Sports')],
+        hasMore: false,
+      ),
+    );
+    expect(
+      _in('game_created:g', find.textContaining('\u2068321 Sports\u2069 · ')),
+      findsOneWidget,
+    );
+    expect(
+      _in('game_created:g', find.text('\u2068Sunday 5-a-side\u2069')),
+      findsOneWidget,
+    );
+  }, variant: desktopOnly);
 }

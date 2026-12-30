@@ -23,6 +23,9 @@ String _w(String s) => DabblerType.toWesternDigits(s);
 
 DateTime _ago(Duration d) => activeNow.subtract(d);
 
+/// The data's own words: isolated in Arabic.
+String _own(bool ar, String s) => ar ? '\u2068$s\u2069' : s;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(initHomeTestSupabase);
@@ -137,7 +140,7 @@ void main() {
       expect(boxes, hasLength(2));
       expect(boxes[0].icon, 'hashtag');
       expect(boxes[0].tone, DabblerActivityTones.main);
-      expect(boxes[0].value, '#dabblernight');
+      expect(boxes[0].value, _own(ar, '#dabblernight'));
       expect(boxes[0].metric, l.act_metric_posts_today(214));
       expect(boxes[1].kicker, l.act_kicker_trending_sport);
       expect(boxes[1].metric, l.act_metric_players_growth(22));
@@ -185,8 +188,11 @@ void main() {
       final award = tester.widget<DabblerActivityAward>(
         _in(week, find.byType(DabblerActivityAward)),
       );
-      expect(award.headline, 'Khalid Al Mansouri');
-      expect(award.sub, '${ar ? 'كرة القدم' : 'Football'} · Dubai');
+      expect(award.headline, _own(ar, 'Khalid Al Mansouri'));
+      expect(
+        award.sub,
+        '${ar ? 'كرة القدم' : 'Football'} · ${_own(ar, 'Dubai')}',
+      );
       expect(award.mark, 'medal-star');
       final stats = tester.widget<DabblerActivityStats>(
         _in(week, find.byType(DabblerActivityStats)),
@@ -257,12 +263,20 @@ void main() {
       final title = tester.widget<DabblerText>(
         _in(
           id,
-          find.widgetWithText(DabblerText, 'Nad Al Sheba Sports Complex'),
+          find.widgetWithText(
+            DabblerText,
+            _own(ar, 'Nad Al Sheba Sports Complex'),
+          ),
         ).first,
       );
       expect(title.style, DabblerType.displayFeature);
       expect(
-        _in(id, find.text(_w('Nad Al Sheba · ${l.act_venue_spaces(4)}'))),
+        _in(
+          id,
+          find.text(
+            _w('${_own(ar, 'Nad Al Sheba')} · ${l.act_venue_spaces(4)}'),
+          ),
+        ),
         findsOneWidget,
       );
       expect(
@@ -329,7 +343,12 @@ void main() {
         ('ticket-2', l.act_reason_price('120')),
       ]);
       expect(
-        _in(id, find.text(_w('Nad Al Sheba · ${l.act_km_from_you('2.1')}'))),
+        _in(
+          id,
+          find.text(
+            _w('${_own(ar, 'Nad Al Sheba')} · ${l.act_km_from_you('2.1')}'),
+          ),
+        ),
         findsOneWidget,
       );
       expect(_in(id, find.byType(DabblerActivityStats)), findsNothing);
@@ -368,10 +387,10 @@ void main() {
       final review = tester.widget<DabblerActivityReview>(
         _in(id, find.byType(DabblerActivityReview)),
       );
-      expect(review.name, 'Aisha Khan');
+      expect(review.name, _own(ar, 'Aisha Khan'));
       expect(review.rating, 5);
       expect(review.ratingLabel, l.act_rating_label('5'));
-      expect(review.quote, 'Best lit pitch in Al Quoz.');
+      expect(review.quote, _own(ar, 'Best lit pitch in Al Quoz.'));
       expect(
         review.line,
         l.act_played_here(
@@ -381,10 +400,13 @@ void main() {
       final row = tester.widget<DabblerActivityVenueRow>(
         _in(id, find.byType(DabblerActivityVenueRow)),
       );
-      expect(row.title, 'Al Quoz Pitches');
+      expect(row.title, _own(ar, 'Al Quoz Pitches'));
       // The venue's average (4.8) in the venue row; the rater's 5 stars
       // by the rater's name.
-      expect(row.detail, 'Al Quoz · ${l.act_rating_from('4.8', 186)}');
+      expect(
+        row.detail,
+        '${_own(ar, 'Al Quoz')} · ${l.act_rating_from('4.8', 186)}',
+      );
       // The time is the clock (two hours ago), the action Read reviews.
       expect(
         _in(

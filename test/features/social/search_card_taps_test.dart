@@ -5,8 +5,8 @@ import 'package:dabbler/features/profile/presentation/providers/profile_provider
     show activePersonaProvider;
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/app/routes/meetups_routes.dart';
-import 'package:dabbler/data/models/games/game_model.dart';
 import 'package:dabbler/data/models/profile.dart';
+import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/meetup_search_result.dart';
 import 'package:dabbler/data/models/venue.dart';
 import 'package:dabbler/features/social/presentation/widgets/search_cards.dart';
@@ -25,14 +25,14 @@ final _meetup = MeetupSearchResult(
   startAt: DateTime(2026, 12, 1, 18),
 );
 
-final _game = GameModel.fromJson({
-  'id': 'g1',
-  'title': 'Football night',
-  'sport': 'football',
-  'start_at': DateTime(2026, 12, 1, 18).toIso8601String(),
-  'max_players': 10,
-  'current_players': 3,
-});
+final _game = GameSearchResult(
+  id: 'g1',
+  title: 'Football night',
+  sportKey: 'football',
+  startAt: DateTime(2026, 12, 1, 18),
+  capacity: 10,
+  playersIn: 3,
+);
 
 GoRoute _stub(String path) =>
     GoRoute(path: path, builder: (_, s) => Text('opened ${s.uri.path}'));

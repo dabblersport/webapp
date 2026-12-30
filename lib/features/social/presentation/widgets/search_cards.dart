@@ -1,5 +1,7 @@
+import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,9 +13,9 @@ import 'package:dabbler/features/home/presentation/widgets/home_feed_parts.dart'
     show homeRelativeTime;
 import 'package:intl/intl.dart';
 
-import 'package:dabbler/data/models/games/game_model.dart';
 import 'package:dabbler/data/models/profile.dart';
 import 'package:dabbler/data/models/search/comment_search_result.dart';
+import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/hashtag_search_result.dart';
 import 'package:dabbler/data/models/search/meetup_search_result.dart';
 import 'package:dabbler/data/models/search/post_search_result.dart';
@@ -34,10 +36,16 @@ String _formatWhen(BuildContext context, DateTime dt) {
   final day = DateTime(dt.year, dt.month, dt.day);
   final diff = day.difference(today).inDays;
   final time = plainClock(context, dt);
-  if (diff == 0) return 'Today · $time';
-  if (diff == 1) return 'Tomorrow · $time';
-  if (diff > 0 && diff < 7) return '${DateFormat('EEE').format(dt)} · $time';
-  return '${DateFormat('d MMM').format(dt)} · $time';
+  final l = AppLocalizations.of(context);
+  final locale = l.localeName;
+  final label = switch (diff) {
+    0 => l.listing_today,
+    1 => l.listing_tomorrow,
+    > 1 && < 7 => DateFormat('EEE', locale).format(dt),
+    // KAN-1102: Western digits, as every other screen shows them.
+    _ => DabblerType.toWesternDigits(DateFormat('d MMM', locale).format(dt)),
+  };
+  return '$label · $time';
 }
 
 /// The white result card every result list is drawn on
@@ -95,12 +103,16 @@ class SearchPersonCard extends StatelessWidget {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DabblerHighlightedText(
+            DabblerContentDirection(
               text: profile.displayName,
-              query: searchNeedle(query),
-              style: DabblerType.subheadline,
-              fontWeight: DabblerHighlightedText.matchWeight,
-              maxLines: 1,
+              align: false,
+              child: DabblerHighlightedText(
+                text: profile.displayName,
+                query: searchNeedle(query),
+                style: DabblerType.subheadline,
+                fontWeight: DabblerHighlightedText.matchWeight,
+                maxLines: 1,
+              ),
             ),
             DabblerText(
               '\u2066@${profile.username}\u2069',
@@ -144,7 +156,7 @@ class SearchPersonRow extends StatelessWidget {
       size: DabblerAvatarSize.md,
     ),
     titleSpan: DabblerInputRow.highlightSpan(
-      profile.displayName,
+      context.isolate(profile.displayName),
       searchNeedle(query),
       DabblerColors.of(context),
     ),
@@ -307,12 +319,16 @@ class SearchTileCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: DabblerSpacing.space1,
             children: [
-              DabblerHighlightedText(
+              DabblerContentDirection(
                 text: title,
-                query: searchNeedle(query),
-                style: DabblerType.subheadline,
-                fontWeight: DabblerHighlightedText.matchWeight,
-                maxLines: 1,
+                align: false,
+                child: DabblerHighlightedText(
+                  text: title,
+                  query: searchNeedle(query),
+                  style: DabblerType.subheadline,
+                  fontWeight: DabblerHighlightedText.matchWeight,
+                  maxLines: 1,
+                ),
               ),
               ?meta,
             ],
@@ -327,50 +343,68 @@ class SearchTileCard extends StatelessWidget {
 class SearchGameCard extends StatelessWidget {
   const SearchGameCard({super.key, required this.game, required this.query});
 
-  final GameModel game;
+  final GameSearchResult game;
   final String query;
 
   @override
   Widget build(BuildContext context) {
-    final spots = game.maxPlayers > 0
-        ? '${game.currentPlayers}/${game.maxPlayers}'
-        : '—';
+    final l = AppLocalizations.of(context);
+    final startAt = game.startAt;
+    // Whatever the details read did not bring is left out, never guessed.
+    final hasSport = game.sportKey != null || game.sportNameEn != null;
     return SearchTileCard(
       icon: 'game',
       title: game.title,
       query: query,
       onTap: () => context.push(RoutePaths.gameDetail(game.id)),
-      meta: Row(
-        spacing: DabblerSpacing.space2,
-        children: [
-          DabblerBadge(label: game.sport, tone: DabblerBadgeTone.warning),
-          Expanded(
-            child: DabblerText(
-              _formatWhen(context, game.scheduledDate),
-              style: DabblerType.caption1,
-              tone: DabblerTextTone.secondary,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      meta: !hasSport && startAt == null
+          ? null
+          : Row(
+              spacing: DabblerSpacing.space2,
+              children: [
+                if (hasSport)
+                  DabblerBadge(
+                    label: localizedSportName(
+                      l,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                      key: game.sportKey,
+                      nameEn: game.sportNameEn,
+                      nameAr: game.sportNameAr,
+                    ),
+                    tone: DabblerBadgeTone.warning,
+                  ),
+                if (startAt != null)
+                  Expanded(
+                    child: DabblerText(
+                      _formatWhen(context, startAt),
+                      style: DabblerType.caption1,
+                      tone: DabblerTextTone.secondary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
             ),
-          ),
-        ],
-      ),
-      trailing: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          DabblerText(
-            spots,
-            style: DabblerType.subheadline,
-            tone: DabblerTextTone.brand,
-            weight: DabblerTextWeight.bold,
-          ),
-          DabblerText(
-            AppLocalizations.of(context).sfx_spots,
-            style: DabblerType.caption2,
-            tone: DabblerTextTone.secondary,
-          ),
-        ],
-      ),
+      trailing: !game.hasSpots
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                DabblerText(
+                  '${game.playersIn}/${game.capacity}',
+                  style: DabblerType.subheadline,
+                  tone: DabblerTextTone.brand,
+                  weight: DabblerTextWeight.bold,
+                ),
+                DabblerText(
+                  l.sfx_spots,
+                  style: DabblerType.caption2,
+                  tone: DabblerTextTone.secondary,
+                ),
+              ],
+            ),
     );
   }
 }
@@ -389,12 +423,16 @@ class SearchVenueCard extends StatelessWidget {
     onTap: () => context.push(RoutePaths.venueDetail(venue.id)),
     meta: venue.address == null
         ? null
-        : DabblerText(
-            venue.address!,
-            style: DabblerType.caption1,
-            tone: DabblerTextTone.secondary,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        : DabblerContentDirection(
+            text: venue.address,
+            align: false,
+            child: DabblerText(
+              venue.address!,
+              style: DabblerType.caption1,
+              tone: DabblerTextTone.secondary,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
   );
 }
@@ -446,22 +484,29 @@ class SearchPostCard extends StatelessWidget {
               seed: post.authorDisplayName ?? post.id,
               size: DabblerAvatarSize.sm,
             ),
-            Expanded(
-              child: DabblerText(
-                post.authorDisplayName ?? 'Post',
-                style: DabblerType.subheadline,
-                weight: DabblerTextWeight.semibold,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+            Flexible(
+              child: DabblerContentDirection(
+                text: post.authorDisplayName,
+                align: false,
+                child: DabblerText(
+                  post.authorDisplayName ?? '',
+                  style: DabblerType.subheadline,
+                  weight: DabblerTextWeight.semibold,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ],
         ),
-        DabblerHighlightedText(
+        DabblerContentDirection(
           text: post.body,
-          query: searchNeedle(query),
-          style: DabblerType.subheadline,
-          maxLines: 3,
+          child: DabblerHighlightedText(
+            text: post.body,
+            query: searchNeedle(query),
+            style: DabblerType.subheadline,
+            maxLines: 3,
+          ),
         ),
       ],
     ),
@@ -503,12 +548,16 @@ class SearchPostRow extends StatelessWidget {
                       spacing: DabblerSpacing.space2,
                       children: [
                         Flexible(
-                          child: DabblerText(
-                            post.authorDisplayName ?? '',
-                            style: DabblerType.footnote,
-                            weight: DabblerTextWeight.semibold,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          child: DabblerContentDirection(
+                            text: post.authorDisplayName,
+                            align: false,
+                            child: DabblerText(
+                              post.authorDisplayName ?? '',
+                              style: DabblerType.footnote,
+                              weight: DabblerTextWeight.semibold,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                         if (created != null) ...[
@@ -525,11 +574,14 @@ class SearchPostRow extends StatelessWidget {
                         ],
                       ],
                     ),
-                    DabblerHighlightedText(
+                    DabblerContentDirection(
                       text: post.body,
-                      query: searchNeedle(query),
-                      style: DabblerType.subheadline,
-                      maxLines: 4,
+                      child: DabblerHighlightedText(
+                        text: post.body,
+                        query: searchNeedle(query),
+                        style: DabblerType.subheadline,
+                        maxLines: 4,
+                      ),
                     ),
                   ],
                 ),
@@ -562,11 +614,14 @@ class SearchCommentCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: DabblerSpacing.space1,
       children: [
-        DabblerHighlightedText(
+        DabblerContentDirection(
           text: comment.snippet,
-          query: searchNeedle(query),
-          style: DabblerType.subheadline,
-          maxLines: 3,
+          child: DabblerHighlightedText(
+            text: comment.snippet,
+            query: searchNeedle(query),
+            style: DabblerType.subheadline,
+            maxLines: 3,
+          ),
         ),
         if (comment.postTitle != null)
           Row(
@@ -575,7 +630,9 @@ class SearchCommentCard extends StatelessWidget {
               const DabblerIcon('message-text', size: DabblerSizing.iconXs),
               Expanded(
                 child: DabblerText(
-                  AppLocalizations.of(context).sfx_on_post(comment.postTitle!),
+                  AppLocalizations.of(
+                    context,
+                  ).sfx_on_post(context.isolate(comment.postTitle)),
                   style: DabblerType.caption1,
                   tone: DabblerTextTone.secondary,
                   maxLines: 1,
@@ -598,12 +655,14 @@ class SearchGameEventCard extends ConsumerWidget {
     required this.query,
   });
 
-  final GameModel game;
+  final GameSearchResult game;
   final String query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final d = game.scheduledDate;
+    final d = game.startAt;
+    // No date, no date tile: the plain result card.
+    if (d == null) return SearchGameCard(game: game, query: query);
     final canJoin = ref.watch(canOfferJoinProvider);
     void open() => context.push(RoutePaths.gameDetail(game.id));
     return DabblerCardEventResult(
@@ -612,13 +671,13 @@ class SearchGameEventCard extends ConsumerWidget {
       kind: AppLocalizations.of(context).sfx_kind_game,
       kindIcon: 'game',
       time: _formatWhen(context, d),
-      title: game.title,
+      title: context.isolate(game.title),
       query: searchNeedle(query),
-      place: (game.venueName ?? '').isEmpty ? null : game.venueName,
-      meta: game.maxPlayers > 0
+      place: game.place == null ? null : context.isolate(game.place),
+      meta: game.hasSpots
           ? AppLocalizations.of(
               context,
-            ).sfx_spots_meta(game.currentPlayers, game.maxPlayers)
+            ).sfx_spots_meta(game.playersIn!, game.capacity!)
           : null,
       actionLabel: canJoin ? AppLocalizations.of(context).sfx_join : null,
       onAction: canJoin ? open : null,
@@ -642,13 +701,15 @@ class SearchMeetupEventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = meetup.startAt;
+    // No date, no date tile: the plain result card.
+    if (d == null) return SearchMeetupCard(meetup: meetup, query: query);
     return DabblerCardEventResult(
-      month: d == null ? '' : DateFormat('MMM').format(d),
-      day: d == null ? '' : DateFormat('d').format(d),
+      month: DateFormat('MMM').format(d),
+      day: DateFormat('d').format(d),
       kind: AppLocalizations.of(context).sfx_kind_meetup,
       kindIcon: 'calendar',
-      time: d == null ? '' : _formatWhen(context, d),
-      title: meetup.title,
+      time: _formatWhen(context, d),
+      title: context.isolate(meetup.title),
       query: searchNeedle(query),
       onTap: () => context.push(RoutePaths.meetupDetail(meetup.id)),
     );

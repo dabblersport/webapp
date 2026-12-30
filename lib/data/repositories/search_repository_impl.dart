@@ -1,4 +1,6 @@
 import 'package:meta/meta.dart';
+import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/core/errors/request_timeout.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,8 +8,8 @@ import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/core/utils/search_query_parser.dart';
 import 'package:dabbler/data/models/profile.dart';
 import 'package:dabbler/data/models/venue.dart';
-import 'package:dabbler/data/models/games/game_model.dart';
 import 'package:dabbler/data/models/search/comment_search_result.dart';
+import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/hashtag_search_result.dart';
 import 'package:dabbler/data/models/search/meetup_search_result.dart';
 import 'package:dabbler/data/models/search/post_search_result.dart';
@@ -60,8 +62,30 @@ class SearchRepositoryImpl extends BaseRepository implements SearchRepository {
       // Client-side mode filter: when the user typed a prefix (e.g. @, #, /g)
       // we only surface the relevant section(s) and clear the rest so the UI
       // auto-switches to the correct tab.
-      return _filterByMode(bundle, mode);
+      return _withGameDetails(_filterByMode(bundle, mode));
     });
+  }
+
+  /// [bundle] with each game's date, sport, place and player count, read in
+  /// one query from `v_game_card`, the view behind the game page and the game
+  /// cards (it returns only the games the viewer may see). A game without a
+  /// row, or every game when the read fails, keeps its title alone.
+  Future<SearchResultBundle> _withGameDetails(SearchResultBundle bundle) async {
+    if (bundle.games.isEmpty) return bundle;
+    try {
+      final rows = await _db
+          .from(SupabaseConfig.vGameCardTable)
+          .select(GameSearchResult.cardColumns)
+          .inFilter('id', [for (final g in bundle.games) g.id])
+          .timeout(kRequestTimeout);
+      final byId = {for (final r in rows) r['id'] as String: r};
+      return bundle.withGames([
+        for (final g in bundle.games)
+          if (byId[g.id] case final row?) g.withCard(row) else g,
+      ]);
+    } catch (_) {
+      return bundle;
+    }
   }
 
   /// Zeroes out sections that are irrelevant for the given [mode].
@@ -145,29 +169,12 @@ class SearchRepositoryImpl extends BaseRepository implements SearchRepository {
       games: gameRows
           .map((r) {
             try {
-              // The RPC returns unified fields → map to GameModel's expected keys.
-              final mapped = <String, dynamic>{
-                'id': r['entity_id'] ?? r['id'] ?? '',
-                'title': r['title'] ?? 'Untitled Game',
-                'description': r['subtitle'] ?? r['description'] ?? '',
-                'sport': r['sport'] ?? 'general',
-                'start_at': r['start_at'] ?? DateTime.now().toIso8601String(),
-                'end_at': r['end_at'],
-                'host_user_id': r['host_user_id'] ?? '',
-                'capacity': r['capacity'] ?? 10,
-                'listing_visibility': r['listing_visibility'] ?? 'public',
-                'is_cancelled': r['is_cancelled'] ?? false,
-                'created_at':
-                    r['created_at'] ?? DateTime.now().toIso8601String(),
-                'updated_at':
-                    r['updated_at'] ?? DateTime.now().toIso8601String(),
-              };
-              return GameModel.fromJson(mapped);
+              return GameSearchResult.fromJson(r);
             } catch (_) {
               return null;
             }
           })
-          .whereType<GameModel>()
+          .whereType<GameSearchResult>()
           .toList(),
       venues: venueRows
           .map((r) {

@@ -204,6 +204,9 @@ void main() {
     testWidgets('null counts hide; a venue lists its courts — $dir', (
       tester,
     ) async {
+      // The data's own words, isolated in Arabic.
+      String own(String s) =>
+          locale.languageCode == 'ar' ? '\u2068$s\u2069' : s;
       final l = await openActiveTab(
         tester,
         locale: locale,
@@ -226,7 +229,9 @@ void main() {
         _in(
           'venue_added:v1',
           find.text(
-            _w('Jumeirah Lake Towers · ${l.act_venue_spaces(4)} · Dubai'),
+            _w(
+              '${own('Jumeirah Lake Towers')} · ${l.act_venue_spaces(4)} · ${own('Dubai')}',
+            ),
           ),
         ),
         findsOneWidget,
@@ -235,7 +240,10 @@ void main() {
       await tester.ensureVisible(_card('venue_added:v2'));
       await tester.pump();
       expect(
-        _in('venue_added:v2', find.text('Jumeirah Lake Towers · Dubai')),
+        _in(
+          'venue_added:v2',
+          find.text('${own('Jumeirah Lake Towers')} · ${own('Dubai')}'),
+        ),
         findsOneWidget,
       );
     }, variant: desktopOnly);

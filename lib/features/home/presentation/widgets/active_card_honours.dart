@@ -1,8 +1,9 @@
+import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:dabbler/features/social/providers/active_item.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -42,6 +43,13 @@ abstract final class ActiveHonours {
         _ => period(l, e, look),
       };
 
+  /// A name or place from the data, kept in its own direction (these rows are
+  /// built from the language, with no context).
+  static String _own(AppLocalizations l, String? text) => bidiIsolate(
+    text,
+    l.localeName.startsWith('ar') ? TextDirection.rtl : TextDirection.ltr,
+  );
+
   /// One decimal, as the design's `toFixed(1)`.
   static String oneDecimal(num v) => v.toStringAsFixed(1);
 
@@ -67,7 +75,7 @@ abstract final class ActiveHonours {
       final tags = e.sportTagsFor(l.localeName);
       if (tags.isNotEmpty) return tags.first.label;
     }
-    return e.title ?? '';
+    return _own(l, e.title);
   }
 
   static String statLabel(AppLocalizations l, String key) => switch (key) {
@@ -105,7 +113,7 @@ abstract final class ActiveHonours {
     final avg = e.venueRatingAvg;
     final count = e.ratingCount;
     return <String>[
-      ?e.detail,
+      if (e.detail != null) _own(l, e.detail),
       if (look == ActiveLook.venueDay && km != null)
         l.act_km_from_you(_km(km))
       // The venue's average; the rater's own stars sit by the rater's name.
@@ -186,10 +194,10 @@ abstract final class ActiveHonours {
           imageUrl: avatarImageUrl(event.actorAvatarUrl),
           mark: look.mark,
           ink: tone.ink,
-          headline: name,
+          headline: _own(l, name),
           sub: <String>[
             ...event.sportsFor(l.localeName),
-            ?event.city,
+            if (event.city != null) _own(l, event.city),
           ].join(' · '),
         ),
       if (look.isFeature) ...<Widget>[
@@ -205,7 +213,10 @@ abstract final class ActiveHonours {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            DabblerText(event.title ?? '', style: DabblerType.displayFeature),
+            DabblerText(
+              _own(l, event.title),
+              style: DabblerType.displayFeature,
+            ),
             const DabblerGap.v(DabblerSpacing.space1),
             DabblerText(
               venueSub(l, event, look),
@@ -218,7 +229,7 @@ abstract final class ActiveHonours {
       if (look == ActiveLook.venueRating) ...<Widget>[
         DabblerActivityReview(
           seed: name.isEmpty ? event.entityId : name,
-          name: name,
+          name: _own(l, name),
           imageUrl: avatarImageUrl(event.actorAvatarUrl),
           line: event.ratedGameAt == null
               ? ''
@@ -227,10 +238,10 @@ abstract final class ActiveHonours {
                 ),
           rating: rating ?? 0,
           ratingLabel: l.act_rating_label(rating == null ? '0' : _trim(rating)),
-          quote: event.quote ?? '',
+          quote: _own(l, event.quote),
         ),
         DabblerActivityVenueRow(
-          title: event.title ?? '',
+          title: _own(l, event.title),
           detail: venueSub(l, event, look),
           ink: tone.ink,
         ),
