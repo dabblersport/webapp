@@ -41,7 +41,7 @@ void main() {
       expect(
         find.text(
           ar
-              ? 'وفّر 80 درهمًا مقارنة بالحضور الفردي'
+              ? 'وفّر 80 درهم عن الحضور الفردي'
               : 'Save AED 80 vs drop-in',
         ),
         findsOneWidget,
