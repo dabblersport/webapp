@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:dabbler/core/maps/dabbler_map.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/data/models/games/venue.dart' as games_venue;
 import 'package:latlong2/latlong.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_profile_providers.dart'
@@ -114,7 +115,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     icon: 'arrow-circle-left',
     mirrorInRtl: true,
     semanticLabel: AppLocalizations.of(context).auth_back,
-    onPressed: () => Navigator.of(context).maybePop(),
+    onPressed: () => backOrTab(context),
   );
 
   Widget _content(games_venue.Venue venue, bool isFavorited) {
@@ -471,7 +472,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () => backOrTab(context),
       ),
       child: LoadError(
         error: error,

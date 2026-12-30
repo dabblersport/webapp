@@ -1,5 +1,6 @@
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -385,7 +386,7 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
       l10n.onb_month_12,
     ];
     return DabblerFlowPage(
-      onBack: () => context.pop(),
+      onBack: () => backOrTab(context),
       backLabel: l10n.onb_back,
       stepCount: 5,
       stepIndex: 0,

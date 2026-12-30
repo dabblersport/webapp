@@ -1,5 +1,6 @@
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_inputs.dart';
@@ -14,7 +15,6 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Edit a meetup (host only): title, description, when, location, capacity.
 /// It is the create drawer's content, prefilled, and sends only what changed
@@ -115,7 +115,7 @@ class _MeetupEditScreenState extends ConsumerState<MeetupEditScreen> {
       }),
       (_) {
         setState(() => _busy = false);
-        (widget.onDone ?? () => context.pop())();
+        (widget.onDone ?? () => backOrTab(context))();
       },
     );
   }

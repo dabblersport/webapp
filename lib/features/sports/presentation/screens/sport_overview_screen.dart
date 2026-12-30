@@ -1,6 +1,7 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/fp/failure.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/sports/data/sport_follow_repository.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
 import 'package:dabbler/features/sports/presentation/providers/sport_overview_providers.dart';
@@ -11,7 +12,6 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// KAN-591: the public page of one sport (not any user's Sport Profile), drawn
 /// as Sport Overview v2: its identity with Follow, then an Overview of the
@@ -116,13 +116,7 @@ class _SportOverviewScreenState extends ConsumerState<SportOverviewScreen> {
         title: info.valueOrNull?.name(lang) ?? l.sport_overview_title,
         scrollController: _scroll,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            Navigator.of(context).maybePop();
-          }
-        },
+        onBack: () => backOrTab(context),
       ),
       child: info.when(
         skipError: isConnectionError(info.error),

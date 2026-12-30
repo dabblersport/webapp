@@ -5,6 +5,7 @@
 // organiser (is_organiser from rpc_result_get) gets a read-only notice with
 // no steppers; a failed read offers a retry.
 
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
@@ -60,7 +61,7 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
           ? context.isolate(widget.title)
           : l.g03f_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: () => closeForm(context, () => context.pop()),
+      onBack: () => closeForm(context, () => backOrTab(context)),
     );
     if (t == null) {
       return DabblerPageLayout(

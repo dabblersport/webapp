@@ -117,6 +117,7 @@
 /followers/:profileId	followers	GoRoute
 /social-notifications	social-notifications	GoRoute
 /social-messages	social-messages	GoRoute
+/messages	-	GoRoute
 /social-chat/:conversationId	social-chat	GoRoute
 /messaging/game/:gameId	messagingGameChat	GoRoute
 /meetups/:meetupId/chat	messagingMeetupChat	GoRoute

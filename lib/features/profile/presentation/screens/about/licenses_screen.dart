@@ -247,10 +247,13 @@ class _LicenseDetails extends StatelessWidget {
           style: DabblerType.headline,
         ),
         const SizedBox(height: DabblerSpacing.space2),
-        DabblerText(
-          license.description,
-          style: DabblerType.body,
-          tone: DabblerTextTone.secondary,
+        DabblerContentDirection(
+          text: license.description,
+          child: DabblerText(
+            license.description,
+            style: DabblerType.body,
+            tone: DabblerTextTone.secondary,
+          ),
         ),
         const SizedBox(height: DabblerSpacing.space6),
         DabblerButton(

@@ -1,4 +1,5 @@
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/attendance/presentation/attendance_list_entry.dart';
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
@@ -112,7 +113,7 @@ class _MeetupManageScreenState extends ConsumerState<MeetupManageScreen> {
     await _run((l) async {
       final r = await ref.read(meetupActionsProvider).cancel(widget.meetupId);
       return r.fold((f) => meetupErrorText(l, f, l.meetups_action_failed), (_) {
-        (widget.onCancelled ?? () => context.pop())();
+        (widget.onCancelled ?? () => backOrTab(context))();
         return null;
       });
     });
@@ -139,7 +140,7 @@ class _MeetupManageScreenState extends ConsumerState<MeetupManageScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final back = widget.onBack ?? () => context.pop();
+    final back = widget.onBack ?? () => backOrTab(context);
     final attendees = ref.watch(meetupAttendeesProvider(widget.meetupId));
     Widget row(MeetupAttendee a, List<Widget> actions) => DabblerListRow(
       leading: DabblerAvatar(

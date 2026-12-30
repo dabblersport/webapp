@@ -96,7 +96,8 @@ class OpenPage {
 }
 
 /// Opens the page at [r] alone: no redirects, so a page behind sign-in, a flag
-/// or an admin check opens too.
+/// or an admin check opens too. With [elsewhere] every other address opens an
+/// empty page, for a test that leaves this one.
 Future<OpenPage> openRoutedPage(
   WidgetTester tester,
   RoutedPage r, {
@@ -104,6 +105,7 @@ Future<OpenPage> openRoutedPage(
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
   bool signedIn = true,
+  bool elsewhere = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -114,6 +116,7 @@ Future<OpenPage> openRoutedPage(
     initialLocation:
         r.path.replaceAll(RegExp(r':\w+'), _id) + (needs?.query ?? ''),
     initialExtra: needs?.extra,
+    errorBuilder: elsewhere ? (_, __) => const SizedBox() : null,
     routes: [
       GoRoute(
         path: r.path,

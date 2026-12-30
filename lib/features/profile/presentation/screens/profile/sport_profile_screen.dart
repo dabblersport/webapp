@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -101,7 +102,7 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
         titleRevealOffset: _revealAt,
         border: _scrolled,
         backLabel: l.auth_back,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () => backOrTab(context),
         actions: [
           // The owner's own settings; a visitor has nothing behind "more".
           if (isOwnProfile && hasPreferences)

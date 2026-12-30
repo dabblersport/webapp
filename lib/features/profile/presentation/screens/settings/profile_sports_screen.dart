@@ -8,7 +8,6 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_sports_view.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -18,6 +17,7 @@ import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/sports/data/my_sports_rpc.dart';
 
 /// Screen for managing user's sports and game preferences
@@ -333,7 +333,7 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
       expanded: _expanded,
       showCreateGame: _shouldShowCreateGame(),
       positionsFor: _getPositionsForSport,
-      onBack: () => context.pop(),
+      onBack: () => backOrTab(context),
       onSave: _savePreferences,
       onCreateGame: () => openCreatePlay(context),
       onToggleExpanded: (key) => setState(() {
@@ -522,7 +522,7 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
         );
         // Navigate back after successful save
         if (mounted) {
-          closeSectionItem(context, () => context.pop());
+          closeSectionItem(context, () => backOrTab(context));
         }
       }
     } catch (e, st) {

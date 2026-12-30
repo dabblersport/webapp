@@ -8,9 +8,9 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/services/auth_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/birth_date_sheet.dart';
@@ -717,7 +717,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).profile_btn_edit,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => closeForm(context, () => context.pop()),
+        onBack: () => closeForm(context, () => backOrTab(context)),
       ),
       body: UnsavedInput(
         ready: !_isLoading,
@@ -945,7 +945,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
       if (mounted) {
         _toast('Profile updated successfully!', DabblerToastTone.success);
-        context.pop();
+        backOrTab(context);
       }
     } catch (e) {
       if (mounted) {

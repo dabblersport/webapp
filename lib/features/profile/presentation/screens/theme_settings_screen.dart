@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/setting_sync_hint.dart';
 import 'package:dabbler/core/sync/settings_sync_handlers.dart' show SettingKeys;
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -41,7 +42,7 @@ class _ThemeSettingsScreenState extends State<ThemeSettingsScreen> {
       topBar: settingsTopBar(
         context,
         title: l10n.appr_title,
-        onBack: () => Navigator.of(context).pop(),
+        onBack: () => backOrTab(context),
       ),
       body: AnimatedBuilder(
         animation: _themeService,

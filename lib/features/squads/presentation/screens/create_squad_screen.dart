@@ -1,6 +1,7 @@
 // KAN-1065: Create squad — name, one of My sports, city/area, max size —
 // then rpc_squad_create. A refusal stays on the form with its message.
 
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
@@ -116,8 +117,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_create,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () =>
-            closeForm(context, () => Navigator.of(context).maybePop()),
+        onBack: () => closeForm(context, () => backOrTab(context)),
       ),
       child: UnsavedInput(
         values: () => <Object?>[_name.text, _city.text, _max.text, _sportKey],

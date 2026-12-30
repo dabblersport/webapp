@@ -17,6 +17,7 @@ import 'package:dabbler/features/misc/presentation/screens/transactions_screen.d
 import 'package:dabbler/features/admin/presentation/screens/moderation_queue_screen.dart';
 import 'package:dabbler/features/admin/presentation/screens/safety_overview_screen.dart';
 import 'package:dabbler/features/admin/presentation/admin_message_reports_route.dart';
+import 'package:dabbler/features/messaging/presentation/messages_list_route.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart';
 import 'package:dabbler/app/app_router.dart';
@@ -114,19 +115,21 @@ RouteBase get socialNotificationsRoute => GoRoute(
   ),
 );
 
+// Never a screen of its own: the address leads to Messages.
 RouteBase get socialMessagesRoute => GoRoute(
   parentNavigatorKey: rootNavigatorKey,
   path: RoutePaths.socialMessages,
   name: RouteNames.socialMessages,
-  redirect: (context, state) {
-    if (!FeatureFlags.messaging) return RoutePaths.home;
-    return null;
-  },
-  pageBuilder: (context, state) => FadeThroughTransitionPage(
-    key: state.pageKey,
-    pageType: DabblerPageType.details,
-    child: const PlaceholderScreen(title: 'Messages'),
-  ),
+  redirect: (context, state) =>
+      FeatureFlags.messaging ? messagesListRoutePath : RoutePaths.home,
+);
+
+// What a person types for Messages.
+RouteBase get messagesAliasRoute => GoRoute(
+  parentNavigatorKey: rootNavigatorKey,
+  path: RoutePaths.messagesAlias,
+  redirect: (context, state) =>
+      FeatureFlags.messaging ? messagesListRoutePath : RoutePaths.home,
 );
 
 RouteBase get socialChatConversationIdRoute => GoRoute(

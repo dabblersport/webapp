@@ -2,6 +2,7 @@
 // change is the removal of the leading underscore, because a private class
 // cannot be reached from a sibling module file.
 
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -22,7 +23,7 @@ class PlaceholderScreen extends StatelessWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: title,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => Navigator.of(context).pop(),
+        onBack: () => backOrTab(context),
       ),
       child: Center(
         child: DabblerEmptyState(
@@ -31,7 +32,7 @@ class PlaceholderScreen extends StatelessWidget {
           action: DabblerButton(
             label: AppLocalizations.of(context).gd_go_back,
             tone: DabblerButtonTone.secondary,
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => backOrTab(context),
           ),
         ),
       ),

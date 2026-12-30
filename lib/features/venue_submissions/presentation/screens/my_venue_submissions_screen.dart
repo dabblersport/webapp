@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/core/fp/result.dart' as core;
 import 'package:dabbler/core/fp/failure.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/data/models/venue_submission_model.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
     show ListingCards;
@@ -30,7 +31,7 @@ class MyVenueSubmissionsScreen extends ConsumerWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: 'Venue submissions',
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () => backOrTab(context),
         actions: [
           DabblerNavigationAction(
             icon: 'add',

@@ -56,6 +56,14 @@ class ActivityLogState {
   final bool socialHasMore;
 
   Object? get error => feedError ?? socialError;
+
+  /// Whether the counts can be told: the first page of every source came. A
+  /// later page that failed leaves what came before it counted.
+  bool get countsKnown =>
+      !(isLoading && activities.isEmpty) &&
+      (feedError == null || feedCursor != null) &&
+      (socialError == null || socialOffset > 0);
+
   bool get hasMore => feedHasMore || socialHasMore;
 
   /// Category first, then search. [activities] stays the full list, so the

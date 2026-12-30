@@ -23,12 +23,7 @@ enum LifecycleAction { start, confirm, didNotHappen }
 
 @immutable
 class LifecycleState {
-  const LifecycleState({
-    this.view,
-    this.busy,
-    this.failure,
-    this.loadFailed = false,
-  });
+  const LifecycleState({this.view, this.busy, this.failure, this.loadError});
 
   /// The last server read; null until it arrives, or when the event is
   /// hidden or missing (event_not_found) or the read failed.
@@ -40,8 +35,11 @@ class LifecycleState {
   /// The last call's refusal, or a failed re-read; never shown as a success.
   final Failure? failure;
 
-  /// The first read failed (not event_not_found): the card offers a retry.
-  final bool loadFailed;
+  /// Why the first read failed (not event_not_found): the card says so and
+  /// offers a retry.
+  final Failure? loadError;
+
+  bool get loadFailed => loadError != null;
 }
 
 class LifecycleController extends StateNotifier<LifecycleState>
@@ -78,7 +76,7 @@ class LifecycleController extends StateNotifier<LifecycleState>
       view: v ?? state.view,
       busy: state.busy,
       failure: state.failure,
-      loadFailed: v == null && state.view == null && f != null && !hidden,
+      loadError: v == null && state.view == null && !hidden ? f : null,
     );
     _arm();
   }

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'dart:async';
 
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -103,7 +104,7 @@ class _SocialSearchScreenState extends ConsumerState<SocialSearchScreen> {
     if (_viewAllMode != null) {
       setState(() => _viewAllMode = null);
     } else {
-      context.pop();
+      backOrTab(context);
     }
   }
 

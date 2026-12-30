@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/bench/data/bench_status.dart';
@@ -10,7 +11,6 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 const EdgeInsetsGeometry _bodyPadding = EdgeInsetsDirectional.fromSTEB(
   DabblerSpacing.space6,
@@ -64,7 +64,7 @@ class _BenchScreenState extends ConsumerState<BenchScreen> {
       _controller.clearFailure();
       setState(() => _editing = false);
     } else {
-      closeSectionItem(context, () => context.pop());
+      closeSectionItem(context, () => backOrTab(context));
     }
   }
 

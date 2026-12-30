@@ -6,12 +6,14 @@
 // a hidden or missing event (event_not_found) shows nothing.
 
 import 'package:dabbler/core/config/feature_flags.dart';
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/features/attendance/presentation/check_in_screen.dart'
     show checkInClock;
 import 'package:dabbler/features/lifecycle/domain/lifecycle_models.dart';
 import 'package:dabbler/features/lifecycle/presentation/lifecycle_controller.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,11 +33,20 @@ class EventLifecycleCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     if (v == null) {
       if (!s.loadFailed) return const SizedBox.shrink();
-      return DabblerBanner(
-        key: const ValueKey<String>('lifecycle-load-failed'),
-        tone: DabblerBannerTone.error,
-        message: l.lc_load_failed,
-        action: DabblerBannerAction(label: l.feed_retry, onPressed: ctrl.load),
+      final offline = isConnectionError(s.loadError);
+      return ReloadWhenBack(
+        error: s.loadError,
+        onReload: ctrl.load,
+        child: DabblerBanner(
+          key: const ValueKey<String>('lifecycle-load-failed'),
+          tone: DabblerBannerTone.error,
+          title: offline ? l.lc_load_failed : null,
+          message: offline ? l.error_connection : l.lc_load_failed,
+          action: DabblerBannerAction(
+            label: l.feed_retry,
+            onPressed: ctrl.load,
+          ),
+        ),
       );
     }
     if (v.isCancelled) {

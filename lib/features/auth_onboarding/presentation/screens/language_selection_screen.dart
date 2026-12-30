@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/auth_onboarding/domain/location/service_region.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/service_region_labels.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -95,7 +96,7 @@ class _LanguageSelectionScreenState
       topBar: settingsTopBar(
         context,
         title: l10n.region_title,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () => backOrTab(context),
       ),
       body: ListView(
         padding: kSettingsBodyPadding,

@@ -1,5 +1,6 @@
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/widgets/auth_entry_parts.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -99,7 +100,7 @@ class _PrimarySportSelectionScreenState
     final (title, subtitle) = _copy(l10n);
 
     return DabblerFlowPage(
-      onBack: () => context.pop(),
+      onBack: () => backOrTab(context),
       backLabel: l10n.onb_back,
       stepCount: 5,
       stepIndex: 3,
@@ -161,7 +162,7 @@ class _PrimarySportSelectionScreenState
                 style: authLinkStyle(context, DabblerType.small),
                 inline: true,
                 underline: false,
-                onPressed: () => context.pop(),
+                onPressed: () => backOrTab(context),
               ),
             ),
           ];

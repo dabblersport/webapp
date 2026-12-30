@@ -61,7 +61,7 @@ class VenuesScreen extends ConsumerWidget {
         child: Center(
           child: LoadError(
             error: e,
-            title: AppLocalizations.of(context).listing_load_sports_failed,
+            title: AppLocalizations.of(context).listing_load_venues_failed,
             retryLabel: AppLocalizations.of(context).feed_retry,
             onRetry: () => ref.invalidate(activeSportsByProfileCountryProvider),
           ),

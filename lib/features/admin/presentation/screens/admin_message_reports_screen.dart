@@ -1,10 +1,10 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:dabbler/core/fp/result.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/admin/presentation/providers/admin_message_reports_providers.dart';
 import 'package:dabbler/features/admin/presentation/screens/moderation_queue_screen.dart'
     show isAdminProvider;
@@ -123,7 +123,7 @@ class _AdminMessageReportsScreenState
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.admin_message_reports_title,
         backLabel: l10n.auth_back,
-        onBack: () => context.canPop() ? context.pop() : null,
+        onBack: () => backOrTab(context),
       ),
       child: body,
     );

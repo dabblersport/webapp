@@ -57,6 +57,14 @@ void main() {
     expect(fallbackTabFor('/courses/k1/manage'), RoutePaths.classes);
     expect(fallbackTabFor(RoutePaths.myClasses), RoutePaths.profile);
     expect(fallbackTabFor(RoutePaths.classes), RoutePaths.home);
+    expect(fallbackTabFor('/profile/edit'), RoutePaths.profile);
+    expect(fallbackTabFor('/profile'), RoutePaths.home);
+    expect(fallbackTabFor('/settings/theme'), '/settings');
+    expect(fallbackTabFor('/sports/venues/v1'), RoutePaths.venuesTab);
+    expect(fallbackTabFor('/venue-submissions/s1'), '/venue-submissions');
+    expect(fallbackTabFor('/squads/create'), '/squads');
+    expect(fallbackTabFor('/squads/s1/invite'), '/squads/s1');
+    expect(fallbackTabFor('/create-user-info'), RoutePaths.authWelcome);
   });
 
   for (final (path, tab) in [

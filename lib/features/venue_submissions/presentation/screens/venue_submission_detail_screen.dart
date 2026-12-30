@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart' as core;
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/data/models/venue_submission_model.dart';
 import 'package:dabbler/features/venue_submissions/providers.dart';
 import 'package:dabbler/features/venue_submissions/presentation/widgets/venue_submission_status_badge.dart';
@@ -39,7 +40,7 @@ class VenueSubmissionDetailScreen extends ConsumerWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: 'Submission details',
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () => backOrTab(context),
       ),
       child: DabblerRefresh(
         onRefresh: () async {

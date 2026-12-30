@@ -1,3 +1,5 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -99,7 +101,7 @@ class ComposerDrawerShell extends StatelessWidget {
                 label: AppLocalizations.of(context).composer_cancel,
                 tone: DabblerButtonTone.neutral,
                 size: DabblerButtonSize.small,
-                onPressed: () => Navigator.of(context).maybePop(),
+                onPressed: () => closeForm(context, () => backOrTab(context)),
               ),
             ],
           ),
@@ -219,7 +221,8 @@ extension on ComposerDrawerShell {
                     label: AppLocalizations.of(context).composer_cancel,
                     tone: DabblerButtonTone.neutral,
                     size: DabblerButtonSize.small,
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: () =>
+                        closeForm(context, () => backOrTab(context)),
                   ),
                 ],
               ),

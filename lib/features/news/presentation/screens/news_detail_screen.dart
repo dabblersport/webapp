@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -6,7 +7,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 import 'package:dabbler/core/providers/locale_provider.dart';
@@ -126,7 +126,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
         title: title,
         scrollController: _scrollController,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => context.pop(),
+        onBack: () => backOrTab(context),
         actions: [
           DabblerNavigationAction(
             icon: 'share',

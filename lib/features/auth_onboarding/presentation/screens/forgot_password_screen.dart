@@ -1,5 +1,6 @@
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -38,7 +39,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final l10n = AppLocalizations.of(context);
 
     return DabblerFlowPage(
-      onBack: () => Navigator.of(context).maybePop(),
+      onBack: () => backOrTab(context),
       backLabel: l10n.auth_back,
       title: l10n.forgot_password_title,
       titleStyle: DabblerType.displayScreen,

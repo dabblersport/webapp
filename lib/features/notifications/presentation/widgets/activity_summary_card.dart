@@ -33,6 +33,8 @@ class ActivitySummaryCard extends StatelessWidget {
       state.activities,
       now ?? DateTime.now(),
     );
+    String count(int n) =>
+        state.countsKnown ? DabblerType.toWesternDigits('$n') : '—';
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
@@ -53,12 +55,12 @@ class ActivitySummaryCard extends StatelessWidget {
           DabblerStatGrid(
             children: [
               DabblerStatTile(
-                value: DabblerType.toWesternDigits('${week.events}'),
+                value: count(week.events),
                 label: l10n.activity_stat_events,
                 span: _halfRow,
               ),
               DabblerStatTile(
-                value: DabblerType.toWesternDigits('${week.rewards}'),
+                value: count(week.rewards),
                 label: l10n.activity_stat_rewards,
                 span: _halfRow,
               ),

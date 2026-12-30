@@ -3,6 +3,7 @@ import 'package:dabbler/features/profile/presentation/screens/profile/profile_sp
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -221,7 +222,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
             icon: 'arrow-left',
             mirrorIconInRtl: true,
             tone: DabblerButtonTone.outlined,
-            onPressed: () => context.pop(),
+            onPressed: () => backOrTab(context),
           ),
         ),
       );

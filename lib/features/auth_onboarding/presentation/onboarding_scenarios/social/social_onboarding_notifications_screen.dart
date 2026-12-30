@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -58,7 +59,7 @@ class _SocialOnboardingNotificationsScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DabblerFlowPage(
-      onBack: () => context.pop(),
+      onBack: () => backOrTab(context),
       backLabel: l10n.onb_back,
       stepCount: 4,
       stepIndex: 3,

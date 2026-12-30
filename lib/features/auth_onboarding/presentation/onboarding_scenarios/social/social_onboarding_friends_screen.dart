@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -37,7 +38,7 @@ class _SocialOnboardingFriendsScreenState
     final selectedCount = _suggestions.where((s) => s.isSelected).length;
 
     return DabblerFlowPage(
-      onBack: () => context.pop(),
+      onBack: () => backOrTab(context),
       backLabel: l10n.onb_back,
       stepCount: 4,
       stepIndex: 1,

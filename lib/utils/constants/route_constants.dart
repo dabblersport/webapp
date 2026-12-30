@@ -194,6 +194,7 @@ class RoutePaths {
   static const String userProfile = '/user-profile';
   static const String socialChat = '/social-chat';
   static const String socialMessages = '/social-messages';
+  static const String messagesAlias = '/messages';
   static const String socialFriends = '/social-friends';
   static const String following = '/following';
   static const String followers = '/followers';

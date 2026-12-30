@@ -6,6 +6,7 @@
 // Reject and the tie open the final score screen. A player sees the same
 // tally read-only, with no action.
 
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
@@ -50,7 +51,7 @@ class ResultApprovalScreen extends ConsumerWidget {
           ? context.isolate(title)
           : l.g03_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: onBack ?? () => closeForm(context, () => context.pop()),
+      onBack: onBack ?? () => closeForm(context, () => backOrTab(context)),
     );
     final t = state.tally;
     if (t == null) {

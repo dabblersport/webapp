@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -88,7 +89,7 @@ class _IntentSelectionScreenState extends ConsumerState<IntentSelectionScreen> {
 
     final l10n = AppLocalizations.of(context);
     return DabblerFlowPage(
-      onBack: () => context.pop(),
+      onBack: () => backOrTab(context),
       backLabel: l10n.onb_back,
       stepCount: 5,
       stepIndex: 1,

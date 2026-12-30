@@ -29,6 +29,7 @@ import 'package:dabbler/features/social/presentation/widgets/post_media_carousel
 import 'package:dabbler/features/social/presentation/widgets/post_sport_tap.dart';
 import 'package:dabbler/features/venues/presentation/widgets/place_picker_sheet.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler/utils/helpers/share_links.dart';
 import 'package:dabbler/features/social/utils/post_sport_label.dart';
@@ -382,7 +383,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   Future<void> _confirmDeletePost(String postId) async {
     if (!await confirmDeletePost(context) || !mounted) return;
     await ref.read(postActionsProvider.notifier).deletePost(postId);
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) backOrTab(context);
   }
 
   void _showCommentMenu(PostComment comment, String? myProfileId) {
@@ -457,7 +458,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       type: DabblerPageType.feed,
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).post_detail_title,
-        onBack: () => context.pop(),
+        onBack: () => backOrTab(context),
         backLabel: AppLocalizations.of(context).auth_back,
         actions: [
           if (post != null)

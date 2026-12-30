@@ -4,6 +4,7 @@
 // unanswered review accepted, and auto-finalized (not recorded). Opened from
 // the no-show and review notices. The card is the inbox's card (W1-F2).
 
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
@@ -18,7 +19,6 @@ import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class NoShowScreen extends ConsumerStatefulWidget {
   const NoShowScreen({
@@ -74,7 +74,7 @@ class _NoShowScreenBody extends ConsumerWidget {
     final topBar = DabblerNavigationTopBar.titled(
       title: l.g05_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: onBack ?? () => closeForm(context, () => context.pop()),
+      onBack: onBack ?? () => closeForm(context, () => backOrTab(context)),
     );
     final s = state.status;
     if (s == null) {

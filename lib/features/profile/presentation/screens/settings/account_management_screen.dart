@@ -5,6 +5,7 @@ import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_profile_providers.dart'
     show currentUserIdProvider;
@@ -179,7 +180,7 @@ class _AccountManagementScreenState
         topBar: settingsTopBar(
           context,
           title: l10n.acct_title,
-          onBack: () => context.pop(),
+          onBack: () => backOrTab(context),
         ),
         body: _isLoading
             ? const Center(child: DabblerSpinner())

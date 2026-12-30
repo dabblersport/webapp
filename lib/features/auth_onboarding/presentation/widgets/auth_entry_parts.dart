@@ -111,17 +111,24 @@ Future<void> _showLegal(
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          DabblerText(
-            intro,
-            style: DabblerType.copyRelaxed,
-            tone: DabblerTextTone.secondary,
+          // English in either language of the app.
+          DabblerContentDirection(
+            text: intro,
+            child: DabblerText(
+              intro,
+              style: DabblerType.copyRelaxed,
+              tone: DabblerTextTone.secondary,
+            ),
           ),
           for (final LegalSection s in sections) ...<Widget>[
             const DabblerGap.v(DabblerSpacing.space5),
-            DabblerText(
-              s.content,
-              style: DabblerType.copyRelaxed,
-              tone: DabblerTextTone.secondary,
+            DabblerContentDirection(
+              text: s.content,
+              child: DabblerText(
+                s.content,
+                style: DabblerType.copyRelaxed,
+                tone: DabblerTextTone.secondary,
+              ),
             ),
           ],
           // The frame's action is the sheet's last child, 12 under the text.

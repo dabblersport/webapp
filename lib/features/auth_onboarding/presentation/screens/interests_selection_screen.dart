@@ -1,5 +1,6 @@
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -120,7 +121,7 @@ class _InterestsSelectionScreenState
       };
 
   void _handleBack() {
-    context.pop();
+    backOrTab(context);
   }
 
   String _countLabel(AppLocalizations l10n) {

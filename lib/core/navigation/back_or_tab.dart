@@ -1,15 +1,28 @@
 // A screen a notification or deep link opens can be the only route on the
 // stack (a cold start lands straight on it). Back then goes to the tab the
-// screen belongs to instead of doing nothing: Play for a game or a
-// meetup (KAN-1090), Classes for a class, course or its manage screen, Profile for My
-// classes (KAN-1087), home for everything else.
+// page it belongs to instead of doing nothing: Play for a game or a meetup
+// (KAN-1090), Classes for a class or course, the list or section a page is
+// opened from where it has one, home for everything else.
 
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-/// The tab behind [path] when there is no route to pop back to.
+/// Sign-up steps go back to where signing up starts.
+const Set<String> _signUpSteps = <String>{
+  RoutePaths.forgotPassword,
+  RoutePaths.otpVerification,
+  RoutePaths.createUserInfo,
+  RoutePaths.intentSelection,
+  RoutePaths.interestsSelection,
+  RoutePaths.setUsername,
+  RoutePaths.onboardingPersonaSelection,
+  RoutePaths.onboardingInterestsSelection,
+  RoutePaths.onboardingPrimarySport,
+};
+
+/// The page behind [path] when there is no route to pop back to.
 String fallbackTabFor(String path) {
   if (path.startsWith(RoutePaths.gamesTab) ||
       path.startsWith('/game/') ||
@@ -23,6 +36,28 @@ String fallbackTabFor(String path) {
   }
   // My classes opens from Profile with `go`, so its URL shows.
   if (path == RoutePaths.myClasses) return RoutePaths.profile;
+  if (path == '/profile/sports-preferences' ||
+      path.startsWith('/settings/') ||
+      path.startsWith('/preferences/') ||
+      path.startsWith('/help/')) {
+    return '/settings';
+  }
+  if (path.startsWith('${RoutePaths.profile}/')) return RoutePaths.profile;
+  if (path == RoutePaths.createClass) return RoutePaths.classes;
+  if (path.startsWith('${RoutePaths.venuesTab}/')) return RoutePaths.venuesTab;
+  if (path.startsWith('${RoutePaths.myVenueSubmissions}/')) {
+    return RoutePaths.myVenueSubmissions;
+  }
+  if (path == RoutePaths.myVenueSubmissions) return RoutePaths.profile;
+  if (path.startsWith('${RoutePaths.squads}/')) {
+    return path.endsWith('/invite')
+        ? path.substring(0, path.length - '/invite'.length)
+        : RoutePaths.squads;
+  }
+  if (path == RoutePaths.adminMessageReports) {
+    return RoutePaths.adminSafetyOverview;
+  }
+  if (_signUpSteps.contains(path)) return RoutePaths.authWelcome;
   return RoutePaths.home;
 }
 

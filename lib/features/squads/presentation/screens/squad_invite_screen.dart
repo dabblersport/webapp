@@ -4,6 +4,7 @@
 
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show followersListProvider, myProfileIdProvider, searchProfilesProvider;
 import 'package:dabbler/features/squads/domain/squad_view.dart';
@@ -86,7 +87,7 @@ class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
       phoneColumn: true,
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_invite_players,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () => backOrTab(context),
         backLabel: l.auth_back,
       ),
       child: Column(

@@ -524,6 +524,7 @@ class AppRouter {
     followersProfileIdRoute,
     socialNotificationsRoute,
     socialMessagesRoute,
+    messagesAliasRoute,
     socialChatConversationIdRoute,
     // KAN-507: game chat skeleton; always registered, its redirect sends
     // to home unless messaging AND enableMessagingGameChat are on.

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'dart:async';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -399,7 +400,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     ];
 
     return DabblerFlowPage(
-      onBack: () => context.pop(),
+      onBack: () => backOrTab(context),
       backLabel: l10n.auth_back,
       title: title,
       titleStyle: DabblerType.displayScreen,

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/core/feed/post_layout_resolver.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 import 'package:dabbler/features/social/presentation/providers/hashtag_follow_providers.dart';
 
@@ -163,7 +164,7 @@ class _HashtagFeedScreenState extends ConsumerState<HashtagFeedScreen> {
         plain: true,
         border: true,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () => backOrTab(context),
       ),
       child: _isInitialLoading
           ? const _HashtagSkeleton()

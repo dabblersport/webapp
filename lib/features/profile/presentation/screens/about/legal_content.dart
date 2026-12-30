@@ -262,9 +262,18 @@ class LegalDocContent extends StatelessWidget {
           ),
           const SizedBox(height: DabblerSpacing.space7),
           for (final section in sections) ...[
-            DabblerText(section.title, style: DabblerType.headline),
-            const SizedBox(height: DabblerSpacing.space3),
-            DabblerText(section.content),
+            // The document is English in either language of the app.
+            DabblerContentDirection(
+              text: section.content,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DabblerText(section.title, style: DabblerType.headline),
+                  const SizedBox(height: DabblerSpacing.space3),
+                  DabblerText(section.content),
+                ],
+              ),
+            ),
             const SizedBox(height: DabblerSpacing.space7),
           ],
         ],

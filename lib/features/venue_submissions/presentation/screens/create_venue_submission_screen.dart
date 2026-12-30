@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart' as core;
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/data/models/venue_submission_model.dart';
 import 'package:dabbler/features/venue_submissions/presentation/controllers/venue_submission_controller.dart';
 import 'package:dabbler/features/venue_submissions/providers.dart';
@@ -226,8 +227,7 @@ class _CreateVenueSubmissionScreenState
       topBar: DabblerNavigationTopBar.titled(
         title: isEditing ? 'Edit submission' : 'Create submission',
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () =>
-            closeForm(context, () => Navigator.of(context).maybePop()),
+        onBack: () => closeForm(context, () => backOrTab(context)),
       ),
       body: UnsavedInput(
         values: _typed,
