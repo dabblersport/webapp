@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/constants.dart';
 import 'package:dabbler/features/auth_onboarding/data/onboarding_intention_store.dart';
 import 'package:dabbler/features/auth_onboarding/data/unified_onboarding_client.dart';
 import 'package:dabbler/features/auth_onboarding/domain/models/onboarding_intention.dart';
@@ -120,7 +121,7 @@ class RegistrationOnboardingData {
 
   /// Check if user info screen is complete
   /// Gender is optional, so it is not part of this check.
-  bool get hasUserInfo => age != null && age! >= 16;
+  bool get hasUserInfo => age != null && age! >= AppConstants.minAge;
 
   /// Check if intention is selected
   bool get hasIntention => intention != null;

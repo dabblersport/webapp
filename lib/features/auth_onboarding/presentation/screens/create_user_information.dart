@@ -273,15 +273,13 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
     }
   }
 
-  /// The youngest age that may register.
-  static const int _minAge = 16;
-
   Future<void> _handleSubmit() async {
     final birth = _selectedBirthDate;
     if (birth == null) return;
     final ageValue = _calculateAge(birth);
     // The page already withholds the action for these; guard regardless.
-    if (ageValue < _minAge || ageValue > AppConstants.maxAge) return;
+    if (ageValue < AppConstants.minAge || ageValue > AppConstants.maxAge)
+      return;
 
     setState(() => _isLoading = true);
 
@@ -342,7 +340,7 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
     final birth = _selectedBirthDate;
     if (birth == null) return false;
     final age = _calculateAge(birth);
-    return age >= _minAge && age <= AppConstants.maxAge;
+    return age >= AppConstants.minAge && age <= AppConstants.maxAge;
   }
 
   /// Opens the DS birth-date sheet (day, month and year columns).
@@ -369,7 +367,7 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
     final l10n = AppLocalizations.of(context);
     final birth = _selectedBirthDate;
     final age = birth == null ? null : _calculateAge(birth);
-    final tooYoung = age != null && age < _minAge;
+    final tooYoung = age != null && age < AppConstants.minAge;
     final tooOld = age != null && age > AppConstants.maxAge;
     final months = <String>[
       l10n.onb_month_1,
@@ -409,11 +407,16 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
           helperText: tooYoung || tooOld
               ? null
               : (age == null
-                    ? l10n.onb_dob_helper_min
+                    ? l10n.onb_dob_helper_min(AppConstants.minAge)
                     : l10n.onb_dob_helper_ok(age)),
           errorText: tooYoung
-              ? l10n.onb_dob_error_min
-              : (tooOld ? l10n.onb_dob_error_max(AppConstants.maxAge) : null),
+              ? l10n.onb_dob_error_min(AppConstants.minAge)
+              : (tooOld
+                    ? l10n.onb_dob_error_max(
+                        AppConstants.minAge,
+                        AppConstants.maxAge,
+                      )
+                    : null),
           onPressed: () => _showDatePicker(context),
         ),
         Column(
@@ -455,7 +458,7 @@ class _CreateUserInformationState extends ConsumerState<CreateUserInformation> {
       footerBanner: tooYoung
           ? DabblerBanner(
               tone: DabblerBannerTone.error,
-              message: l10n.onb_dob_helper_min,
+              message: l10n.onb_dob_helper_min(AppConstants.minAge),
             )
           : null,
       primaryLabel: l10n.onb_continue,

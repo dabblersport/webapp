@@ -1,3 +1,4 @@
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -52,7 +53,7 @@ class _ProfileEditAvatarSheetState extends State<ProfileEditAvatarSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DabblerText(
-          'Pick one of 12 generated avatars or upload your own photo.',
+          AppLocalizations.of(context).profile_edit_avatar_intro,
           style: DabblerType.subheadline,
           tone: DabblerTextTone.secondary,
         ),
@@ -70,7 +71,9 @@ class _ProfileEditAvatarSheetState extends State<ProfileEditAvatarSheet> {
                   reference: reference,
                   fallbackSeed: widget.displayName,
                   size: DabblerAvatarSize.lg,
-                  semanticLabel: 'Avatar option',
+                  semanticLabel: AppLocalizations.of(
+                    context,
+                  ).profile_edit_avatar_option,
                   ringColor: widget.currentReference == reference
                       ? colors.brandPrimary
                       : null,
@@ -84,7 +87,7 @@ class _ProfileEditAvatarSheetState extends State<ProfileEditAvatarSheet> {
         ),
         const DabblerGap.v(DabblerSpacing.space5),
         DabblerButton(
-          label: 'Shuffle avatars',
+          label: AppLocalizations.of(context).profile_edit_avatar_shuffle,
           icon: 'refresh',
           tone: DabblerButtonTone.outlined,
           fullWidth: true,
@@ -92,25 +95,29 @@ class _ProfileEditAvatarSheetState extends State<ProfileEditAvatarSheet> {
         ),
         const DabblerGap.v(DabblerSpacing.space8),
         DabblerSection(
-          title: 'Upload options',
+          title: AppLocalizations.of(context).profile_edit_upload_options,
           children: [
             _sourceRow(
               icon: 'folder-open',
-              title: 'From file',
-              subtitle: 'Choose an image file from your device',
+              title: AppLocalizations.of(context).profile_edit_from_file,
+              subtitle: AppLocalizations.of(context).profile_edit_from_file_sub,
               action: widget.onFromFile,
             ),
             _sourceRow(
               icon: 'gallery',
-              title: 'From gallery',
-              subtitle: 'Pick a photo from your gallery',
+              title: AppLocalizations.of(context).profile_edit_from_gallery,
+              subtitle: AppLocalizations.of(
+                context,
+              ).profile_edit_from_gallery_sub,
               action: widget.onFromGallery,
             ),
             if (widget.onFromCamera != null)
               _sourceRow(
                 icon: 'camera',
-                title: 'Take a photo',
-                subtitle: 'Open the camera and capture a new avatar',
+                title: AppLocalizations.of(context).profile_edit_take_photo,
+                subtitle: AppLocalizations.of(
+                  context,
+                ).profile_edit_take_photo_sub,
                 action: widget.onFromCamera!,
               ),
           ],

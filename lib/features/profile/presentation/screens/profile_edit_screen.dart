@@ -1,6 +1,8 @@
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/fp/failure.dart';
+import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/utils/enums/game_enums.dart'
     show skillBandIndexForValue;
@@ -80,14 +82,6 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   }
 
   List<String> get _languageOptions => ['en', 'ar', 'fr', 'es', 'de'];
-
-  static const Map<String, String> _languageNames = {
-    'en': 'English',
-    'ar': 'Arabic',
-    'fr': 'French',
-    'es': 'Spanish',
-    'de': 'German',
-  };
 
   void _toast(String message, DabblerToastTone tone) {
     DabblerToastProvider.of(
@@ -380,7 +374,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   }) async {
     await showAppSheet<void>(
       context: context,
-      title: category,
+      title: ProfileEditSports.categoryTitle(context, category),
       detent: DabblerSheetDetent.content,
       builder: (_) => ProfileEditCategorySportsSheet(
         sports: sports,
@@ -420,7 +414,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     if (user == null) {
       if (mounted) {
         _toast(
-          'Please sign in to update your avatar',
+          AppLocalizations.of(context).profile_edit_avatar_sign_in,
           DabblerToastTone.neutral,
         );
       }
@@ -429,7 +423,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
     await showAppSheet<void>(
       context: context,
-      title: 'Choose your avatar',
+      title: AppLocalizations.of(context).profile_edit_avatar_title,
       detent: DabblerSheetDetent.content,
       builder: (_) => ProfileEditAvatarSheet(
         choicesFor: (generation) =>
@@ -455,7 +449,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     if (user == null) {
       if (mounted) {
         _toast(
-          'Please sign in to update your avatar',
+          AppLocalizations.of(context).profile_edit_avatar_sign_in,
           DabblerToastTone.neutral,
         );
       }
@@ -476,7 +470,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         _avatarUrl = avatarReference;
       });
 
-      _toast('Avatar updated successfully', DabblerToastTone.success);
+      _toast(
+        AppLocalizations.of(context).profile_edit_avatar_updated,
+        DabblerToastTone.success,
+      );
     } catch (e) {
       if (mounted) {
         debugPrint('[profile] avatar update failed: $e');
@@ -562,7 +559,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     if (user == null) {
       if (mounted) {
         _toast(
-          'Please sign in to update your avatar',
+          AppLocalizations.of(context).profile_edit_avatar_sign_in,
           DabblerToastTone.neutral,
         );
       }
@@ -590,7 +587,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         _avatarUrl = uploadResult.url;
       });
 
-      _toast('Avatar updated successfully', DabblerToastTone.success);
+      _toast(
+        AppLocalizations.of(context).profile_edit_avatar_updated,
+        DabblerToastTone.success,
+      );
     } catch (e) {
       if (mounted) {
         debugPrint('[profile] avatar update failed: $e');
@@ -621,15 +621,19 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     // Gender is not editable from this screen: the select is disabled and
     // shows the stored value.
     return DabblerSelect<String>(
-      label: 'Gender',
-      placeholder: 'Gender',
+      label: AppLocalizations.of(context).profile_edit_gender,
+      placeholder: AppLocalizations.of(context).profile_edit_gender,
       value: _selectedGender,
       enabled: false,
       options: [
         for (final gender in _genderOptions)
           DabblerSelectOption<String>(
             value: gender,
-            label: gender[0].toUpperCase() + gender.substring(1),
+            label: switch (gender) {
+              'male' => AppLocalizations.of(context).onb_gender_male,
+              'female' => AppLocalizations.of(context).onb_gender_female,
+              _ => gender[0].toUpperCase() + gender.substring(1),
+            },
           ),
       ],
     );
@@ -638,13 +642,15 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   Widget _buildLanguageSelect(BuildContext context) {
     return DabblerSelect<String>(
       label: AppLocalizations.of(context).region_language,
-      placeholder: 'Select language',
+      placeholder: AppLocalizations.of(context).profile_edit_select_language,
       value: _selectedLanguage,
       options: [
         for (final lang in _languageOptions)
           DabblerSelectOption<String>(
             value: lang,
-            label: _languageNames[lang] ?? lang,
+            label: AppLocalizations.of(
+              context,
+            ).profile_edit_language_name(lang),
           ),
       ],
       onChanged: (value) {
@@ -672,14 +678,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       value: interestSports.any((s) => s.id == current) ? current : null,
       enabled: interestSports.isNotEmpty,
       helperText: interestSports.isEmpty
-          ? 'Select at least one interest first.'
+          ? AppLocalizations.of(context).profile_edit_interest_first
           : null,
       searchable: interestSports.length >= 8,
       sheetTitle: label,
       groups: [
         for (final entry in byCategory.entries)
           DabblerSelectGroup<String>(
-            label: entry.key,
+            label: ProfileEditSports.categoryTitle(context, entry.key),
             options: [
               for (final sport in entry.value)
                 DabblerSelectOption<String>(
@@ -753,22 +759,23 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ProfileEditTextField(
           label: AppLocalizations.of(context).set_username_display_name_label,
           controller: _displayNameController,
-          hintText: 'Choose a name',
-          validator: AppValidators.validateName,
+          hintText: AppLocalizations.of(context).profile_edit_name_hint,
+          validator: (value) =>
+              AppValidators.validateName(AppLocalizations.of(context), value),
         ),
         gap,
         ProfileEditTextField(
           label: AppLocalizations.of(context).set_username_username_label,
           controller: _usernameController,
-          hintText: 'Your username',
+          hintText: AppLocalizations.of(context).profile_edit_username_hint,
           readOnly: true,
-          helperText: 'Username cannot be changed',
+          helperText: AppLocalizations.of(context).profile_edit_username_locked,
         ),
         gap,
         ProfileEditTextField(
           label: AppLocalizations.of(context).priv_t_bio,
           controller: _bioController,
-          hintText: 'Tell us about yourself',
+          hintText: AppLocalizations.of(context).profile_edit_bio_hint,
           maxLines: 3,
         ),
         gap,
@@ -783,34 +790,26 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ProfileEditTextField(
           label: AppLocalizations.of(context).priv_t_age,
           controller: _ageController,
-          hintText: 'Your age',
+          hintText: AppLocalizations.of(context).profile_edit_age_hint,
           keyboardType: TextInputType.number,
           readOnly: true,
           helperText: _dateOfBirth != null
-              ? 'Calculated from date of birth'
-              : 'Select date of birth to auto-fill',
-          validator: (value) {
-            if (value == null || value.isEmpty) return null;
-            final age = int.tryParse(value);
-            if (age == null || age < 13 || age > 120) {
-              return 'Enter a valid age (13-120)';
-            }
-            return null;
-          },
+              ? AppLocalizations.of(context).profile_edit_age_from_dob
+              : AppLocalizations.of(context).profile_edit_age_pick_dob,
         ),
         gap,
         _buildGenderSelect(context),
         gap,
         ProfileEditTextField(
-          label: 'City',
+          label: AppLocalizations.of(context).profile_edit_city,
           controller: _cityController,
-          hintText: 'Your city',
+          hintText: AppLocalizations.of(context).profile_edit_city_hint,
         ),
         gap,
         ProfileEditTextField(
-          label: 'Country',
+          label: AppLocalizations.of(context).profile_edit_country,
           controller: _countryController,
-          hintText: 'Your country',
+          hintText: AppLocalizations.of(context).profile_edit_country_hint,
         ),
         gap,
         _buildLanguageSelect(context),
@@ -826,8 +825,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ),
         sectionGap,
         _buildInterestSportSelect(
-          label: 'Primary Sport',
-          placeholder: 'Select primary sport',
+          label: AppLocalizations.of(context).profile_edit_primary_sport,
+          placeholder: AppLocalizations.of(
+            context,
+          ).profile_edit_primary_sport_hint,
           current: _primarySport,
           onSelected: (value) => setState(() => _primarySport = value),
         ),
@@ -939,12 +940,24 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             })
             .eq('id', _profileId!);
 
-        await _saveSportsProfiles(_profileId!);
+        final sportsSaved = await _saveSportsProfiles(_profileId!);
         await _saveUserPreferences(user.id);
+        if (!sportsSaved) {
+          if (mounted) {
+            _toast(
+              AppLocalizations.of(context).profile_edit_save_failed,
+              DabblerToastTone.error,
+            );
+          }
+          return;
+        }
       }
 
       if (mounted) {
-        _toast('Profile updated successfully!', DabblerToastTone.success);
+        _toast(
+          AppLocalizations.of(context).profile_edit_saved,
+          DabblerToastTone.success,
+        );
         backOrTab(context);
       }
     } catch (e) {
@@ -997,25 +1010,37 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   /// KAN-1061: interests are Following, cards are My sports; nothing is
   /// mirrored or deleted. Unticked sports leave My sports first (the card is
   /// hidden), then Following; new ones are followed; a level change on an
-  /// active card goes through `rpc_set_sport_level`.
-  Future<void> _saveSportsProfiles(String profileId) async {
+  /// active card goes through `rpc_set_sport_level`. Every change is tried;
+  /// false when any was refused or failed. Trying again is safe: what landed
+  /// comes back unchanged.
+  Future<bool> _saveSportsProfiles(String profileId) async {
     final rpc = MySportsRpc(Supabase.instance.client);
+    var saved = true;
+    Future<void> send(Future<Result<SportOutcome, Failure>> write) async {
+      final landed = (await write).fold(
+        (_) => false,
+        (o) => o == SportOutcome.done || o == SportOutcome.unchanged,
+      );
+      if (!landed) saved = false;
+    }
+
     for (final id in _loadedInterests.difference(_selectedInterests)) {
       if (_loadedCardLevels.containsKey(_sportKeyOf(id))) {
-        await rpc.remove(profileId, id);
+        await send(rpc.remove(profileId, id));
       }
-      await rpc.unfollow(profileId, id);
+      await send(rpc.unfollow(profileId, id));
     }
     for (final id in _selectedInterests.difference(_loadedInterests)) {
-      await rpc.follow(profileId, id);
+      await send(rpc.follow(profileId, id));
     }
     for (final id in _selectedInterests) {
       final key = _sportKeyOf(id);
       final was = _loadedCardLevels[key];
       final now = _selectedSports[key];
       if (was == null || now == null || was == now) continue;
-      await rpc.setLevel(profileId, id, _skillLevelToInt(now));
+      await send(rpc.setLevel(profileId, id, _skillLevelToInt(now)));
     }
+    return saved;
   }
 
   Future<void> _saveUserPreferences(String userId) async {
@@ -1089,7 +1114,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   void _showAddAvailabilityDialog(BuildContext context) {
     showAppSheet<void>(
       context: context,
-      title: 'Add Availability',
+      title: AppLocalizations.of(context).profile_edit_availability_add,
       detent: DabblerSheetDetent.content,
       builder: (_) => ProfileEditAddAvailabilitySheet(
         onAdd: (slot) {
@@ -1117,16 +1142,12 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final now = DateTime.now();
     final initialDate =
         _dateOfBirth ?? DateTime(now.year - 25, now.month, now.day);
-    final firstDate = _dobFirstDate;
-    final lastDate = _dobLastDate;
 
     final picked = await showBirthDateSheet(
       context: context,
-      initialDate: initialDate.isBefore(firstDate)
-          ? firstDate
-          : (initialDate.isAfter(lastDate) ? lastDate : initialDate),
-      firstDate: firstDate,
-      lastDate: lastDate,
+      initialDate: initialDate,
+      firstDate: _dobFirstDate,
+      lastDate: _dobLastDate,
     );
 
     if (picked != null && mounted) {

@@ -1,5 +1,6 @@
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -23,11 +24,10 @@ class ProfileEditInterestsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = DabblerColors.of(context);
     return DabblerSection(
-      title: 'Interests',
-      subtitle:
-          'Select sports you\'re interested in. Adding a sport here also creates a sport profile for it.',
+      title: AppLocalizations.of(context).profile_edit_interests,
+      subtitle: AppLocalizations.of(context).profile_edit_interests_sub,
       action: DabblerText(
-        '${selectedIds.length} selected',
+        AppLocalizations.of(context).profile_edit_selected(selectedIds.length),
         style: DabblerType.footnote,
         tone: DabblerTextTone.secondary,
       ),
@@ -48,8 +48,10 @@ class ProfileEditInterestsSection extends StatelessWidget {
         .where((sport) => selectedIds.contains(sport.id))
         .length;
     return DabblerInputRow(
-      title: category,
-      subtitle: '$selectedCount of ${sports.length} selected',
+      title: ProfileEditSports.categoryTitle(context, category),
+      subtitle: AppLocalizations.of(
+        context,
+      ).profile_edit_selected_of(selectedCount, sports.length),
       leading: DabblerIcon(
         selectedCount > 0 ? 'tick-circle' : 'heart',
         size: DabblerSizing.iconMd,
@@ -96,13 +98,15 @@ class _ProfileEditCategorySportsSheetState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DabblerText(
-          '$selectedCount of ${widget.sports.length} selected',
+          AppLocalizations.of(
+            context,
+          ).profile_edit_selected_of(selectedCount, widget.sports.length),
           style: DabblerType.subheadline,
           tone: DabblerTextTone.secondary,
         ),
         const DabblerGap.v(DabblerSpacing.space2),
         DabblerText(
-          'Select sports you want to add to your interests in this category.',
+          AppLocalizations.of(context).profile_edit_category_sub,
           style: DabblerType.footnote,
           tone: DabblerTextTone.secondary,
         ),
@@ -118,8 +122,10 @@ class _ProfileEditCategorySportsSheetState
   Widget _sportRow(BuildContext context, DabblerColors colors, Sport sport) {
     final selected = widget.isSelected(sport);
     final tag = widget.isPrimary(sport)
-        ? 'Primary sport'
-        : (widget.isPreferred(sport) ? 'Preferred sport' : null);
+        ? AppLocalizations.of(context).profile_edit_primary_tag
+        : (widget.isPreferred(sport)
+              ? AppLocalizations.of(context).profile_edit_preferred_tag
+              : null);
     final row = DabblerInputRow(
       title: ProfileEditSports.label(context, sport),
       subtitle: tag,
@@ -161,12 +167,12 @@ class ProfileEditSkillLevels extends StatelessWidget {
       for (final level in SkillLevel.values)
         DabblerSelectOption<SkillLevel>(
           value: level,
-          label: ProfileEditSports.formatSkillLevel(level),
+          label: ProfileEditSports.skillLevelName(context, level),
         ),
     ];
     return DabblerSection(
-      title: 'Skill Levels',
-      subtitle: 'Set your skill level for each sport in your interests.',
+      title: AppLocalizations.of(context).profile_edit_skill_levels,
+      subtitle: AppLocalizations.of(context).profile_edit_skill_levels_sub,
       children: [
         for (final entry in entries.entries)
           Row(

@@ -5,6 +5,7 @@ import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile_edit_screen.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_availability.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_avatar_sheet.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_fields.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_models.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_sports.dart';
@@ -161,6 +162,65 @@ void main() {
     await loadRenderFonts();
   });
 
+  /// Words drawn, or read out, in Latin letters.
+  Set<String> latin(WidgetTester tester) => <String>{
+    for (final e in find.byType(RichText).evaluate())
+      (e.widget as RichText).text.toPlainText(),
+    for (final e in find.byType(DabblerButton).evaluate())
+      (e.widget as DabblerButton).semanticLabel ?? '',
+  }.where((t) => RegExp('[A-Za-z]{2}').hasMatch(t)).toSet();
+
+  testWidgets('no fixed English in Arabic', (tester) async {
+    const ar = Locale('ar');
+    const size = Size(393, 3600);
+    await _pump(tester, const ProfileEditScreen(), ar, UniqueKey(), size: size);
+    await _settle(tester);
+    // The date format of the birth-date field is the design system's.
+    expect(latin(tester), isEmpty);
+
+    await _pump(tester, const _Sections(), ar, UniqueKey(), size: size);
+    // Sport and category names are the server's (these have no Arabic name).
+    expect(
+      latin(tester).difference({
+        'Football',
+        'Basketball',
+        'Padel',
+        'Tennis',
+        'Running',
+        'Team',
+        'Racket',
+      }),
+      isEmpty,
+    );
+
+    await _pump(
+      tester,
+      DabblerPage(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              ProfileEditAvatarSheet(
+                choicesFor: (_) => ['a'],
+                currentReference: null,
+                displayName: 'سامي',
+                uploading: false,
+                onPickGenerated: (_) async {},
+                onFromFile: () async {},
+                onFromGallery: () async {},
+                onFromCamera: () async {},
+              ),
+              ProfileEditAddAvailabilitySheet(onAdd: (_) {}),
+            ],
+          ),
+        ),
+      ),
+      ar,
+      UniqueKey(),
+      size: size,
+    );
+    expect(latin(tester), isEmpty);
+  });
+
   for (final Locale locale in const <Locale>[Locale('en'), Locale('ar')]) {
     final String dir = locale.languageCode == 'ar' ? 'rtl' : 'ltr';
 
@@ -169,7 +229,10 @@ void main() {
       await _pump(tester, const ProfileEditScreen(), locale, key);
       await _settle(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text(lookupAppLocalizations(locale).profile_btn_edit), findsOneWidget);
+      expect(
+        find.text(lookupAppLocalizations(locale).profile_btn_edit),
+        findsOneWidget,
+      );
       await _shoot(tester, key, 'profile-edit-top-$dir');
     });
 
@@ -183,9 +246,18 @@ void main() {
         size: const Size(393, 2000),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('Interests'), findsOneWidget);
-      expect(find.text('Skill Levels'), findsOneWidget);
-      expect(find.text('Weekly Availability'), findsNWidgets(2));
+      expect(
+        find.text(lookupAppLocalizations(locale).profile_edit_interests),
+        findsOneWidget,
+      );
+      expect(
+        find.text(lookupAppLocalizations(locale).profile_edit_skill_levels),
+        findsOneWidget,
+      );
+      expect(
+        find.text(lookupAppLocalizations(locale).profile_edit_availability),
+        findsNWidgets(2),
+      );
       expect(find.byType(DabblerSelect<SkillLevel>), findsNWidgets(2));
       await _shoot(tester, key, 'profile-edit-sections-$dir');
     });

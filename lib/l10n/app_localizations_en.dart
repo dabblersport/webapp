@@ -1181,7 +1181,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb_dob_placeholder => 'Select your date of birth';
 
   @override
-  String get onb_dob_helper_min => 'You need to be 16 or over to use Dabbler.';
+  String onb_dob_helper_min(int min) {
+    return 'You need to be $min or over to use Dabbler.';
+  }
 
   @override
   String onb_dob_helper_ok(int age) {
@@ -1189,11 +1191,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onb_dob_error_min => 'You need to be 16 or over.';
+  String onb_dob_error_min(int min) {
+    return 'You need to be $min or over.';
+  }
 
   @override
-  String onb_dob_error_max(int max) {
-    return 'Age must be between 16 and $max.';
+  String onb_dob_error_max(int min, int max) {
+    return 'Age must be between $min and $max.';
   }
 
   @override
@@ -15144,4 +15148,220 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activities_role_player => 'PLAYER';
+
+  @override
+  String get profile_edit_gender => 'Gender';
+
+  @override
+  String get profile_edit_select_language => 'Select language';
+
+  @override
+  String profile_edit_language_name(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'en': 'English',
+      'ar': 'Arabic',
+      'fr': 'French',
+      'es': 'Spanish',
+      'other': 'German',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_edit_avatar_sign_in =>
+      'Please sign in to update your avatar';
+
+  @override
+  String get profile_edit_avatar_title => 'Choose your avatar';
+
+  @override
+  String get profile_edit_avatar_updated => 'Avatar updated successfully';
+
+  @override
+  String get profile_edit_avatar_change => 'Change avatar';
+
+  @override
+  String get profile_edit_avatar_intro =>
+      'Pick one of 12 generated avatars or upload your own photo.';
+
+  @override
+  String get profile_edit_avatar_option => 'Avatar option';
+
+  @override
+  String get profile_edit_avatar_shuffle => 'Shuffle avatars';
+
+  @override
+  String get profile_edit_upload_options => 'Upload options';
+
+  @override
+  String get profile_edit_from_file => 'From file';
+
+  @override
+  String get profile_edit_from_file_sub =>
+      'Choose an image file from your device';
+
+  @override
+  String get profile_edit_from_gallery => 'From gallery';
+
+  @override
+  String get profile_edit_from_gallery_sub => 'Pick a photo from your gallery';
+
+  @override
+  String get profile_edit_take_photo => 'Take a photo';
+
+  @override
+  String get profile_edit_take_photo_sub =>
+      'Open the camera and capture a new avatar';
+
+  @override
+  String get profile_edit_name_hint => 'Choose a name';
+
+  @override
+  String get profile_edit_name_required => 'Name is required';
+
+  @override
+  String profile_edit_name_min(int count) {
+    return 'Name must be at least $count characters long';
+  }
+
+  @override
+  String profile_edit_name_max(int count) {
+    return 'Name must be less than $count characters';
+  }
+
+  @override
+  String get profile_edit_name_chars =>
+      'Name can only contain letters, spaces, hyphens, and apostrophes';
+
+  @override
+  String get profile_edit_username_hint => 'Your username';
+
+  @override
+  String get profile_edit_username_locked => 'Username cannot be changed';
+
+  @override
+  String get profile_edit_bio_hint => 'Tell us about yourself';
+
+  @override
+  String get profile_edit_dob_clear => 'Clear date of birth';
+
+  @override
+  String get profile_edit_age_hint => 'Your age';
+
+  @override
+  String get profile_edit_age_from_dob => 'Calculated from date of birth';
+
+  @override
+  String get profile_edit_age_pick_dob => 'Select date of birth to auto-fill';
+
+  @override
+  String get profile_edit_city => 'City';
+
+  @override
+  String get profile_edit_city_hint => 'Your city';
+
+  @override
+  String get profile_edit_country => 'Country';
+
+  @override
+  String get profile_edit_country_hint => 'Your country';
+
+  @override
+  String get profile_edit_interests => 'Interests';
+
+  @override
+  String get profile_edit_interests_sub =>
+      'Select sports you\'re interested in. Adding a sport here also creates a sport profile for it.';
+
+  @override
+  String profile_edit_selected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String profile_edit_selected_of(int count, int total) {
+    return '$count of $total selected';
+  }
+
+  @override
+  String get profile_edit_category_sub =>
+      'Select sports you want to add to your interests in this category.';
+
+  @override
+  String get profile_edit_other_sports => 'Other Sports';
+
+  @override
+  String get profile_edit_primary_tag => 'Primary sport';
+
+  @override
+  String get profile_edit_preferred_tag => 'Preferred sport';
+
+  @override
+  String get profile_edit_primary_sport => 'Primary Sport';
+
+  @override
+  String get profile_edit_primary_sport_hint => 'Select primary sport';
+
+  @override
+  String get profile_edit_interest_first =>
+      'Select at least one interest first.';
+
+  @override
+  String get profile_edit_skill_levels => 'Skill Levels';
+
+  @override
+  String get profile_edit_skill_levels_sub =>
+      'Set your skill level for each sport in your interests.';
+
+  @override
+  String get profile_edit_skill_expert => 'Expert';
+
+  @override
+  String get profile_edit_availability => 'Weekly Availability';
+
+  @override
+  String get profile_edit_availability_sub =>
+      'Set your available times for games and activities.';
+
+  @override
+  String get profile_edit_availability_empty =>
+      'No availability set. Add times when you\'re free to play.';
+
+  @override
+  String profile_edit_availability_remove(String day) {
+    return 'Remove $day availability';
+  }
+
+  @override
+  String get profile_edit_availability_add => 'Add Availability';
+
+  @override
+  String get profile_edit_availability_order =>
+      'End time must be after start time';
+
+  @override
+  String get profile_edit_day => 'Day';
+
+  @override
+  String profile_edit_day_name(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'Monday',
+      'd2': 'Tuesday',
+      'd3': 'Wednesday',
+      'd4': 'Thursday',
+      'd5': 'Friday',
+      'd6': 'Saturday',
+      'other': 'Sunday',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_edit_start_time => 'Start Time';
+
+  @override
+  String get profile_edit_end_time => 'End Time';
+
+  @override
+  String get profile_edit_saved => 'Profile updated successfully!';
 }

@@ -22,8 +22,8 @@ class ProfileEditAvailabilitySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DabblerSection(
-      title: 'Weekly Availability',
-      subtitle: 'Set your available times for games and activities.',
+      title: AppLocalizations.of(context).profile_edit_availability,
+      subtitle: AppLocalizations.of(context).profile_edit_availability_sub,
       action: DabblerButton(
         label: AppLocalizations.of(context).post_detail_add,
         icon: 'add',
@@ -33,9 +33,9 @@ class ProfileEditAvailabilitySection extends StatelessWidget {
       ),
       children: [
         if (slots.isEmpty)
-          const DabblerEmptyState(
+          DabblerEmptyState(
             icon: 'calendar-add',
-            text: 'No availability set. Add times when you\'re free to play.',
+            text: AppLocalizations.of(context).profile_edit_availability_empty,
           )
         else
           for (var i = 0; i < slots.length; i++) _slotRow(context, slots[i], i),
@@ -44,7 +44,9 @@ class ProfileEditAvailabilitySection extends StatelessWidget {
   }
 
   Widget _slotRow(BuildContext context, ProfileEditTimeSlot slot, int index) {
-    final dayName = ProfileEditSports.dayName(slot.dayOfWeek);
+    final dayName = AppLocalizations.of(
+      context,
+    ).profile_edit_day_name('d${slot.dayOfWeek}');
     final use24h = use24HourClock(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     return DabblerInputRow(
@@ -55,7 +57,9 @@ class ProfileEditAvailabilitySection extends StatelessWidget {
       trailing: DabblerButton.icon(
         icon: 'trash',
         tone: DabblerButtonTone.text,
-        semanticLabel: 'Remove $dayName availability',
+        semanticLabel: AppLocalizations.of(
+          context,
+        ).profile_edit_availability_remove(dayName),
         onPressed: () => onRemove(index),
       ),
     );
@@ -95,8 +99,8 @@ class _ProfileEditAddAvailabilitySheetState
   void _submit() {
     if (_startHour >= _endHour) {
       DabblerToastProvider.of(context).show(
-        const DabblerToastSpec(
-          message: 'End time must be after start time',
+        DabblerToastSpec(
+          message: AppLocalizations.of(context).profile_edit_availability_order,
           tone: DabblerToastTone.error,
         ),
       );
@@ -122,8 +126,8 @@ class _ProfileEditAddAvailabilitySheetState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const DabblerText(
-          'Day',
+        DabblerText(
+          AppLocalizations.of(context).profile_edit_day,
           style: DabblerType.subheadline,
           weight: DabblerTextWeight.semibold,
         ),
@@ -134,7 +138,9 @@ class _ProfileEditAddAvailabilitySheetState
           children: [
             for (var day = 1; day <= 7; day++)
               DabblerChip(
-                label: ProfileEditSports.dayName(day).substring(0, 3),
+                label: AppLocalizations.of(
+                  context,
+                ).profile_partner_weekday('d$day'),
                 selected: _selectedDay == day,
                 onTap: () => setState(() => _selectedDay = day),
               ),
@@ -146,7 +152,7 @@ class _ProfileEditAddAvailabilitySheetState
           children: [
             Expanded(
               child: DabblerSelect<int>(
-                label: 'Start Time',
+                label: AppLocalizations.of(context).profile_edit_start_time,
                 value: _startHour,
                 options: hours,
                 searchable: true,
@@ -156,7 +162,7 @@ class _ProfileEditAddAvailabilitySheetState
             const DabblerGap.h(DabblerSpacing.space5),
             Expanded(
               child: DabblerSelect<int>(
-                label: 'End Time',
+                label: AppLocalizations.of(context).profile_edit_end_time,
                 value: _endHour,
                 options: hours,
                 searchable: true,
@@ -167,7 +173,7 @@ class _ProfileEditAddAvailabilitySheetState
         ),
         const DabblerGap.v(DabblerSpacing.space8),
         DabblerButton(
-          label: 'Add Availability',
+          label: AppLocalizations.of(context).profile_edit_availability_add,
           fullWidth: true,
           onPressed: _submit,
         ),

@@ -261,7 +261,10 @@ class AppConstants {
   static const int minNameLength =
       5; // Updated to require at least 5 characters
   static const int maxNameLength = 50;
-  static const int minAge = 13;
+
+  /// The youngest age that may use the app: every birth-date picker's limit
+  /// and sign-up's check. CEO: 16 for now.
+  static const int minAge = 16;
   static const int maxAge = 100;
 
   // UI Constants

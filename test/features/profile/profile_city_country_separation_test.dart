@@ -86,7 +86,7 @@ void main() {
       expect(updateAt, greaterThan(0), reason: 'users-table update moved');
       usersUpdate = _block(src, src.indexOf('{', updateAt));
       final start = src.lastIndexOf('Future<void> ', updateAt);
-      final end = src.indexOf('Future<void> _saveSportsProfiles');
+      final end = src.indexOf('Future<bool> _saveSportsProfiles');
       save = src.substring(start, end);
     });
 

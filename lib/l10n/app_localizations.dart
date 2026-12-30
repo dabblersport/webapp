@@ -2192,8 +2192,8 @@ abstract class AppLocalizations {
   /// No description provided for @onb_dob_helper_min.
   ///
   /// In en, this message translates to:
-  /// **'You need to be 16 or over to use Dabbler.'**
-  String get onb_dob_helper_min;
+  /// **'You need to be {min} or over to use Dabbler.'**
+  String onb_dob_helper_min(int min);
 
   /// No description provided for @onb_dob_helper_ok.
   ///
@@ -2204,14 +2204,14 @@ abstract class AppLocalizations {
   /// No description provided for @onb_dob_error_min.
   ///
   /// In en, this message translates to:
-  /// **'You need to be 16 or over.'**
-  String get onb_dob_error_min;
+  /// **'You need to be {min} or over.'**
+  String onb_dob_error_min(int min);
 
   /// No description provided for @onb_dob_error_max.
   ///
   /// In en, this message translates to:
-  /// **'Age must be between 16 and {max}.'**
-  String onb_dob_error_max(int max);
+  /// **'Age must be between {min} and {max}.'**
+  String onb_dob_error_max(int min, int max);
 
   /// No description provided for @onb_gender_label.
   ///
@@ -25938,6 +25938,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PLAYER'**
   String get activities_role_player;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get profile_edit_gender;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select language'**
+  String get profile_edit_select_language;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, en{English} ar{Arabic} fr{French} es{Spanish} other{German}}'**
+  String profile_edit_language_name(String code);
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to update your avatar'**
+  String get profile_edit_avatar_sign_in;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your avatar'**
+  String get profile_edit_avatar_title;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar updated successfully'**
+  String get profile_edit_avatar_updated;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Change avatar'**
+  String get profile_edit_avatar_change;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of 12 generated avatars or upload your own photo.'**
+  String get profile_edit_avatar_intro;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar option'**
+  String get profile_edit_avatar_option;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle avatars'**
+  String get profile_edit_avatar_shuffle;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload options'**
+  String get profile_edit_upload_options;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'From file'**
+  String get profile_edit_from_file;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image file from your device'**
+  String get profile_edit_from_file_sub;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'From gallery'**
+  String get profile_edit_from_gallery;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a photo from your gallery'**
+  String get profile_edit_from_gallery_sub;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get profile_edit_take_photo;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the camera and capture a new avatar'**
+  String get profile_edit_take_photo_sub;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a name'**
+  String get profile_edit_name_hint;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get profile_edit_name_required;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at least {count} characters long'**
+  String profile_edit_name_min(int count);
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be less than {count} characters'**
+  String profile_edit_name_max(int count);
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Name can only contain letters, spaces, hyphens, and apostrophes'**
+  String get profile_edit_name_chars;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your username'**
+  String get profile_edit_username_hint;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Username cannot be changed'**
+  String get profile_edit_username_locked;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about yourself'**
+  String get profile_edit_bio_hint;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date of birth'**
+  String get profile_edit_dob_clear;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age'**
+  String get profile_edit_age_hint;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated from date of birth'**
+  String get profile_edit_age_from_dob;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date of birth to auto-fill'**
+  String get profile_edit_age_pick_dob;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get profile_edit_city;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your city'**
+  String get profile_edit_city_hint;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get profile_edit_country;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your country'**
+  String get profile_edit_country_hint;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get profile_edit_interests;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select sports you\'re interested in. Adding a sport here also creates a sport profile for it.'**
+  String get profile_edit_interests_sub;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String profile_edit_selected(int count);
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} selected'**
+  String profile_edit_selected_of(int count, int total);
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select sports you want to add to your interests in this category.'**
+  String get profile_edit_category_sub;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Sports'**
+  String get profile_edit_other_sports;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary sport'**
+  String get profile_edit_primary_tag;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred sport'**
+  String get profile_edit_preferred_tag;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Sport'**
+  String get profile_edit_primary_sport;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select primary sport'**
+  String get profile_edit_primary_sport_hint;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one interest first.'**
+  String get profile_edit_interest_first;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill Levels'**
+  String get profile_edit_skill_levels;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your skill level for each sport in your interests.'**
+  String get profile_edit_skill_levels_sub;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Expert'**
+  String get profile_edit_skill_expert;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Availability'**
+  String get profile_edit_availability;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your available times for games and activities.'**
+  String get profile_edit_availability_sub;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'No availability set. Add times when you\'re free to play.'**
+  String get profile_edit_availability_empty;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {day} availability'**
+  String profile_edit_availability_remove(String day);
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Availability'**
+  String get profile_edit_availability_add;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after start time'**
+  String get profile_edit_availability_order;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get profile_edit_day;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, d1{Monday} d2{Tuesday} d3{Wednesday} d4{Thursday} d5{Friday} d6{Saturday} other{Sunday}}'**
+  String profile_edit_day_name(String day);
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Time'**
+  String get profile_edit_start_time;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'End Time'**
+  String get profile_edit_end_time;
+
+  /// KAN-1124 Edit profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully!'**
+  String get profile_edit_saved;
 }
 
 class _AppLocalizationsDelegate

@@ -1157,8 +1157,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onb_dob_placeholder => 'اختار تاريخ ميلادك';
 
   @override
-  String get onb_dob_helper_min =>
-      'لازم يكون عندك 16 سنة أو أكتر عشان تستخدم دابلر.';
+  String onb_dob_helper_min(int min) {
+    return 'لازم يكون عندك $min سنة أو أكتر عشان تستخدم دابلر.';
+  }
 
   @override
   String onb_dob_helper_ok(int age) {
@@ -1166,11 +1167,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get onb_dob_error_min => 'لازم يكون عندك 16 سنة أو أكتر.';
+  String onb_dob_error_min(int min) {
+    return 'لازم يكون عندك $min سنة أو أكتر.';
+  }
 
   @override
-  String onb_dob_error_max(int max) {
-    return 'السن لازم يكون بين 16 و$max.';
+  String onb_dob_error_max(int min, int max) {
+    return 'السن لازم يكون بين $min و$max.';
   }
 
   @override
@@ -15251,4 +15254,217 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activities_role_player => 'لاعب';
+
+  @override
+  String get profile_edit_gender => 'الجنس';
+
+  @override
+  String get profile_edit_select_language => 'اختار اللغة';
+
+  @override
+  String profile_edit_language_name(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'en': 'الإنجليزية',
+      'ar': 'العربية',
+      'fr': 'الفرنسية',
+      'es': 'الإسبانية',
+      'other': 'الألمانية',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_edit_avatar_sign_in => 'سجّل دخولك عشان تغيّر صورتك';
+
+  @override
+  String get profile_edit_avatar_title => 'اختار صورتك';
+
+  @override
+  String get profile_edit_avatar_updated => 'صورتك اتغيّرت';
+
+  @override
+  String get profile_edit_avatar_change => 'غيّر الصورة';
+
+  @override
+  String get profile_edit_avatar_intro =>
+      'اختار صورة من 12 صورة جاهزة أو ارفع صورتك.';
+
+  @override
+  String get profile_edit_avatar_option => 'صورة للاختيار';
+
+  @override
+  String get profile_edit_avatar_shuffle => 'صور تانية';
+
+  @override
+  String get profile_edit_upload_options => 'ارفع صورة';
+
+  @override
+  String get profile_edit_from_file => 'من الملفات';
+
+  @override
+  String get profile_edit_from_file_sub => 'اختار ملف صورة من جهازك';
+
+  @override
+  String get profile_edit_from_gallery => 'من معرض الصور';
+
+  @override
+  String get profile_edit_from_gallery_sub => 'اختار صورة من معرض الصور';
+
+  @override
+  String get profile_edit_take_photo => 'صوّر صورة';
+
+  @override
+  String get profile_edit_take_photo_sub => 'افتح الكاميرا وصوّر صورة جديدة';
+
+  @override
+  String get profile_edit_name_hint => 'اختار اسم';
+
+  @override
+  String get profile_edit_name_required => 'لازم تكتب اسمك';
+
+  @override
+  String profile_edit_name_min(int count) {
+    return 'الاسم لازم يكون $count حروف على الأقل';
+  }
+
+  @override
+  String profile_edit_name_max(int count) {
+    return 'الاسم لازم يكون أقل من $count حرف';
+  }
+
+  @override
+  String get profile_edit_name_chars =>
+      'الاسم ينفع يكون فيه حروف إنجليزية ومسافات و - و \' بس';
+
+  @override
+  String get profile_edit_username_hint => 'اسم المستخدم بتاعك';
+
+  @override
+  String get profile_edit_username_locked => 'اسم المستخدم مينفعش يتغيّر';
+
+  @override
+  String get profile_edit_bio_hint => 'احكيلنا عن نفسك';
+
+  @override
+  String get profile_edit_dob_clear => 'امسح تاريخ الميلاد';
+
+  @override
+  String get profile_edit_age_hint => 'سنك';
+
+  @override
+  String get profile_edit_age_from_dob => 'محسوب من تاريخ الميلاد';
+
+  @override
+  String get profile_edit_age_pick_dob => 'اختار تاريخ الميلاد وهيتحسب لوحده';
+
+  @override
+  String get profile_edit_city => 'المدينة';
+
+  @override
+  String get profile_edit_city_hint => 'مدينتك';
+
+  @override
+  String get profile_edit_country => 'البلد';
+
+  @override
+  String get profile_edit_country_hint => 'بلدك';
+
+  @override
+  String get profile_edit_interests => 'الاهتمامات';
+
+  @override
+  String get profile_edit_interests_sub =>
+      'اختار الرياضات اللي مهتم بيها. لما تضيف رياضة هنا بنعمل لها بروفايل رياضي كمان.';
+
+  @override
+  String profile_edit_selected(int count) {
+    return 'اخترت $count';
+  }
+
+  @override
+  String profile_edit_selected_of(int count, int total) {
+    return 'اخترت $count من $total';
+  }
+
+  @override
+  String get profile_edit_category_sub =>
+      'اختار الرياضات اللي عايز تضيفها لاهتماماتك من النوع ده.';
+
+  @override
+  String get profile_edit_other_sports => 'رياضات تانية';
+
+  @override
+  String get profile_edit_primary_tag => 'الرياضة الأساسية';
+
+  @override
+  String get profile_edit_preferred_tag => 'الرياضة المفضلة';
+
+  @override
+  String get profile_edit_primary_sport => 'الرياضة الأساسية';
+
+  @override
+  String get profile_edit_primary_sport_hint => 'اختار رياضتك الأساسية';
+
+  @override
+  String get profile_edit_interest_first =>
+      'اختار اهتمام واحد على الأقل الأول.';
+
+  @override
+  String get profile_edit_skill_levels => 'المستويات';
+
+  @override
+  String get profile_edit_skill_levels_sub =>
+      'حدّد مستواك في كل رياضة من اهتماماتك.';
+
+  @override
+  String get profile_edit_skill_expert => 'خبير';
+
+  @override
+  String get profile_edit_availability => 'مواعيدك في الأسبوع';
+
+  @override
+  String get profile_edit_availability_sub =>
+      'حدّد الأوقات اللي تقدر تلعب فيها.';
+
+  @override
+  String get profile_edit_availability_empty =>
+      'لسه مفيش مواعيد. ضيف الأوقات اللي فاضي تلعب فيها.';
+
+  @override
+  String profile_edit_availability_remove(String day) {
+    return 'شيل موعد $day';
+  }
+
+  @override
+  String get profile_edit_availability_add => 'ضيف موعد';
+
+  @override
+  String get profile_edit_availability_order =>
+      'وقت النهاية لازم يكون بعد وقت البداية';
+
+  @override
+  String get profile_edit_day => 'اليوم';
+
+  @override
+  String profile_edit_day_name(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'الإثنين',
+      'd2': 'الثلاثاء',
+      'd3': 'الأربع',
+      'd4': 'الخميس',
+      'd5': 'الجمعة',
+      'd6': 'السبت',
+      'other': 'الأحد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get profile_edit_start_time => 'وقت البداية';
+
+  @override
+  String get profile_edit_end_time => 'وقت النهاية';
+
+  @override
+  String get profile_edit_saved => 'بروفايلك اتحفظ!';
 }

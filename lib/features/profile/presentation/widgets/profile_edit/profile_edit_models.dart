@@ -1,6 +1,7 @@
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
 /// One weekly availability slot on the edit-profile screen.
@@ -20,10 +21,13 @@ class ProfileEditTimeSlot {
 /// Pure: they were private methods of the screen before KAN-418 and keep the
 /// exact same behaviour.
 abstract final class ProfileEditSports {
+  /// The group of sports with no category; [categoryTitle] translates it.
+  static const String _other = 'Other Sports';
+
   static String categoryLabel(String? category) {
     final normalized = category?.trim();
     if (normalized == null || normalized.isEmpty) {
-      return 'Other Sports';
+      return _other;
     }
 
     return normalized
@@ -32,6 +36,13 @@ abstract final class ProfileEditSports {
         .map((part) => part[0].toUpperCase() + part.substring(1))
         .join(' ');
   }
+
+  /// The heading for a [categoryLabel]. Categories come from the server in
+  /// English only.
+  static String categoryTitle(BuildContext context, String label) =>
+      label == _other
+      ? AppLocalizations.of(context).profile_edit_other_sports
+      : label;
 
   static List<Sport> sortByCategory(Iterable<Sport> sports) {
     final sortedSports = sports.toList();
@@ -74,30 +85,14 @@ abstract final class ProfileEditSports {
         .join(' ');
   }
 
-  static String formatSkillLevel(SkillLevel level) {
-    switch (level) {
-      case SkillLevel.beginner:
-        return 'Beginner';
-      case SkillLevel.intermediate:
-        return 'Intermediate';
-      case SkillLevel.advanced:
-        return 'Advanced';
-      case SkillLevel.expert:
-        return 'Expert';
-    }
-  }
-
-  static String dayName(int dayOfWeek) {
-    const days = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-    return days[(dayOfWeek - 1) % 7];
+  static String skillLevelName(BuildContext context, SkillLevel level) {
+    final l10n = AppLocalizations.of(context);
+    return switch (level) {
+      SkillLevel.beginner => l10n.listing_skill_beginner,
+      SkillLevel.intermediate => l10n.listing_skill_intermediate,
+      SkillLevel.advanced => l10n.listing_skill_advanced,
+      SkillLevel.expert => l10n.profile_edit_skill_expert,
+    };
   }
 
   static String formatHour(

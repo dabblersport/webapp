@@ -113,7 +113,7 @@ class ProfileEditAvatarHeader extends StatelessWidget {
       child: ProfileEditAvatar(
         reference: avatarUrl,
         fallbackSeed: displayName,
-        semanticLabel: 'Change avatar',
+        semanticLabel: AppLocalizations.of(context).profile_edit_avatar_change,
         onTap: uploading ? null : onTap,
         badge: uploading
             ? const DabblerSpinner(
@@ -153,7 +153,7 @@ class ProfileEditDobField extends StatelessWidget {
           child: DabblerDateField(
             key: ValueKey<DateTime?>(value),
             label: AppLocalizations.of(context).onb_dob_label,
-            placeholder: 'Select your date of birth',
+            placeholder: AppLocalizations.of(context).onb_dob_placeholder,
             value: value,
             minimum: minimum,
             maximum: maximum,
@@ -166,7 +166,7 @@ class ProfileEditDobField extends StatelessWidget {
           DabblerButton.icon(
             icon: 'close-circle',
             tone: DabblerButtonTone.text,
-            semanticLabel: 'Clear date of birth',
+            semanticLabel: AppLocalizations.of(context).profile_edit_dob_clear,
             onPressed: () => onChanged(null),
           ),
         ],

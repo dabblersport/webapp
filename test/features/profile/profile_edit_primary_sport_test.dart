@@ -3,6 +3,8 @@
 // primary cannot be unticked, and a refusal never shows the raw error.
 import 'dart:convert';
 
+import 'package:dabbler/core/utils/birth_date_limits.dart';
+import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_fields.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile_edit_screen.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_sports.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -24,6 +26,8 @@ import 'settings_test_overrides.dart' show signInFakeUser;
 final _writes = <(String, Map<String, dynamic>)>[];
 var _persona = 'contributor';
 var _refuseAdd = false;
+String? _followAnswer;
+int? _age;
 
 http.Response _json(Object? body, http.Request r, [int status = 200]) =>
     http.Response(
@@ -44,6 +48,9 @@ Future<http.Response> _serve(http.Request r) async {
       return _refuseAdd
           ? _json({'code': '42501', 'message': 'secret server words'}, r, 403)
           : _json('added', r);
+    }
+    if (end == 'rpc_unfollow_sport' && _followAnswer != null) {
+      return _json(_followAnswer, r);
     }
     if (end == 'update_user_profile') return _json({'id': 'p1'}, r);
     if (r.url.path.contains('/rpc/')) return _json('unchanged', r);
@@ -78,6 +85,7 @@ Future<http.Response> _serve(http.Request r) async {
         'interests': ['s1', 's2'],
         'primary_sport': 's1',
         'is_active': true,
+        'age': _age,
       },
     ],
     'sport_profiles' => [
@@ -143,6 +151,21 @@ Future<void> _choosePadelAndSave(WidgetTester tester) async {
   await _settle(tester);
 }
 
+Future<void> _untickPadel(WidgetTester tester) async {
+  final section = tester.widget<ProfileEditInterestsSection>(
+    find.byType(ProfileEditInterestsSection),
+  );
+  final MapEntry(:key, :value) = section.sportsByCategory.entries.first;
+  section.onOpenCategory(key, value);
+  await _settle(tester);
+  await tester.tap(find.text('Padel').last);
+  await _settle(tester);
+  Navigator.of(
+    tester.element(find.byType(ProfileEditCategorySportsSheet)),
+  ).pop();
+  await _settle(tester);
+}
+
 int _indexOf(String write) => _writes.indexWhere((w) => w.$1 == write);
 
 void main() {
@@ -164,6 +187,8 @@ void main() {
     _writes.clear();
     _persona = 'contributor';
     _refuseAdd = false;
+    _followAnswer = null;
+    _age = null;
   });
 
   testWidgets('a followed sport joins My sports before it is saved as the '
@@ -198,6 +223,52 @@ void main() {
     expect(_indexOf('POST rpc_add_my_sport'), -1);
     expect(_writes.any((w) => w.$2['primary_sport'] == 's2'), isTrue);
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a refused change to the other sports says so and stays', (
+    tester,
+  ) async {
+    _followAnswer = 'blocked_in_my_sports';
+    await _open(tester);
+    await _untickPadel(tester);
+    await tester.tap(find.text(_en.game_save_changes));
+    await _settle(tester);
+    expect(_indexOf('POST rpc_unfollow_sport'), isNot(-1));
+    expect(find.text(_en.profile_edit_save_failed), findsOneWidget);
+    expect(find.text(_en.profile_edit_saved), findsNothing);
+    expect(find.byType(ProfileEditScreen), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+
+    // Trying again once the server takes it.
+    _followAnswer = 'unfollowed';
+    await tester.tap(find.text(_en.game_save_changes));
+    await _settle(tester);
+    expect(find.byType(ProfileEditScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('someone younger than the limit can open and save, and their '
+      'age stays as it was', (tester) async {
+    _age = 12;
+    await _open(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('12'), findsOneWidget);
+    await tester.tap(find.text(_en.game_save_changes));
+    await _settle(tester);
+    final update = _writes[_indexOf('POST update_user_profile')].$2;
+    expect(update['user_age'] ?? update['p_age'] ?? update, 12);
+    expect(find.byType(ProfileEditScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('the birth date limits are the shared ones', (tester) async {
+    await _open(tester);
+    final field = tester.widget<ProfileEditDobField>(
+      find.byType(ProfileEditDobField),
+    );
+    final now = DateTime.now();
+    expect(field.maximum, BirthDateLimits.latest(now));
+    expect(field.minimum, BirthDateLimits.earliest(now));
   });
 
   testWidgets('the primary sport cannot be unticked', (tester) async {

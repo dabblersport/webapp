@@ -1,3 +1,5 @@
+import 'package:dabbler/l10n/app_localizations.dart';
+
 import 'constants.dart';
 
 class AppValidators {
@@ -55,26 +57,26 @@ class AppValidators {
   }
 
   // Name Validation
-  static String? validateName(String? value) {
+  static String? validateName(AppLocalizations l10n, String? value) {
     if (value == null || value.isEmpty) {
-      return 'Name is required';
+      return l10n.profile_edit_name_required;
     }
 
     // Trim whitespace for length validation
     final trimmedValue = value.trim();
 
     if (trimmedValue.length < AppConstants.minNameLength) {
-      return 'Name must be at least ${AppConstants.minNameLength} characters long';
+      return l10n.profile_edit_name_min(AppConstants.minNameLength);
     }
 
     if (trimmedValue.length > AppConstants.maxNameLength) {
-      return 'Name must be less than ${AppConstants.maxNameLength} characters';
+      return l10n.profile_edit_name_max(AppConstants.maxNameLength);
     }
 
     // Check for valid characters (letters, spaces, hyphens, apostrophes)
     final nameRegex = RegExp(r"^[a-zA-Z\s\-']+$");
     if (!nameRegex.hasMatch(trimmedValue)) {
-      return 'Name can only contain letters, spaces, hyphens, and apostrophes';
+      return l10n.profile_edit_name_chars;
     }
 
     return null;

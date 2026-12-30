@@ -10,6 +10,8 @@ import 'package:dabbler/l10n/app_localizations.dart';
 ///
 /// [initialDate] is null when nothing has been chosen yet; the primary action
 /// then reads Cancel, as in the design (`Auth and Onboarding.dc.html:586`).
+/// One outside [firstDate]..[lastDate] counts as not chosen: the sheet offers
+/// only dates inside them, and never turns one date into another.
 Future<DateTime?> showBirthDateSheet({
   required BuildContext context,
   required DateTime? initialDate,
@@ -53,26 +55,37 @@ class _BirthDateColumnsState extends State<_BirthDateColumns> {
   @override
   void initState() {
     super.initState();
-    _day = widget.initial?.day;
-    _month = widget.initial?.month;
-    _year = widget.initial?.year;
+    final initial = widget.initial;
+    if (initial == null || !_allowed(initial)) return;
+    _day = initial.day;
+    _month = initial.month;
+    _year = initial.year;
   }
+
+  bool _allowed(DateTime date) => DabblerDateColumns.offers(
+    first: widget.first,
+    last: widget.last,
+    day: date.day,
+    month: date.month,
+    year: date.year,
+  );
+
+  /// Applies a tap; a month or day the columns no longer offer is cleared, so
+  /// what Confirm returns is always what is highlighted.
+  void _choose(VoidCallback tap) => setState(() {
+    tap();
+    bool offers({int? day}) => DabblerDateColumns.offers(
+      first: widget.first,
+      last: widget.last,
+      day: day,
+      month: _month,
+      year: _year,
+    );
+    if (!offers()) _month = null;
+    if (_day != null && !offers(day: _day)) _day = null;
+  });
 
   bool get _complete => _day != null && _month != null && _year != null;
-
-  /// The chosen date, with the day held inside the month and the whole date
-  /// held inside the allowed range.
-  DateTime _resolve() {
-    final lastDayOfMonth = DateTime(_year!, _month! + 1, 0).day;
-    var date = DateTime(
-      _year!,
-      _month!,
-      _day! > lastDayOfMonth ? lastDayOfMonth : _day!,
-    );
-    if (date.isAfter(widget.last)) date = widget.last;
-    if (date.isBefore(widget.first)) date = widget.first;
-    return date;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,12 +114,14 @@ class _BirthDateColumnsState extends State<_BirthDateColumns> {
           monthNames: months,
           firstYear: widget.first.year,
           lastYear: widget.last.year,
+          firstDate: widget.first,
+          lastDate: widget.last,
           day: _day,
           month: _month,
           year: _year,
-          onDayChanged: (d) => setState(() => _day = d),
-          onMonthChanged: (m) => setState(() => _month = m),
-          onYearChanged: (y) => setState(() => _year = y),
+          onDayChanged: (d) => _choose(() => _day = d),
+          onMonthChanged: (m) => _choose(() => _month = m),
+          onYearChanged: (y) => _choose(() => _year = y),
         ),
         // The frame's lists are 200 tall and the action sits 12 below them; the
         // design system's lists are 192 (the nearest grid step), so the action
@@ -118,8 +133,10 @@ class _BirthDateColumnsState extends State<_BirthDateColumns> {
               : l10n.onb_dob_sheet_cancel,
           size: DabblerButtonSize.full,
           fullWidth: true,
-          onPressed: () =>
-              Navigator.pop(context, _complete ? _resolve() : null),
+          onPressed: () => Navigator.pop(
+            context,
+            _complete ? DateTime(_year!, _month!, _day!) : null,
+          ),
         ),
       ],
     );
