@@ -83,7 +83,7 @@
   "key": "messages.direct",
   "group_key": "messages",
   "label_en": "Direct chats",
-  "label_ar": "المحادثات المباشرة",
+  "label_ar": "الدردشات المباشرة",
   "android_importance": "max",
   "sort_order": 40
  },
@@ -91,7 +91,7 @@
   "key": "messages.threads",
   "group_key": "messages",
   "label_en": "Game & meet-up chats",
-  "label_ar": "محادثات المباريات واللقاءات",
+  "label_ar": "دردشات الماتشات واللقاءات",
   "android_importance": "high",
   "sort_order": 41
  },
@@ -99,7 +99,7 @@
   "key": "social.follows",
   "group_key": "social",
   "label_en": "New followers",
-  "label_ar": "المتابعون الجدد",
+  "label_ar": "المتابعين الجداد",
   "android_importance": "default",
   "sort_order": 50
  },
@@ -107,7 +107,7 @@
   "key": "social.reactions",
   "group_key": "social",
   "label_en": "Likes & comments",
-  "label_ar": "الإعجابات والتعليقات",
+  "label_ar": "اللايكات والتعليقات",
   "android_importance": "default",
   "sort_order": 51
  },
@@ -115,7 +115,7 @@
   "key": "social.mentions",
   "group_key": "social",
   "label_en": "Mentions",
-  "label_ar": "الإشارات",
+  "label_ar": "المنشن",
   "android_importance": "high",
   "sort_order": 52
  },
