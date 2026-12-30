@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/core/fp/failure.dart';
@@ -159,12 +160,16 @@ class DmChatController extends GameChatController {
 
     final mine = await safe(
       () async => {
-        for (final r in await ref.read(blockedUsersWithProfilesProvider.future))
+        for (final r in await ref.readHeld(
+          blockedUsersWithProfilesProvider.future,
+        ))
           ?_userId(r),
       },
     );
     if (mine.contains(counterpart)) return DmReadOnlyKind.youBlocked;
-    final either = await safe(() => ref.read(blockedUserIdsProvider.future));
+    final either = await safe(
+      () => ref.readHeld(blockedUserIdsProvider.future),
+    );
     return either.contains(counterpart)
         ? DmReadOnlyKind.blockedYou
         : DmReadOnlyKind.counterpartGone;

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
@@ -26,7 +27,15 @@ class RealFriendsScreen extends ConsumerStatefulWidget {
   final String? profileId;
   final int initialTab;
 
-  const RealFriendsScreen({super.key, this.profileId, this.initialTab = 0});
+  const RealFriendsScreen({
+    super.key,
+    this.profileId,
+    this.initialTab = 0,
+    this.isTab = false,
+  });
+
+  /// Whether it is the navigation's own Community tab, which has no Back.
+  final bool isTab;
 
   @override
   ConsumerState<RealFriendsScreen> createState() => _RealFriendsScreenState();
@@ -83,7 +92,6 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
       ref.watch(myProfileIdProvider);
     }
 
-    final canPop = Navigator.of(context).canPop();
     final labels = ['Following', 'Followers', if (!_isViewingOther) 'People'];
 
     return DabblerPageLayout(
@@ -91,7 +99,7 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).nav_community,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: canPop ? () => Navigator.of(context).maybePop() : null,
+        onBack: widget.isTab ? null : () => backOrTab(context),
       ),
       child: CustomScrollView(
         controller: _scrollController,

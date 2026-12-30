@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/core/services/analytics/analytics_service.dart';
 import 'package:dabbler/data/models/check_in/check_in_status.dart';
 import 'package:dabbler/features/rewards/providers/check_in_providers.dart';
@@ -17,7 +18,7 @@ class CheckInController
 
   void _init() async {
     try {
-      final status = await ref.read(checkInStatusDetailProvider.future);
+      final status = await ref.readHeld(checkInStatusDetailProvider.future);
       state = AsyncValue.data(status);
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
@@ -76,7 +77,7 @@ class CheckInController
   /// Returns true if they haven't checked in today and feature is enabled
   Future<bool> shouldShowCheckInModal() async {
     try {
-      final status = await ref.read(checkInStatusDetailProvider.future);
+      final status = await ref.readHeld(checkInStatusDetailProvider.future);
       return !status.checkedInToday && !status.isCompleted;
     } catch (e) {
       // If there's an error (e.g., user never checked in), show modal

@@ -190,8 +190,12 @@ class ContributorGamesSections extends StatelessWidget {
                       button: true,
                       label: l10n.sfx_view_all,
                       onTap: viewAll,
-                      excludeSemantics: true,
-                      child: _link(context, l10n.sfx_view_all, viewAll),
+
+                      child: DabblerFocusSemantics(
+                        child: ExcludeSemantics(
+                          child: _link(context, l10n.sfx_view_all, viewAll),
+                        ),
+                      ),
                     ),
               children: <Widget>[
                 for (final GameCountRow r in organised.take(profileShortList))

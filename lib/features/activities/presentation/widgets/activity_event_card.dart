@@ -26,13 +26,18 @@ class ActivityEventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = event.payload?['role'] as String?;
+    final l10n = AppLocalizations.of(context);
 
     return DabblerActivityRow(
       leading: DabblerActivitySystemTile(_iconName()),
-      actor: _getTitleText(AppLocalizations.of(context)),
+      actor: _getTitleText(l10n),
       subject: _getSubtitleText(),
       when: _formatDate(context, event.happenedAt),
-      sportLabel: role?.toUpperCase(),
+      sportLabel: switch (role) {
+        'host' => l10n.activities_role_host,
+        'player' => l10n.activities_role_player,
+        _ => role?.toUpperCase(),
+      },
       onTap: onTap,
     );
   }

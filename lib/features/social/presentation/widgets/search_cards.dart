@@ -80,6 +80,7 @@ class SearchPersonCard extends StatelessWidget {
       horizontal: DabblerSpacing.space4,
       vertical: DabblerSpacing.space5,
     ),
+    semanticLabel: profile.displayName,
     onTap: onTap,
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -230,6 +231,7 @@ class SearchHashtagGridCard extends StatelessWidget {
       horizontal: DabblerSpacing.space4,
       vertical: DabblerSpacing.space5,
     ),
+    semanticLabel: '\u2066#${hashtag.slug}\u2069',
     onTap: () => context.pushNamed(
       RouteNames.hashtagFeed,
       pathParameters: {'slug': hashtag.slug},

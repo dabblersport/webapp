@@ -1,5 +1,6 @@
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// Simple rewards screen for navigation tab
@@ -17,9 +18,7 @@ class RewardsScreen extends StatelessWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).notif_chip_rewards,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: Navigator.of(context).canPop()
-            ? () => Navigator.of(context).pop()
-            : null,
+        onBack: () => backOrTab(context),
       ),
       child: Center(
         child: DabblerEmptyState(

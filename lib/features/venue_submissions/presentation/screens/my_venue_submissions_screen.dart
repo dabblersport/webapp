@@ -115,6 +115,7 @@ class _SubmissionList extends StatelessWidget {
                       (s.adminNote ?? '').trim().isNotEmpty;
 
                   return DabblerCard(
+                    semanticLabel: title,
                     onTap: () =>
                         context.push(RoutePaths.venueSubmissionDetail(s.id)),
                     child: Row(

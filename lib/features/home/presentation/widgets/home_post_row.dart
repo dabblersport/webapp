@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
@@ -151,7 +152,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
   Future<void> _navigateToAuthorProfile(BuildContext ctx, Post p) async {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
     final myProfileId = await ref
-        .read(myProfileIdProvider.future)
+        .readHeld(myProfileIdProvider.future)
         .catchError((Object _) => null);
     if (!ctx.mounted) return;
     if (p.authorUserId == currentUserId && p.authorProfileId == myProfileId) {
@@ -636,7 +637,7 @@ class HomeRepostRow extends ConsumerWidget {
     Future<void> openAuthor() async {
       final currentUserId = Supabase.instance.client.auth.currentUser?.id;
       final myProfileId = await ref
-          .read(myProfileIdProvider.future)
+          .readHeld(myProfileIdProvider.future)
           .catchError((Object _) => null);
       if (!context.mounted) return;
       if (post.authorUserId == currentUserId &&

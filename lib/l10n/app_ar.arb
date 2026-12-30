@@ -4714,5 +4714,21 @@
   "activity_card_game_joined": "انضميت لماتش",
   "activity_card_game_left": "خرجت من ماتش",
   "activity_card_payment_succeeded": "الدفع تم",
-  "activity_card_reward_earned": "كسبت مكافأة"
+  "activity_card_reward_earned": "كسبت مكافأة",
+  "activities_title": "كل النشاط",
+  "activities_section_upcoming": "الجاي",
+  "activities_section_present": "دلوقتي",
+  "activities_section_past": "كل النشاط",
+  "activities_loading": "بنحمّل النشاط…",
+  "activities_loading_more": "بنحمّل كمان",
+  "activities_no_more": "مفيش نشاط تاني",
+  "activities_empty_text": "اعمل ماتش وهتشوف نشاطك هنا.",
+  "activities_find_games": "دوّر على ماتش",
+  "activities_empty_category": "مفيش نشاط في {category}",
+  "activities_empty_category_text": "جرّب فئة أو فترة تانية.",
+  "activities_signed_out_title": "سجّل دخولك عشان تشوف نشاطك",
+  "activities_signed_out_text": "تابع ماتشاتك وحجوزاتك وأكتر",
+  "activities_sign_in": "سجّل دخولك",
+  "activities_role_host": "المضيف",
+  "activities_role_player": "لاعب"
 }

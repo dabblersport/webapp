@@ -22,7 +22,18 @@ const Map<String, String> _skipped = <String, String>{
       'a tab; the Close found is the location sheet, over it',
   RoutePaths.locationIntro: 'a step with no Back',
   RoutePaths.emailVerification: 'its way out is "use a different account"',
-  '/transactions': 'hides its Back when there is nothing under it',
+};
+
+/// Pages that hid their Back when nothing was under them (KAN-1138). The
+/// Community tab has none: it is one of the navigation's own entries.
+const Set<String> _hadNoBack = <String>{
+  '/transactions',
+  RoutePaths.rewards,
+  RoutePaths.adminModerationQueue,
+  RoutePaths.adminSafetyOverview,
+  RoutePaths.socialFriends,
+  '${RoutePaths.following}/:profileId',
+  '${RoutePaths.followers}/:profileId',
 };
 
 /// What is wrong with the way back from the page at [r], or null.
@@ -60,6 +71,8 @@ Future<String?> _problem(
     } else if (at() == from) {
       problem = 'Back does nothing. Give it backOrTab(context).';
     }
+  } else if (_hadNoBack.contains(r.path)) {
+    problem = 'has no Back';
   }
   handle.dispose();
   await tester.pumpWidget(const SizedBox());

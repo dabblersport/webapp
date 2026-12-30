@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/social/presentation/widgets/post_delete_confirm.dart';
@@ -158,7 +159,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }) async {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
     final myProfileId = await ref
-        .read(myProfileIdProvider.future)
+        .readHeld(myProfileIdProvider.future)
         .catchError((Object _) => null);
     if (!mounted) return;
 

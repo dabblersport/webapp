@@ -25842,6 +25842,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reward earned'**
   String get activity_card_reward_earned;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'All Activities'**
+  String get activities_title;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get activities_section_upcoming;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get activities_section_present;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'All Activities'**
+  String get activities_section_past;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Loading activities...'**
+  String get activities_loading;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more'**
+  String get activities_loading_more;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'No more activities'**
+  String get activities_no_more;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Create a game to see your activity here.'**
+  String get activities_empty_text;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Find Sports Games'**
+  String get activities_find_games;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'No {category} activities'**
+  String activities_empty_category(String category);
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Try selecting a different category or period.'**
+  String get activities_empty_category_text;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view activities'**
+  String get activities_signed_out_title;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Track your games, bookings, and more'**
+  String get activities_signed_out_text;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get activities_sign_in;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'HOST'**
+  String get activities_role_host;
+
+  /// All Activities page (KAN-1138).
+  ///
+  /// In en, this message translates to:
+  /// **'PLAYER'**
+  String get activities_role_player;
 }
 
 class _AppLocalizationsDelegate

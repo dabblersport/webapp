@@ -138,7 +138,7 @@ List<ActivityFeedEvent> _events() {
       timeBucket: 'upcoming',
       happenedAt: now.subtract(const Duration(hours: 5)),
       priority: 1,
-      payload: <String, dynamic>{'title': 'Padel doubles'},
+      payload: <String, dynamic>{'role': 'player', 'title': 'Padel doubles'},
     ),
     ActivityFeedEvent(
       id: '3',
@@ -174,6 +174,15 @@ List<Override> _feedOverrides(_FakeFeed feed) => <Override>[
   activityFeedControllerProvider.overrideWith((ref) => feed),
   activityAnalyticsDatasourceProvider.overrideWithValue(_FakeAnalytics()),
 ];
+
+/// No text on screen has a Latin letter in it.
+void _expectNoEnglish(WidgetTester tester) {
+  final texts = tester
+      .widgetList<RichText>(find.byType(RichText))
+      .map((t) => t.text.toPlainText())
+      .where((t) => RegExp('[A-Za-z]').hasMatch(t));
+  expect(texts, isEmpty);
+}
 
 Future<void> _signIn(WidgetTester tester) async {
   final String session =
@@ -214,7 +223,9 @@ void main() {
         overrides: _feedOverrides(feed),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('Sign in to view activities'), findsOneWidget);
+      final l10n = lookupAppLocalizations(locale);
+      expect(find.text(l10n.activities_signed_out_title), findsOneWidget);
+      if (locale.languageCode == 'ar') _expectNoEnglish(tester);
       expect(find.byType(DabblerEmptyState), findsOneWidget);
       await _shoot(tester, 'activities-signed-out-${dirOf(locale)}');
     });
@@ -242,9 +253,12 @@ void main() {
           find.text(lookupAppLocalizations(locale).activity_card_game_created),
           findsOneWidget,
         );
-        expect(find.text('HOST'), findsOneWidget);
-        expect(find.text('Upcoming'), findsOneWidget);
-        expect(find.text('No more activities'), findsOneWidget);
+        for (final text
+            in locale.languageCode == 'ar'
+                ? const ['المضيف', 'لاعب', 'الجاي', 'مفيش نشاط تاني']
+                : const ['HOST', 'PLAYER', 'Upcoming', 'No more activities']) {
+          expect(find.text(text), findsOneWidget, reason: text);
+        }
         expect(feed.loads, 1, reason: 'initial load still requested');
         await _shoot(tester, 'activities-$dir');
 
@@ -314,7 +328,23 @@ void main() {
           find.text(lookupAppLocalizations(locale).activity_empty_no_activity),
           findsOneWidget,
         );
-        expect(find.text('Find Sports Games'), findsOneWidget);
+        final l10n = lookupAppLocalizations(locale);
+        expect(find.text(l10n.activities_find_games), findsOneWidget);
+        if (locale.languageCode == 'ar') _expectNoEnglish(tester);
+        feed.state = ActivityFeedState(
+          activities: _events().take(1).toList(),
+          currentCategory: 'Payment',
+        );
+        await _settle(tester);
+        expect(
+          find.text(
+            locale.languageCode == 'ar'
+                ? 'مفيش نشاط في المدفوعات'
+                : 'No Payment activities',
+          ),
+          findsOneWidget,
+        );
+        if (locale.languageCode == 'ar') _expectNoEnglish(tester);
         await _shoot(tester, 'activities-empty-$dir');
       });
 

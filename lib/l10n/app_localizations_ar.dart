@@ -15250,4 +15250,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activity_card_reward_earned => 'كسبت مكافأة';
+
+  @override
+  String get activities_title => 'كل النشاط';
+
+  @override
+  String get activities_section_upcoming => 'الجاي';
+
+  @override
+  String get activities_section_present => 'دلوقتي';
+
+  @override
+  String get activities_section_past => 'كل النشاط';
+
+  @override
+  String get activities_loading => 'بنحمّل النشاط…';
+
+  @override
+  String get activities_loading_more => 'بنحمّل كمان';
+
+  @override
+  String get activities_no_more => 'مفيش نشاط تاني';
+
+  @override
+  String get activities_empty_text => 'اعمل ماتش وهتشوف نشاطك هنا.';
+
+  @override
+  String get activities_find_games => 'دوّر على ماتش';
+
+  @override
+  String activities_empty_category(String category) {
+    return 'مفيش نشاط في $category';
+  }
+
+  @override
+  String get activities_empty_category_text => 'جرّب فئة أو فترة تانية.';
+
+  @override
+  String get activities_signed_out_title => 'سجّل دخولك عشان تشوف نشاطك';
+
+  @override
+  String get activities_signed_out_text => 'تابع ماتشاتك وحجوزاتك وأكتر';
+
+  @override
+  String get activities_sign_in => 'سجّل دخولك';
+
+  @override
+  String get activities_role_host => 'المضيف';
+
+  @override
+  String get activities_role_player => 'لاعب';
 }

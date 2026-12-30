@@ -54,7 +54,8 @@ String fallbackTabFor(String path) {
         ? path.substring(0, path.length - '/invite'.length)
         : RoutePaths.squads;
   }
-  if (path == RoutePaths.adminMessageReports) {
+  if (path == RoutePaths.adminMessageReports ||
+      path == RoutePaths.adminModerationQueue) {
     return RoutePaths.adminSafetyOverview;
   }
   if (_signUpSteps.contains(path)) return RoutePaths.authWelcome;

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show DabblerMotion;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -232,7 +233,7 @@ class ActiveLocationNotifier extends AsyncNotifier<ActiveLocationState> {
   /// Never blocks on or fails because of the saved-places fetch.
   Future<String?> _autoSavedLabel(Area area) async {
     try {
-      final places = await ref.read(profileLocationNotifierProvider.future);
+      final places = await ref.readHeld(profileLocationNotifierProvider.future);
       return matchSavedPlaceLabel(area.id, places);
     } catch (_) {
       return null;
@@ -241,7 +242,9 @@ class ActiveLocationNotifier extends AsyncNotifier<ActiveLocationState> {
 
   Future<ActiveLocationReady?> _trySavedPrimary() async {
     try {
-      final locations = await ref.read(profileLocationNotifierProvider.future);
+      final locations = await ref.readHeld(
+        profileLocationNotifierProvider.future,
+      );
       final primary =
           locations.where((l) => l.isPrimary).firstOrNull ??
           locations.firstOrNull;

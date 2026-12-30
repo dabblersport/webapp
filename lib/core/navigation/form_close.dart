@@ -1,6 +1,7 @@
 // How a form closes on a medium or wide window (`WEB-LAYOUT.md` §3 type 4 and
-// §5.5): its X, its Cancel, Esc and a press outside it all ask before they
-// throw away what was typed. A phone keeps its own Back.
+// §5.5): its X, its Cancel, Esc, a press outside it and the browser's own Back
+// (`browser_back.dart`) all ask before they throw away what was typed. A phone
+// keeps its own Back.
 
 import 'dart:async';
 
@@ -24,23 +25,71 @@ class FormCloseScope extends StatefulWidget {
       !DabblerWindowSize.of(context).isPhone &&
       context.getInheritedWidgetOfExactType<_Scope>() != null;
 
+  /// The forms on screen, the last opened last.
+  static final List<_FormCloseScopeState> _open = <_FormCloseScopeState>[];
+
+  /// The form that loses typed input when the page on top goes, or null.
+  static TypedForm? get atRisk => _open.reversed
+      .where((f) => f.mounted && f._onTopPage && f._loses)
+      .firstOrNull;
+
   @override
   State<FormCloseScope> createState() => _FormCloseScopeState();
 }
 
-class _FormCloseScopeState extends State<FormCloseScope> {
+/// An open form with typed input in it.
+abstract interface class TypedForm {
+  /// Whether its question is on screen.
+  bool get asking;
+
+  /// Asks whether the typed input can go. True when it can.
+  Future<bool> mayLeave();
+
+  /// Closes the form when it is a sheet, and what stands over it. A page goes
+  /// with its address.
+  void closeSheet();
+}
+
+class _FormCloseScopeState extends State<FormCloseScope> implements TypedForm {
   final Set<_UnsavedInputState> _inputs = <_UnsavedInputState>{};
   late final _EscAction _esc = _EscAction(this);
   bool _asking = false;
 
+  /// The router's page on top when the form opened: the form itself, or the
+  /// page its sheet stands on.
+  Object? _page;
+
+  bool get _loses =>
+      !DabblerWindowSize.of(context).isPhone && _inputs.any((i) => i.changed);
+
+  Object? get _topPage {
+    final matches = GoRouter.maybeOf(
+      context,
+    )?.routerDelegate.currentConfiguration.matches;
+    return matches == null || matches.isEmpty ? null : matches.last.pageKey;
+  }
+
+  bool get _onTopPage => _page == _topPage;
+
+  @override
+  bool get asking => _asking;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _page ??= _topPage;
+  }
+
   @override
   void initState() {
     super.initState();
+    FormCloseScope._open.add(this);
     FocusManager.instance.addLateKeyEventHandler(_onKey);
   }
 
   @override
   void dispose() {
+    FormCloseScope._open.remove(this);
     FocusManager.instance.removeLateKeyEventHandler(_onKey);
     super.dispose();
   }
@@ -58,15 +107,29 @@ class _FormCloseScopeState extends State<FormCloseScope> {
     return KeyEventResult.handled;
   }
 
-  Future<void> close() async {
-    if (_asking) return;
-    if (_inputs.any((i) => i.changed)) {
-      _asking = true;
-      final leave = await _confirmDiscard(context);
-      _asking = false;
-      if (!leave) return;
-    }
-    if (mounted) _leave();
+  @override
+  Future<bool> mayLeave() async {
+    if (_asking) return false;
+    if (!_inputs.any((i) => i.changed)) return true;
+    _asking = true;
+    final leave = await _confirmDiscard(context);
+    _asking = false;
+    return leave;
+  }
+
+  /// Leaves through [leave], or by going back.
+  Future<void> close([VoidCallback? leave]) async {
+    if (await mayLeave() && mounted) (leave ?? _leave)();
+  }
+
+  @override
+  void closeSheet() {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route == null || route.settings is Page) return;
+    Navigator.of(context)
+      ..popUntil((r) => r == route)
+      ..pop();
   }
 
   void _leave() {
@@ -123,6 +186,15 @@ void closeForm(BuildContext context, VoidCallback phone) {
   final scope = context.getInheritedWidgetOfExactType<_Scope>();
   if (scope == null || DabblerWindowSize.of(context).isPhone) return phone();
   unawaited(scope.state.close());
+}
+
+/// Leaves the form around [context] through [leave], for somewhere other than
+/// Back, asking first when something was typed. On a phone, or outside a form
+/// page, it leaves at once.
+void leaveForm(BuildContext context, VoidCallback leave) {
+  final scope = context.getInheritedWidgetOfExactType<_Scope>();
+  if (scope == null || DabblerWindowSize.of(context).isPhone) return leave();
+  unawaited(scope.state.close(leave));
 }
 
 /// Tells the form page around it whether something would be lost.

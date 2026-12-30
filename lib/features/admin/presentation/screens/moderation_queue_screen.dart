@@ -1,4 +1,5 @@
 import 'package:dabbler/utils/logger.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -53,9 +54,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: 'Moderation Queue',
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: Navigator.of(context).canPop()
-            ? () => Navigator.of(context).maybePop()
-            : null,
+        onBack: () => backOrTab(context),
         actions: [
           DabblerNavigationAction(
             icon: 'refresh',
@@ -129,7 +128,11 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
     final colors = DabblerColors.of(context);
     final dateFormat = DateFormat('MMM dd, yyyy HH:mm');
 
+    final title =
+        '${report.targetType.toPostgresString().toUpperCase()}: ${report.targetId}';
+
     return DabblerCard(
+      semanticLabel: title,
       onTap: () => _showReportDetails(context, report),
       header: Row(
         children: [
@@ -172,10 +175,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DabblerText(
-            '${report.targetType.toPostgresString().toUpperCase()}: ${report.targetId}',
-            style: DabblerType.headline,
-          ),
+          DabblerText(title, style: DabblerType.headline),
           const DabblerGap.v(DabblerSpacing.space1),
           DabblerText(
             'Reason: ${report.reason.toPostgresString()}',

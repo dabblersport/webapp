@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/presentation/screens/profile/profile_sports_loading.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
@@ -102,7 +103,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     // slot. Never compare it against currentUser.id; determine "own profile"
     // purely from profile ids below, which are always genuine.
     final myProfileId = await ref
-        .read(myProfileIdProvider.future)
+        .readHeld(myProfileIdProvider.future)
         .catchError((Object _) => null);
     if (!mounted) return;
 

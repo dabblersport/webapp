@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/browser_back.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
@@ -12,15 +13,21 @@ import 'package:go_router/go_router.dart';
 /// it stays that way. Off a phone a reload or a copied link has to bring back
 /// what is open beside the list. Only the address changes: the browser's Back
 /// and Forward restore the pages from the state that goes with it.
-RouterConfig<RouteMatchList> withSectionAddress(GoRouter router) =>
-    RouterConfig<RouteMatchList>(
-      routeInformationProvider: router.routeInformationProvider,
-      routeInformationParser: SectionAddressParser(
-        router.routeInformationParser,
-      ),
-      routerDelegate: router.routerDelegate,
-      backButtonDispatcher: router.backButtonDispatcher,
-    );
+RouterConfig<RouteMatchList> withSectionAddress(GoRouter router) {
+  final parser = SectionAddressParser(router.routeInformationParser);
+  holdBrowserBack(
+    router,
+    () => parser.restoreRouteInformation(
+      router.routerDelegate.currentConfiguration,
+    ),
+  );
+  return RouterConfig<RouteMatchList>(
+    routeInformationProvider: router.routeInformationProvider,
+    routeInformationParser: parser,
+    routerDelegate: router.routerDelegate,
+    backButtonDispatcher: router.backButtonDispatcher,
+  );
+}
 
 /// Puts the page on screen in the browser's history now, before a tab of the
 /// navigation replaces it (KAN-1136).

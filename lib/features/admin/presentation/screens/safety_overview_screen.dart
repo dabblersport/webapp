@@ -1,4 +1,5 @@
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,9 +34,7 @@ class SafetyOverviewScreen extends ConsumerWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: 'Safety Overview',
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: Navigator.of(context).canPop()
-            ? () => Navigator.of(context).maybePop()
-            : null,
+        onBack: () => backOrTab(context),
         actions: [
           DabblerNavigationAction(
             icon: 'refresh',

@@ -4,6 +4,7 @@ import '../../data/datasources/activity_feed_datasource.dart';
 import '../../data/datasources/activity_analytics_datasource.dart';
 import '../controllers/activity_feed_controller.dart';
 import '../controllers/activity_log_controller.dart';
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show myProfileIdProvider;
 import 'package:dabbler/features/social/providers/public_activity_providers.dart'
@@ -42,16 +43,8 @@ final activityLogControllerProvider =
       return ActivityLogController(
         feed: ref.watch(activityFeedDatasourceProvider),
         social: ref.watch(publicActivityRepositoryProvider),
-        profileId: () async {
-          // Held while it loads: the persona is seeded in the middle of a page
-          // opened directly, and a provider nobody listens to is then thrown
-          // away with its future never completed.
-          final id = ref.listen(myProfileIdProvider.future, (_, __) {});
-          try {
-            return await id.read();
-          } finally {
-            id.close();
-          }
-        },
+        // Held while it loads: the persona is seeded in the middle of a page
+        // opened directly.
+        profileId: () => ref.readHeld(myProfileIdProvider.future),
       );
     });

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/core/fp/failure.dart';
@@ -34,7 +35,7 @@ class UserCirclesNotifier extends StateNotifier<AsyncValue<List<UserCircle>>> {
 
     final String? myProfileId;
     try {
-      myProfileId = await _ref.read(myProfileIdProvider.future);
+      myProfileId = await _ref.readHeld(myProfileIdProvider.future);
     } catch (e, st) {
       state = AsyncError(e, st);
       return;
@@ -52,7 +53,7 @@ class UserCirclesNotifier extends StateNotifier<AsyncValue<List<UserCircle>>> {
   }
 
   Future<Result<UserCircle, Failure>> createCircle(String name) async {
-    final myProfileId = await _ref.read(myProfileIdProvider.future);
+    final myProfileId = await _ref.readHeld(myProfileIdProvider.future);
     if (myProfileId == null || myProfileId.isEmpty) {
       return const Err(AuthFailure(message: 'No active profile'));
     }
@@ -72,7 +73,7 @@ class UserCirclesNotifier extends StateNotifier<AsyncValue<List<UserCircle>>> {
     String circleId,
     String name,
   ) async {
-    final myProfileId = await _ref.read(myProfileIdProvider.future);
+    final myProfileId = await _ref.readHeld(myProfileIdProvider.future);
     if (myProfileId == null || myProfileId.isEmpty) {
       return const Err(AuthFailure(message: 'No active profile'));
     }
@@ -87,7 +88,7 @@ class UserCirclesNotifier extends StateNotifier<AsyncValue<List<UserCircle>>> {
   }
 
   Future<Result<void, Failure>> deleteCircle(String circleId) async {
-    final myProfileId = await _ref.read(myProfileIdProvider.future);
+    final myProfileId = await _ref.readHeld(myProfileIdProvider.future);
     if (myProfileId == null || myProfileId.isEmpty) {
       return const Err(AuthFailure(message: 'No active profile'));
     }

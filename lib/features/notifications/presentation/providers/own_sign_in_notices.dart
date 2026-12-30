@@ -7,6 +7,7 @@
 // Until this device's own sign-ins are known, rows of that kind are held back.
 // When they cannot be read, the rows show: a security alert is never lost.
 
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -98,7 +99,7 @@ final ownSignInsProvider = FutureProvider<OwnSignIns?>((ref) async {
 Future<bool> isOwnSignInNotice(WidgetRef ref, AppNotification n) async {
   if (!isNewSignInNotice(n)) return false;
   try {
-    return (await ref.read(ownSignInsProvider.future))?.owns(n) ?? false;
+    return (await ref.readHeld(ownSignInsProvider.future))?.owns(n) ?? false;
   } catch (_) {
     return false;
   }

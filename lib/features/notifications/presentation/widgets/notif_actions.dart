@@ -3,6 +3,7 @@
 // knows outcomes. Actions whose backend does not exist yet return
 // [NotifActionStatus.unavailable] and are marked `WAVE-2` for wiring.
 
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -243,7 +244,7 @@ class SupabaseNotifActionHandler implements NotifActionHandler {
 
   Future<NotifActionOutcome> _followBack(AppNotification n) async {
     final actor = notifActorUserId(n);
-    final me = await _ref.read(myProfileIdProvider.future);
+    final me = await _ref.readHeld(myProfileIdProvider.future);
     final target = actor == null
         ? null
         : await _ref.read(profileIdByUserIdProvider(actor).future);

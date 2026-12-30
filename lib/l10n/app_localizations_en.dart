@@ -15091,4 +15091,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activity_card_reward_earned => 'Reward earned';
+
+  @override
+  String get activities_title => 'All Activities';
+
+  @override
+  String get activities_section_upcoming => 'Upcoming';
+
+  @override
+  String get activities_section_present => 'Present';
+
+  @override
+  String get activities_section_past => 'All Activities';
+
+  @override
+  String get activities_loading => 'Loading activities...';
+
+  @override
+  String get activities_loading_more => 'Loading more';
+
+  @override
+  String get activities_no_more => 'No more activities';
+
+  @override
+  String get activities_empty_text =>
+      'Create a game to see your activity here.';
+
+  @override
+  String get activities_find_games => 'Find Sports Games';
+
+  @override
+  String activities_empty_category(String category) {
+    return 'No $category activities';
+  }
+
+  @override
+  String get activities_empty_category_text =>
+      'Try selecting a different category or period.';
+
+  @override
+  String get activities_signed_out_title => 'Sign in to view activities';
+
+  @override
+  String get activities_signed_out_text =>
+      'Track your games, bookings, and more';
+
+  @override
+  String get activities_sign_in => 'Sign In';
+
+  @override
+  String get activities_role_host => 'HOST';
+
+  @override
+  String get activities_role_player => 'PLAYER';
 }

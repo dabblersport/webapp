@@ -4,6 +4,7 @@
 // which returns to Step 0.
 
 import 'package:dabbler/app/app_router.dart' show rootNavigatorKey;
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/features/sports/presentation/widgets/sport_artwork.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -12,8 +13,11 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 /// Closes the composer sheet [sheetContext] sits in and opens Step 0 with
-/// [sportId] selected.
-void changeSportFromComposer(BuildContext sheetContext, String? sportId) {
+/// [sportId] selected. Off a phone it asks first when something was typed.
+void changeSportFromComposer(BuildContext sheetContext, String? sportId) =>
+    leaveForm(sheetContext, () => _changeSport(sheetContext, sportId));
+
+void _changeSport(BuildContext sheetContext, String? sportId) {
   final host = rootNavigatorKey.currentContext ?? sheetContext;
   final router = GoRouter.maybeOf(host) ?? GoRouter.maybeOf(sheetContext);
   Navigator.of(sheetContext).pop();

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -150,7 +151,9 @@ class _CreateVenueSubmissionScreenState
     VenueSubmissionModel? initial,
     VenueSubmissionController notifier,
   ) async {
-    final organiserIdRes = await ref.read(organiserProfileIdProvider.future);
+    final organiserIdRes = await ref.readHeld(
+      organiserProfileIdProvider.future,
+    );
     if (organiserIdRes.isFailure) {
       _toast(
         errorText(AppLocalizations.of(context), organiserIdRes.requireError),

@@ -1,5 +1,6 @@
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -27,7 +28,6 @@ class SavedLocationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncLocations = ref.watch(profileLocationNotifierProvider);
-    final canPop = Navigator.of(context).canPop();
     final l10n = AppLocalizations.of(context);
 
     // Over the list on a phone; under it on a larger window, which may be low,
@@ -44,10 +44,7 @@ class SavedLocationsScreen extends ConsumerWidget {
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_tile_location,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: sectionBack(
-          context,
-          canPop ? () => Navigator.of(context).maybePop() : null,
-        ),
+        onBack: sectionBack(context, () => backOrTab(context)),
       ),
       bottomOverlay: phone ? add : null,
       bottomBar: phone

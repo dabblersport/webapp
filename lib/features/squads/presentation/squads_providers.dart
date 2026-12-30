@@ -1,6 +1,7 @@
 // KAN-1065: the Squads screens' state. Reads go through SquadsRepository and
 // SquadPeopleSource; every write is an RPC call that returns a Failure or null.
 
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
@@ -101,7 +102,7 @@ final squadLoadSportCardsProvider = Provider.autoDispose<void Function()>((
     final a = ref.read(squadActiveProfileProvider);
     if (a != null) return load(a);
     final link = ref.keepAlive();
-    ref.read(initializeProfileDataProvider.future).whenComplete(() {
+    ref.readHeld(initializeProfileDataProvider.future).whenComplete(() {
       try {
         final a = ref.read(squadActiveProfileProvider);
         if (a != null) load(a);

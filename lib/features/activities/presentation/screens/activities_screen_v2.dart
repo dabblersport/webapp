@@ -95,12 +95,13 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
   @override
   Widget build(BuildContext context) {
     final user = _authService.getCurrentUser();
+    final l10n = AppLocalizations.of(context);
 
     return DabblerPageLayout(
       type: DabblerPageType.details,
       topBar: DabblerNavigationTopBar.titled(
-        title: 'All Activities',
-        backLabel: AppLocalizations.of(context).auth_back,
+        title: l10n.activities_title,
+        backLabel: l10n.auth_back,
         onBack: () => context.go('/home'),
       ),
       child: user == null
@@ -141,23 +142,32 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
     final state = ref.watch(activityFeedControllerProvider);
 
     final l10n = AppLocalizations.of(context);
-    final categories = <Map<String, String?>>[
-      {'name': l10n.notif_chip_all, 'value': null},
-      {'name': l10n.notif_chip_games, 'value': 'Games'},
-      {'name': l10n.activities_filter_booking, 'value': 'Booking'},
-      {'name': l10n.nav_community, 'value': 'Community'},
-      {'name': l10n.activities_filter_payment, 'value': 'Payment'},
-      {'name': l10n.notif_chip_rewards, 'value': 'Rewards'},
-    ];
 
     return DabblerChipRail(
       size: DabblerChipSize.small,
       items: [
-        for (final category in categories)
-          _categoryItem(state, category['name']!, category['value']),
+        for (final value in const <String?>[
+          null,
+          'Games',
+          'Booking',
+          'Community',
+          'Payment',
+          'Rewards',
+        ])
+          _categoryItem(state, _categoryName(l10n, value), value),
       ],
     );
   }
+
+  String _categoryName(AppLocalizations l10n, String? category) =>
+      switch (category) {
+        'Games' => l10n.notif_chip_games,
+        'Booking' => l10n.activities_filter_booking,
+        'Community' => l10n.nav_community,
+        'Payment' => l10n.activities_filter_payment,
+        'Rewards' => l10n.notif_chip_rewards,
+        _ => l10n.notif_chip_all,
+      };
 
   DabblerChipRailItem _categoryItem(
     ActivityFeedState state,
@@ -202,12 +212,13 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
 
   Widget _buildActivitiesList(BuildContext context) {
     final state = ref.watch(activityFeedControllerProvider);
+    final l10n = AppLocalizations.of(context);
 
     // Loading state (initial load)
     if (state.isLoading) {
-      return const SliverFillRemaining(
+      return SliverFillRemaining(
         hasScrollBody: false,
-        child: Center(child: DabblerSpinner(label: 'Loading activities...')),
+        child: Center(child: DabblerSpinner(label: l10n.activities_loading)),
       );
     }
 
@@ -236,7 +247,7 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
         hasScrollBody: false,
         child: _buildEmptyFilteredState(
           context,
-          state.currentCategory ?? 'All',
+          _categoryName(l10n, state.currentCategory),
         ),
       );
     }
@@ -253,7 +264,7 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
       listItems.add(const DabblerGap.v(DabblerSpacing.space4));
       listItems.add(
         DabblerSection(
-          title: _sectionTitle(timeBucket),
+          title: _sectionTitle(l10n, timeBucket),
           children: [
             for (final event in activities)
               ActivityEventCard(
@@ -267,7 +278,9 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
 
     // Add loading more indicator
     if (state.isLoadingMore) {
-      listItems.add(const Center(child: DabblerSpinner(label: 'Loading more')));
+      listItems.add(
+        Center(child: DabblerSpinner(label: l10n.activities_loading_more)),
+      );
     }
 
     // Add "no more items" indicator
@@ -275,7 +288,7 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
       listItems.add(
         Center(
           child: DabblerText(
-            'No more activities',
+            l10n.activities_no_more,
             style: DabblerType.footnote,
             tone: DabblerTextTone.secondary,
           ),
@@ -319,28 +332,29 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
     return ordered;
   }
 
-  String _sectionTitle(String timeBucket) {
+  String _sectionTitle(AppLocalizations l10n, String timeBucket) {
     switch (timeBucket) {
       case 'upcoming':
-        return 'Upcoming';
+        return l10n.activities_section_upcoming;
       case 'present':
-        return 'Present';
+        return l10n.activities_section_present;
       case 'past':
-        return 'All Activities';
+        return l10n.activities_section_past;
       default:
         return timeBucket;
     }
   }
 
   Widget _buildEmptyState(BuildContext context, String period) {
+    final l10n = AppLocalizations.of(context);
     return DabblerEmptyState(
       icon: 'calendar-remove',
-      title: AppLocalizations.of(context).activity_empty_no_activity,
-      text: 'Create a game to see your activity here.',
+      title: l10n.activity_empty_no_activity,
+      text: l10n.activities_empty_text,
       size: DabblerEmptyStateSize.page,
       action: period == 'all'
           ? DabblerButton(
-              label: 'Find Sports Games',
+              label: l10n.activities_find_games,
               icon: 'search-normal',
               onPressed: () => context.go(RoutePaths.play),
             )
@@ -349,10 +363,11 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
   }
 
   Widget _buildEmptyFilteredState(BuildContext context, String category) {
+    final l10n = AppLocalizations.of(context);
     return DabblerEmptyState(
       icon: 'filter-search',
-      title: 'No $category activities',
-      text: 'Try selecting a different category or period.',
+      title: l10n.activities_empty_category(category),
+      text: l10n.activities_empty_category_text,
       size: DabblerEmptyStateSize.page,
     );
   }
@@ -371,14 +386,15 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
   }
 
   Widget _buildSignInPrompt(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: DabblerEmptyState(
         icon: 'user-remove',
-        title: 'Sign in to view activities',
-        text: 'Track your games, bookings, and more',
+        title: l10n.activities_signed_out_title,
+        text: l10n.activities_signed_out_text,
         size: DabblerEmptyStateSize.page,
         action: DabblerButton(
-          label: 'Sign In',
+          label: l10n.activities_sign_in,
           onPressed: () => context.go(RoutePaths.authWelcome),
         ),
       ),

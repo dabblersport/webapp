@@ -279,15 +279,19 @@ class PartnerSections extends ConsumerWidget {
               button: true,
               label: action,
               onTap: onAction,
-              excludeSemantics: true,
-              child: DabblerTextLink(
-                label: action,
-                underline: false,
-                alignment: AlignmentDirectional.centerEnd,
-                style: DabblerType.footnote
-                    .resolveForDirection(Directionality.of(context))
-                    .copyWith(fontWeight: DabblerType.semibold),
-                onPressed: onAction,
+
+              child: DabblerFocusSemantics(
+                child: ExcludeSemantics(
+                  child: DabblerTextLink(
+                    label: action,
+                    underline: false,
+                    alignment: AlignmentDirectional.centerEnd,
+                    style: DabblerType.footnote
+                        .resolveForDirection(Directionality.of(context))
+                        .copyWith(fontWeight: DabblerType.semibold),
+                    onPressed: onAction,
+                  ),
+                ),
               ),
             ),
       children: children,

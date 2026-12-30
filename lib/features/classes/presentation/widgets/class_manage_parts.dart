@@ -234,32 +234,36 @@ class ClassSessionChip extends StatelessWidget {
         selected: selected,
         label: label,
         onTap: onTap,
-        excludeSemantics: true,
-        child: DabblerFocusRing(
-          borderRadius: DabblerRadius.pillAll,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: DabblerSurface(
-              fill: selected ? colors.brandPrimary : colors.surfaceCard,
-              borderWidth: selected ? 0 : DabblerSizing.borderDefault,
-              radius: DabblerRadius.pill,
-              height: arabic
-                  ? ClassFrame.chipHeightArabic
-                  : ClassFrame.chipHeight,
-              padding: selected
-                  ? ClassFrame.chipInsetSelected
-                  : ClassFrame.chipInset,
-              child: Center(
-                widthFactor: 1,
-                child: ClassInk(
-                  color: selected ? colors.onBrand : colors.textSecondary,
-                  child: DabblerText(
-                    label,
-                    style: DabblerType.caption1,
-                    weight: DabblerTextWeight.semibold,
-                    tone: DabblerTextTone.inherit,
-                    maxLines: 1,
+
+        child: DabblerFocusSemantics(
+          child: ExcludeSemantics(
+            child: DabblerFocusRing(
+              borderRadius: DabblerRadius.pillAll,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: DabblerSurface(
+                  fill: selected ? colors.brandPrimary : colors.surfaceCard,
+                  borderWidth: selected ? 0 : DabblerSizing.borderDefault,
+                  radius: DabblerRadius.pill,
+                  height: arabic
+                      ? ClassFrame.chipHeightArabic
+                      : ClassFrame.chipHeight,
+                  padding: selected
+                      ? ClassFrame.chipInsetSelected
+                      : ClassFrame.chipInset,
+                  child: Center(
+                    widthFactor: 1,
+                    child: ClassInk(
+                      color: selected ? colors.onBrand : colors.textSecondary,
+                      child: DabblerText(
+                        label,
+                        style: DabblerType.caption1,
+                        weight: DabblerTextWeight.semibold,
+                        tone: DabblerTextTone.inherit,
+                        maxLines: 1,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/data/models/area.dart';
@@ -52,7 +53,7 @@ class ProfileLocationNotifier extends AsyncNotifier<List<ProfileLocation>> {
     final loaded = ref.read(profileControllerProvider).profile?.id;
     if (loaded != null) return loaded;
     try {
-      return await ref.read(myProfileIdProvider.future);
+      return await ref.readHeld(myProfileIdProvider.future);
     } catch (_) {
       return null;
     }

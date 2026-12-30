@@ -55,7 +55,7 @@ RouteBase get homeShellRoute => StatefulShellRoute.indexedStack(
             key: state.pageKey,
             pageType: DabblerPageType.feed,
             framed: false,
-            child: const RealFriendsScreen(),
+            child: const RealFriendsScreen(isTab: true),
           ),
         ),
       ],

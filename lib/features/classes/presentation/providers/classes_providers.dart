@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/core/data/supabase_client.dart';
@@ -273,7 +274,7 @@ class ClassActions {
     final loaded = _ref.read(classesProfileIdProvider);
     if (loaded != null) return loaded;
     try {
-      return await _ref.read(classesProfileIdResolverProvider.future);
+      return await _ref.readHeld(classesProfileIdResolverProvider.future);
     } catch (_) {
       return null;
     }

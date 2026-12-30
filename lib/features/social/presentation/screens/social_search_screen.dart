@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'dart:async';
 
@@ -159,7 +160,7 @@ class _SocialSearchScreenState extends ConsumerState<SocialSearchScreen> {
   Future<void> _navigateToSearchProfile(Profile profile) async {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
     final myProfileId = await ref
-        .read(myProfileIdProvider.future)
+        .readHeld(myProfileIdProvider.future)
         .catchError((Object _) => null);
     if (!mounted) return;
     if (profile.userId == currentUserId && profile.id == myProfileId) {

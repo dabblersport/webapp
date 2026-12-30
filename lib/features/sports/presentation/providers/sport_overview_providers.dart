@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/read_held.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/core/data/supabase_client.dart';
@@ -357,7 +358,7 @@ class SportFollowController extends StateNotifier<SportFollowState> {
     if (profile == null) {
       // Not loaded yet (page opened from a link, outside the shell): load the
       // active profile before deciding (KAN-970).
-      await _ref.read(initializeProfileDataProvider.future);
+      await _ref.readHeld(initializeProfileDataProvider.future);
       if (!mounted) return null;
       profile = _ref.read(profileControllerProvider).profile;
     }
