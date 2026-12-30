@@ -1,5 +1,7 @@
 import 'package:dabbler/core/fp/failure.dart';
+import 'package:dabbler/core/utils/constants.dart';
 import 'package:dabbler/core/utils/either.dart';
+import 'package:dabbler/core/utils/validators.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import '../repositories/profile_repository.dart';
 
@@ -171,14 +173,13 @@ class UpdateProfileUseCase {
 
     // Validate display name
     if (params.displayName != null) {
-      if (params.displayName!.trim().isEmpty) {
+      final int length = AppValidators.nameLength(params.displayName!);
+      if (length == 0) {
         errors.add('Display name cannot be empty');
-      } else if (params.displayName!.length < 2) {
+      } else if (length < AppConstants.minNameLength) {
         errors.add('Display name must be at least 2 characters');
-      } else if (params.displayName!.length > 50) {
+      } else if (length > AppConstants.maxNameLength) {
         errors.add('Display name cannot exceed 50 characters');
-      } else if (!_isValidDisplayName(params.displayName!)) {
-        errors.add('Display name contains invalid characters');
       }
     }
 
@@ -443,11 +444,6 @@ class UpdateProfileUseCase {
   }
 
   // Validation helper methods
-  bool _isValidDisplayName(String name) {
-    // Allow letters, numbers, spaces, and common punctuation
-    return RegExp(r'^[a-zA-Z0-9\s\-_.]+$').hasMatch(name);
-  }
-
   bool _isValidEmail(String email) {
     return RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
   }

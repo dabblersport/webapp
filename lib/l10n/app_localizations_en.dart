@@ -15226,21 +15226,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_edit_name_hint => 'Choose a name';
 
   @override
-  String get profile_edit_name_required => 'Name is required';
-
-  @override
-  String profile_edit_name_min(int count) {
-    return 'Name must be at least $count characters long';
-  }
-
-  @override
   String profile_edit_name_max(int count) {
-    return 'Name must be less than $count characters';
+    return 'Name must be $count characters or less';
   }
-
-  @override
-  String get profile_edit_name_chars =>
-      'Name can only contain letters, spaces, hyphens, and apostrophes';
 
   @override
   String get profile_edit_username_hint => 'Your username';
@@ -15373,4 +15361,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_edit_saved => 'Profile updated successfully!';
+
+  @override
+  String get sport_category_combat => 'Combat';
+
+  @override
+  String get sport_category_endurance => 'Endurance';
+
+  @override
+  String get sport_category_equestrian => 'Equestrian';
+
+  @override
+  String get sport_category_esport => 'Esport';
+
+  @override
+  String get sport_category_fitness => 'Fitness';
+
+  @override
+  String get sport_category_mind => 'Mind';
+
+  @override
+  String get sport_category_mind_body => 'Mind Body';
+
+  @override
+  String get sport_category_mind_sport => 'Mind Sport';
+
+  @override
+  String get sport_category_motorsport => 'Motorsport';
+
+  @override
+  String get sport_category_outdoor => 'Outdoor';
+
+  @override
+  String get sport_category_precision_sport => 'Precision Sport';
+
+  @override
+  String get sport_category_racing => 'Racing';
+
+  @override
+  String get sport_category_racket => 'Racket';
+
+  @override
+  String get sport_category_racket_paddle => 'Racket Paddle';
+
+  @override
+  String get sport_category_team_ball => 'Team Ball';
+
+  @override
+  String get sport_category_team_equestrian => 'Team Equestrian';
+
+  @override
+  String get sport_category_team_water => 'Team Water';
+
+  @override
+  String get sport_category_urban => 'Urban';
+
+  @override
+  String get sport_category_water_activity => 'Water Activity';
+
+  @override
+  String get sport_category_water_sport => 'Water Sport';
+
+  @override
+  String get sport_category_western => 'Western';
 }

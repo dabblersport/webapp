@@ -258,8 +258,9 @@ class AppConstants {
   // Validation
   static const int minPhoneLength = 10;
   static const int maxPhoneLength = 15;
-  static const int minNameLength =
-      5; // Updated to require at least 5 characters
+
+  /// A display name's length, as the database allows it.
+  static const int minNameLength = 2;
   static const int maxNameLength = 50;
 
   /// The youngest age that may use the app: every birth-date picker's limit

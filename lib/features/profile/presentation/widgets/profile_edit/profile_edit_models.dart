@@ -37,12 +37,36 @@ abstract final class ProfileEditSports {
         .join(' ');
   }
 
-  /// The heading for a [categoryLabel]. Categories come from the server in
-  /// English only.
-  static String categoryTitle(BuildContext context, String label) =>
-      label == _other
-      ? AppLocalizations.of(context).profile_edit_other_sports
-      : label;
+  /// The heading for a [categoryLabel]. Categories come from the server as
+  /// English keys; one the app doesn't know is shown as the label.
+  static String categoryTitle(BuildContext context, String label) {
+    final l10n = AppLocalizations.of(context);
+    if (label == _other) return l10n.profile_edit_other_sports;
+    return switch (label.toLowerCase().replaceAll(' ', '_')) {
+      'combat' => l10n.sport_category_combat,
+      'endurance' => l10n.sport_category_endurance,
+      'equestrian' => l10n.sport_category_equestrian,
+      'esport' => l10n.sport_category_esport,
+      'fitness' => l10n.sport_category_fitness,
+      'mind' => l10n.sport_category_mind,
+      'mind_body' => l10n.sport_category_mind_body,
+      'mind_sport' => l10n.sport_category_mind_sport,
+      'motorsport' => l10n.sport_category_motorsport,
+      'outdoor' => l10n.sport_category_outdoor,
+      'precision_sport' => l10n.sport_category_precision_sport,
+      'racing' => l10n.sport_category_racing,
+      'racket' => l10n.sport_category_racket,
+      'racket_paddle' => l10n.sport_category_racket_paddle,
+      'team_ball' => l10n.sport_category_team_ball,
+      'team_equestrian' => l10n.sport_category_team_equestrian,
+      'team_water' => l10n.sport_category_team_water,
+      'urban' => l10n.sport_category_urban,
+      'water_activity' => l10n.sport_category_water_activity,
+      'water_sport' => l10n.sport_category_water_sport,
+      'western' => l10n.sport_category_western,
+      _ => label,
+    };
+  }
 
   static List<Sport> sortByCategory(Iterable<Sport> sports) {
     final sortedSports = sports.toList();

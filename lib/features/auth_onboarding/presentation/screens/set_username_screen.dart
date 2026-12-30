@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/services/auth_service.dart';
+import 'package:dabbler/core/utils/validators.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/onboarding_data_provider.dart';
 import 'package:dabbler/features/username_engine/providers.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -360,15 +361,7 @@ class _SetUsernameScreenState extends ConsumerState<SetUsernameScreen> {
           placeholder: l10n.set_username_display_name_hint,
           helperText: l10n.onb_display_name_helper,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return l10n.set_username_validate_display_required;
-            }
-            if (value.trim().length < 2) {
-              return l10n.set_username_validate_display_min;
-            }
-            return null;
-          },
+          validator: (value) => AppValidators.validateName(l10n, value),
         ),
         if (_loadingSuggestions || _suggestions.isNotEmpty)
           Column(

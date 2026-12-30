@@ -57,30 +57,24 @@ class AppValidators {
   }
 
   // Name Validation
+  /// What is wrong with a display name, for sign-up and Edit profile alike.
+  ///
+  /// Only the length is checked, as in the database: any script, and whatever
+  /// else sign-up has let into a name (KAN-1141).
   static String? validateName(AppLocalizations l10n, String? value) {
-    if (value == null || value.isEmpty) {
-      return l10n.profile_edit_name_required;
+    final int length = nameLength(value ?? '');
+    if (length == 0) return l10n.set_username_validate_display_required;
+    if (length < AppConstants.minNameLength) {
+      return l10n.set_username_validate_display_min;
     }
-
-    // Trim whitespace for length validation
-    final trimmedValue = value.trim();
-
-    if (trimmedValue.length < AppConstants.minNameLength) {
-      return l10n.profile_edit_name_min(AppConstants.minNameLength);
-    }
-
-    if (trimmedValue.length > AppConstants.maxNameLength) {
+    if (length > AppConstants.maxNameLength) {
       return l10n.profile_edit_name_max(AppConstants.maxNameLength);
     }
-
-    // Check for valid characters (letters, spaces, hyphens, apostrophes)
-    final nameRegex = RegExp(r"^[a-zA-Z\s\-']+$");
-    if (!nameRegex.hasMatch(trimmedValue)) {
-      return l10n.profile_edit_name_chars;
-    }
-
     return null;
   }
+
+  /// [name]'s length as the database counts it: an emoji is one, not two.
+  static int nameLength(String name) => name.trim().runes.length;
 
   // Age Validation
   static String? validateAge(String? value) {

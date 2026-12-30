@@ -15329,21 +15329,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile_edit_name_hint => 'اختار اسم';
 
   @override
-  String get profile_edit_name_required => 'لازم تكتب اسمك';
-
-  @override
-  String profile_edit_name_min(int count) {
-    return 'الاسم لازم يكون $count حروف على الأقل';
-  }
-
-  @override
   String profile_edit_name_max(int count) {
-    return 'الاسم لازم يكون أقل من $count حرف';
+    return 'الاسم لازم يكون $count حرف بالكتير';
   }
-
-  @override
-  String get profile_edit_name_chars =>
-      'الاسم ينفع يكون فيه حروف إنجليزية ومسافات و - و \' بس';
 
   @override
   String get profile_edit_username_hint => 'اسم المستخدم بتاعك';
@@ -15476,4 +15464,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profile_edit_saved => 'بروفايلك اتحفظ!';
+
+  @override
+  String get sport_category_combat => 'الرياضات القتالية';
+
+  @override
+  String get sport_category_endurance => 'رياضات التحمّل';
+
+  @override
+  String get sport_category_equestrian => 'الفروسية';
+
+  @override
+  String get sport_category_esport => 'الألعاب الإلكترونية';
+
+  @override
+  String get sport_category_fitness => 'اللياقة';
+
+  @override
+  String get sport_category_mind => 'ألعاب ذهنية';
+
+  @override
+  String get sport_category_mind_body => 'العقل والجسم';
+
+  @override
+  String get sport_category_mind_sport => 'رياضات ذهنية';
+
+  @override
+  String get sport_category_motorsport => 'رياضات المحركات';
+
+  @override
+  String get sport_category_outdoor => 'رياضات في الهوا الطلق';
+
+  @override
+  String get sport_category_precision_sport => 'رياضات الدقة';
+
+  @override
+  String get sport_category_racing => 'السباقات';
+
+  @override
+  String get sport_category_racket => 'رياضات المضرب';
+
+  @override
+  String get sport_category_racket_paddle => 'المضرب والبادل';
+
+  @override
+  String get sport_category_team_ball => 'رياضات الكورة الجماعية';
+
+  @override
+  String get sport_category_team_equestrian => 'الفروسية الجماعية';
+
+  @override
+  String get sport_category_team_water => 'رياضات مائية جماعية';
+
+  @override
+  String get sport_category_urban => 'رياضات الشارع';
+
+  @override
+  String get sport_category_water_activity => 'أنشطة مائية';
+
+  @override
+  String get sport_category_water_sport => 'رياضات مائية';
+
+  @override
+  String get sport_category_western => 'رياضات رعاة البقر';
 }

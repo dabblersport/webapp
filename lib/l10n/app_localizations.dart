@@ -26060,26 +26060,8 @@ abstract class AppLocalizations {
   /// KAN-1124 Edit profile.
   ///
   /// In en, this message translates to:
-  /// **'Name is required'**
-  String get profile_edit_name_required;
-
-  /// KAN-1124 Edit profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Name must be at least {count} characters long'**
-  String profile_edit_name_min(int count);
-
-  /// KAN-1124 Edit profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Name must be less than {count} characters'**
+  /// **'Name must be {count} characters or less'**
   String profile_edit_name_max(int count);
-
-  /// KAN-1124 Edit profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Name can only contain letters, spaces, hyphens, and apostrophes'**
-  String get profile_edit_name_chars;
 
   /// KAN-1124 Edit profile.
   ///
@@ -26296,6 +26278,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile updated successfully!'**
   String get profile_edit_saved;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Combat'**
+  String get sport_category_combat;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Endurance'**
+  String get sport_category_endurance;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Equestrian'**
+  String get sport_category_equestrian;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Esport'**
+  String get sport_category_esport;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get sport_category_fitness;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Mind'**
+  String get sport_category_mind;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Mind Body'**
+  String get sport_category_mind_body;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Mind Sport'**
+  String get sport_category_mind_sport;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorsport'**
+  String get sport_category_motorsport;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoor'**
+  String get sport_category_outdoor;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Precision Sport'**
+  String get sport_category_precision_sport;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Racing'**
+  String get sport_category_racing;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Racket'**
+  String get sport_category_racket;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Racket Paddle'**
+  String get sport_category_racket_paddle;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Team Ball'**
+  String get sport_category_team_ball;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Team Equestrian'**
+  String get sport_category_team_equestrian;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Team Water'**
+  String get sport_category_team_water;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Urban'**
+  String get sport_category_urban;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Activity'**
+  String get sport_category_water_activity;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Sport'**
+  String get sport_category_water_sport;
+
+  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
+  ///
+  /// In en, this message translates to:
+  /// **'Western'**
+  String get sport_category_western;
 }
 
 class _AppLocalizationsDelegate
