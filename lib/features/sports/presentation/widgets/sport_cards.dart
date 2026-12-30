@@ -7,6 +7,7 @@ import 'package:dabbler/features/games/presentation/controllers/game_view_contro
 import 'package:dabbler/features/games/presentation/providers/nearby_games_provider.dart'
     show gamesSkillTierFor, gamesSkillTierLabel;
 import 'package:dabbler/features/games/presentation/utils/games_listing_copy.dart';
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_enums.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/rsvp_state.dart';
@@ -367,14 +368,14 @@ class SportVenueCard extends StatelessWidget {
       _VenueCardBody(venue: venue, photoHeight: kSportVenuePhoto);
 }
 
-class _VenueCardBody extends StatelessWidget {
+class _VenueCardBody extends ConsumerWidget {
   const _VenueCardBody({required this.venue, required this.photoHeight});
 
   final SportVenue venue;
   final double photoHeight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final DabblerColors colors = DabblerColors.of(context);
     final String lang = Localizations.localeOf(context).languageCode;
     final double? rating = venue.rating;
@@ -417,7 +418,8 @@ class _VenueCardBody extends StatelessWidget {
                     if (venue.areaName?.isNotEmpty == true) ...<Widget>[
                       const SizedBox(height: DabblerSpacing.space1),
                       DabblerText(
-                        venue.areaName!,
+                        watchAreaNames(context, ref).arabic(venue.areaName) ??
+                            venue.areaName!,
                         style: DabblerType.caption1,
                         tone: DabblerTextTone.secondary,
                         maxLines: 1,

@@ -12,6 +12,9 @@ class Area with _$Area {
   const factory Area({
     required String id,
     required String name,
+
+    /// The Arabic name; null shows [name] (KAN-1110).
+    @JsonKey(name: 'name_ar') String? nameAr,
     required String district,
     required String city,
     required String country,

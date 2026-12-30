@@ -10,6 +10,7 @@ class ClassVenueSpace {
     this.spaceEn,
     this.spaceAr,
     this.area,
+    this.areaId,
     this.lat,
     this.lng,
   });
@@ -20,6 +21,7 @@ class ClassVenueSpace {
   final String? spaceEn;
   final String? spaceAr;
   final String? area;
+  final String? areaId;
   final double? lat;
   final double? lng;
 
@@ -35,9 +37,11 @@ class ClassVenueSpace {
   }
 
   /// Whether a search for [query] finds this space: by its venue's or its own
-  /// name in either language, or by its area.
-  bool matches(String query) =>
-      searchMatches(query, <String?>[venueEn, venueAr, spaceEn, spaceAr, area]);
+  /// name in either language, or by its area ([areaAr] is its Arabic name).
+  bool matches(String query, {String? areaAr}) => searchMatches(
+    query,
+    <String?>[venueEn, venueAr, spaceEn, spaceAr, area, areaAr],
+  );
 
   static String? _str(Object? v) =>
       v is String && v.trim().isNotEmpty ? v.trim() : null;
@@ -55,6 +59,7 @@ class ClassVenueSpace {
       spaceEn: _str(j['name_en']),
       spaceAr: _str(j['name_ar']),
       area: _str(v['area']),
+      areaId: _str(v['area_id']),
       lat: _num(v['latitude'] ?? v['lat']),
       lng: _num(v['longitude'] ?? v['lng']),
     );

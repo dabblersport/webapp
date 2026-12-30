@@ -1,10 +1,12 @@
 import 'package:dabbler/features/classes/domain/class_zone.dart';
 import 'package:dabbler/features/classes/presentation/widgets/class_formatters.dart';
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/models/partner_profile_data.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// KAN-1115: the rows of the Partner frames of `Profiles.dc.html`.
 
@@ -29,14 +31,14 @@ String _join(Iterable<String> parts) => parts.join(' · ');
 
 /// A venue: Dabbler's rating (or New), its area and sports, and the In review
 /// tag on the warning pastel while it waits for approval.
-class PartnerVenueRow extends StatelessWidget {
+class PartnerVenueRow extends ConsumerWidget {
   const PartnerVenueRow({super.key, required this.venue, required this.onTap});
 
   final PartnerVenue venue;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool arabic = classesArabic(context);
     final double? rating = venue.inReview ? null : venue.rating;
@@ -44,7 +46,11 @@ class PartnerVenueRow extends StatelessWidget {
         .map((PartnerName s) => s.of(arabic: arabic))
         .join(arabic ? '، ' : ', ');
     final String sub = _join(<String>[
-      if (venue.area != null) _iso(context, venue.area!),
+      if (venue.area != null)
+        _iso(
+          context,
+          watchAreaNames(context, ref).arabic(venue.area) ?? venue.area!,
+        ),
       if (sports.isNotEmpty) sports,
     ]);
     return DabblerProfileRow(

@@ -15,6 +15,7 @@ import 'package:dabbler/features/games/providers/games_providers.dart'
 import 'package:dabbler/features/location/presentation/widgets/home_location_picker_sheet.dart';
 import 'package:dabbler/features/location/presentation/widgets/nearby_filter_chips.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/features/social/domain/posted_from.dart'
     show localizedKnownCity;
@@ -363,6 +364,7 @@ class _AllVenuesList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final areaNames = watchAreaNames(context, ref);
     final nearbyEnabled = ref.watch(nearbyVenuesFilterEnabledProvider);
     final locState = ref.watch(activeLocationProvider).valueOrNull;
     final location = locState is ActiveLocationReady ? locState.location : null;
@@ -432,7 +434,7 @@ class _AllVenuesList extends ConsumerWidget {
                             ? v.nameAr!
                             : v.nameEn,
                         city: v.city,
-                        area: v.area,
+                        area: areaNames.arabic(v.area) ?? v.area,
                         pricePerHour: v.pricePerHour,
                         isIndoor: v.isIndoor,
                         // KAN-446: missing coordinates read as unavailable.
@@ -527,7 +529,7 @@ class _AllVenuesList extends ConsumerWidget {
                   ? v.nameAr!
                   : v.nameEn,
               city: v.city,
-              area: v.area,
+              area: areaNames.arabic(v.area) ?? v.area,
               pricePerHour: v.pricePerHour,
               isIndoor: v.isIndoor,
               distanceLabel: m == null ? null : formatVenueDistance(l, m),

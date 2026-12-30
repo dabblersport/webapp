@@ -7,6 +7,7 @@ import 'package:dabbler/features/favourites/data/favourite_item.dart';
 import 'package:dabbler/features/favourites/presentation/providers/favourites_providers.dart';
 import 'package:dabbler/features/games/data/repositories/favorites_repository.dart';
 import 'package:dabbler/features/location/providers/active_location_provider.dart';
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/features/venues/data/models/nearby_venue_model.dart'
     show formatDistanceMeters;
 import 'package:dabbler/features/venues/domain/venue_listing_filters.dart'
@@ -225,6 +226,7 @@ class _FavouritesList extends ConsumerWidget {
           );
         }
         final now = DateTime.now();
+        final areaNames = watchAreaNames(context, ref);
         final upcoming = [
           for (final i in items)
             if (!i.endedAt(now)) i,
@@ -248,6 +250,7 @@ class _FavouritesList extends ConsumerWidget {
                     item: i,
                     now: now,
                     distance: distance(i),
+                    areaAr: areaNames.arabic(i.area),
                     onOpen: () => open(i),
                     onRemove: () => remove(i),
                   ),
@@ -304,6 +307,7 @@ class FavouriteRow extends StatelessWidget {
     required this.onRemove,
     this.ended = false,
     this.distance,
+    this.areaAr,
   });
 
   final FavouriteItem item;
@@ -312,6 +316,9 @@ class FavouriteRow extends StatelessWidget {
 
   /// Venue rows: how far it is, already formatted (`4 km`).
   final String? distance;
+
+  /// Venue rows on an Arabic screen: the area's Arabic name, when it has one.
+  final String? areaAr;
   final VoidCallback onOpen;
   final VoidCallback onRemove;
 
@@ -323,6 +330,7 @@ class FavouriteRow extends StatelessWidget {
     required bool ended,
     required bool use24h,
     String? distance,
+    String? areaAr,
   }) {
     final at = i.startAt;
     final when = at == null
@@ -331,7 +339,7 @@ class FavouriteRow extends StatelessWidget {
         ? DateFormat('EEE d MMM', locale).format(at)
         : DateFormat('EEE ${clockPattern(use24h: use24h)}', locale).format(at);
     final parts = switch (i.kind) {
-      FavouriteKind.venue => <String?>[i.area, distance],
+      FavouriteKind.venue => <String?>[areaAr ?? i.area, distance],
       FavouriteKind.game => <String?>[
         i.place,
         when,
@@ -392,6 +400,7 @@ class FavouriteRow extends StatelessWidget {
                           use24h: use24HourClock(context),
                           ended: ended,
                           distance: distance,
+                          areaAr: areaAr,
                         ),
                         style: DabblerType.footnote,
                         tone: DabblerTextTone.tertiary,

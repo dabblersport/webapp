@@ -24,6 +24,7 @@ import 'package:dabbler/core/widgets/fitted_emoji_tile.dart';
 import 'package:dabbler/features/games/domain/models/game_recurrence.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show activePersonaProvider;
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/features/location/providers/profile_location_providers.dart'
     show profileLocationRepositoryProvider;
 import 'package:dabbler/features/games/presentation/widgets/game_composer_error.dart';
@@ -1977,7 +1978,7 @@ class _ComposerTimeSheetState extends State<ComposerTimeSheet> {
   }
 }
 
-class _VenuePickerSheet extends StatefulWidget {
+class _VenuePickerSheet extends ConsumerStatefulWidget {
   const _VenuePickerSheet({
     required this.spaces,
     required this.onSelect,
@@ -1995,10 +1996,18 @@ class _VenuePickerSheet extends StatefulWidget {
   final ValueListenable<Map<String, dynamic>?>? pending;
 
   @override
-  State<_VenuePickerSheet> createState() => _VenuePickerSheetState();
+  ConsumerState<_VenuePickerSheet> createState() => _VenuePickerSheetState();
 }
 
-class _VenuePickerSheetState extends State<_VenuePickerSheet> {
+class _VenuePickerSheetState extends ConsumerState<_VenuePickerSheet> {
+  /// KAN-1110: the Arabic area names; none in English.
+  AreaNames _areaNames = AreaNames.none;
+
+  String? _areaAr(Map<String, dynamic> venue) => _areaNames.arabic(
+    venue['area'] as String?,
+    id: venue['area_id'] as String?,
+  );
+
   final _searchController = TextEditingController();
   String _query = '';
 
@@ -2014,7 +2023,7 @@ class _VenuePickerSheetState extends State<_VenuePickerSheet> {
       final venue = sp['venue'] as Map<String, dynamic>? ?? const {};
       return gameRowNameMatches(venue, _query) ||
           gameRowNameMatches(sp, _query) ||
-          searchMatches(_query, [venue['area'] as String?]);
+          searchMatches(_query, [venue['area'] as String?, _areaAr(venue)]);
     }).toList();
   }
 
@@ -2030,7 +2039,7 @@ class _VenuePickerSheetState extends State<_VenuePickerSheet> {
       verticalPadding: GameSheetOptionRow.placePadding,
       subtitleStyle: DabblerType.caption1,
       title: '$venueName${spaceName != null ? ' · $spaceName' : ''}',
-      subtitle: venue['area'] as String?,
+      subtitle: _areaAr(venue) ?? venue['area'] as String?,
       selected: chosen != null && chosen == sp['id'],
       onTap: () => widget.onSelect(sp),
     );
@@ -2038,6 +2047,7 @@ class _VenuePickerSheetState extends State<_VenuePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    _areaNames = watchAreaNames(context, ref);
     final filtered = _filtered();
     final hasAnySpaces = widget.spaces.isNotEmpty;
     final pending =

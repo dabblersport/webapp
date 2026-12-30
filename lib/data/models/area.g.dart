@@ -9,6 +9,7 @@ part of 'area.dart';
 _$AreaImpl _$$AreaImplFromJson(Map<String, dynamic> json) => _$AreaImpl(
   id: json['id'] as String,
   name: json['name'] as String,
+  nameAr: json['name_ar'] as String?,
   district: json['district'] as String,
   city: json['city'] as String,
   country: json['country'] as String,
@@ -23,6 +24,7 @@ Map<String, dynamic> _$$AreaImplToJson(_$AreaImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
+      'name_ar': instance.nameAr,
       'district': instance.district,
       'city': instance.city,
       'country': instance.country,

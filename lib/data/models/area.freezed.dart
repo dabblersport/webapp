@@ -23,6 +23,10 @@ Area _$AreaFromJson(Map<String, dynamic> json) {
 mixin _$Area {
   String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
+
+  /// The Arabic name; null shows [name] (KAN-1110).
+  @JsonKey(name: 'name_ar')
+  String? get nameAr => throw _privateConstructorUsedError;
   String get district => throw _privateConstructorUsedError;
   String get city => throw _privateConstructorUsedError;
   String get country => throw _privateConstructorUsedError;
@@ -56,6 +60,7 @@ abstract class $AreaCopyWith<$Res> {
   $Res call({
     String id,
     String name,
+    @JsonKey(name: 'name_ar') String? nameAr,
     String district,
     String city,
     String country,
@@ -84,6 +89,7 @@ class _$AreaCopyWithImpl<$Res, $Val extends Area>
   $Res call({
     Object? id = null,
     Object? name = null,
+    Object? nameAr = freezed,
     Object? district = null,
     Object? city = null,
     Object? country = null,
@@ -103,6 +109,10 @@ class _$AreaCopyWithImpl<$Res, $Val extends Area>
                 ? _value.name
                 : name // ignore: cast_nullable_to_non_nullable
                       as String,
+            nameAr: freezed == nameAr
+                ? _value.nameAr
+                : nameAr // ignore: cast_nullable_to_non_nullable
+                      as String?,
             district: null == district
                 ? _value.district
                 : district // ignore: cast_nullable_to_non_nullable
@@ -152,6 +162,7 @@ abstract class _$$AreaImplCopyWith<$Res> implements $AreaCopyWith<$Res> {
   $Res call({
     String id,
     String name,
+    @JsonKey(name: 'name_ar') String? nameAr,
     String district,
     String city,
     String country,
@@ -177,6 +188,7 @@ class __$$AreaImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? name = null,
+    Object? nameAr = freezed,
     Object? district = null,
     Object? city = null,
     Object? country = null,
@@ -196,6 +208,10 @@ class __$$AreaImplCopyWithImpl<$Res>
             ? _value.name
             : name // ignore: cast_nullable_to_non_nullable
                   as String,
+        nameAr: freezed == nameAr
+            ? _value.nameAr
+            : nameAr // ignore: cast_nullable_to_non_nullable
+                  as String?,
         district: null == district
             ? _value.district
             : district // ignore: cast_nullable_to_non_nullable
@@ -239,6 +255,7 @@ class _$AreaImpl implements _Area {
   const _$AreaImpl({
     required this.id,
     required this.name,
+    @JsonKey(name: 'name_ar') this.nameAr,
     required this.district,
     required this.city,
     required this.country,
@@ -256,6 +273,11 @@ class _$AreaImpl implements _Area {
   final String id;
   @override
   final String name;
+
+  /// The Arabic name; null shows [name] (KAN-1110).
+  @override
+  @JsonKey(name: 'name_ar')
+  final String? nameAr;
   @override
   final String district;
   @override
@@ -282,7 +304,7 @@ class _$AreaImpl implements _Area {
 
   @override
   String toString() {
-    return 'Area(id: $id, name: $name, district: $district, city: $city, country: $country, centerLat: $centerLat, centerLng: $centerLng, isActive: $isActive, isVerified: $isVerified, distanceM: $distanceM)';
+    return 'Area(id: $id, name: $name, nameAr: $nameAr, district: $district, city: $city, country: $country, centerLat: $centerLat, centerLng: $centerLng, isActive: $isActive, isVerified: $isVerified, distanceM: $distanceM)';
   }
 
   @override
@@ -292,6 +314,7 @@ class _$AreaImpl implements _Area {
             other is _$AreaImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
+            (identical(other.nameAr, nameAr) || other.nameAr == nameAr) &&
             (identical(other.district, district) ||
                 other.district == district) &&
             (identical(other.city, city) || other.city == city) &&
@@ -314,6 +337,7 @@ class _$AreaImpl implements _Area {
     runtimeType,
     id,
     name,
+    nameAr,
     district,
     city,
     country,
@@ -342,6 +366,7 @@ abstract class _Area implements Area {
   const factory _Area({
     required final String id,
     required final String name,
+    @JsonKey(name: 'name_ar') final String? nameAr,
     required final String district,
     required final String city,
     required final String country,
@@ -358,6 +383,11 @@ abstract class _Area implements Area {
   String get id;
   @override
   String get name;
+
+  /// The Arabic name; null shows [name] (KAN-1110).
+  @override
+  @JsonKey(name: 'name_ar')
+  String? get nameAr;
   @override
   String get district;
   @override

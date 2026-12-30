@@ -3,6 +3,7 @@ import 'package:dabbler/widgets/load_error.dart';
 import 'dart:math' as math;
 
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -101,9 +102,11 @@ class _ClassVenueListState extends ConsumerState<ClassVenueList> {
   Widget _list(BuildContext context, List<ClassVenueSpace> spaces) {
     final l = AppLocalizations.of(context);
     final ar = classesArabic(context);
+    final areaNames = watchAreaNames(context, ref);
+    String? areaAr(ClassVenueSpace s) => areaNames.arabic(s.area, id: s.areaId);
     final rows = <ClassVenueSpace>[
       for (final s in spaces)
-        if (s.matches(_query)) s,
+        if (s.matches(_query, areaAr: areaAr(s))) s,
     ];
     final screen = MediaQuery.sizeOf(context).height;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
@@ -130,7 +133,7 @@ class _ClassVenueListState extends ConsumerState<ClassVenueList> {
                   key: ValueKey<String>('class-venue-${s.id}'),
                   flat: true,
                   title: s.label(ar),
-                  subtitle: s.area,
+                  subtitle: areaAr(s) ?? s.area,
                   leading: const DabblerIcon('location'),
                   trailing: s.id == widget.selectedId
                       ? const DabblerIcon(
