@@ -95,7 +95,10 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
   Post get post => widget.post;
 
   late int _localLikeCount;
+
+  /// The like as tapped, until the server's answer to a refresh replaces it.
   bool? _optimisticLiked;
+  bool _liking = false;
 
   /// KAN-963: the vibe tally and the viewer's vibe after a tap, until the
   /// server's copy of the post replaces them. Null reads the server's.
@@ -252,6 +255,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
 
   Future<void> _handleLikeTap(bool currentlyLiked) async {
     final nowLiked = !currentlyLiked;
+    _liking = true;
     setState(() {
       _optimisticLiked = nowLiked;
       _localLikeCount = nowLiked
@@ -268,6 +272,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
           .unlikePost(post.id);
     }
 
+    _liking = false;
     if (!success && mounted) {
       setState(() {
         _optimisticLiked = currentlyLiked;
@@ -446,6 +451,10 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
+    ref.listen(hasLikedProvider(post.id), (_, answer) {
+      if (_optimisticLiked == null || _liking || answer.isLoading) return;
+      setState(() => _optimisticLiked = null);
+    });
     final hasLiked =
         _optimisticLiked ??
         ref.watch(hasLikedProvider(post.id)).valueOrNull ??

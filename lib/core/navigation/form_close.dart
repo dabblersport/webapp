@@ -45,6 +45,9 @@ abstract interface class TypedForm {
   /// Asks whether the typed input can go. True when it can.
   Future<bool> mayLeave();
 
+  /// The form's route when it is a sheet. A page has an address instead.
+  Route<Object?>? get sheet;
+
   /// Closes the form when it is a sheet, and what stands over it. A page goes
   /// with its address.
   void closeSheet();
@@ -112,9 +115,32 @@ class _FormCloseScopeState extends State<FormCloseScope> implements TypedForm {
     if (_asking) return false;
     if (!_inputs.any((i) => i.changed)) return true;
     _asking = true;
+    final keepCaret = _holdCaret();
     final leave = await _confirmDiscard(context);
     _asking = false;
+    if (!leave) keepCaret();
     return leave;
+  }
+
+  /// A browser selects a field's whole text when the focus comes back to it, and
+  /// the next key would replace it. The answer puts the caret back where it is
+  /// now, once the question gives the focus back.
+  VoidCallback _holdCaret() {
+    final field = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    if (field == null) return () {};
+    final node = field.widget.focusNode;
+    final held = field.textEditingValue;
+    void back() {
+      if (!node.hasFocus) return;
+      node.removeListener(back);
+      final controller = field.mounted ? field.widget.controller : null;
+      if (controller?.text == held.text) {
+        controller!.selection = held.selection;
+      }
+    }
+
+    return () => node.addListener(back);
   }
 
   /// Leaves through [leave], or by going back.
@@ -123,10 +149,16 @@ class _FormCloseScopeState extends State<FormCloseScope> implements TypedForm {
   }
 
   @override
-  void closeSheet() {
-    if (!mounted) return;
+  Route<Object?>? get sheet {
+    if (!mounted) return null;
     final route = ModalRoute.of(context);
-    if (route == null || route.settings is Page) return;
+    return route?.settings is Page ? null : route;
+  }
+
+  @override
+  void closeSheet() {
+    final route = sheet;
+    if (route == null) return;
     Navigator.of(context)
       ..popUntil((r) => r == route)
       ..pop();

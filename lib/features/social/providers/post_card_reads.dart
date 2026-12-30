@@ -72,6 +72,15 @@ class _PageRead<T> {
     }
   }
 
+  /// Drops the answers for [ids] and the pages they were in, so that the next
+  /// [addPage] puts them together.
+  void drop(Iterable<String> ids) {
+    for (final id in ids) {
+      pages.remove(id);
+      _held.remove(id);
+    }
+  }
+
   bool _isHeld(String id) {
     final held = _held[id];
     return held != null &&
@@ -181,6 +190,9 @@ class PostCardReads {
   final Map<String, _PageRead<PostComment?>> _followedComments = {};
   final Map<String, bool> _follows = {};
 
+  /// What reads its answer again after a [refresh], by post or news story.
+  final Map<String, Set<void Function()>> _shownBy = {};
+
   static Future<Result<Map<String, bool>, Failure>> _flags(
     List<String> ids,
     Future<Result<bool, Failure>> Function(String id) one,
@@ -193,13 +205,7 @@ class PostCardReads {
   /// its new page. A repost's card shows the original, so that is the post it
   /// reads about.
   void addShown(Iterable<Post> posts, {Iterable<String> newsIds = const []}) {
-    final shown = [
-      for (final p in posts)
-        if (p.originType != OriginType.repost)
-          p
-        else if (p.originalPost != null)
-          p.originalPost!,
-    ];
+    final shown = _originals(posts);
     final ids = [for (final p in shown) p.id];
     _liked.addPage(ids);
     _reposted.addPage(ids);
@@ -209,6 +215,44 @@ class PostCardReads {
       for (final p in shown)
         if (p.commentCount > 0) p.id,
     ]);
+  }
+
+  static List<Post> _originals(Iterable<Post> posts) => [
+    for (final p in posts)
+      if (p.originType != OriginType.repost)
+        p
+      else if (p.originalPost != null)
+        p.originalPost!,
+  ];
+
+  /// A feed was asked for again and answered: nothing kept about its posts and
+  /// news stories, before and after, is used any more, and the cards on screen
+  /// read it again. [addShown] with the new list comes next, in the same turn.
+  void refresh(Iterable<Post> posts, {Iterable<String> newsIds = const []}) {
+    final ids = {for (final p in _originals(posts)) p.id, ...newsIds};
+    for (final read in [
+      _liked,
+      _reposted,
+      _reactions,
+      _newsCounts,
+      _ownComments,
+      ..._followedComments.values,
+    ]) {
+      read.drop(ids);
+    }
+    for (final id in ids) {
+      _shownBy[id]?.toList().forEach((again) => again());
+    }
+  }
+
+  /// Runs the card's provider [ref] again when the feed with [id] is refreshed.
+  void follow(Ref ref, String id) {
+    final again = ref.invalidateSelf;
+    (_shownBy[id] ??= {}).add(again);
+    ref.onDispose(() {
+      final all = _shownBy[id]?..remove(again);
+      if (all != null && all.isEmpty) _shownBy.remove(id);
+    });
   }
 
   Future<bool> liked(String postId) => _liked.of(postId);

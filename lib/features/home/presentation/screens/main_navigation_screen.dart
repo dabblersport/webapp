@@ -105,6 +105,15 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   }
 
   @override
+  void didUpdateWidget(MainNavigationScreen old) {
+    super.didUpdateWidget(old);
+    // The browser's Back changes the tab under an open "+" menu (KAN-1138).
+    if (old.navigationShell.currentIndex != _currentIndex) {
+      _createMenuOpen = false;
+    }
+  }
+
+  @override
   void dispose() {
     if (FeatureFlags.enableEarlyBirdCheckIn) {
       AppLifecycleManager().offResume(_onAppResume);

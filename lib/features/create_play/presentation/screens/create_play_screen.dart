@@ -4,6 +4,7 @@
 // with its neighbours peeking, a page indicator, and Continue, which opens
 // the existing Create game or Create meet-up flow with the sport chosen.
 
+import 'package:dabbler/core/navigation/browser_back.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/calendar_labels.dart';
@@ -161,6 +162,7 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
       final host = rootNavigatorKey.currentContext ?? context;
       navigator.pop();
       widget.openFlow(host, sport, flow);
+      sheetFollowsBack(navigator);
       return;
     }
     // Step 0 is the only route (reached directly): go home first, then open
@@ -171,7 +173,9 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
     router.go(RoutePaths.home);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final host = rootNavigatorKey.currentContext ?? fallback;
-      if (host.mounted) open(host, sport, flow);
+      if (!host.mounted) return;
+      open(host, sport, flow);
+      sheetFollowsBack(Navigator.of(host, rootNavigator: true));
     });
   }
 

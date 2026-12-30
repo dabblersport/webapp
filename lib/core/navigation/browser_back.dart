@@ -1,9 +1,13 @@
 // The browser's own Back and Forward ask before they throw away what was typed
 // in a form, on a medium or wide window (`WEB-LAYOUT.md` §3 type 4, KAN-1138).
 //
+// Back also closes the sheet or dialog on top, and only that: the address knows
+// nothing of it, so the page under it changed and the sheet stayed (KAN-1138).
+//
 // The browser can't be stopped: when it tells the app, its address has already
 // moved. So the app keeps its page and asks. "Discard" hands the address on to
-// the router, as if nothing had been in between. "Keep" puts the form's address
+// the router, as if nothing had been in between; a form that is a sheet closes,
+// and its page stays. "Keep" puts the form's address
 // back in the browser's history, on top of the one it moved to.
 
 import 'dart:async';
@@ -34,6 +38,26 @@ void holdBrowserBack(GoRouter router, RouteInformation? Function() address) {
   );
 }
 
+final Expando<bool> _fromPageBefore = Expando<bool>();
+
+/// Says that the sheet just opened belongs to the page before the one it stands
+/// on: a composer opened from Step 0, which closed first. Back then goes to that
+/// page, and the sheet closes with it.
+void sheetFollowsBack(NavigatorState navigator) {
+  final sheet = _sheetOn(navigator);
+  if (sheet != null) _fromPageBefore[sheet] = true;
+}
+
+/// What is open over the page on top without an address of its own, or null.
+Route<Object?>? _sheetOn(NavigatorState? navigator) {
+  Route<Object?>? top;
+  navigator?.popUntil((route) {
+    top = route;
+    return true;
+  });
+  return top?.settings is Page ? null : top;
+}
+
 class _BrowserBack with WidgetsBindingObserver {
   _BrowserBack(this._router, this._address);
 
@@ -52,12 +76,23 @@ class _BrowserBack with WidgetsBindingObserver {
       return SynchronousFuture<bool>(true);
     }
     final form = FormCloseScope.atRisk;
-    if (form == null) return SynchronousFuture<bool>(false);
-    if (form.asking) {
+    if (form != null && form.asking) {
       // Its X asked already.
       _restore();
       return SynchronousFuture<bool>(true);
     }
+    final navigator = _router.routerDelegate.navigatorKey.currentState;
+    final sheet = _sheetOn(navigator);
+    if (sheet != null && sheet != form?.sheet) {
+      if (_fromPageBefore[sheet] ?? false) {
+        navigator!.pop();
+        return SynchronousFuture<bool>(false);
+      }
+      _restore();
+      unawaited(navigator!.maybePop());
+      return SynchronousFuture<bool>(true);
+    }
+    if (form == null) return SynchronousFuture<bool>(false);
     _wanted = info;
     unawaited(_ask(form));
     return SynchronousFuture<bool>(true);
@@ -73,7 +108,9 @@ class _BrowserBack with WidgetsBindingObserver {
       _wanted = null;
     }
     if (!leave) return _restore();
+    final sheet = form.sheet;
     form.closeSheet();
+    if (sheet != null && !(_fromPageBefore[sheet] ?? false)) return _restore();
     await _router.routeInformationProvider.didPushRouteInformation(wanted);
   }
 

@@ -161,6 +161,9 @@ class TabFeedNotifier extends StateNotifier<TabFeedState> {
   }
 
   final TabPageFetcher _fetcher;
+
+  /// Hears of the posts a [load] that was asked for replaces and brings.
+  void Function(List<Post> posts)? onRefreshed;
   final OfflineCache? _cache;
   final String? _accountId;
   final String? _cacheKey;
@@ -204,14 +207,16 @@ class TabFeedNotifier extends StateNotifier<TabFeedState> {
     await _hydrated;
     if (_networkLoaded) return;
     if (state is TabFeedData && !_cacheOn) return;
-    await load();
+    await _load(refresh: false);
   }
 
   /// Force-reload from first page. KAN-606: a reload over a feed that has
   /// posts keeps them on screen while it runs and when it fails; only a feed
   /// with nothing to show goes through [TabFeedLoading] and [TabFeedFailure].
   /// Returns whether the load succeeded.
-  Future<bool> load() async {
+  Future<bool> load() => _load(refresh: true);
+
+  Future<bool> _load({required bool refresh}) async {
     if (!mounted) return false;
     final generation = ++_generation;
     if (state.posts.isEmpty) state = const TabFeedLoading();
@@ -254,6 +259,7 @@ class TabFeedNotifier extends StateNotifier<TabFeedState> {
 
     _activePage = page;
     _networkLoaded = true;
+    if (refresh) onRefreshed?.call([...state.posts, ...posts]);
     state = TabFeedData(posts: posts, hasMore: hasMore);
     if (_cacheOn) {
       _cache!.write(_accountId!, _cacheKey!, [
@@ -320,9 +326,11 @@ class TabFeedNotifier extends StateNotifier<TabFeedState> {
 }
 
 /// KAN-1139: the cards of [notifier]'s posts ask the server a page at a time.
-void _readCardsByPage(Ref ref, TabFeedNotifier notifier) {
-  final reads = ref.watch(postCardReadsProvider);
-  notifier.addListener((state) => reads.addShown(state.posts));
+@visibleForTesting
+void readCardsByPage(PostCardReads reads, TabFeedNotifier notifier) {
+  notifier
+    ..onRefreshed = reads.refresh
+    ..addListener((state) => reads.addShown(state.posts));
 }
 
 // =============================================================================
@@ -343,7 +351,7 @@ final followingFeedProvider =
         accountId: account,
         cacheKey: 'feed.following',
       );
-      _readCardsByPage(ref, notifier);
+      readCardsByPage(ref.watch(postCardReadsProvider), notifier);
       return notifier;
     });
 
@@ -407,7 +415,7 @@ final nearbyFeedProvider = StateNotifierProvider<TabFeedNotifier, TabFeedState>(
       cache: ref.watch(offlineCacheProvider),
       accountId: ref.watch(cacheAccountIdProvider),
     );
-    _readCardsByPage(ref, notifier);
+    readCardsByPage(ref.watch(postCardReadsProvider), notifier);
     return notifier;
   },
 );

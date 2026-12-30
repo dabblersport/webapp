@@ -164,12 +164,13 @@ final postDetailProvider = FutureProvider.autoDispose.family<Post, String>((
 // INTERACTION PROVIDERS
 // =============================================================================
 
+PostCardReads _cardReads(Ref ref, String postId) =>
+    ref.watch(postCardReadsProvider)..follow(ref, postId);
+
 /// Whether the current user has liked a post.
 final hasLikedProvider = FutureProvider.autoDispose.family<bool, String>(
-  (ref, postId) => ref
-      .watch(postCardReadsProvider)
-      .liked(postId)
-      .catchError((Object _) => false),
+  (ref, postId) =>
+      _cardReads(ref, postId).liked(postId).catchError((Object _) => false),
 );
 
 /// Comments for a post.
@@ -186,7 +187,7 @@ final postCommentsProvider = FutureProvider.autoDispose
 final latestCommentProvider = FutureProvider.autoDispose
     .family<PostComment?, String>((ref, postId) async {
       if (Supabase.instance.client.auth.currentUser == null) return null;
-      final reads = ref.watch(postCardReadsProvider);
+      final reads = _cardReads(ref, postId);
 
       final own = await reads.ownComment(postId);
       if (own != null) return own;
@@ -198,19 +199,17 @@ final latestCommentProvider = FutureProvider.autoDispose
 
 /// Whether the current user has reposted a post.
 final hasRepostedProvider = FutureProvider.autoDispose.family<bool, String>(
-  (ref, postId) => ref
-      .watch(postCardReadsProvider)
-      .reposted(postId)
-      .catchError((Object _) => false),
+  (ref, postId) =>
+      _cardReads(ref, postId).reposted(postId).catchError((Object _) => false),
 );
 
 /// Set of vibe IDs the current user has reacted with on a post.
 final myReactionsProvider = FutureProvider.autoDispose
     .family<Set<String>, String>(
-      (ref, postId) => ref
-          .watch(postCardReadsProvider)
-          .myReactions(postId)
-          .catchError((Object _) => <String>{}),
+      (ref, postId) => _cardReads(
+        ref,
+        postId,
+      ).myReactions(postId).catchError((Object _) => <String>{}),
     );
 
 // =============================================================================

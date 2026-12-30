@@ -109,7 +109,9 @@ final List<_NewsReaction> _newsReactions = <_NewsReaction>[
 
 final homeNewsReactionCountsProvider = FutureProvider.autoDispose
     .family<Map<String, int>, String>(
-      (ref, newsId) => ref.watch(postCardReadsProvider).newsCounts(newsId),
+      (ref, newsId) => (ref.watch(
+        postCardReadsProvider,
+      )..follow(ref, newsId)).newsCounts(newsId),
     );
 
 /// The six-reaction picker the news heart opens on a long press (it was a

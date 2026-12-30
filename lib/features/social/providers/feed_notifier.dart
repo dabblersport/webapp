@@ -136,7 +136,8 @@ class FeedNotifier extends StateNotifier<FeedState> {
   /// [sportIds] (KAN-962): the For you "My sports" filter, read on every
   /// page; null is "All sports", empty is "follows none" (no call, no rows).
   /// Only the unfiltered feed is cached.
-  /// [onPostChanged] (KAN-1139) hears of every post reported as changed.
+  /// [onPostChanged] (KAN-1139) hears of every post reported as changed, and
+  /// [onRefreshed] of what a [load] that was asked for replaces and brings.
   FeedNotifier(
     this._repo,
     this._db, {
@@ -144,10 +145,12 @@ class FeedNotifier extends StateNotifier<FeedState> {
     String? accountId,
     List<String>? Function()? sportIds,
     void Function(String postId)? onPostChanged,
+    void Function(List<FeedItem> items)? onRefreshed,
   }) : _cache = cache,
        _accountId = accountId,
        _sportIds = sportIds ?? (() => null),
        _onPostChanged = onPostChanged,
+       _onRefreshed = onRefreshed,
        super(const FeedLoading()) {
     _subscribeRealtime();
     _hydrate();
@@ -158,6 +161,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
   final String? _accountId;
   final List<String>? Function() _sportIds;
   final void Function(String postId)? _onPostChanged;
+  final void Function(List<FeedItem> items)? _onRefreshed;
   static const String _cacheKey = 'feed.foryou';
 
   bool get _cacheOn =>
@@ -386,18 +390,20 @@ class FeedNotifier extends StateNotifier<FeedState> {
   /// It always asks the server again and drops a load in progress (a pull to
   /// refresh, a post just made); [joinLoad] is for a screen that only needs
   /// the feed loaded.
-  Future<bool> load() {
+  Future<bool> load() => _start(refresh: true);
+
+  Future<bool> _start({required bool refresh}) {
     late final Future<bool> loading;
-    loading = _load().whenComplete(() {
+    loading = _load(refresh: refresh).whenComplete(() {
       if (identical(_loading, loading)) _loading = null;
     });
     return _loading = loading;
   }
 
   /// Waits for the load in progress, or starts one (KAN-1139).
-  Future<bool> joinLoad() => _loading ?? load();
+  Future<bool> joinLoad() => _loading ?? _start(refresh: false);
 
-  Future<bool> _load() async {
+  Future<bool> _load({required bool refresh}) async {
     if (!mounted) return false;
     final generation = ++_generation;
     var done = false;
@@ -419,6 +425,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
         cursor: first.cursor,
         hasNewPosts: false,
       );
+      if (refresh) _onRefreshed?.call([...state.items, ...data.items]);
       state = data;
       _persist(data, started);
       return true;
@@ -443,7 +450,7 @@ class FeedNotifier extends StateNotifier<FeedState> {
   Future<bool> refilter() {
     if (!mounted) return Future<bool>.value(false);
     state = const FeedLoading();
-    return load();
+    return _start(refresh: false);
   }
 
   Future<void> loadMore() async {
@@ -726,6 +733,10 @@ final feedNotifierProvider = StateNotifierProvider<FeedNotifier, FeedState>((
   final repo = ref.read(postRepositoryProvider);
   final reads = ref.watch(postCardReadsProvider);
   final db = Supabase.instance.client;
+  Iterable<Post> posts(List<FeedItem> items) =>
+      items.whereType<FeedPostItem>().map((i) => i.post);
+  Iterable<String> news(List<FeedItem> items) =>
+      items.whereType<FeedNewsItem>().map((i) => i.newsId);
   final notifier = FeedNotifier(
     repo,
     db,
@@ -733,15 +744,11 @@ final feedNotifierProvider = StateNotifierProvider<FeedNotifier, FeedState>((
     accountId: ref.watch(cacheAccountIdProvider),
     sportIds: () => ref.read(forYouSportIdsProvider),
     onPostChanged: reads.forget,
+    onRefreshed: (items) => reads.refresh(posts(items), newsIds: news(items)),
   );
   // The cards ask the server a page at a time.
   notifier.addListener(
-    (state) => reads.addShown(
-      [for (final i in state.items.whereType<FeedPostItem>()) i.post],
-      newsIds: [
-        for (final i in state.items.whereType<FeedNewsItem>()) i.newsId,
-      ],
-    ),
+    (state) => reads.addShown(posts(state.items), newsIds: news(state.items)),
   );
   ref.listen<List<String>?>(forYouSportIdsProvider, (prev, next) {
     final same = prev == null

@@ -2,12 +2,15 @@
 // busy, and when a request fails.
 import 'package:dabbler/core/constants/timing/home_feed_timing.dart';
 import 'package:dabbler/core/data/supabase_remote_data_source.dart';
+import 'package:dabbler/core/fp/result.dart';
+import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/data/repositories/post_card_reads_repository.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_news_rows.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/social/providers/feed_notifier.dart';
 import 'package:dabbler/features/social/providers/post_card_reads.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
+import 'package:dabbler/features/social/providers/tab_feed_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -124,6 +127,101 @@ void main() {
       });
       await c.read(feedNotifierProvider.notifier).refreshPost('post-1');
       expect(await card(hasLikedProvider('post-1')), isTrue);
+    });
+  });
+
+  group('a refresh asked for reads the cards again, a page at a time', () {
+    // What changed on another device.
+    void elsewhere() {
+      server.tables['likes']!.removeWhere(
+        (r) => r['parent_activity_id'] == 'post-3',
+      );
+      server.tables['post_reposts']!.removeWhere(
+        (r) => r['parent_activity_id'] == 'post-5',
+      );
+      server.tables['reactions']!.removeWhere(
+        (r) => r['parent_activity_id'] == 'post-4',
+      );
+      server.tables['comments']!.removeWhere(
+        (r) => r['parent_activity_id'] == 'post-1',
+      );
+    }
+
+    Future<List<Object?>> cards() async => [
+      c.read(hasLikedProvider('post-3')).valueOrNull,
+      c.read(hasRepostedProvider('post-5')).valueOrNull,
+      c.read(myReactionsProvider('post-4')).valueOrNull?.length,
+      c.read(latestCommentProvider('post-1')).valueOrNull?.body,
+      c.read(hasLikedProvider('post-0')).valueOrNull,
+    ];
+
+    void onScreen() {
+      c
+        ..listen(hasLikedProvider('post-3'), (_, _) {})
+        ..listen(hasLikedProvider('post-0'), (_, _) {})
+        ..listen(hasRepostedProvider('post-5'), (_, _) {})
+        ..listen(myReactionsProvider('post-4'), (_, _) {})
+        ..listen(latestCommentProvider('post-1'), (_, _) {});
+    }
+
+    test('For you, after more pages too', () async {
+      await loadFeed();
+      await c.read(feedNotifierProvider.notifier).loadMore();
+      onScreen();
+      await turn(100);
+      expect(await cards(), [true, true, 1, 'p1 on post-1', true]);
+      elsewhere();
+      server.clearLog();
+      expect(await c.read(feedNotifierProvider.notifier).load(), isTrue);
+      await turn(100);
+      expect(await cards(), [false, false, 0, null, true]);
+      for (final table in ['likes', 'post_reposts', 'reactions']) {
+        expect(server.count(table), 1, reason: table);
+      }
+      // The viewer's own replies, then the followed people's.
+      expect(server.count('comments'), 2);
+      // Nothing more for a page mate that is drawn now.
+      expect(await card(hasLikedProvider('post-6')), isTrue);
+      expect(server.count('likes'), 1);
+    });
+
+    test('a refresh that failed keeps them', () async {
+      await loadFeed();
+      onScreen();
+      await turn(100);
+      elsewhere();
+      server.clearLog();
+      server.failures['rpc/get_home_feed'] = 9;
+      expect(await c.read(feedNotifierProvider.notifier).load(), isFalse);
+      await turn(100);
+      expect((await cards()).first, isTrue);
+      expect(server.count('likes'), 0);
+    });
+
+    test('Following and Nearby', () async {
+      final List<Post> posts =
+          (await c.read(postRepositoryProvider).getPostsByIds([
+            for (var i = 0; i < 6; i++) 'post-$i',
+          ])).requireValue;
+      final reads = c.read(postCardReadsProvider);
+      final feed = TabFeedNotifier(
+        ({required limit, required offset}) async => Ok(posts),
+        autoLoad: false,
+      );
+      addTearDown(feed.dispose);
+      readCardsByPage(reads, feed);
+      await feed.ensureLoaded();
+      onScreen();
+      await turn(100);
+      expect((await cards()).first, isTrue);
+      elsewhere();
+      server.clearLog();
+      expect(await feed.load(), isTrue);
+      await turn(100);
+      expect(await cards(), [false, false, 0, null, true]);
+      expect(server.count('likes'), 1);
+      expect(server.count('post_reposts'), 1);
+      expect(server.count('reactions'), 1);
     });
   });
 
