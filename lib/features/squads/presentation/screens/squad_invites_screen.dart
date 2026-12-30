@@ -1,6 +1,7 @@
 // KAN-1065: my pending squad invites, each with Accept / Decline
 // (rpc_squad_respond_invite). The squad.invited notification opens here.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
     show ListingCards;
@@ -62,8 +63,10 @@ class _SquadInvitesScreenState extends ConsumerState<SquadInvitesScreen> {
         ),
         children: [
           async.when(
+            skipError: isConnectionError(async.error),
             loading: () => const SquadListSkeleton(),
-            error: (_, __) => SquadLoadError(
+            error: (e, _) => SquadLoadError(
+              error: e,
               onRetry: () => ref.invalidate(mySquadInvitesViewProvider),
             ),
             data: (list) => list.isEmpty

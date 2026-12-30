@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -57,11 +59,13 @@ class _ClassRosterViewState extends ConsumerState<ClassRosterView> {
     final l = AppLocalizations.of(context);
     final async = ref.watch(classRosterProvider(widget.classId));
     return async.when(
+      skipError: isConnectionError(async.error),
       loading: () => const Padding(
         padding: EdgeInsetsDirectional.all(DabblerSpacing.space6),
         child: Center(child: DabblerSpinner()),
       ),
-      error: (_, __) => DabblerEmptyState.error(
+      error: (e, _) => LoadError(
+        error: e,
         title: l.classes_err_generic,
         retryLabel: l.classes_retry,
         onRetry: () => ref.invalidate(classRosterProvider(widget.classId)),

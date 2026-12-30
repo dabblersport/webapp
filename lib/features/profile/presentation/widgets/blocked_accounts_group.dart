@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -22,8 +23,14 @@ class BlockedAccountsGroup extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final blocked = ref.watch(blockedUsersWithProfilesProvider);
     return blocked.when(
+      skipError: isConnectionError(blocked.error),
       loading: () => const Center(child: DabblerSpinner()),
-      error: (e, _) => DabblerRowHint(text: l10n.blocked_accounts_load_failed),
+      error: (e, _) => LoadError(
+        error: e,
+        title: l10n.blocked_accounts_load_failed,
+        size: DabblerEmptyStateSize.inline,
+        onRetry: () => ref.invalidate(blockedUsersWithProfilesProvider),
+      ),
       data: (users) {
         if (users.isEmpty) {
           return DabblerRowHint(text: l10n.blocked_accounts_empty);

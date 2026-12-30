@@ -10,6 +10,7 @@ import 'package:dabbler/features/games/presentation/providers/nearby_games_provi
 import 'package:dabbler/features/games/presentation/screens/join_game/game_detail_labels.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
+import 'package:dabbler/widgets/load_error.dart';
 
 /// The sections of Game details (D01), each one a composition of design-system
 /// parts drawn from `Details.dc.html:79-174`. The screen
@@ -266,7 +267,14 @@ List<Widget> gameSquadSections(
         style: DabblerSectionStyle.label,
         title: AppLocalizations.of(context).composer_vis_squad,
         children: [
-          if (roster.isEmpty && waitlist.isEmpty && game.spotsLeft == 0)
+          if (roster.isEmpty && state.rosterError != null)
+            LoadError(
+              error: state.rosterError,
+              title: l.gd_players_failed,
+              size: DabblerEmptyStateSize.inline,
+              onRetry: ctrl.refresh,
+            )
+          else if (roster.isEmpty && waitlist.isEmpty && game.spotsLeft == 0)
             DabblerEmptyState(title: l.gd_no_players)
           else
             DabblerListGroup(

@@ -32,7 +32,13 @@ class UserCirclesNotifier extends StateNotifier<AsyncValue<List<UserCircle>>> {
   Future<void> loadCircles() async {
     state = const AsyncLoading();
 
-    final myProfileId = await _ref.read(myProfileIdProvider.future);
+    final String? myProfileId;
+    try {
+      myProfileId = await _ref.read(myProfileIdProvider.future);
+    } catch (e, st) {
+      state = AsyncError(e, st);
+      return;
+    }
     if (myProfileId == null || myProfileId.isEmpty) {
       state = AsyncError('No active profile', StackTrace.current);
       return;

@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/games/presentation/utils/favourite_toast.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -100,9 +102,10 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     );
     final isFavorited = _favoriteOptimistic ?? fromProvider;
     return venueAsync.when(
+      skipError: isConnectionError(venueAsync.error),
       data: (venue) => _content(venue, isFavorited),
       loading: _loading,
-      error: (_, __) => _error(),
+      error: (e, _) => _error(e),
     );
   }
 
@@ -461,7 +464,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     );
   }
 
-  Widget _error() {
+  Widget _error(Object error) {
     final l10n = AppLocalizations.of(context);
     return DabblerPageLayout(
       type: DabblerPageType.details,
@@ -470,7 +473,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => Navigator.of(context).maybePop(),
       ),
-      child: DabblerEmptyState.error(
+      child: LoadError(
+        error: error,
         title: l10n.venue_load_failed,
         text: l10n.venue_load_failed_text,
         retryLabel: l10n.venue_retry,

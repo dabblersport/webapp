@@ -1,6 +1,7 @@
 // KAN-1065: the Squads screens' state. Reads go through SquadsRepository and
 // SquadPeopleSource; every write is an RPC call that returns a Failure or null.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/data/models/squad.dart';
@@ -18,6 +19,12 @@ import 'package:dabbler/features/profile/presentation/providers/profile_provider
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 T _orThrow<T>(Result<T, Failure> r) => r.fold((f) => throw f, (v) => v);
+
+/// [other] for a refusal. With no connection there is no answer at all, and
+/// standing in for it would show a member count or a "not found" that is not
+/// so (KAN-1135).
+T _orElse<T>(Result<T, Failure> r, T other) =>
+    r.fold((f) => isConnectionError(f) ? throw f : other, (v) => v);
 
 /// The signed-in auth user id.
 final squadCurrentUserIdProvider = Provider.autoDispose<String?>(
@@ -114,9 +121,10 @@ final mySquadCardsProvider = FutureProvider.autoDispose<List<SquadCardView>>((
   final squads = _orThrow(await repo.mySquads());
   final cards = <SquadCardView>[];
   for (final s in squads.where((s) => s.isActive)) {
-    final members = (await repo.listMembers(
-      s.id,
-    )).fold((_) => const <SquadMember>[], (v) => v);
+    final members = _orElse(
+      await repo.listMembers(s.id),
+      const <SquadMember>[],
+    );
     cards.add(
       SquadCardView(
         squad: s,
@@ -158,7 +166,10 @@ final squadDetailViewProvider = FutureProvider.autoDispose
       final people = ref.watch(squadPeopleSourceProvider);
       final uid = people.currentUserId();
       final squadResult = await repo.getSquadById(squadId);
-      final Squad? squad = squadResult.fold((_) => null, (s) => s);
+      final Squad? squad = squadResult.fold(
+        (f) => isConnectionError(f) ? throw f : null,
+        (s) => s,
+      );
       if (squad == null || !squad.isActive) return null;
       final members = _orThrow(await repo.listMembers(squadId));
       final role = squadRoleOf(squad, members, uid);
@@ -168,7 +179,7 @@ final squadDetailViewProvider = FutureProvider.autoDispose
       if (role.isCaptain) {
         final rows = (await repo.squadJoinRequests(
           squadId,
-        )).fold((_) => const [], (v) => v);
+        )).fold((f) => isConnectionError(f) ? throw f : const [], (v) => v);
         requests = [
           for (final r in rows)
             if (r.status == 'pending')
@@ -182,7 +193,7 @@ final squadDetailViewProvider = FutureProvider.autoDispose
       var pending = false;
       if (!role.isMember) {
         final mine = (await repo.listMyJoinRequests()).fold(
-          (_) => const [],
+          (f) => isConnectionError(f) ? throw f : const [],
           (v) => v,
         );
         pending = mine.any(
@@ -190,10 +201,13 @@ final squadDetailViewProvider = FutureProvider.autoDispose
         );
       }
 
-      final names = (await people.people([
-        ...memberIds,
-        for (final r in requests) r.profileId,
-      ])).fold((_) => const <String, SquadPerson>{}, (v) => v);
+      final names = _orElse(
+        await people.people([
+          ...memberIds,
+          for (final r in requests) r.profileId,
+        ]),
+        const <String, SquadPerson>{},
+      );
 
       final roster =
           [
@@ -232,7 +246,7 @@ final mySquadInvitesViewProvider =
       for (final i in invites.where((i) => i.status == 'pending')) {
         final squad = (await repo.getSquadById(
           i.squadId,
-        )).fold((_) => null, (s) => s);
+        )).fold((f) => isConnectionError(f) ? throw f : null, (s) => s);
         out.add(SquadInviteView(inviteId: i.id, squad: squad));
       }
       return out;

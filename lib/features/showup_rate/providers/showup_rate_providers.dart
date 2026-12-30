@@ -15,5 +15,5 @@ final showUpRateProvider = FutureProvider.autoDispose
       final result = await ref
           .watch(showUpRateRepositoryProvider)
           .rateFor(userId);
-      return result.fold((_) => null, (r) => r);
+      return result.fold((e) => throw e, (r) => r);
     });

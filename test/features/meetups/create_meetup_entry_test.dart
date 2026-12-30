@@ -21,6 +21,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/providers/meetup_create_entry.dart';
@@ -442,7 +443,7 @@ void main() {
         );
       await _pumpShell(tester, locale: locale, repo: repo);
       await _openDrawer(tester);
-      expect(find.byType(DabblerBanner), findsOneWidget);
+      expect(find.byType(LoadError), findsOneWidget);
       await tester.ensureVisible(find.byType(DabblerComposerSubmit));
       await _settle(tester);
       final DabblerComposerSubmit cta = tester.widget<DabblerComposerSubmit>(

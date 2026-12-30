@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
@@ -43,12 +45,16 @@ class GamesScreen extends ConsumerWidget {
     );
 
     return sportsAsync.when(
+      skipError: isConnectionError(sportsAsync.error),
       loading: () => const DabblerPage(body: Center(child: DabblerSpinner())),
-      error: (_, __) => DabblerPage(
+      error: (e, _) => DabblerPage(
         body: Center(
-          child: DabblerEmptyState.error(
+          child: LoadError(
+            error: e,
             title: AppLocalizations.of(context).listing_load_sports_failed,
             retryLabel: AppLocalizations.of(context).feed_retry,
+            onRetry: () =>
+                ref.invalidate(activeChallengeSportsByProfileCountryProvider),
           ),
         ),
       ),
@@ -479,7 +485,8 @@ class _GameTabBody extends ConsumerWidget {
           }
         });
 
-    final error = ListingError(
+    Widget failed(Object? e) => ListingError(
+      error: e,
       title: l.listing_load_games_failed,
       retryLabel: l.feed_retry,
       onRetry: onRetry,
@@ -492,7 +499,7 @@ class _GameTabBody extends ConsumerWidget {
       skipError: keepsRows(gamesAsync),
       loading: () =>
           const ListingSkeletons(kind: DabblerListingSkeletonKind.game),
-      error: (e, _) => error,
+      error: (e, _) => failed(e),
       data: (games) {
         if (ref.watch(gamesMapModeProvider)) {
           final now = DateTime.now();
@@ -531,7 +538,7 @@ class _GameTabBody extends ConsumerWidget {
 
         // KAN-606: nothing listed and the pinned fetch failed is a failure,
         // not "no games".
-        if (pinnedFailed && others.isEmpty) return error;
+        if (pinnedFailed && others.isEmpty) return failed(pinnedAsync.error);
         if (pinned.isEmpty && others.isEmpty) {
           // `Listings.2026-10-08.dc.html:211-212` whenever anything narrows
           // the list; "No games yet" only for the bare, unlocated list, which

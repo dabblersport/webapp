@@ -7,7 +7,7 @@
 // refreshing line, the footer (Load earlier → Loading → all caught up), the
 // empty-filter state, and the scope that tells rows whether actions run.
 
-import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -246,9 +246,9 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Center(
-      child: DabblerEmptyState.error(
+      child: LoadError(
+        error: error,
         title: l10n.act_error_title,
-        text: errorDetail(l10n, error),
         onRetry: onRetry,
         retryLabel: l10n.notif_btn_retry,
       ),
@@ -259,15 +259,21 @@ class ErrorView extends StatelessWidget {
 /// The Notifications tab's initial load failed (design A.1): "Couldn't load
 /// notifications" with Try again.
 class NotifLoadFailedView extends StatelessWidget {
-  const NotifLoadFailedView({super.key, required this.onRetry});
+  const NotifLoadFailedView({
+    super.key,
+    required this.error,
+    required this.onRetry,
+  });
 
+  final Object? error;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Center(
-      child: DabblerEmptyState.error(
+      child: LoadError(
+        error: error,
         title: l.notif_load_failed_title,
         text: l.notif_load_failed_hint,
         onRetry: onRetry,

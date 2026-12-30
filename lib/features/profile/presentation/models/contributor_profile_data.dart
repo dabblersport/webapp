@@ -218,6 +218,13 @@ class ContributorProfileData {
   /// Why the whole profile cannot be scoped: both event sources failed.
   bool get eventsUnavailable => games.isFailed && meetups.isFailed;
 
+  /// The first source that could not be read; null when all were.
+  Object? get readError => <SourceState<Object>>[
+    games,
+    meetups,
+    sports,
+  ].whereType<SourceFailed<Object>>().firstOrNull?.error;
+
   /// The scoped view. Null while neither events source could be read, so a
   /// failed read never renders as a zero.
   ContributorScope? scope({String? sportId, DateTime? now}) {

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/data/models/profile/sports_profile.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import 'package:dabbler/data/models/social/sport.dart';
@@ -9,17 +10,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// KAN-1074 D8: a header counter with no value yet (or no profile id yet)
-/// is loading, a skeleton, never a 0. [failed] false leaves a failure to the
-/// caller's own retry path (the posts counter).
-ProfileCounterState profileCountState(
-  AsyncValue<int>? v, {
-  bool failed = true,
-}) {
-  if (v == null || (v.isLoading && !v.hasValue)) {
-    return ProfileCounterState.loading;
-  }
-  if (failed && v.hasError && !v.isLoading) return ProfileCounterState.failed;
-  return ProfileCounterState.data;
+/// is loading, a skeleton, never a 0. A failed read is failed, never a 0
+/// (KAN-1135); one that failed to refresh keeps the figure it had.
+ProfileCounterState profileCountState(AsyncValue<Object?>? v) {
+  if (v == null) return ProfileCounterState.loading;
+  if (v.hasValue) return ProfileCounterState.data;
+  return v.hasError && !v.isLoading
+      ? ProfileCounterState.failed
+      : ProfileCounterState.loading;
+}
+
+/// The first of [reads] that failed with nothing to show, a connection error
+/// before any other; null when none did.
+Object? firstLoadError(Iterable<AsyncValue<Object?>?> reads) {
+  final errors = <Object>[
+    for (final v in reads)
+      if (v != null && v.hasError && !v.isLoading && !v.hasValue) v.error!,
+  ];
+  if (errors.isEmpty) return null;
+  return errors.firstWhere(isConnectionError, orElse: () => errors.first);
 }
 
 /// KAN-1064: no cards yet and no error, while a load runs or before the first

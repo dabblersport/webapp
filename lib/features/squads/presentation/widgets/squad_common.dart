@@ -1,5 +1,6 @@
 // KAN-1065: pieces shared by the Squads screens.
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/data/models/social/sport.dart';
@@ -81,14 +82,16 @@ class SquadListSkeleton extends StatelessWidget {
 }
 
 class SquadLoadError extends StatelessWidget {
-  const SquadLoadError({super.key, required this.onRetry});
+  const SquadLoadError({super.key, required this.error, required this.onRetry});
 
+  final Object error;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return DabblerEmptyState.error(
+    return LoadError(
+      error: error,
       title: l.squads_load_failed,
       size: DabblerEmptyStateSize.inline,
       retryLabel: l.squads_retry,

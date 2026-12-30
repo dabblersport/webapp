@@ -2,6 +2,7 @@
 // the tab's sports), fetched in parallel with the existing queries and merged
 // by start time. Each row keeps its own card.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
@@ -209,12 +210,17 @@ class PlayListBody extends ConsumerWidget {
       meetupsHaveMore: meetups != null && meetupListHasMore(meetups, pages),
     );
 
-    final anyFailed =
-        (gamesAsync.hasError && games == null) ||
-        (meetupsAsync.hasError && meetups == null) ||
-        (cityAreas != null && !cityAreas.hasValue);
-    if (items.isEmpty && anyFailed) {
+    final failures = <Object?>[
+      if (gamesAsync.hasError && games == null) gamesAsync.error,
+      if (meetupsAsync.hasError && meetups == null) meetupsAsync.error,
+      if (cityAreas != null && !cityAreas.hasValue) cityAreas.error,
+    ];
+    if (items.isEmpty && failures.isNotEmpty) {
       return ListingError(
+        error: failures.firstWhere(
+          isConnectionError,
+          orElse: () => failures.first,
+        ),
         title: l.play_load_failed,
         retryLabel: l.feed_retry,
         onRetry: retry,

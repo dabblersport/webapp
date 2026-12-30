@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +44,8 @@ class SearchResultsView extends StatelessWidget {
     if (state.error != null && !state.hasResults) {
       final l10n = AppLocalizations.of(context);
       return Center(
-        child: DabblerEmptyState.error(
+        child: LoadError(
+          error: state.error,
           title: l10n.composer_search_failed,
           retryLabel: l10n.feed_retry,
           onRetry: onRetry,

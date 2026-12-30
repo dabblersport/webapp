@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,9 +24,14 @@ class SportAchievementsSection extends ConsumerWidget {
       child: achievementsAsync.when(
         data: (data) => _buildContent(context, data),
         loading: () => const SportSectionLoading(),
-        error: (_, _) => SportEmptySection(
-          icon: 'cup',
-          message: AppLocalizations.of(context).sport_trk_no_achievements,
+        error: (e, _) => LoadError(
+          error: e,
+          icon: 'danger',
+          title: AppLocalizations.of(context).sport_trk_load_failed,
+          size: DabblerEmptyStateSize.inline,
+          onRetry: () => ref
+            ..invalidate(sportProfileCoreProvider(args))
+            ..invalidate(sportAchievementsProvider(args)),
         ),
       ),
     );

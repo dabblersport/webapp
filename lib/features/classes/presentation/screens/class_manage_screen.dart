@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
@@ -180,9 +182,11 @@ class _CourseManageState extends ConsumerState<CourseManageScreen> {
                     : () => openClassChat(context, c.conversationId!),
               ),
         child: async.when(
+          skipError: isConnectionError(async.error),
           loading: () => const Center(child: DabblerSpinner()),
-          error: (_, __) => Center(
-            child: DabblerEmptyState.error(
+          error: (e, _) => Center(
+            child: LoadError(
+              error: e,
               title: l.classes_err_generic,
               retryLabel: l.classes_retry,
               onRetry: () =>

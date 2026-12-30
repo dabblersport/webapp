@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -328,6 +329,7 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
           ),
         ),
         venuesAsync.when(
+          skipError: isConnectionError(venuesAsync.error),
           data: (venues) {
             if (venues.isEmpty && query.length >= 2) {
               return _Pad(
@@ -369,9 +371,11 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
             );
           },
           loading: () => const _Pad(child: DabblerSpinner()),
-          error: (e, _) => const _Pad(
-            child: DabblerEmptyState.error(
-              title: 'Error loading venues',
+          error: (e, _) => _Pad(
+            child: LoadError(
+              error: e,
+              title: AppLocalizations.of(context).listing_load_venues_failed,
+              onRetry: () => ref.invalidate(venueSearchProvider(query)),
               size: DabblerEmptyStateSize.inline,
             ),
           ),
@@ -387,6 +391,7 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
     final areasAsync = ref.watch(activeAreasProvider);
 
     return areasAsync.when(
+      skipError: isConnectionError(areasAsync.error),
       data: (areas) {
         if (areas.isEmpty) {
           return const _Pad(
@@ -414,9 +419,11 @@ class _LocationPickerSheetState extends ConsumerState<LocationPickerSheet> {
         );
       },
       loading: () => const _Pad(child: DabblerSpinner()),
-      error: (e, _) => const _Pad(
-        child: DabblerEmptyState.error(
+      error: (e, _) => _Pad(
+        child: LoadError(
+          error: e,
           title: 'Error loading areas',
+          onRetry: () => ref.invalidate(activeAreasProvider),
           size: DabblerEmptyStateSize.inline,
         ),
       ),

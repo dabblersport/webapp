@@ -23,21 +23,25 @@ class AreaRepository {
   // ── Load all ─────────────────────────────────────────────────────────────
 
   /// Returns all active areas, loading from Supabase on first call.
+  /// Empty when the read fails; [areasByDistrict] tells the two apart.
   Future<List<Area>> loadAll() async {
-    if (_cache != null) return _cache!;
     try {
-      final rows = await _db
-          .from(SupabaseConfig.areasTable)
-          .select()
-          .eq('is_active', true)
-          .order('name');
-      _cache = rows
-          .map((r) => Area.fromJson(Map<String, dynamic>.from(r as Map)))
-          .toList();
-      return _cache!;
+      return await _load();
     } catch (_) {
       return [];
     }
+  }
+
+  Future<List<Area>> _load() async {
+    if (_cache != null) return _cache!;
+    final rows = await _db
+        .from(SupabaseConfig.areasTable)
+        .select()
+        .eq('is_active', true)
+        .order('name');
+    return _cache = rows
+        .map((r) => Area.fromJson(Map<String, dynamic>.from(r as Map)))
+        .toList();
   }
 
   // ── Nearest via RPC ───────────────────────────────────────────────────────
@@ -83,9 +87,9 @@ class AreaRepository {
   // ── Grouped ───────────────────────────────────────────────────────────────
 
   /// Returns all active areas grouped by district, sorted by district name
-  /// then area name within each group.
+  /// then area name within each group. Throws when they did not load.
   Future<Map<String, List<Area>>> areasByDistrict() async {
-    final areas = await loadAll();
+    final areas = await _load();
 
     final map = <String, List<Area>>{};
     for (final area in areas) {

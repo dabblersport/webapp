@@ -3134,6 +3134,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get acct_export_failed => 'معرفناش نطلب نسخة بياناتك. جرّب تاني.';
 
   @override
+  String get settings_load_failed => 'معرفناش نحمّل إعداداتك.';
+
+  @override
+  String get gd_players_failed => 'معرفناش نحمّل اللاعيبة.';
+
+  @override
   String get priv_title => 'الخصوصية';
 
   @override

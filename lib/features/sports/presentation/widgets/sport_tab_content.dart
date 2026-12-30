@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_post_row.dart';
@@ -409,14 +411,21 @@ class SportOverviewContent extends ConsumerWidget {
     return counts.when(
       skipLoadingOnRefresh: false,
       loading: () => const _OverviewSkeleton(),
-      error: (Object _, StackTrace _) => _padded(
-        DabblerBanner(
-          tone: DabblerBannerTone.error,
-          title: l.sport_overview_banner_title(name, city.label),
-          message: l.sport_overview_banner_text,
-          action: DabblerBannerAction(
-            label: l.sport_overview_banner_action,
-            onPressed: () => ref.invalidate(sportOverviewCountsProvider(scope)),
+      error: (Object e, StackTrace _) => _padded(
+        ReloadWhenBack(
+          error: e,
+          onReload: () => ref.invalidate(sportOverviewCountsProvider(scope)),
+          child: DabblerBanner(
+            tone: DabblerBannerTone.error,
+            title: l.sport_overview_banner_title(name, city.label),
+            message: isConnectionError(e)
+                ? l.error_connection
+                : l.sport_overview_banner_text,
+            action: DabblerBannerAction(
+              label: l.sport_overview_banner_action,
+              onPressed: () =>
+                  ref.invalidate(sportOverviewCountsProvider(scope)),
+            ),
           ),
         ),
       ),
@@ -927,13 +936,18 @@ class SportPostsView extends ConsumerWidget {
     final AppLocalizations l = AppLocalizations.of(context);
     final String lang = Localizations.localeOf(context).languageCode;
     final SportPostsState state = ref.watch(sportPostsProvider(sport.id));
-    final int total = counts?.posts ?? state.posts.length;
+    // A failed read has no count: the plain word, not "0 posts".
+    final int? total =
+        counts?.posts ??
+        (state.loading || state.error != null ? null : state.posts.length);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _SubHeader(
           onBack: onBack,
-          title: l.sport_overview_count_posts(total),
+          title: total == null
+              ? l.profile_tab_posts
+              : l.sport_overview_count_posts(total),
           subtitle: l.sport_overview_sub_posts(sport.name(lang)),
         ),
         const DabblerGap.v(DabblerSpacing.space3),
@@ -963,7 +977,9 @@ class _PostsBody extends ConsumerWidget {
       return _padded(const SportSectionSkeleton());
     }
     if (state.error != null) {
-      return _padded(SportSectionError(onRetry: notifier.load));
+      return _padded(
+        SportSectionError(error: state.error, onRetry: notifier.load),
+      );
     }
     if (state.posts.isEmpty) {
       return _padded(
@@ -992,7 +1008,12 @@ class _PostsBody extends ConsumerWidget {
           const DabblerDivider(),
         ],
         if (paged && state.loadMoreFailed)
-          _padded(SportSectionError(onRetry: notifier.loadMore)),
+          _padded(
+            SportSectionError(
+              error: state.loadMoreError,
+              onRetry: notifier.loadMore,
+            ),
+          ),
         if (paged && state.hasMore && !state.loadMoreFailed)
           _padded(
             DabblerButton(

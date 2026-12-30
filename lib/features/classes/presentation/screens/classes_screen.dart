@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'dart:math' as math;
 
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
@@ -150,10 +151,11 @@ class _ClassesPage extends ConsumerWidget {
     );
     return async.when(
       loading: () => const Center(child: DabblerSpinner()),
-      error: (_, __) => ListView(
+      error: (e, _) => ListView(
         padding: padding,
         children: <Widget>[
-          DabblerEmptyState.error(
+          LoadError(
+            error: e,
             title: l.classes_load_failed,
             retryLabel: l.classes_retry,
             onRetry: () => ref
@@ -203,29 +205,37 @@ class _ClassesPage extends ConsumerWidget {
                 : empty != null
                 ? <Widget>[ClassesEmpty(kind: empty, sport: sport)]
                 : _list(context, ref, rows, now, columns);
-            return ListView(
-              key: ClassesScreen.listKey,
-              padding: EdgeInsetsDirectional.only(
-                top: padding.top,
-                bottom: padding.bottom,
-              ),
-              children: <Widget>[
-                if (mine.isNotEmpty) ...<Widget>[
-                  ClassUpcomingRow(items: mine, now: now),
-                  const DabblerGap.v(DabblerSpacing.space4),
+            // The viewer's own row is left out when it did not load; it comes
+            // back with the connection.
+            return ReloadWhenBack(
+              error: own.error,
+              onReload: () => ref
+                ..invalidate(myClassesProvider)
+                ..invalidate(classMyUpcomingProvider),
+              child: ListView(
+                key: ClassesScreen.listKey,
+                padding: EdgeInsetsDirectional.only(
+                  top: padding.top,
+                  bottom: padding.bottom,
+                ),
+                children: <Widget>[
+                  if (mine.isNotEmpty) ...<Widget>[
+                    ClassUpcomingRow(items: mine, now: now),
+                    const DabblerGap.v(DabblerSpacing.space4),
+                  ],
+                  if (view == ClassesView.calendar &&
+                      DabblerWindowSize.of(context).isWide)
+                    ClassCalendarBeside(
+                      month: _inGutter(children.first),
+                      day: children
+                          .skip(_calendarDayFrom)
+                          .map(_inGutter)
+                          .toList(),
+                    )
+                  else
+                    for (final c in children) _inGutter(c),
                 ],
-                if (view == ClassesView.calendar &&
-                    DabblerWindowSize.of(context).isWide)
-                  ClassCalendarBeside(
-                    month: _inGutter(children.first),
-                    day: children
-                        .skip(_calendarDayFrom)
-                        .map(_inGutter)
-                        .toList(),
-                  )
-                else
-                  for (final c in children) _inGutter(c),
-              ],
+              ),
             );
           },
         );

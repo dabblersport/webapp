@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -242,16 +243,12 @@ class ActiveCitySheet extends ConsumerWidget {
               child: Center(child: DabblerSpinner()),
             ),
           ],
-          error: (_, __) => <Widget>[
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                vertical: DabblerSpacing.space4,
-              ),
-              child: DabblerText(
-                l.act_city_sheet_loading_failed,
-                style: DabblerType.caption1,
-                tone: DabblerTextTone.tertiary,
-              ),
+          error: (e, _) => <Widget>[
+            LoadError(
+              error: e,
+              title: l.act_city_sheet_loading_failed,
+              size: DabblerEmptyStateSize.inline,
+              onRetry: () => ref.invalidate(activeCitiesProvider),
             ),
           ],
         ),

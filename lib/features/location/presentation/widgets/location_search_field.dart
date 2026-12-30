@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -203,12 +204,12 @@ class _ResultsDropdown extends ConsumerWidget {
             padding: EdgeInsets.all(DabblerSpacing.space5),
             child: Center(child: DabblerSpinner(size: DabblerSpinnerSize.sm)),
           ),
-          error: (_, __) => Padding(
-            padding: const EdgeInsets.all(DabblerSpacing.space5),
-            child: DabblerText(
-              AppLocalizations.of(context).location_search_failed,
-              style: DabblerType.subheadline,
-              tone: DabblerTextTone.secondary,
+          error: (e, _) => SingleChildScrollView(
+            child: LoadError(
+              error: e,
+              title: AppLocalizations.of(context).location_search_failed,
+              size: DabblerEmptyStateSize.inline,
+              onRetry: () => ref.invalidate(mapboxGeocodeProvider(query)),
             ),
           ),
           data: (places) {

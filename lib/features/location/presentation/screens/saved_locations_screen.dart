@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -58,9 +60,14 @@ class SavedLocationsScreen extends ConsumerWidget {
               child: add,
             ),
       body: asyncLocations.when(
+        skipError: isConnectionError(asyncLocations.error),
         loading: () => const Center(child: DabblerSpinner()),
         error: (e, _) => Center(
-          child: DabblerEmptyState.error(title: l10n.saved_places_load_error),
+          child: LoadError(
+            error: e,
+            title: l10n.saved_places_load_error,
+            onRetry: () => ref.invalidate(profileLocationNotifierProvider),
+          ),
         ),
         data: (locations) {
           // Primary pinned at top, rest sorted newest first (already from repo)

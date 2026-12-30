@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/attendance/presentation/check_in_bar.dart';
@@ -148,13 +150,24 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
       if (!mounted) return;
       if (next.lastAction != null && prev?.lastAction != next.lastAction) {
         _toast(joinActionMessage(next.lastAction!), isError: false);
-      } else if (next.error != null && prev?.error != next.error) {
+      } else if (next.hasGame &&
+          next.error != null &&
+          prev?.error != next.error) {
         _toast(gameErrorText(l, next.error!), isError: true);
       }
     });
 
     if (state.isLoading && !state.hasGame) return _loading();
     if (!state.hasGame) {
+      if (isConnectionError(state.loadError)) {
+        return _page(
+          LoadError(
+            error: state.loadError,
+            title: l.game_load_failed,
+            onRetry: ctrl.refresh,
+          ),
+        );
+      }
       final error = state.error;
       return _error(error == null ? l.gd_not_found : gameErrorText(l, error));
     }
@@ -333,7 +346,16 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
     );
   }
 
-  Widget _error(String message) {
+  Widget _error(String message) => _page(
+    DabblerEmptyState.error(
+      icon: 'warning-2',
+      title: message,
+      retryLabel: AppLocalizations.of(context).gd_go_back,
+      onRetry: () => backOrTab(context),
+    ),
+  );
+
+  Widget _page(Widget child) {
     return DabblerPageLayout(
       type: DabblerPageType.details,
       phoneColumn: true,
@@ -341,12 +363,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         backLabel: AppLocalizations.of(context).auth_back,
         onBack: () => backOrTab(context),
       ),
-      child: DabblerEmptyState.error(
-        icon: 'warning-2',
-        title: message,
-        retryLabel: AppLocalizations.of(context).gd_go_back,
-        onRetry: () => backOrTab(context),
-      ),
+      child: child,
     );
   }
 

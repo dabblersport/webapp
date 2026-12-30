@@ -74,6 +74,8 @@ class ConnectivityNotifier extends StateNotifier<ConnectionStatus> {
       state = ConnectionStatus.offline;
       return;
     }
+    // A failure from before the drop says nothing about the link that is back.
+    if (wasOffline) _lastFailure = null;
     state = _recentFailure ? ConnectionStatus.poor : ConnectionStatus.online;
     if (wasOffline) _reconnects.add(null);
   }
@@ -133,3 +135,32 @@ final connectivityProvider =
 final connectivityReconnectProvider = StreamProvider<void>((ref) {
   return ref.watch(connectivityProvider.notifier).reconnects;
 });
+
+/// How many times the link came back since the app started: from offline to
+/// anything else, or from poor to online. A read that failed before the last
+/// return is worth sending again (`ReloadWhenBack`).
+final connectionReturnsProvider = NotifierProvider<ConnectionReturns, int>(
+  ConnectionReturns.new,
+);
+
+class ConnectionReturns extends Notifier<int> {
+  @override
+  int build() {
+    ref.listen<ConnectionStatus>(connectivityProvider, (previous, next) {
+      final bool back =
+          previous == ConnectionStatus.offline &&
+              next != ConnectionStatus.offline ||
+          previous == ConnectionStatus.poor && next == ConnectionStatus.online;
+      if (back) state++;
+    });
+    return 0;
+  }
+}
+
+extension ForgetWhenBack on Ref {
+  /// For a provider that holds a failed answer nobody shows as an error (a
+  /// lookup other reads depend on): drops it when the link returns. It is read
+  /// again at once only if something on screen still uses it.
+  void forgetWhenBack() =>
+      listen<int>(connectionReturnsProvider, (_, _) => invalidateSelf());
+}

@@ -6,10 +6,18 @@ import 'package:flutter/widgets.dart';
 /// The legacy (non-Contributor) bento: Player and Organiser figures from the
 /// profile's own statistics. Contributors never reach this.
 class VisitorStats extends StatelessWidget {
-  const VisitorStats({super.key, required this.profile, required this.sports});
+  const VisitorStats({
+    super.key,
+    required this.profile,
+    required this.sports,
+    this.sportsKnown = true,
+  });
 
   final UserProfile profile;
   final List<SportProfile> sports;
+
+  /// Whether [sports] was read; until then their number is a dash.
+  final bool sportsKnown;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +28,7 @@ class VisitorStats extends StatelessWidget {
     ];
     return OwnProfileStats(
       posts: 0,
-      sportsCount: sports.length,
+      sportsCount: sportsKnown ? sports.length : null,
       gamesPlayed: statistics.totalGamesPlayed,
       rating: rated.isEmpty
           ? null

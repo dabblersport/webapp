@@ -1125,6 +1125,8 @@
   "acct_export_sub": "Request a copy of your Dabbler data (PDPL data portability)",
   "acct_export_started": "We're preparing your data export. You'll be notified by email when it's ready.",
   "acct_export_failed": "Couldn't request your data. Try again.",
+  "settings_load_failed": "Couldn't load your settings.",
+  "gd_players_failed": "Couldn't load the players.",
   "priv_title": "Privacy",
   "priv_preset_header": "Privacy preset",
   "priv_preset_note": "Choose a preset to quickly configure your privacy settings",

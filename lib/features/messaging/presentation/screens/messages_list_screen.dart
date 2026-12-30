@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/messaging/presentation/meetup_chat_route.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -161,7 +162,8 @@ class _MessagesListScreenState extends ConsumerState<MessagesListScreen> {
         padding: EdgeInsets.zero,
         children: [
           _hero(context, l10n),
-          DabblerEmptyState.error(
+          LoadError(
+            error: result.fold((e) => e, (_) => null),
             key: MessagesListScreen.errorKey,
             title: l10n.messaging_list_error_title,
             text: l10n.messaging_list_error_body,

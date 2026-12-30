@@ -5,6 +5,8 @@
 
 import 'dart:async';
 
+import 'package:dabbler/features/messaging/presentation/providers/messages_list_providers.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,11 +101,15 @@ class _NotificationSettingsMutedSectionState
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<String> kinds = widget.settings.mutedKinds;
+    final AsyncValue<List<MyConversation>> mutedChats = ref.watch(
+      notificationMutedConversationsProvider,
+    );
     final List<MyConversation> chats =
-        ref.watch(notificationMutedConversationsProvider).valueOrNull ??
-        const <MyConversation>[];
+        mutedChats.valueOrNull ?? const <MyConversation>[];
+    // KAN-1135: a list that did not load is not "nothing muted".
+    final bool chatsFailed = mutedChats.hasError && !mutedChats.hasValue;
     final _Undo? undo = _undo;
-    final bool empty = kinds.isEmpty && chats.isEmpty;
+    final bool empty = kinds.isEmpty && chats.isEmpty && !chatsFailed;
 
     return DabblerRowGroup(
       header: l10n.notif_settings_muted_header,
@@ -143,6 +149,13 @@ class _NotificationSettingsMutedSectionState
               ),
             ),
         ],
+        if (chatsFailed)
+          LoadError(
+            error: mutedChats.error,
+            title: l10n.messaging_list_error_title,
+            size: DabblerEmptyStateSize.inline,
+            onRetry: () => ref.invalidate(messagesListProvider),
+          ),
         if (undo != null)
           DabblerBanner(
             key: const ValueKey<String>('notif-muted-undo'),

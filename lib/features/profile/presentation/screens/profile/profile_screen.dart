@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/data/models/social/sport.dart';
@@ -236,11 +238,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         ),
       );
     }
+    // KAN-1135: nothing to show at all, not even a saved copy.
+    final Object? profileError = profileState.errorMessage;
+    if (profile == null && isConnectionError(profileError)) {
+      return DabblerPageLayout(
+        type: DabblerPageType.profile,
+        topBar: topBar,
+        child: LoadError(
+          error: profileError,
+          title: l10n.profile_partner_load_failed,
+          onRetry: _loadProfileData,
+        ),
+      );
+    }
     // KAN-1077 D10: the takedown check never holds the page on a spinner
     // (it sat 12 s+ under load, and the swap ate an early gear tap).
 
     final postsAsync = ref.watch(myPostsCountProvider);
-    final postsFailed = postsAsync.hasError && !postsAsync.isLoading;
+    final postsFailed =
+        profileCountState(postsAsync) == ProfileCounterState.failed;
     final followingAsync = profileId == null
         ? null
         : ref.watch(followingCountProvider(profileId));
@@ -248,7 +264,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         ? null
         : ref.watch(followersCountProvider(profileId));
 
-    final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
+    final catalogue = ref.watch(sportsProvider);
+    final allSports = catalogue.valueOrNull ?? [];
     final byId = {for (final s in allSports) s.id: s};
     // KAN-1061: My sports are the active cards (sport_profiles with
     // hidden_at IS NULL, loaded by the sports profile controller), never the
@@ -287,6 +304,41 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     final personaType =
         profile?.personaType ?? profile?.profileType ?? 'player';
     final sportsLoading = profileSportsLoading(sportsState, personaType);
+    // KAN-1135: the cards or the catalogue they resolve against did not load.
+    // Said as such, never as "no sports" or a 0.
+    final Object? cardsError =
+        sportsState.profiles.isEmpty && personaType != 'organiser'
+        ? sportsState.errorMessage
+        : null;
+    final Object? sportsError = cardsError ?? firstLoadError([catalogue]);
+    void retrySports() {
+      if (catalogue.hasError) ref.invalidate(sportsProvider);
+      if (cardsError != null && profile != null) {
+        ref
+            .read(sportsProfileControllerProvider.notifier)
+            .loadSportsProfiles(profile.userId, profileId: profile.id);
+      }
+    }
+
+    final counters = <AsyncValue<Object?>?>[
+      postsAsync,
+      followingAsync,
+      followersAsync,
+    ];
+    // Without a sports picker the counters are where the sports show.
+    final bool sportsInCounters =
+        personaType == 'socialiser' || isPartnerPersona(personaType);
+    void retryCounts() {
+      if (postsAsync.hasError) ref.invalidate(myPostsCountProvider);
+      if (profileId == null) return;
+      if (followingAsync?.hasError ?? false) {
+        ref.invalidate(followingCountProvider(profileId));
+      }
+      if (followersAsync?.hasError ?? false) {
+        ref.invalidate(followersCountProvider(profileId));
+      }
+    }
+
     final allSub = profileAllSportsSub(context, sportProfiles, byId, mySports);
     final isContributor =
         personaTypeOrNull(personaType) == PersonaType.contributor;
@@ -342,35 +394,49 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       person: [
         MeasuredHeader(
           onHeight: _collapse.measure,
-          child: OwnProfileHeader(
-            profile: profile,
-            posts: postsAsync.valueOrNull ?? 0,
-            following: followingAsync?.valueOrNull ?? 0,
-            followers: followersAsync?.valueOrNull ?? 0,
-            postsState: profileCountState(postsAsync, failed: false),
-            followingState: profileCountState(followingAsync, failed: false),
-            followersState: profileCountState(followersAsync, failed: false),
-            sportsCount: personaType == 'socialiser' ? mySports.length : null,
-            partner: isPartner || isContributor,
-            showPersonaBadge: !isContributor && !isPartner,
-            onCopyLink: profileId == null
-                ? null
-                : () => copyOwnProfileLink(profileId),
-            linkCopied: linkCopied,
-            postsFailed: postsFailed,
-            onRetryPosts: () => ref.invalidate(myPostsCountProvider),
-            onFollowing: profileId == null
-                ? null
-                : () => context.pushNamed(
-                    RouteNames.following,
-                    pathParameters: {'profileId': profileId},
-                  ),
-            onFollowers: profileId == null
-                ? null
-                : () => context.pushNamed(
-                    RouteNames.followers,
-                    pathParameters: {'profileId': profileId},
-                  ),
+          child: ReloadWhenBack(
+            error:
+                firstLoadError(counters) ??
+                (sportsInCounters ? sportsError : null),
+            onReload: () {
+              retryCounts();
+              if (sportsInCounters && sportsError != null) retrySports();
+            },
+            child: OwnProfileHeader(
+              profile: profile,
+              posts: postsAsync.valueOrNull ?? 0,
+              following: followingAsync?.valueOrNull ?? 0,
+              followers: followersAsync?.valueOrNull ?? 0,
+              postsState: profileCountState(postsAsync),
+              followingState: profileCountState(followingAsync),
+              followersState: profileCountState(followersAsync),
+              sportsState: sportsError != null
+                  ? ProfileCounterState.failed
+                  : ProfileCounterState.data,
+              onRetryCounts: () {
+                retryCounts();
+                if (sportsError != null) retrySports();
+              },
+              sportsCount: personaType == 'socialiser' ? mySports.length : null,
+              partner: isPartner || isContributor,
+              showPersonaBadge: !isContributor && !isPartner,
+              onCopyLink: profileId == null
+                  ? null
+                  : () => copyOwnProfileLink(profileId),
+              linkCopied: linkCopied,
+              onFollowing: profileId == null
+                  ? null
+                  : () => context.pushNamed(
+                      RouteNames.following,
+                      pathParameters: {'profileId': profileId},
+                    ),
+              onFollowers: profileId == null
+                  ? null
+                  : () => context.pushNamed(
+                      RouteNames.followers,
+                      pathParameters: {'profileId': profileId},
+                    ),
+            ),
           ),
         ),
         // KAN-706: On bench badge + line; nothing when not benched.
@@ -379,6 +445,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         if (personaType != 'socialiser' && !isPartner) ...<Widget>[
           sportsLoading
               ? const ProfileSportsSkeleton()
+              : sportsError != null
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: DabblerSpacing.space6,
+                  ),
+                  child: LoadError(
+                    error: sportsError,
+                    title: l10n.sports_prefs_load_failed,
+                    size: DabblerEmptyStateSize.inline,
+                    onRetry: retrySports,
+                  ),
+                )
               : OwnProfileSportPicker(
                   sports: mySports,
                   title: newContributor
@@ -396,7 +474,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           OwnContributorBento(
             userId: profile!.userId,
             profileId: profileId,
-            sportsCount: sportsLoading || allSports.isEmpty
+            sportsCount:
+                sportsLoading || allSports.isEmpty || sportsError != null
                 ? null
                 : mySports.length,
             selected: selected,
@@ -424,7 +503,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             postsFailed: postsFailed,
             sportsCount: mySports.length,
             // KAN-1077 D8: cards resolve to sports only with the catalogue.
-            sportsLoading: sportsLoading || allSports.isEmpty,
+            sportsLoading:
+                sportsLoading || allSports.isEmpty || sportsError != null,
             gamesPlayed: sportProfiles.isEmpty
                 ? (personaType == 'socialiser'
                       ? null

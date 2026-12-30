@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/constants/timing/class_timing.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
@@ -181,6 +183,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final l = AppLocalizations.of(context);
     final async = ref.watch(classDetailProvider(widget.classId));
     return async.when(
+      skipError: isConnectionError(async.error),
       loading: () => const DabblerPageLayout(
         type: DabblerPageType.details,
         child: Center(child: DabblerSpinner()),
@@ -193,8 +196,11 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           onBack: () => backOrTab(context),
         ),
         child: Center(
-          child: DabblerEmptyState.error(
-            title: l.classes_err_not_found,
+          child: LoadError(
+            error: e,
+            title: isConnectionError(e)
+                ? l.classes_load_failed
+                : l.classes_err_not_found,
             retryLabel: l.classes_retry,
             onRetry: () => ref.invalidate(classDetailProvider(widget.classId)),
           ),

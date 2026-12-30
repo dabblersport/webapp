@@ -7,6 +7,7 @@
 // tally read-only, with no action.
 
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/post_activity/domain/post_activity_models.dart';
 import 'package:dabbler/features/post_activity/presentation/post_activity_controller.dart'
@@ -58,7 +59,8 @@ class ResultApprovalScreen extends ConsumerWidget {
         topBar: topBar,
         child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
-            : DabblerEmptyState.error(
+            : LoadError(
+                error: state.loadFailure,
                 title: state.loadFailure!.code == 'not_eligible'
                     ? l.g02_err_not_eligible
                     : l.g02_load_failed,

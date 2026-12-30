@@ -4,6 +4,7 @@
 // one device only. "Recent sign-ins" lists the rest. Security notices are
 // always on: the note says so, and there is no toggle or mute here.
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/security/domain/security_sign_in.dart';
 import 'package:dabbler/features/security/presentation/security_format.dart';
@@ -37,7 +38,8 @@ class SignInsScreen extends ConsumerWidget {
         topBar: topBar,
         body: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
-            : DabblerEmptyState.error(
+            : LoadError(
+                error: state.loadFailure,
                 title: l.sec6_load_failed,
                 retryLabel: l.feed_retry,
                 onRetry: ctrl.load,

@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
@@ -77,14 +78,14 @@ class _AccountManagementScreenState
   void initState() {
     super.initState();
     _loadAccountData();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final userId = ref.read(currentUserIdProvider);
-      if (userId != null) {
-        ref
-            .read(privacyControllerProvider.notifier)
-            .loadPrivacySettings(userId);
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadPrivacy());
+  }
+
+  void _loadPrivacy() {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId != null) {
+      ref.read(privacyControllerProvider.notifier).loadPrivacySettings(userId);
+    }
   }
 
   Future<void> _loadAccountData() async {
@@ -168,103 +169,116 @@ class _AccountManagementScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final settings = ref.watch(privacyControllerProvider).settings;
-    return DabblerPage(
-      topBar: settingsTopBar(
-        context,
-        title: l10n.acct_title,
-        onBack: () => context.pop(),
-      ),
-      body: _isLoading
-          ? const Center(child: DabblerSpinner())
-          : ListView(
-              padding: kSettingsBodyPadding,
-              children: [
-                if (_generalError != null) ...[
-                  DabblerBanner(
-                    tone: DabblerBannerTone.error,
-                    message: _generalError,
-                    onDismiss: () => setState(() => _generalError = null),
-                  ),
-                  kSettingsGroupGap,
-                ],
-                DabblerRowGroup(
-                  header: l10n.acct_group_signin,
-                  children: [
-                    DabblerInputRow(
-                      flat: true,
-                      showDivider: false,
-                      leading: settingsRowIcon(context, 'sms'),
-                      title: l10n.acct_row_email,
-                      value: _email.isEmpty ? null : _email,
-                      trailing: _email.isEmpty ? const DabblerChevron() : null,
-                      onTap: _showEmailSheet,
+    final privacy = ref.watch(privacyControllerProvider);
+    final settings = privacy.settings;
+    // The two-step switch is hidden while its setting did not load.
+    return ReloadWhenBack(
+      error: settings == null ? privacy.errorMessage : null,
+      onReload: _loadPrivacy,
+      child: DabblerPage(
+        topBar: settingsTopBar(
+          context,
+          title: l10n.acct_title,
+          onBack: () => context.pop(),
+        ),
+        body: _isLoading
+            ? const Center(child: DabblerSpinner())
+            : ListView(
+                padding: kSettingsBodyPadding,
+                children: [
+                  if (_generalError != null) ...[
+                    DabblerBanner(
+                      tone: DabblerBannerTone.error,
+                      message: _generalError,
+                      onDismiss: () => setState(() => _generalError = null),
                     ),
-                    DabblerInputRow(
-                      flat: true,
-                      showDivider: false,
-                      leading: settingsRowIcon(context, 'lock'),
-                      title: l10n.acct_row_password,
-                      value: _hasPassword ? '••••••••' : null,
-                      trailing: _hasPassword ? null : const DabblerChevron(),
-                      onTap: _showPasswordSheet,
-                    ),
+                    kSettingsGroupGap,
                   ],
-                ),
-                kSettingsGroupGap,
-                // KAN-1003: security notices are always on (CEO), so the
-                // "Login alerts" switch is gone; the sign-in list replaces it.
-                DabblerRowGroup(
-                  header: l10n.acct_group_security,
-                  note: l10n.acct_group_security_note,
-                  children: [
-                    if (settings != null)
-                      DabblerInputRow.toggle(
-                        flat: true,
-                        showDivider: false,
-                        leading: settingsRowIcon(context, 'shield-tick'),
-                        title: l10n.acct_2fa_title,
-                        subtitle: l10n.acct_2fa_sub,
-                        checked: settings.twoFactorEnabled,
-                        toggleSemanticLabel: l10n.acct_2fa_title,
-                        onChanged: (v) => _setSecurity('twoFactorEnabled', v),
-                      ),
-                    if (FeatureFlags.securityScreens)
-                      DabblerInputRow(
-                        key: const ValueKey<String>('acct-sign-ins'),
-                        flat: true,
-                        showDivider: false,
-                        leading: settingsRowIcon(context, 'mobile'),
-                        title: l10n.sec6_acct_row,
-                        subtitle: l10n.sec6_acct_row_sub,
-                        trailing: const DabblerChevron(),
-                        onTap: () =>
-                            openInSection(context, RoutePaths.securitySignIns),
-                      ),
-                  ],
-                ),
-                // KAN-52/KAN-103/P-029: hidden until the export mechanism
-                // covers every data category — see FeatureFlags.enableDataExport.
-                if (FeatureFlags.enableDataExport) ...[
-                  kSettingsGroupGap,
                   DabblerRowGroup(
+                    header: l10n.acct_group_signin,
                     children: [
                       DabblerInputRow(
                         flat: true,
                         showDivider: false,
-                        leading: settingsRowIcon(context, 'document-download'),
-                        title: l10n.acct_export_title,
-                        subtitle: l10n.acct_export_sub,
-                        trailing: const DabblerChevron(),
-                        onTap: _requestDataExport,
+                        leading: settingsRowIcon(context, 'sms'),
+                        title: l10n.acct_row_email,
+                        value: _email.isEmpty ? null : _email,
+                        trailing: _email.isEmpty
+                            ? const DabblerChevron()
+                            : null,
+                        onTap: _showEmailSheet,
+                      ),
+                      DabblerInputRow(
+                        flat: true,
+                        showDivider: false,
+                        leading: settingsRowIcon(context, 'lock'),
+                        title: l10n.acct_row_password,
+                        value: _hasPassword ? '••••••••' : null,
+                        trailing: _hasPassword ? null : const DabblerChevron(),
+                        onTap: _showPasswordSheet,
                       ),
                     ],
                   ),
+                  kSettingsGroupGap,
+                  // KAN-1003: security notices are always on (CEO), so the
+                  // "Login alerts" switch is gone; the sign-in list replaces it.
+                  DabblerRowGroup(
+                    header: l10n.acct_group_security,
+                    note: l10n.acct_group_security_note,
+                    children: [
+                      if (settings != null)
+                        DabblerInputRow.toggle(
+                          flat: true,
+                          showDivider: false,
+                          leading: settingsRowIcon(context, 'shield-tick'),
+                          title: l10n.acct_2fa_title,
+                          subtitle: l10n.acct_2fa_sub,
+                          checked: settings.twoFactorEnabled,
+                          toggleSemanticLabel: l10n.acct_2fa_title,
+                          onChanged: (v) => _setSecurity('twoFactorEnabled', v),
+                        ),
+                      if (FeatureFlags.securityScreens)
+                        DabblerInputRow(
+                          key: const ValueKey<String>('acct-sign-ins'),
+                          flat: true,
+                          showDivider: false,
+                          leading: settingsRowIcon(context, 'mobile'),
+                          title: l10n.sec6_acct_row,
+                          subtitle: l10n.sec6_acct_row_sub,
+                          trailing: const DabblerChevron(),
+                          onTap: () => openInSection(
+                            context,
+                            RoutePaths.securitySignIns,
+                          ),
+                        ),
+                    ],
+                  ),
+                  // KAN-52/KAN-103/P-029: hidden until the export mechanism
+                  // covers every data category — see FeatureFlags.enableDataExport.
+                  if (FeatureFlags.enableDataExport) ...[
+                    kSettingsGroupGap,
+                    DabblerRowGroup(
+                      children: [
+                        DabblerInputRow(
+                          flat: true,
+                          showDivider: false,
+                          leading: settingsRowIcon(
+                            context,
+                            'document-download',
+                          ),
+                          title: l10n.acct_export_title,
+                          subtitle: l10n.acct_export_sub,
+                          trailing: const DabblerChevron(),
+                          onTap: _requestDataExport,
+                        ),
+                      ],
+                    ),
+                  ],
+                  kSettingsGroupGap,
+                  AccountDangerZone(onDelete: _showDeleteSheet),
                 ],
-                kSettingsGroupGap,
-                AccountDangerZone(onDelete: _showDeleteSheet),
-              ],
-            ),
+              ),
+      ),
     );
   }
 

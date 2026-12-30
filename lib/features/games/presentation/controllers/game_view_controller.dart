@@ -298,6 +298,8 @@ class GameViewState {
     this.isActing = false,
     this.error,
     this.lastAction,
+    this.loadError,
+    this.rosterError,
   });
 
   final GameView? game;
@@ -313,6 +315,13 @@ class GameViewState {
   final String? error;
   final JoinActionResult? lastAction;
 
+  /// The caught error of the last load, also behind a kept copy: what the page
+  /// loads again on when the connection returns (KAN-1135).
+  final Object? loadError;
+
+  /// The caught error of the player list, until the list loads.
+  final Object? rosterError;
+
   bool get hasGame => game != null;
 
   GameViewState copyWith({
@@ -325,7 +334,11 @@ class GameViewState {
     bool? isActing,
     String? error,
     JoinActionResult? lastAction,
+    Object? loadError,
+    Object? rosterError,
     bool clearError = false,
+    bool clearLoadError = false,
+    bool clearRosterError = false,
     bool clearAction = false,
   }) {
     return GameViewState(
@@ -338,6 +351,8 @@ class GameViewState {
       isActing: isActing ?? this.isActing,
       error: clearError ? null : error ?? this.error,
       lastAction: clearAction ? null : lastAction ?? this.lastAction,
+      loadError: clearLoadError ? null : loadError ?? this.loadError,
+      rosterError: clearRosterError ? null : rosterError ?? this.rosterError,
     );
   }
 }
@@ -528,7 +543,11 @@ class GameViewController extends StateNotifier<GameViewState> {
 
   Future<void> _load() async {
     if (!mounted) return;
-    state = state.copyWith(isLoading: true, clearError: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearLoadError: true,
+    );
     try {
       await Future.wait([
         _fetchGame(),
@@ -541,6 +560,17 @@ class GameViewController extends StateNotifier<GameViewState> {
       // KAN-749: a load that outlives the controller writes nothing.
       if (mounted) state = state.copyWith(isLoading: false);
     }
+  }
+
+  /// Keeps the first error of a load. A connection error wins: that is the one
+  /// the page loads again on.
+  void _loadFailed(Object e) {
+    if (!mounted) return;
+    final Object? kept = state.loadError;
+    if (kept != null && (isConnectionError(kept) || !isConnectionError(e))) {
+      return;
+    }
+    state = state.copyWith(loadError: e);
   }
 
   Future<void> _fetchGame() async {
@@ -562,6 +592,7 @@ class GameViewController extends StateNotifier<GameViewState> {
       }
     } catch (e, st) {
       Logger.error('Loading a game failed', e, st);
+      _loadFailed(e);
       // KAN-605: a failed refresh behind cached data is silent.
       if (mounted && state.game == null) {
         state = state.copyWith(
@@ -607,8 +638,12 @@ class GameViewController extends StateNotifier<GameViewState> {
         roster: (rows as List)
             .map((r) => GameRosterEntry.fromJson(r as Map<String, dynamic>))
             .toList(),
+        clearRosterError: true,
       );
-    } catch (_) {}
+    } catch (e) {
+      _loadFailed(e);
+      if (mounted) state = state.copyWith(rosterError: e);
+    }
   }
 
   Future<void> _fetchWaitlist() async {
@@ -626,7 +661,9 @@ class GameViewController extends StateNotifier<GameViewState> {
             .map((r) => GameWaitlistEntry.fromJson(r as Map<String, dynamic>))
             .toList(),
       );
-    } catch (_) {}
+    } catch (e) {
+      _loadFailed(e);
+    }
   }
 
   Future<void> _fetchPendingRequests() async {
@@ -647,7 +684,9 @@ class GameViewController extends StateNotifier<GameViewState> {
             )
             .toList(),
       );
-    } catch (_) {}
+    } catch (e) {
+      _loadFailed(e);
+    }
   }
 
   Future<void> _checkPendingRequest() async {
@@ -662,7 +701,9 @@ class GameViewController extends StateNotifier<GameViewState> {
           .maybeSingle();
       if (!mounted) return;
       state = state.copyWith(hasPendingRequest: row != null);
-    } catch (_) {}
+    } catch (e) {
+      _loadFailed(e);
+    }
   }
 
   // ── Derived booleans the screen needs ─────────────────────────────────────

@@ -21,9 +21,12 @@ void main() {
       ProfileCounterState.data,
     );
   });
-  test('an error is failed unless the caller owns the retry', () {
+  test('an error is failed, a failed refresh keeps the figure', () {
     final err = AsyncError<int>(Exception('x'), StackTrace.empty);
     expect(profileCountState(err), ProfileCounterState.failed);
-    expect(profileCountState(err, failed: false), ProfileCounterState.data);
+    expect(
+      profileCountState(err.copyWithPrevious(const AsyncData(3))),
+      ProfileCounterState.data,
+    );
   });
 }

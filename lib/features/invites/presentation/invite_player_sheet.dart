@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/invites/data/invites_repository.dart';
 import 'package:dabbler/features/invites/presentation/invite_text.dart';
@@ -152,10 +153,13 @@ class _InvitePlayerSheetState extends ConsumerState<InvitePlayerSheet> {
     );
     return async.when(
       loading: () => const Center(child: DabblerSpinner()),
-      error: (_, __) => DabblerText(
-        l.inv_failed,
-        style: DabblerType.footnote,
-        tone: DabblerTextTone.secondary,
+      error: (e, _) => LoadError(
+        error: e,
+        title: l.composer_search_failed,
+        size: DabblerEmptyStateSize.inline,
+        onRetry: () => ref.invalidate(
+          searchPlayerProfilesProvider((query: _query, currentProfileId: me)),
+        ),
       ),
       data: (rows) {
         if (rows.isEmpty) {

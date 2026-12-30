@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dabbler/data/repositories/block_repository.dart';
 import 'package:dabbler/data/repositories/block_repository_impl.dart';
+import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/core/data/supabase_remote_data_source.dart';
 
 /// Singleton BlockRepository provider.
@@ -14,7 +15,12 @@ final blockRepositoryProvider = Provider<BlockRepository>((ref) {
 final blockedUserIdsProvider = FutureProvider<Set<String>>((ref) async {
   final repo = ref.watch(blockRepositoryProvider);
   final result = await repo.getBlockedUserIds();
-  return result.fold((err) => <String>{}, (ids) => ids.toSet());
+  return result.fold((err) {
+    // Asked again once the link is back, so a blocked person never stays
+    // listed because one read failed.
+    ref.forgetWhenBack();
+    return <String>{};
+  }, (ids) => ids.toSet());
 });
 
 /// Check if a specific user is blocked (bidirectional).
@@ -32,8 +38,5 @@ final blockedUsersWithProfilesProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
       final repo = ref.watch(blockRepositoryProvider);
       final result = await repo.getBlockedUsersWithProfiles();
-      return result.fold(
-        (err) => <Map<String, dynamic>>[],
-        (profiles) => profiles,
-      );
+      return result.fold((err) => throw err, (profiles) => profiles);
     });

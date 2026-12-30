@@ -1,3 +1,7 @@
+import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
+import 'package:dabbler/features/classes/presentation/providers/class_history_providers.dart';
+import 'package:dabbler/features/games/providers/games_providers.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_feed_error.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/bench/presentation/widgets/bench_entry_points.dart';
@@ -418,9 +422,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
     // the shell (MainNavigationScreen).
     // Web layout 1: a feed, with the viewer's upcoming games and classes in a
     // side panel on a wide window.
-    final inPanel =
-        DabblerPageLayout.showsSide(context, DabblerPageType.feed) &&
-        watchHomeSidePanelHasItems(ref);
+    final wide = DabblerPageLayout.showsSide(context, DabblerPageType.feed);
+    final inPanel = wide && watchHomeSidePanelHasItems(ref);
     return DabblerPageLayout(
       type: DabblerPageType.feed,
       side: inPanel ? HomeSidePanel(collapsed: _upcomingCollapsed) : null,
@@ -434,7 +437,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         children: [
           // KAN-610: sits under the header, in normal flow; collapses to
           // nothing when online.
-          const ConnectionBanner(),
+          // The viewer's games and classes are left out while they did not load;
+          // they come back with the connection.
+          ReloadWhenBack(
+            error:
+                ref.watch(userUpcomingGamesProvider).error ??
+                (wide ? ref.watch(classMyUpcomingProvider).error : null),
+            onReload: () => ref
+              ..invalidate(userUpcomingGamesReadProvider)
+              ..invalidate(myClassesProvider)
+              ..invalidate(classMyUpcomingProvider),
+            child: const ConnectionBanner(),
+          ),
           if (forYouState.hasNewPosts && _activeTab == FeedTab.forYou)
             Center(
               child: DabblerButton(

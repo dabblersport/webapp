@@ -122,7 +122,11 @@ class PrivacyController extends StateNotifier<PrivacyState> {
         }
         if (settings == null) {
           final result = await _settingsRepository.getPrivacySettings(userId);
-          settings = result.fold((failure) => null, (loaded) => loaded);
+          Object? failed;
+          settings = result.fold((failure) {
+            failed = failure;
+            return null;
+          }, (loaded) => loaded);
           if (_offlineFirst(userId)) {
             if (settings != null) {
               _mirror.write(
@@ -134,7 +138,12 @@ class PrivacyController extends StateNotifier<PrivacyState> {
               settings = await _localSettings(userId);
             }
           }
-          settings ??= const PrivacySettings();
+          if (settings == null) {
+            // KAN-1135: not loaded is said as such. The defaults here would
+            // show switches the user never set.
+            state = state.copyWith(isLoading: false, errorMessage: failed);
+            return;
+          }
         }
 
         final privacyScore = _calculatePrivacyScore(settings);

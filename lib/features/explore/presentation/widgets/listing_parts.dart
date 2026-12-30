@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/location/presentation/widgets/city_required_sheet.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -259,12 +260,15 @@ class ListingEmpty extends StatelessWidget {
 class ListingError extends StatelessWidget {
   const ListingError({
     super.key,
+    required this.error,
     required this.title,
     required this.retryLabel,
     required this.onRetry,
     this.onRefresh,
   });
 
+  /// The caught error, which picks the words and loads again on reconnect.
+  final Object? error;
   final String title;
   final String retryLabel;
   final VoidCallback onRetry;
@@ -280,7 +284,8 @@ class ListingError extends StatelessWidget {
         horizontal: ListingLayout.gutter,
       ),
       child: Center(
-        child: DabblerEmptyState.error(
+        child: LoadError(
+          error: error,
           title: title,
           size: DabblerEmptyStateSize.inline,
           onRetry: onRetry,

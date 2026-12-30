@@ -182,7 +182,7 @@ class SportPostsState {
     this.loadingMore = false,
     this.hasMore = false,
     this.error,
-    this.loadMoreFailed = false,
+    this.loadMoreError,
   });
 
   final List<Post> posts;
@@ -196,7 +196,9 @@ class SportPostsState {
   final Failure? error;
 
   /// A later page failed; the posts already loaded stay.
-  final bool loadMoreFailed;
+  final Failure? loadMoreError;
+
+  bool get loadMoreFailed => loadMoreError != null;
 }
 
 /// The sport-tagged feed, newest first. It never applies the Following
@@ -240,7 +242,7 @@ class SportPostsNotifier extends StateNotifier<SportPostsState> {
         posts: state.posts,
         loading: false,
         hasMore: state.hasMore,
-        loadMoreFailed: true,
+        loadMoreError: e,
       ),
       (more) => SportPostsState(
         posts: <Post>[...state.posts, ...more],

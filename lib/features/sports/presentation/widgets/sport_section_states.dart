@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -26,14 +28,20 @@ class SportSectionSkeleton extends StatelessWidget {
 }
 
 class SportSectionError extends StatelessWidget {
-  const SportSectionError({super.key, required this.onRetry});
+  const SportSectionError({
+    super.key,
+    required this.error,
+    required this.onRetry,
+  });
 
+  final Object? error;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l = AppLocalizations.of(context);
-    return DabblerEmptyState.error(
+    return LoadError(
+      error: error,
       title: l.sport_overview_error_title,
       text: l.sport_overview_error_text,
       size: DabblerEmptyStateSize.inline,
@@ -78,9 +86,10 @@ Widget sportAsyncSection<T>({
   int skeletonRows = 2,
 }) {
   return value.when(
+    skipError: isConnectionError(value.error),
     skipLoadingOnRefresh: false,
     loading: () => SportSectionSkeleton(rows: skeletonRows),
-    error: (_, _) => SportSectionError(onRetry: onRetry),
+    error: (e, _) => SportSectionError(error: e, onRetry: onRetry),
     data: (T d) => isEmpty(d) ? empty : data(d),
   );
 }

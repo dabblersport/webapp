@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'dart:math' as math;
 
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
@@ -72,8 +74,10 @@ class _ClassVenueListState extends ConsumerState<ClassVenueList> {
     return DabblerSheetBody(
       children: <Widget>[
         async.when(
+          skipError: isConnectionError(async.error),
           loading: () => const Center(child: DabblerSpinner()),
-          error: (_, _) => DabblerEmptyState.error(
+          error: (e, _) => LoadError(
+            error: e,
             title: l.classes_err_generic,
             retryLabel: l.classes_retry,
             onRetry: () =>

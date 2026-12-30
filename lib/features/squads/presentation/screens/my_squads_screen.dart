@@ -1,6 +1,7 @@
 // KAN-1065: My squads — the squads I founded or joined, an entry to my
 // pending invites, and Create squad.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
     show ListingCards;
@@ -75,8 +76,10 @@ class MySquadsScreen extends ConsumerWidget {
                 ),
               ),
             cards.when(
+              skipError: isConnectionError(cards.error),
               loading: () => const SquadListSkeleton(),
-              error: (_, __) => SquadLoadError(
+              error: (e, _) => SquadLoadError(
+                error: e,
                 onRetry: () => ref.invalidate(mySquadCardsProvider),
               ),
               data: (list) => list.isEmpty

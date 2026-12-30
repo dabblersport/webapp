@@ -1,16 +1,11 @@
-import 'package:dabbler/core/errors/error_text.dart';
-import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The error card of an empty Home tab, the same on every tab: what failed,
-/// a line about the connection when that is the cause, and Retry.
-///
-/// While it shows a connection error, the tab loads again by itself when the
-/// connection watcher reports the link back.
-class HomeFeedErrorSliver extends ConsumerWidget {
+/// The error card of an empty Home tab, the same on every tab: a [LoadError]
+/// as a sliver, which also loads the tab again when the connection returns.
+class HomeFeedErrorSliver extends StatelessWidget {
   const HomeFeedErrorSliver({
     super.key,
     required this.error,
@@ -33,36 +28,17 @@ class HomeFeedErrorSliver extends ConsumerWidget {
   final String? retryLabel;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final offline = isConnectionError(error);
-    if (offline) {
-      ref.listen<ConnectionStatus>(connectivityProvider, (previous, next) {
-        if (previous != ConnectionStatus.online &&
-            next == ConnectionStatus.online) {
-          // A successful Retry reports the link back too; after the frame
-          // this card is gone and there is nothing to load again.
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) onRetry();
-          });
-          WidgetsBinding.instance.ensureVisualUpdate();
-        }
-      });
-    }
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(top: DabblerSpacing.space3),
-        child: DabblerEmptyState.error(
-          icon: offline ? 'wifi-square' : 'danger',
-          title: title ?? l.feed_could_not_load,
-          text: offline
-              ? connectionText ?? l.error_connection
-              : errorDetail(l, error),
-          size: DabblerEmptyStateSize.inline,
-          onRetry: onRetry,
-          retryLabel: retryLabel ?? l.feed_retry,
-        ),
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(top: DabblerSpacing.space3),
+      child: LoadError(
+        error: error,
+        title: title ?? AppLocalizations.of(context).feed_could_not_load,
+        connectionText: connectionText,
+        size: DabblerEmptyStateSize.inline,
+        onRetry: onRetry,
+        retryLabel: retryLabel,
       ),
-    );
-  }
+    ),
+  );
 }

@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/feed/post_layout_resolver.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/features/social/presentation/widgets/public_activity_card.dart';
@@ -106,18 +108,21 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
       case 1:
         return _posts(
           ref.watch(userCommentedPostsProvider(key)),
+          () => ref.invalidate(userCommentedPostsProvider(key)),
           l10n.profile_empty_no_replies,
           l10n.profile_empty_replies_sub,
         );
       case 2:
         return _posts(
           ref.watch(userLikedPostsProvider(key)),
+          () => ref.invalidate(userLikedPostsProvider(key)),
           l10n.profile_empty_no_liked,
           l10n.profile_empty_liked_sub,
         );
       case 3:
         return _posts(
           ref.watch(userRepostedPostsProvider(key)),
+          () => ref.invalidate(userRepostedPostsProvider(key)),
           l10n.profile_empty_no_reposts,
           l10n.profile_empty_reposts_sub,
         );
@@ -126,6 +131,7 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
       default:
         return _posts(
           ref.watch(userPostsProvider(key)),
+          () => ref.invalidate(userPostsProvider(key)),
           widget.partner
               ? l10n.profile_partner_no_posts
               : l10n.profile_empty_no_posts,
@@ -142,6 +148,13 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
     );
     if (state.isLoading && state.activities.isEmpty) {
       return const _Loading();
+    }
+    if (state.activities.isEmpty && state.error != null) {
+      return _failed(
+        state.error!,
+        l10n.act_error_title,
+        ref.read(userActivitiesProvider(widget.profileId).notifier).load,
+      );
     }
     if (state.activities.isEmpty) {
       return _empty(
@@ -161,11 +174,28 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
     );
   }
 
+  Widget _failed(Object error, String title, VoidCallback onRetry) => Padding(
+    padding: const EdgeInsets.all(DabblerSpacing.space6),
+    child: LoadError(
+      error: error,
+      title: title,
+      size: DabblerEmptyStateSize.inline,
+      onRetry: onRetry,
+    ),
+  );
+
   Widget _empty(String title, String sub) =>
       _Empty(title, sub: widget.own ? sub : null);
 
-  Widget _posts(AsyncValue<List<Post>> async, String empty, String sub) {
+  Widget _posts(
+    AsyncValue<List<Post>> async,
+    VoidCallback onRetry,
+    String empty,
+    String sub,
+  ) {
     return async.when(
+      // Posts already on screen stay when a refresh cannot reach the server.
+      skipError: isConnectionError(async.error),
       data: (List<Post> posts) {
         if (posts.isEmpty) return _empty(empty, sub);
         return Padding(
@@ -179,12 +209,10 @@ class _OwnProfileFeedState extends ConsumerState<OwnProfileFeed> {
         );
       },
       loading: () => const _Loading(),
-      error: (Object _, StackTrace __) => Padding(
-        padding: const EdgeInsets.all(DabblerSpacing.space6),
-        child: DabblerEmptyState.error(
-          title: AppLocalizations.of(context).profile_error_failed_load_posts,
-          size: DabblerEmptyStateSize.inline,
-        ),
+      error: (e, _) => _failed(
+        e,
+        AppLocalizations.of(context).profile_error_failed_load_posts,
+        onRetry,
       ),
     );
   }

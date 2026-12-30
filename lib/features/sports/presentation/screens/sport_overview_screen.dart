@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/features/sports/data/sport_follow_repository.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
@@ -123,11 +125,13 @@ class _SportOverviewScreenState extends ConsumerState<SportOverviewScreen> {
         },
       ),
       child: info.when(
+        skipError: isConnectionError(info.error),
         loading: () => const SingleChildScrollView(
           physics: NeverScrollableScrollPhysics(),
           child: SportPendingContent(),
         ),
         error: (Object e, _) => _PageError(
+          error: e,
           notFound: e is Failure && e.isNotFound,
           onRetry: () => ref.invalidate(sportInfoProvider(widget.sportId)),
         ),
@@ -227,8 +231,13 @@ class _SportOverviewScreenState extends ConsumerState<SportOverviewScreen> {
 }
 
 class _PageError extends StatelessWidget {
-  const _PageError({required this.notFound, required this.onRetry});
+  const _PageError({
+    required this.error,
+    required this.notFound,
+    required this.onRetry,
+  });
 
+  final Object error;
   final bool notFound;
   final VoidCallback onRetry;
 
@@ -238,7 +247,8 @@ class _PageError extends StatelessWidget {
     return Padding(
       padding: kSportGutter,
       child: Center(
-        child: DabblerEmptyState.error(
+        child: LoadError(
+          error: error,
           title: notFound
               ? l.sport_overview_page_error_title
               : l.sport_overview_error_title,

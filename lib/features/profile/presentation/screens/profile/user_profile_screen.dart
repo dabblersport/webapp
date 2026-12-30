@@ -1,3 +1,5 @@
+import 'package:dabbler/widgets/load_error.dart';
+import 'package:dabbler/features/profile/presentation/screens/profile/profile_sports_loading.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/core/errors/error_text.dart';
@@ -98,7 +100,9 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     // (e.g. a game creator card) only have a profile id and pass it in this
     // slot. Never compare it against currentUser.id; determine "own profile"
     // purely from profile ids below, which are always genuine.
-    final myProfileId = await ref.read(myProfileIdProvider.future);
+    final myProfileId = await ref
+        .read(myProfileIdProvider.future)
+        .catchError((Object _) => null);
     if (!mounted) return;
 
     if (widget.profileId != null && widget.profileId != myProfileId) {
@@ -164,14 +168,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
   /// mutuals, a body of their own and the frames' Arabic.
   static bool _hasFrame(UserProfile? p) => _isPartner(p) || _isContributor(p);
 
-  ProfileCounterState _stateOf(AsyncValue<int>? v) {
-    if (v == null || v.isLoading && !v.hasValue) {
-      return ProfileCounterState.loading;
-    }
-    if (v.hasError && !v.isLoading) return ProfileCounterState.failed;
-    return ProfileCounterState.data;
-  }
-
   @override
   Widget build(BuildContext context) {
     final profileState = ref.watch(
@@ -189,6 +185,22 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       );
     }
 
+    if (profileState.profile == null &&
+        isConnectionError(profileState.errorMessage)) {
+      return DabblerPageLayout(
+        type: DabblerPageType.profile,
+        topBar: DabblerNavigationTopBar.titled(
+          backLabel: l10n.auth_back,
+          onBack: () => context.canPop() ? context.pop() : context.go('/home'),
+        ),
+        child: LoadError(
+          error: profileState.errorMessage,
+          title: l10n.user_profile_error_unable_to_load,
+          onRetry: _loadProfileData,
+        ),
+      );
+    }
+
     if (profileState.errorMessage != null && profileState.profile == null) {
       // Neutral, not alarming: most of the time this fires because the
       // profile isn't visible to this viewer (a benched persona, per
@@ -197,9 +209,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         type: DabblerPageType.profile,
         child: DabblerEmptyState(
           icon: 'profile-circle',
-          title: isConnectionError(profileState.errorMessage)
-              ? l10n.user_profile_error_unable_to_load
-              : l10n.user_profile_error_not_found_title,
+          title: l10n.user_profile_error_not_found_title,
           text: errorText(
             l10n,
             profileState.errorMessage,
@@ -233,13 +243,32 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
 
     final hasFrame = _hasFrame(profile);
 
-    final myId = ref.watch(myProfileIdProvider).valueOrNull;
-    final allSports = ref.watch(sportsProvider).valueOrNull ?? [];
+    final mine = ref.watch(myProfileIdProvider);
+    final myId = mine.valueOrNull;
+    final catalogue = ref.watch(sportsProvider);
+    final allSports = catalogue.valueOrNull ?? [];
     final byId = {for (final s in allSports) s.id: s};
     final mySports = [
       for (final id in profile?.interests ?? const <String>[])
         if (byId.containsKey(id)) byId[id]!,
     ];
+
+    // KAN-1135: whatever the identity block could not read, sent again
+    // together, and only that.
+    void retryCounts() {
+      if (mine.hasError) ref.invalidate(myProfileIdProvider);
+      if (catalogue.hasError) ref.invalidate(sportsProvider);
+      if (profileId == null) return;
+      if (postsAsync?.hasError ?? false) {
+        ref.invalidate(visitedPostsCountProvider(profileId));
+      }
+      if (followingAsync?.hasError ?? false) {
+        ref.invalidate(visitedFollowingCountProvider(profileId));
+      }
+      if (followersAsync?.hasError ?? false) {
+        ref.invalidate(visitedFollowersCountProvider(profileId));
+      }
+    }
 
     final split = ProfileLayout.isSplit(context);
     List<Widget> body(ProfilePart part) => _body(
@@ -272,51 +301,56 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       bottomPadding: DabblerSpacing.space11,
       onRefresh: _refresh,
       person: [
-        OwnProfileHeader(
-          profile: profile,
-          posts: postsAsync?.valueOrNull ?? 0,
-          following: followingAsync?.valueOrNull ?? 0,
-          followers: followersAsync?.valueOrNull ?? 0,
-          postsState: _stateOf(postsAsync),
-          followingState: _stateOf(followingAsync),
-          followersState: _stateOf(followersAsync),
-          onRetryCounts: profileId == null
-              ? null
-              : () {
-                  ref.invalidate(visitedPostsCountProvider(profileId));
-                  ref.invalidate(visitedFollowingCountProvider(profileId));
-                  ref.invalidate(visitedFollowersCountProvider(profileId));
-                },
-          // The agreed frames' third counter is Posts; the other
-          // personas keep their Sports counter.
-          sportsCount: hasFrame ? null : mySports.length,
-          sportsLabel: l10n.user_profile_stat_sports,
-          partner: hasFrame,
-          showPersonaBadge: !hasFrame,
-          onCopyLink: hasFrame && profileId != null
-              ? () => copyProfileLink(confirmInPlace: true)
-              : null,
-          linkCopied: linkCopied,
-          onPosts: _scrollToFeed,
-          onFollowing: profileId == null
-              ? null
-              : () => context.pushNamed(
-                  RouteNames.following,
-                  pathParameters: {'profileId': profileId},
-                ),
-          onFollowers: profileId == null
-              ? null
-              : () => context.pushNamed(
-                  RouteNames.followers,
-                  pathParameters: {'profileId': profileId},
-                ),
-          actions: _buildActionButtons(context),
-          mutuals: hasFrame && profileId != null && myId != null
-              ? ContributorVisitorMutuals(
-                  profileId: profileId,
-                  myProfileId: myId,
-                )
-              : null,
+        ReloadWhenBack(
+          error: firstLoadError([
+            postsAsync,
+            followingAsync,
+            followersAsync,
+            catalogue,
+            mine,
+          ]),
+          onReload: retryCounts,
+          child: OwnProfileHeader(
+            profile: profile,
+            posts: postsAsync?.valueOrNull ?? 0,
+            following: followingAsync?.valueOrNull ?? 0,
+            followers: followersAsync?.valueOrNull ?? 0,
+            postsState: profileCountState(postsAsync),
+            followingState: profileCountState(followingAsync),
+            followersState: profileCountState(followersAsync),
+            onRetryCounts: retryCounts,
+            sportsState: profileCountState(catalogue),
+            // The agreed frames' third counter is Posts; the other
+            // personas keep their Sports counter.
+            sportsCount: hasFrame ? null : mySports.length,
+            sportsLabel: l10n.user_profile_stat_sports,
+            partner: hasFrame,
+            showPersonaBadge: !hasFrame,
+            onCopyLink: hasFrame && profileId != null
+                ? () => copyProfileLink(confirmInPlace: true)
+                : null,
+            linkCopied: linkCopied,
+            onPosts: _scrollToFeed,
+            onFollowing: profileId == null
+                ? null
+                : () => context.pushNamed(
+                    RouteNames.following,
+                    pathParameters: {'profileId': profileId},
+                  ),
+            onFollowers: profileId == null
+                ? null
+                : () => context.pushNamed(
+                    RouteNames.followers,
+                    pathParameters: {'profileId': profileId},
+                  ),
+            actions: _buildActionButtons(context),
+            mutuals: hasFrame && profileId != null && myId != null
+                ? ContributorVisitorMutuals(
+                    profileId: profileId,
+                    myProfileId: myId,
+                  )
+                : null,
+          ),
         ),
         const DabblerGap.v(DabblerSpacing.space8),
         ...body(split ? ProfilePart.figures : ProfilePart.all),
@@ -372,7 +406,23 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         )
       else ...[
         if (profile != null)
-          VisitorStats(profile: profile, sports: sportsState.profiles),
+          ReloadWhenBack(
+            error: sportsState.profiles.isEmpty
+                ? sportsState.errorMessage
+                : null,
+            onReload: () => ref
+                .read(
+                  visitedSportsProfileControllerProvider(visitedKey).notifier,
+                )
+                .loadSportsProfiles(widget.userId, profileId: widget.profileId),
+            child: VisitorStats(
+              profile: profile,
+              sports: sportsState.profiles,
+              sportsKnown:
+                  sportsState.profiles.isNotEmpty ||
+                  sportsState.errorMessage == null && !sportsState.isLoading,
+            ),
+          ),
         const DabblerGap.v(DabblerSpacing.space8),
         RatingSummary(userId: profile?.userId),
         if (mySports.isNotEmpty) ...[

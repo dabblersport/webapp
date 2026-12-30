@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -22,6 +23,7 @@ class HomeLocationPlaces extends StatelessWidget {
     required this.onArea,
     required this.onAdd,
     this.onCity,
+    this.onRetry,
     this.recents = const <Area>[],
     this.frame = false,
   });
@@ -45,6 +47,9 @@ class HomeLocationPlaces extends StatelessWidget {
   /// lists no city rows.
   final void Function(Area city)? onCity;
 
+  /// Reads [areas] again after they failed to load.
+  final VoidCallback? onRetry;
+
   static String _savedIcon(ProfileLocation location) =>
       switch (location.label) {
         ProfileLocationLabel.home => 'home-2',
@@ -60,13 +65,22 @@ class HomeLocationPlaces extends StatelessWidget {
     return FutureBuilder<Map<String, List<Area>>>(
       future: areas,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+        final bool failed =
+            snapshot.hasError &&
+            snapshot.connectionState == ConnectionState.done;
+        if (!snapshot.hasData && !failed) {
           return const Padding(
             padding: EdgeInsets.all(DabblerSpacing.space5),
             child: Center(child: DabblerSpinner()),
           );
         }
-        final grouped = snapshot.data!;
+        final grouped = failed ? const <String, List<Area>>{} : snapshot.data!;
+        final Widget failure = LoadError(
+          error: snapshot.error,
+          title: l10n.location_search_failed,
+          size: DabblerEmptyStateSize.inline,
+          onRetry: onRetry,
+        );
         final q = query.toLowerCase();
         bool hit(Area a) =>
             q.isEmpty ||
@@ -113,6 +127,7 @@ class HomeLocationPlaces extends StatelessWidget {
             recentRows.isEmpty &&
             savedRows.isEmpty &&
             filtered.isEmpty) {
+          if (failed) return failure;
           return Padding(
             padding: const EdgeInsets.all(DabblerSpacing.space8),
             child: DabblerEmptyState(
@@ -243,6 +258,7 @@ class HomeLocationPlaces extends StatelessWidget {
               title: l10n.home_location_add,
               onTap: onAdd,
             ),
+            if (failed) failure,
             for (final entry in filtered.entries) ...[
               label(entry.key),
               for (final area in entry.value)

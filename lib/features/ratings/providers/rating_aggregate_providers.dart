@@ -15,5 +15,5 @@ final ratingAggregateProvider = FutureProvider.autoDispose
       final result = await ref
           .watch(ratingAggregateRepositoryProvider)
           .aggregateFor(userId);
-      return result.fold((_) => null, (a) => a);
+      return result.fold((e) => throw e, (a) => a);
     });

@@ -2,6 +2,7 @@
 // the actions my role allows: captains invite, remove and (founder) set
 // captains, and see join requests; members leave; others request to join.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/squads/domain/squad_view.dart';
 import 'package:dabbler/features/squads/presentation/squads_providers.dart';
@@ -160,11 +161,13 @@ class _SquadDetailScreenState extends ConsumerState<SquadDetailScreen> {
             context.canPop() ? context.pop() : context.go(RoutePaths.squads),
       ),
       child: async.when(
+        skipError: isConnectionError(async.error),
         loading: () => const Padding(
           padding: EdgeInsets.all(DabblerSpacing.space6),
           child: SquadListSkeleton(),
         ),
-        error: (_, __) => SquadLoadError(
+        error: (e, _) => SquadLoadError(
+          error: e,
           onRetry: () =>
               ref.invalidate(squadDetailViewProvider(widget.squadId)),
         ),

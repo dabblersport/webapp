@@ -107,7 +107,7 @@ class _HomeLocationPickerSheetState
   final _searchController = TextEditingController();
   String _query = '';
   bool _gpsLoading = false;
-  late final Future<Map<String, List<Area>>> _areas = ref
+  late Future<Map<String, List<Area>>> _areas = ref
       .read(areaRepositoryV2Provider)
       .areasByDistrict();
 
@@ -219,6 +219,9 @@ class _HomeLocationPickerSheetState
           onTap: _gpsLoading ? null : _useGps,
         ),
         HomeLocationPlaces(
+          onRetry: () => setState(() {
+            _areas = ref.read(areaRepositoryV2Provider).areasByDistrict();
+          }),
           frame: widget.frameHeader,
           areas: _areas,
           saved: saved ?? const <ProfileLocation>[],

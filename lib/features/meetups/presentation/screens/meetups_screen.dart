@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/location/presentation/set_location_when_denied.dart';
@@ -42,10 +44,12 @@ class MeetupsScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final sports = ref.watch(meetupSportsProvider);
     return sports.when(
+      skipError: isConnectionError(sports.error),
       loading: () => const DabblerPage(body: Center(child: DabblerSpinner())),
-      error: (_, __) => DabblerPage(
+      error: (e, _) => DabblerPage(
         body: Center(
-          child: DabblerEmptyState.error(
+          child: LoadError(
+            error: e,
             title: l.meetups_load_failed,
             retryLabel: l.feed_retry,
             onRetry: () => ref.invalidate(meetupSportsProvider),
@@ -286,6 +290,7 @@ class _MeetupsBody extends ConsumerWidget {
     // empty city.
     if (city != null && cityAreas != null && !cityAreas.hasValue) {
       return ListingError(
+        error: cityAreas.error,
         title: l.meetups_load_failed,
         retryLabel: l.feed_retry,
         onRetry: () => ref.invalidate(listingCityAreaIdsProvider(city)),
@@ -323,7 +328,8 @@ class _MeetupsBody extends ConsumerWidget {
       skipLoadingOnReload: true,
       loading: () =>
           const ListingSkeletons(kind: DabblerListingSkeletonKind.meetup),
-      error: (_, __) => ListingError(
+      error: (e, _) => ListingError(
+        error: e,
         title: l.meetups_load_failed,
         retryLabel: l.feed_retry,
         onRetry: () => ref.invalidate(meetupListProvider),

@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart'
@@ -57,11 +58,16 @@ class SportTrackerSection extends ConsumerWidget {
         .watch(sportTrackerProvider(args))
         .when(
           loading: () => const SportSectionLoading(),
-          error: (_, _) => part == ProfilePart.figures
-              ? const SizedBox.shrink()
+          error: (e, _) => part == ProfilePart.figures
+              ? ReloadWhenBack(
+                  error: e,
+                  onReload: () => ref.invalidate(sportTrackerProvider(args)),
+                  child: const SizedBox.shrink(),
+                )
               : Padding(
                   padding: _gutter,
-                  child: DabblerEmptyState.error(
+                  child: LoadError(
+                    error: e,
                     title: l.sport_trk_load_failed,
                     retryLabel: l.sport_overview_retry,
                     onRetry: () => ref.invalidate(sportTrackerProvider(args)),

@@ -1,4 +1,4 @@
-import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -80,14 +80,11 @@ class HomeReactionSheet extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: DabblerSpinner()),
-      error: (e, _) => DabblerText(
-        errorText(
-          AppLocalizations.of(context),
-          e,
-          fallback: AppLocalizations.of(context).composer_vibe_failed,
-        ),
-        style: DabblerType.body,
-        tone: DabblerTextTone.secondary,
+      error: (e, _) => LoadError(
+        error: e,
+        title: AppLocalizations.of(context).composer_vibe_failed,
+        size: DabblerEmptyStateSize.inline,
+        onRetry: () => ref.invalidate(vibesProvider),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -173,9 +173,9 @@ class _HashtagFeedScreenState extends ConsumerState<HashtagFeedScreen> {
 
   Widget _buildBody(String totalLabel) {
     if (_error != null && _posts.isEmpty) {
-      return DabblerEmptyState.error(
+      return LoadError(
+        error: _error,
         title: AppLocalizations.of(context).feed_could_not_load,
-        text: errorDetail(AppLocalizations.of(context), _error),
         onRetry: _loadInitial,
         retryLabel: AppLocalizations.of(context).sfx_retry,
       );

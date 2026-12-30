@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/attendance/presentation/attendance_list_entry.dart';
 import 'package:dabbler/features/bans/presentation/remove_with_ban_sheet.dart';
 import 'package:dabbler/features/invites/data/invites_repository.dart';
@@ -199,9 +201,11 @@ class _MeetupManageScreenState extends ConsumerState<MeetupManageScreen> {
         onBack: back,
       ),
       child: attendees.when(
+        skipError: isConnectionError(attendees.error),
         loading: () => const Center(child: DabblerSpinner()),
-        error: (_, __) => Center(
-          child: DabblerEmptyState.error(
+        error: (e, _) => Center(
+          child: LoadError(
+            error: e,
             title: l.meetups_load_detail_failed,
             retryLabel: l.feed_retry,
             onRetry: () =>

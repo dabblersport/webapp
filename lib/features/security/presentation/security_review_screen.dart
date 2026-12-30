@@ -6,6 +6,7 @@
 // are always on: there is no mute and no toggle here. The card is the
 // inbox's card (W1-F2).
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/fp/failure.dart';
@@ -115,7 +116,8 @@ class _NewSignIn extends ConsumerWidget {
     if (state.rows == null) {
       return state.loadFailure == null
           ? const Center(child: DabblerSpinner())
-          : DabblerEmptyState.error(
+          : LoadError(
+              error: state.loadFailure,
               title: l.sec6_load_failed,
               retryLabel: l.feed_retry,
               onRetry: ctrl.load,

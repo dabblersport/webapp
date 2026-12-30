@@ -1,4 +1,4 @@
-import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -358,10 +358,9 @@ class _ActivitiesScreenV2State extends ConsumerState<ActivitiesScreenV2> {
   }
 
   Widget _buildErrorState(BuildContext context, Object error) {
-    return DabblerEmptyState.error(
+    return LoadError(
+      error: error,
       title: AppLocalizations.of(context).act_error_title,
-      text: errorDetail(AppLocalizations.of(context), error),
-      retryLabel: 'Retry',
       onRetry: () {
         final state = ref.read(activityFeedControllerProvider);
         ref

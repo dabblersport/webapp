@@ -2,6 +2,8 @@
 // the event or series title for an event ban), date, and Unban behind a
 // confirm. Lives on the Privacy page of Settings, beside Blocked accounts.
 
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/bans/data/bans_repository.dart';
@@ -28,20 +30,25 @@ class BannedPeopleGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return ref
-        .watch(myBansProvider)
-        .when(
-          loading: () => const Center(child: DabblerSpinner()),
-          error: (_, _) => DabblerRowHint(text: l.ban_list_load_failed),
-          data: (bans) => bans.isEmpty
-              ? DabblerRowHint(
-                  key: const ValueKey<String>('bans-empty'),
-                  text: l.ban_list_empty,
-                )
-              : DabblerRowGroup(
-                  children: [for (final b in bans) _row(context, ref, l, b)],
-                ),
-        );
+    final async = ref.watch(myBansProvider);
+    return async.when(
+      skipError: isConnectionError(async.error),
+      loading: () => const Center(child: DabblerSpinner()),
+      error: (e, _) => LoadError(
+        error: e,
+        title: l.ban_list_load_failed,
+        size: DabblerEmptyStateSize.inline,
+        onRetry: () => ref.invalidate(myBansProvider),
+      ),
+      data: (bans) => bans.isEmpty
+          ? DabblerRowHint(
+              key: const ValueKey<String>('bans-empty'),
+              text: l.ban_list_empty,
+            )
+          : DabblerRowGroup(
+              children: [for (final b in bans) _row(context, ref, l, b)],
+            ),
+    );
   }
 
   Widget _row(

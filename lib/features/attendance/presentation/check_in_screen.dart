@@ -2,6 +2,7 @@
 // details, the check-in notices and the Live Activity.
 
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/attendance/domain/check_in_models.dart';
@@ -57,7 +58,8 @@ class CheckInScreen extends ConsumerWidget {
         topBar: topBar,
         child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
-            : DabblerEmptyState.error(
+            : LoadError(
+                error: state.loadFailure,
                 title: l.g04_load_failed,
                 retryLabel: l.feed_retry,
                 onRetry: ctrl.load,

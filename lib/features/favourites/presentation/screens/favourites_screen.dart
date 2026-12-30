@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
     show ListingCards, ListingEmpty, ListingLayout;
 import 'package:dabbler/features/favourites/data/favourite_item.dart';
@@ -190,10 +192,12 @@ class _FavouritesList extends ConsumerWidget {
             haversineMeters(here.lat, here.lng, i.latitude!, i.longitude!),
           );
     return async.when(
+      skipError: isConnectionError(async.error),
       loading: () => const Center(child: DabblerSpinner()),
-      error: (_, __) => Padding(
+      error: (e, _) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: ListingLayout.gutter),
-        child: DabblerEmptyState.error(
+        child: LoadError(
+          error: e,
           title: l.fav_load_failed,
           retryLabel: l.fav_retry,
           onRetry: () => ref.invalidate(favouritesProvider(kind)),

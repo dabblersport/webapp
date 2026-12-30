@@ -1,4 +1,6 @@
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -31,6 +33,7 @@ class ClassEditScreen extends ConsumerWidget {
     // The first load builds the composer; a refresh after the save must not
     // replace the draft being edited.
     return async.when(
+      skipError: isConnectionError(async.error),
       skipLoadingOnRefresh: true,
       skipLoadingOnReload: true,
       data: (edit) =>
@@ -44,7 +47,7 @@ class ClassEditScreen extends ConsumerWidget {
         ),
         body: const Center(child: DabblerSpinner()),
       ),
-      error: (_, __) => DabblerPage(
+      error: (e, _) => DabblerPage(
         topBar: DabblerNavigationTopBar.titled(
           title: isCourse ? l.classes_edit_course : l.classes_edit_class,
           backLabel: AppLocalizations.of(context).auth_back,
@@ -52,7 +55,8 @@ class ClassEditScreen extends ConsumerWidget {
               closeForm(context, () => Navigator.of(context).maybePop()),
         ),
         body: Center(
-          child: DabblerEmptyState.error(
+          child: LoadError(
+            error: e,
             title: l.classes_err_generic,
             retryLabel: l.classes_retry,
             onRetry: () => isCourse

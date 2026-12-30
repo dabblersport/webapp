@@ -1,4 +1,5 @@
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/social/presentation/widgets/post_delete_confirm.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
@@ -155,7 +156,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     required String? authorProfileId,
   }) async {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
-    final myProfileId = await ref.read(myProfileIdProvider.future);
+    final myProfileId = await ref
+        .read(myProfileIdProvider.future)
+        .catchError((Object _) => null);
     if (!mounted) return;
 
     if (authorUserId == currentUserId && authorProfileId == myProfileId) {
@@ -467,10 +470,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       ),
       bottomBar: post == null ? null : _buildCommentBar(post.id),
       child: postAsync.when(
+        skipError: isConnectionError(postAsync.error),
         loading: () => const Center(child: DabblerSpinner()),
-        error: (e, _) => DabblerEmptyState.error(
+        error: (e, _) => LoadError(
+          error: e,
           title: AppLocalizations.of(context).post_detail_failed,
-          text: errorDetail(AppLocalizations.of(context), e),
           retryLabel: AppLocalizations.of(context).post_detail_retry,
           onRetry: () => ref.invalidate(postDetailProvider(widget.postId)),
         ),
@@ -672,16 +676,24 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     bool showHeader = true,
   }) {
     return commentsAsync.when(
+      skipError: isConnectionError(commentsAsync.error),
       loading: () => const SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: DabblerSpacing.space10),
           child: Center(child: DabblerSpinner()),
         ),
       ),
-      error: (_, __) => SliverToBoxAdapter(
-        child: DabblerEmptyState(
-          icon: 'danger',
-          text: AppLocalizations.of(context).post_detail_replies_failed,
+      error: (e, _) => SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: DabblerSpacing.space6,
+          ),
+          child: LoadError(
+            error: e,
+            title: AppLocalizations.of(context).post_detail_replies_failed,
+            size: DabblerEmptyStateSize.inline,
+            onRetry: () => ref.invalidate(postCommentsProvider(widget.postId)),
+          ),
         ),
       ),
       data: (comments) {

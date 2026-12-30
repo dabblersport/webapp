@@ -7,6 +7,7 @@
 // score step. Players do not dispute: there is no dispute action.
 
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
@@ -80,7 +81,8 @@ class PostActivityScreen extends ConsumerWidget {
         topBar: topBar,
         child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
-            : DabblerEmptyState.error(
+            : LoadError(
+                error: state.loadFailure,
                 title: l.g02_load_failed,
                 retryLabel: l.feed_retry,
                 onRetry: ctrl.load,
@@ -335,8 +337,9 @@ class PostActivityScreen extends ConsumerWidget {
                   const DabblerGap.v(DabblerSpacing.space4),
                 ],
                 if (step == PostStep.score && t == null)
-                  DabblerEmptyState.error(
+                  LoadError(
                     key: const ValueKey<String>('g02-score-failed'),
+                    error: s.tallyFailure,
                     title: l.g02_score_load_failed,
                     retryLabel: l.feed_retry,
                     onRetry: ctrl.retryResult,

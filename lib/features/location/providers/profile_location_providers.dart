@@ -41,7 +41,7 @@ class ProfileLocationNotifier extends AsyncNotifier<List<ProfileLocation>> {
   @override
   Future<List<ProfileLocation>> build() async {
     final result = await _repo.getLocations();
-    return result.fold((_) => [], (list) => list);
+    return result.fold((e) => throw e, (list) => list);
   }
 
   /// The signed-in user's active profile id (KAN-589). The profile

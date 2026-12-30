@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/location/presentation/active_location_label.dart';
@@ -49,16 +51,19 @@ class VenuesScreen extends ConsumerWidget {
     final sportsAsync = ref.watch(activeSportsByProfileCountryProvider);
 
     return sportsAsync.when(
+      skipError: isConnectionError(sportsAsync.error),
       loading: () => const DabblerPageLayout(
         type: DabblerPageType.cards,
         child: Center(child: DabblerSpinner()),
       ),
-      error: (_, __) => DabblerPageLayout(
+      error: (e, _) => DabblerPageLayout(
         type: DabblerPageType.cards,
         child: Center(
-          child: DabblerEmptyState.error(
+          child: LoadError(
+            error: e,
             title: AppLocalizations.of(context).listing_load_sports_failed,
             retryLabel: AppLocalizations.of(context).feed_retry,
+            onRetry: () => ref.invalidate(activeSportsByProfileCountryProvider),
           ),
         ),
       ),
@@ -399,7 +404,7 @@ class _AllVenuesList extends ConsumerWidget {
       return nearbyAsync.when(
         skipError: keepsRows(nearbyAsync),
         loading: _loading,
-        error: (_, __) => _error(context, ref, refresh),
+        error: (e, _) => _error(context, ref, e, refresh),
         data: (venues) => venues.isEmpty
             ? _empty(
                 context,
@@ -479,7 +484,7 @@ class _AllVenuesList extends ConsumerWidget {
     return venuesAsync.when(
       skipError: keepsRows(venuesAsync),
       loading: _loading,
-      error: (_, __) => _error(context, ref, refresh),
+      error: (e, _) => _error(context, ref, e, refresh),
       data: (rows) {
         // The view has one row per venue and sport setting; keep the first.
         final seen = <String>{};
@@ -549,8 +554,10 @@ class _AllVenuesList extends ConsumerWidget {
   Widget _error(
     BuildContext context,
     WidgetRef ref,
+    Object error,
     Future<void> Function() onRefresh,
   ) => ListingError(
+    error: error,
     title: AppLocalizations.of(context).listing_load_venues_failed,
     retryLabel: AppLocalizations.of(context).feed_retry,
     onRetry: () {

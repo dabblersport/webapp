@@ -1,4 +1,5 @@
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart'
     show FramedPageRoute;
@@ -163,11 +164,11 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
         const DabblerGap.v(DabblerSpacing.space3),
         Expanded(
           child: pastGamesAsync.when(
+            skipError: isConnectionError(pastGamesAsync.error),
             loading: () => const Center(child: DabblerSpinner()),
-            error: (error, _) => DabblerEmptyState.error(
+            error: (error, _) => LoadError(
+              error: error,
               title: AppLocalizations.of(context).games_history_failed,
-              text: errorDetail(AppLocalizations.of(context), error),
-              retryLabel: 'Retry',
               onRetry: () => ref.refresh(pastGamesProvider),
             ),
             data: (allGames) {
@@ -258,11 +259,11 @@ class _VenueBookmarksTab extends ConsumerWidget {
     );
 
     return favoritesAsync.when(
+      skipError: isConnectionError(favoritesAsync.error),
       loading: () => const Center(child: DabblerSpinner()),
-      error: (error, _) => DabblerEmptyState.error(
+      error: (error, _) => LoadError(
+        error: error,
         title: AppLocalizations.of(context).fav_load_failed,
-        text: errorDetail(AppLocalizations.of(context), error),
-        retryLabel: 'Retry',
         onRetry: () => ref.invalidate(
           venues_providers.favoriteVenuesForCurrentUserProvider,
         ),

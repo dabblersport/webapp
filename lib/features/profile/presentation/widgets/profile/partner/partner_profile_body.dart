@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
@@ -123,16 +124,19 @@ class _PartnerProfileBodyState extends ConsumerState<PartnerProfileBody> {
         played != null && played.games.isFailed;
 
     final ProfilePart part = widget.part;
+    void retry() => invalidatePartnerProfile(
+      ref,
+      userId: widget.userId,
+      profileId: widget.profileId,
+    );
     if (failed) {
       // The figures say so, with the retry for both.
       if (part == ProfilePart.content) return const SizedBox.shrink();
       return _gapped(
-        PartnerBoxesFailed(
-          onRetry: () => invalidatePartnerProfile(
-            ref,
-            userId: widget.userId,
-            profileId: widget.profileId,
-          ),
+        ReloadWhenBack(
+          error: partner.error ?? gamesRead.error ?? played?.readError,
+          onReload: retry,
+          child: PartnerBoxesFailed(onRetry: retry),
         ),
       );
     }

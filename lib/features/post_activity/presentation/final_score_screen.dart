@@ -6,6 +6,7 @@
 // no steppers; a failed read offers a retry.
 
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/post_activity/domain/post_activity_models.dart';
 import 'package:dabbler/features/post_activity/presentation/post_activity_screen.dart'
@@ -67,7 +68,8 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
         topBar: topBar,
         child: state.loadFailure == null || state.loading
             ? const Center(child: DabblerSpinner())
-            : DabblerEmptyState.error(
+            : LoadError(
+                error: state.loadFailure,
                 key: const ValueKey<String>('g03f-load-failed'),
                 title: l.g02_load_failed,
                 retryLabel: l.feed_retry,

@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
@@ -152,7 +154,17 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
 
   Widget _buildBottomSection() {
     final profileId = _resolvedProfileId;
-    if (profileId == null) return _buildSkeleton(6);
+    if (profileId == null) {
+      final mine = ref.watch(myProfileIdProvider);
+      if (mine.hasError && !mine.isLoading) {
+        return _buildError(
+          _tab == 0 ? 'Could not load following' : 'Could not load followers',
+          mine.error!,
+          () => ref.invalidate(myProfileIdProvider),
+        );
+      }
+      return _buildSkeleton(6);
+    }
 
     // If searching globally (People tab behaviour)
     if (_searchQuery.length >= 2) {
@@ -174,8 +186,11 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
   Widget _buildFollowingTab(String profileId) {
     final async = ref.watch(followingListProvider(profileId));
     return async.when(
+      skipError: isConnectionError(async.error),
       loading: () => _buildSkeleton(6),
-      error: (_, __) => _buildError('Could not load following'),
+      error: (e, _) => _buildError('Could not load following', e, () {
+        ref.invalidate(followingListProvider(profileId));
+      }),
       data: (profiles) {
         final filtered = _localFilter(profiles);
         if (filtered.isEmpty) {
@@ -193,8 +208,11 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
   Widget _buildFollowersTab(String profileId) {
     final async = ref.watch(followersListProvider(profileId));
     return async.when(
+      skipError: isConnectionError(async.error),
       loading: () => _buildSkeleton(6),
-      error: (_, __) => _buildError('Could not load followers'),
+      error: (e, _) => _buildError('Could not load followers', e, () {
+        ref.invalidate(followersListProvider(profileId));
+      }),
       data: (profiles) {
         final filtered = _localFilter(profiles);
         if (filtered.isEmpty) {
@@ -225,8 +243,11 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
     final params = (query: _searchQuery, currentProfileId: profileId);
     final async = ref.watch(searchProfilesProvider(params));
     return async.when(
+      skipError: isConnectionError(async.error),
       loading: () => _buildSkeleton(6),
-      error: (_, __) => _buildError('Search failed'),
+      error: (e, _) => _buildError('Search failed', e, () {
+        ref.invalidate(searchProfilesProvider(params));
+      }),
       data: (profiles) {
         if (profiles.isEmpty) {
           return const DabblerEmptyState(
@@ -294,18 +315,12 @@ class _RealFriendsScreenState extends ConsumerState<RealFriendsScreen> {
     );
   }
 
-  Widget _buildError(String message) {
-    return DabblerEmptyState.error(
+  Widget _buildError(String message, Object error, VoidCallback onRetry) {
+    return LoadError(
+      error: error,
       title: message,
       size: DabblerEmptyStateSize.inline,
-      retryLabel: 'Retry',
-      onRetry: () {
-        final pid = _resolvedProfileId;
-        if (pid != null) {
-          ref.invalidate(followingListProvider(pid));
-          ref.invalidate(followersListProvider(pid));
-        }
-      },
+      onRetry: onRetry,
     );
   }
 }

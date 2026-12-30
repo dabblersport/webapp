@@ -46,7 +46,9 @@ class OwnProfileStats extends StatelessWidget {
 
   /// KAN-1077 D8: null while the posts count loads (a dash, never `0`).
   final int? posts;
-  final int sportsCount;
+
+  /// Null when it could not be read (a dash, never `0`).
+  final int? sportsCount;
 
   /// KAN-1064: the active cards have not arrived yet. The sports count and
   /// the card-derived hero value show a placeholder dash instead of `0`.
@@ -135,7 +137,9 @@ class OwnProfileStats extends StatelessWidget {
             ),
           if (!scoped)
             DabblerStatTile(
-              value: sportsLoading ? '\u2014' : '$sportsCount',
+              value: sportsLoading || sportsCount == null
+                  ? '\u2014'
+                  : '$sportsCount',
               label: sportsLabel ?? l10n.user_profile_stat_sports,
               tone: sportsTone,
               fitValue: true,

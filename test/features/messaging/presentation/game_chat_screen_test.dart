@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dabbler/core/services/connectivity_service.dart';
+import 'package:http/http.dart' show ClientException;
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/messaging/data/fake_messaging_repository.dart';
@@ -13,6 +16,7 @@ import 'package:dabbler/features/messaging/presentation/screens/game_chat_screen
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,7 +107,12 @@ const List<_Variant> _variants = [
 final _now = DateTime(2026, 3, 3, 20);
 final _boundary = GlobalKey();
 
-Widget _app(_Repo repo, _Variant v, {DateTime? endAt}) {
+Widget _app(
+  _Repo repo,
+  _Variant v, {
+  DateTime? endAt,
+  ConnectivityNotifier? link,
+}) {
   var n = 0;
   return ProviderScope(
     overrides: [
@@ -112,6 +121,7 @@ Widget _app(_Repo repo, _Variant v, {DateTime? endAt}) {
       messagingClientKeyGeneratorProvider.overrideWithValue(() => 'key-${++n}'),
       gameChatPollIntervalProvider.overrideWithValue(null),
       messagingClockProvider.overrideWithValue(() => _now),
+      if (link != null) connectivityProvider.overrideWith((ref) => link),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -173,6 +183,13 @@ void _expectNothingForbidden(WidgetTester tester) {
 
 void main() {
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // KAN-1135: a connection error listens for the link to come back.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/connectivity_status'),
+          (_) async => null,
+        );
     await loadRenderFonts();
   });
 
@@ -361,6 +378,26 @@ void main() {
       });
     });
   }
+
+  testWidgets('offline chat loads again when the connection returns', (
+    tester,
+  ) async {
+    final link = ConnectivityNotifier(
+      changes: const Stream.empty(),
+      check: () async => const [ConnectivityResult.mobile],
+    );
+    final repo = _Repo()..seedGameConversation('g1', messageCount: 3);
+    repo.offline = true;
+    await tester.pumpWidget(_app(repo, _variants.first, link: link));
+    await _settle(tester);
+    expect(find.byKey(GameChatScreen.offlineKey), findsOneWidget);
+    link.reportFailure(ClientException('Failed host lookup'));
+    await tester.pump();
+    repo.offline = false;
+    link.reportSuccess();
+    await _settle(tester);
+    expect(find.byKey(GameChatScreen.threadKey), findsOneWidget);
+  });
 
   testWidgets('polling refresh adds messages sent elsewhere', (tester) async {
     final repo = _Repo()..seedGameConversation('g1', messageCount: 3);

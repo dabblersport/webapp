@@ -2,6 +2,7 @@
 // and meetups are one list, ordered by start time, under one set of filters.
 // No "game"/"meetup" tag: each row keeps its own card.
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_scaffold.dart';
@@ -99,7 +100,8 @@ class PlayScreen extends ConsumerWidget {
         child: Center(
           child: scopeAsync.isLoading
               ? const DabblerSpinner()
-              : DabblerEmptyState.error(
+              : LoadError(
+                  error: scopeAsync.error,
                   title: l.listing_load_sports_failed,
                   retryLabel: l.feed_retry,
                   onRetry: () {

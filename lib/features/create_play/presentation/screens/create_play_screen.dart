@@ -5,6 +5,7 @@
 // the existing Create game or Create meet-up flow with the sport chosen.
 
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/app/app_router.dart' show rootNavigatorKey;
 import 'package:dabbler/core/utils/sport_keys.dart';
@@ -198,11 +199,11 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
       child: sports.when(
         loading: () =>
             const Center(child: DabblerSpinner(size: DabblerSpinnerSize.sm)),
-        error: (_, __) => Center(
-          child: DabblerText(
-            l.create_play_no_sports,
-            style: DabblerType.footnote,
-            tone: DabblerTextTone.secondary,
+        error: (e, _) => Center(
+          child: LoadError(
+            error: e,
+            title: l.listing_load_sports_failed,
+            onRetry: () => ref.invalidate(sportsProvider),
           ),
         ),
         data: (list) => list.isEmpty

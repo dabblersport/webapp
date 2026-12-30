@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -42,7 +43,12 @@ class _CommentsList extends ConsumerWidget {
         .watch(newsCommentsProvider(newsId))
         .when(
           loading: () => const Center(child: DabblerSpinner()),
-          error: (_, __) => const SizedBox.shrink(),
+          error: (e, _) => LoadError(
+            error: e,
+            title: AppLocalizations.of(context).post_detail_replies_failed,
+            size: DabblerEmptyStateSize.inline,
+            onRetry: ref.read(newsCommentsProvider(newsId).notifier).load,
+          ),
           data: (comments) => comments.isEmpty
               ? DabblerText(
                   AppLocalizations.of(context).sfx_be_first,

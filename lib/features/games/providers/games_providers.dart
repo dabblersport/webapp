@@ -246,8 +246,8 @@ final userUpcomingGamesProvider = FutureProvider.autoDispose<List<Game>>((
 ) async {
   final read = await ref.watch(userUpcomingGamesReadProvider.future);
 
-  // An error returns an empty list to avoid breaking UI.
-  final games = read.fold((_) => <Game>[], (r) => r.value);
+  // KAN-1135: a failed read is an error, never "no games".
+  final games = read.fold((f) => throw f, (r) => r.value);
   final now = DateTime.now();
   final upcomingGames = games.where((game) {
     try {

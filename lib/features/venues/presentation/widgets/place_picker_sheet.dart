@@ -1,4 +1,4 @@
-import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'dart:async';
 
@@ -140,9 +140,16 @@ class _PlacePickerSheetState extends ConsumerState<PlacePickerSheet> {
         else if (_error != null)
           Padding(
             padding: pad,
-            child: DabblerEmptyState.error(
+            child: LoadError(
+              error: _error,
               title: AppLocalizations.of(context).location_search_failed,
-              text: errorDetail(AppLocalizations.of(context), _error),
+              onRetry: () {
+                setState(() {
+                  _error = null;
+                  _loading = true;
+                });
+                _search(_controller.text.trim());
+              },
               size: DabblerEmptyStateSize.inline,
             ),
           )

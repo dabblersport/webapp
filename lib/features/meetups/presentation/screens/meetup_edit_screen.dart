@@ -1,4 +1,6 @@
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_inputs.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
@@ -123,9 +125,11 @@ class _MeetupEditScreenState extends ConsumerState<MeetupEditScreen> {
     final l = AppLocalizations.of(context);
     final card = ref.watch(meetupCardProvider(widget.meetupId));
     return card.when(
+      skipError: isConnectionError(card.error),
       loading: () => const Center(child: DabblerSpinner()),
-      error: (_, __) => Center(
-        child: DabblerEmptyState.error(
+      error: (e, _) => Center(
+        child: LoadError(
+          error: e,
           title: l.meetups_load_detail_failed,
           retryLabel: l.feed_retry,
           onRetry: () => ref.invalidate(meetupCardProvider(widget.meetupId)),

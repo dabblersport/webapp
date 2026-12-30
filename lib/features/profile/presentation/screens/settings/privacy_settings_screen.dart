@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/setting_sync_hint.dart';
 import 'package:dabbler/core/sync/settings_sync_handlers.dart' show SettingKeys;
@@ -53,14 +54,14 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
   void initState() {
     super.initState();
     // Load privacy settings from Supabase
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final userId = ref.read(currentUserIdProvider);
-      if (userId != null) {
-        ref
-            .read(privacyControllerProvider.notifier)
-            .loadPrivacySettings(userId);
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  void _load() {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId != null) {
+      ref.read(privacyControllerProvider.notifier).loadPrivacySettings(userId);
+    }
   }
 
   @override
@@ -104,7 +105,14 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
                       : _page == _Page.banned
                       ? const [BannedPeopleGroup()]
                       : settings == null
-                      ? const []
+                      ? [
+                          if (privacyState.errorMessage != null)
+                            LoadError(
+                              error: privacyState.errorMessage,
+                              title: l10n.settings_load_failed,
+                              onRetry: _load,
+                            ),
+                        ]
                       : [
                           const SettingSyncHint([SettingKeys.privacy]),
                           ..._pageBody(l10n, settings),
@@ -145,8 +153,10 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
   // ─── Hub ────────────────────────────────────────────────────────────────
 
   List<Widget> _hub(AppLocalizations l10n, PrivacySettings s) {
-    final blockedCount =
-        ref.watch(blockedUsersWithProfilesProvider).valueOrNull?.length ?? 0;
+    // KAN-1135: a list that did not load has no count; a 0 would read as
+    // "nobody blocked".
+    final blocked = ref.watch(blockedUsersWithProfilesProvider);
+    final int? blockedCount = blocked.valueOrNull?.length;
     return [
       DabblerRowGroup.stack(
         header: l10n.priv_preset_header,
@@ -219,12 +229,20 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
       DabblerRowGroup(
         header: l10n.priv_group_safety,
         children: [
-          _navRow(
-            'slash',
-            l10n.priv_blocked_title,
-            l10n.priv_blocked_sub,
-            DabblerType.toWesternDigits('$blockedCount'),
-            _Page.blocked,
+          ReloadWhenBack(
+            error: blocked.error,
+            onReload: () => ref.invalidate(blockedUsersWithProfilesProvider),
+            child: _navRow(
+              'slash',
+              l10n.priv_blocked_title,
+              l10n.priv_blocked_sub,
+              blockedCount == null
+                  ? blocked.hasError
+                        ? '—'
+                        : ''
+                  : DabblerType.toWesternDigits('$blockedCount'),
+              _Page.blocked,
+            ),
           ),
           _navRow(
             'user-remove',

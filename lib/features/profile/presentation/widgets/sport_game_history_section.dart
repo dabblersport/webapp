@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:dabbler/utils/transitions/page_transitions.dart'
     show FramedPageRoute;
@@ -38,9 +39,18 @@ class SportGameHistorySection extends ConsumerWidget {
       child: historyAsync.when(
         data: (history) => _buildContent(context, history),
         loading: () => const SportSectionLoading(),
-        error: (error, stack) => SportEmptySection(
+        error: (e, _) => LoadError(
+          error: e,
           icon: 'danger',
-          message: AppLocalizations.of(context).sport_trk_history_failed,
+          title: AppLocalizations.of(context).sport_trk_history_failed,
+          size: DabblerEmptyStateSize.inline,
+          onRetry: () => ref.invalidate(
+            sportGameHistoryProvider((
+              userId: args.userId,
+              profileId: args.profileId,
+              sportId: args.sportId,
+            )),
+          ),
         ),
       ),
     );

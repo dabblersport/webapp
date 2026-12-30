@@ -1,4 +1,5 @@
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
@@ -479,9 +480,11 @@ class _MeetupComposerScreenState extends ConsumerState<MeetupComposerScreen> {
                   child: DabblerSpinner(size: DabblerSpinnerSize.sm),
                 ),
               ),
-              error: (_, __) => DabblerBanner(
-                tone: DabblerBannerTone.error,
-                message: l.meetups_sports_failed,
+              error: (e, _) => LoadError(
+                error: e,
+                title: l.listing_load_sports_failed,
+                size: DabblerEmptyStateSize.inline,
+                onRetry: () => ref.invalidate(meetupSportsProvider),
               ),
               data: (list) {
                 _sport ??=

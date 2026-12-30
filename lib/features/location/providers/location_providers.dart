@@ -31,7 +31,7 @@ final areaRepositoryProvider = Provider<AreaRepository>((ref) {
 final activeAreasProvider = FutureProvider.autoDispose<List<Area>>((ref) async {
   final repo = ref.watch(areaRepositoryProvider);
   final result = await repo.getActiveAreas();
-  final List<Area> all = result.fold((err) => <Area>[], (areas) => areas);
+  final List<Area> all = result.fold((err) => throw err, (areas) => areas);
   final ActiveLocationState? loc = ref
       .watch(activeLocationProvider)
       .valueOrNull;

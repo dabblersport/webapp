@@ -1,3 +1,4 @@
+import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/core/services/active_profile_id_resolver.dart';
 import 'package:dabbler/core/cache/cache_providers.dart';
@@ -710,7 +711,14 @@ final myProfileIdProvider = FutureProvider<String?>((ref) async {
   final activeType = ref.watch(activeProfileTypeProvider);
 
   // KAN-1078: one shared, de-duplicated lookup per persona per session.
-  return ActiveProfileIdResolver.instance.resolve(personaType: activeType);
+  try {
+    return await ActiveProfileIdResolver.instance.resolve(
+      personaType: activeType,
+    );
+  } catch (_) {
+    ref.forgetWhenBack();
+    rethrow;
+  }
 });
 
 /// Look up a profile ID from an auth user_id.
@@ -733,16 +741,13 @@ final followingCountProvider = FutureProvider.autoDispose.family<int, String>((
   ref,
   profileId,
 ) async {
-  try {
-    final supabase = Supabase.instance.client;
-    final response = await supabase
-        .from(SupabaseConfig.profileFollowsTable)
-        .select('following_profile_id')
-        .eq('follower_profile_id', profileId);
-    return (response as List).length;
-  } catch (e) {
-    return 0;
-  }
+  // A failed read is an error, never a 0: the profile shows a dash.
+  final supabase = Supabase.instance.client;
+  final response = await supabase
+      .from(SupabaseConfig.profileFollowsTable)
+      .select('following_profile_id')
+      .eq('follower_profile_id', profileId);
+  return (response as List).length;
 });
 
 /// Followers count: number of profiles following this profile
@@ -751,16 +756,13 @@ final followersCountProvider = FutureProvider.autoDispose.family<int, String>((
   ref,
   profileId,
 ) async {
-  try {
-    final supabase = Supabase.instance.client;
-    final response = await supabase
-        .from(SupabaseConfig.profileFollowsTable)
-        .select('follower_profile_id')
-        .eq('following_profile_id', profileId);
-    return (response as List).length;
-  } catch (e) {
-    return 0;
-  }
+  // A failed read is an error, never a 0: the profile shows a dash.
+  final supabase = Supabase.instance.client;
+  final response = await supabase
+      .from(SupabaseConfig.profileFollowsTable)
+      .select('follower_profile_id')
+      .eq('following_profile_id', profileId);
+  return (response as List).length;
 });
 
 /// Following list: full profile data for profiles this user follows.

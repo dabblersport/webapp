@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -135,8 +136,11 @@ class _ComposerVibesSheetState extends ConsumerState<ComposerVibesSheet> {
         ),
         vibesAsync.when(
           loading: () => const ComposerCenteredState.loading(),
-          error: (_, __) => ComposerCenteredState.message(
-            AppLocalizations.of(context).composer_vibe_failed,
+          error: (e, _) => LoadError(
+            error: e,
+            title: AppLocalizations.of(context).composer_vibe_failed,
+            size: DabblerEmptyStateSize.inline,
+            onRetry: () => ref.invalidate(vibesProvider),
           ),
           data: (vibes) {
             final shown = composerVibesFor(vibes, widget.postType)

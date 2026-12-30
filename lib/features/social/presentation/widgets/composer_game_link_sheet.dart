@@ -1,3 +1,5 @@
+import 'package:dabbler/features/games/providers/games_providers.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:dabbler/core/utils/instant.dart';
 import 'package:flutter/widgets.dart';
@@ -86,8 +88,16 @@ class _ComposerGameLinkSheetState extends ConsumerState<ComposerGameLinkSheet> {
                   )
                   .when(
                     loading: () => const ComposerCenteredState.loading(),
-                    error: (_, __) =>
-                        ComposerCenteredState.message(l.composer_search_failed),
+                    error: (e, _) => LoadError(
+                      error: e,
+                      title: typed.isEmpty
+                          ? l.listing_load_games_failed
+                          : l.composer_search_failed,
+                      size: DabblerEmptyStateSize.inline,
+                      onRetry: () => typed.isEmpty
+                          ? ref.invalidate(userUpcomingGamesReadProvider)
+                          : ref.invalidate(gameSearchProvider(typed)),
+                    ),
                     data: (games) {
                       if (games.isEmpty) {
                         return ComposerCenteredState.message(

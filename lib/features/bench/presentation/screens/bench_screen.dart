@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/bench/data/bench_status.dart';
 import 'package:dabbler/features/bench/presentation/controllers/bench_controller.dart';
@@ -86,7 +87,8 @@ class _BenchScreenState extends ConsumerState<BenchScreen> {
               children: [_content(l10n, status, editing)],
             )
           : async.hasError
-          ? DabblerEmptyState.error(
+          ? LoadError(
+              error: async.error,
               title: l10n.bench_error_load_title,
               text: l10n.bench_error_load_body,
               retryLabel: l10n.bench_retry,

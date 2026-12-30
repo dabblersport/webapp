@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -68,6 +70,10 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
   /// The profile's `interests` (Following).
   SportSelection _following = SportSelection(const []);
   bool _isSaving = false;
+
+  /// The caught error of the active cards (KAN-1135): without them every sport
+  /// would look like one the profile does not have.
+  Object? _mineError;
   String? _profileId;
   String? _profileType;
   final TextEditingController _searchController = TextEditingController();
@@ -101,8 +107,13 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
     ref.read(sportProfilesRepositoryProvider).getSportIdsForProfile(id).then((
       r,
     ) {
+      if (!mounted) return;
+      final Object? failure = r.fold((f) => f, (_) => null);
+      if (failure != null || _mineError != null) {
+        setState(() => _mineError = failure);
+      }
       final ids = r.fold((_) => const <String>[], (v) => v);
-      if (!mounted || ids.isEmpty) return;
+      if (ids.isEmpty) return;
       setState(() => _mine.mergeFromProvider(ids));
     });
   }
@@ -281,6 +292,15 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
                       )
                       .toList();
 
+            if (isConnectionError(_mineError)) {
+              return LoadError(
+                error: _mineError,
+                title: l10n.manage_sports_load_failed,
+                size: DabblerEmptyStateSize.inline,
+                onRetry: _loadCurrent,
+              );
+            }
+
             if (filteredSports.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.all(DabblerSpacing.space8),
@@ -310,14 +330,11 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
             padding: EdgeInsets.all(DabblerSpacing.space8),
             child: Center(child: DabblerSpinner()),
           ),
-          error: (e, _) => Padding(
-            padding: const EdgeInsets.all(DabblerSpacing.space8),
-            child: DabblerText(
-              l10n.manage_sports_load_failed,
-              textAlign: TextAlign.center,
-              style: DabblerType.subheadline,
-              tone: DabblerTextTone.secondary,
-            ),
+          error: (e, _) => LoadError(
+            error: e,
+            title: l10n.manage_sports_load_failed,
+            size: DabblerEmptyStateSize.inline,
+            onRetry: () => ref.invalidate(activeSportsByProfileCountryProvider),
           ),
         ),
         const DabblerGap.v(DabblerSpacing.space5),

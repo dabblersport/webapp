@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
 import 'package:dabbler/features/profile/presentation/providers/contributor_profile_provider.dart';
@@ -59,20 +60,24 @@ class OwnContributorBento extends ConsumerWidget {
     final bool isNew =
         !failed && sport == null && scope != null && scope.hasNoHistory;
     final ShowUpRate? rate = ref.watch(showUpRateProvider(userId)).valueOrNull;
-    return ContributorBento(
-      scope: scope,
-      failed: failed,
-      selected: sport,
-      sportsCount: sportsCount,
-      showUpRate: rate?.rate,
-      isNew: isNew,
-      onRetry: () => ref.invalidate(contributorProfileProvider(args)),
-      onOpenHero: () => context.push(RoutePaths.gamesHistory),
-      onPlayed: () => _history(context, 'played'),
-      onOrganised: () => _history(context, 'organised'),
-      onMinutes: () => _history(context, 'played'),
-      onSports: onSports,
-      onShowUpRate: () => showShowUpRateExplained(context, rate: rate),
+    return ReloadWhenBack(
+      error: async.isLoading ? null : async.error ?? data?.readError,
+      onReload: () => ref.invalidate(contributorProfileProvider(args)),
+      child: ContributorBento(
+        scope: scope,
+        failed: failed,
+        selected: sport,
+        sportsCount: sportsCount,
+        showUpRate: rate?.rate,
+        isNew: isNew,
+        onRetry: () => ref.invalidate(contributorProfileProvider(args)),
+        onOpenHero: () => context.push(RoutePaths.gamesHistory),
+        onPlayed: () => _history(context, 'played'),
+        onOrganised: () => _history(context, 'organised'),
+        onMinutes: () => _history(context, 'played'),
+        onSports: onSports,
+        onShowUpRate: () => showShowUpRateExplained(context, rate: rate),
+      ),
     );
   }
 

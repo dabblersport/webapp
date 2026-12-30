@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/data/supabase_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,10 +101,14 @@ final sportProfileCoreProvider = FutureProvider.autoDispose
 Future<T?> _orNull<T>(Future<T?> Function() read) async {
   try {
     return await read();
-  } catch (_) {
+  } catch (e) {
+    // With no connection nothing is known; null would read as "none".
+    if (isConnectionError(e)) rethrow;
     return null;
   }
 }
+
+bool _refused(Object e) => !isConnectionError(e);
 
 final sportTrackerRepositoryProvider = Provider<SportTrackerRepository>(
   (ref) => SportTrackerRepository(
@@ -138,14 +143,20 @@ final sportAchievementsProvider = FutureProvider.autoDispose
       final results = await Future.wait([
         sportProfileService
             .getPlayerBadges(args.profileId, args.sportKey)
-            .catchError((_) => const <advanced_badge.SportProfileBadge>[]),
+            .catchError(
+              (Object _) => const <advanced_badge.SportProfileBadge>[],
+              test: _refused,
+            ),
         sportProfileService
             .getRecentSportProfileEvents(
               args.profileId,
               args.sportKey,
               limit: 5,
             )
-            .catchError((_) => const <SportProfileEvent>[]),
+            .catchError(
+              (Object _) => const <SportProfileEvent>[],
+              test: _refused,
+            ),
       ]);
 
       return SportAchievementsData(
@@ -178,8 +189,10 @@ final sportActivityProvider = FutureProvider.autoDispose
         ),
       ]);
 
-      List<Post> unwrap(int index) =>
-          results[index].fold((_) => const <Post>[], (posts) => posts);
+      List<Post> unwrap(int index) => results[index].fold(
+        (f) => isConnectionError(f) ? throw f : const <Post>[],
+        (posts) => posts,
+      );
 
       final activityByPostId = <String, SportActivityItem>{};
 

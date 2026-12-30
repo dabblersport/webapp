@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/data/models/mapbox_place.dart';
 import 'package:dabbler/features/location/providers/mapbox_geocode_provider.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -52,9 +53,10 @@ class MapPlaceResults extends ConsumerWidget {
         padding: EdgeInsets.all(DabblerSpacing.space8),
         child: Center(child: DabblerSpinner()),
       ),
-      error: (_, _) => Padding(
+      error: (e, _) => Padding(
         padding: const EdgeInsets.all(DabblerSpacing.space8),
-        child: DabblerEmptyState.error(
+        child: LoadError(
+          error: e,
           title: l.game_error_generic,
           size: DabblerEmptyStateSize.inline,
           retryLabel: l.feed_retry,

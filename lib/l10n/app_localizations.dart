@@ -5600,6 +5600,18 @@ abstract class AppLocalizations {
   /// **'Couldn\'t request your data. Try again.'**
   String get acct_export_failed;
 
+  /// No description provided for @settings_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your settings.'**
+  String get settings_load_failed;
+
+  /// No description provided for @gd_players_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the players.'**
+  String get gd_players_failed;
+
   /// No description provided for @priv_title.
   ///
   /// In en, this message translates to:

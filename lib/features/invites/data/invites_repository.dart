@@ -2,6 +2,7 @@
 // player accepts or declines. Every call is an RPC; a refusal keeps the
 // server's code (the P0001 message) as Failure.code.
 
+import 'package:dabbler/core/services/connectivity_service.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/data/supabase_client.dart';
 import 'package:dabbler/core/errors/request_timeout.dart';
@@ -204,11 +205,14 @@ final invitesRepositoryProvider = Provider<InvitesRepository>(
   (ref) => SupabaseInvitesRepository(ref.watch(supabaseClientProvider)),
 );
 
-/// The caller's pending invites; empty on failure.
+/// The caller's pending invites; empty on failure, until the link returns.
 final myPendingInvitesProvider =
     FutureProvider.autoDispose<List<PendingInvite>>((ref) async {
       final r = await ref.watch(invitesRepositoryProvider).myPending();
-      return r.fold((_) => const <PendingInvite>[], (v) => v);
+      return r.fold((_) {
+        ref.forgetWhenBack();
+        return const <PendingInvite>[];
+      }, (v) => v);
     });
 
 /// The caller's pending invite to [key]'s entity, if any.

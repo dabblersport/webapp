@@ -150,7 +150,9 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
 
   Future<void> _navigateToAuthorProfile(BuildContext ctx, Post p) async {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
-    final myProfileId = await ref.read(myProfileIdProvider.future);
+    final myProfileId = await ref
+        .read(myProfileIdProvider.future)
+        .catchError((Object _) => null);
     if (!ctx.mounted) return;
     if (p.authorUserId == currentUserId && p.authorProfileId == myProfileId) {
       ctx.go(RoutePaths.profile);
@@ -633,7 +635,9 @@ class HomeRepostRow extends ConsumerWidget {
 
     Future<void> openAuthor() async {
       final currentUserId = Supabase.instance.client.auth.currentUser?.id;
-      final myProfileId = await ref.read(myProfileIdProvider.future);
+      final myProfileId = await ref
+          .read(myProfileIdProvider.future)
+          .catchError((Object _) => null);
       if (!context.mounted) return;
       if (post.authorUserId == currentUserId &&
           post.authorProfileId == myProfileId) {

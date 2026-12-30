@@ -4,6 +4,7 @@
 // phone has notifications turned off, a banner leads to the system settings
 // and every push switch is disabled; in-app switches keep working.
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'dart:async';
 
@@ -79,7 +80,8 @@ class _NotificationSettingsScreenState
       notificationSettingsControllerProvider,
       (prev, next) {
         final Object? error = next.error;
-        if (error != null && error != prev?.error) {
+        // With nothing loaded the page itself says so.
+        if (next.settings != null && error != null && error != prev?.error) {
           DabblerToastProvider.of(context).show(
             DabblerToastSpec(
               message: _errorText(l10n, error),
@@ -113,6 +115,15 @@ class _NotificationSettingsScreenState
     bool osDenied,
   ) {
     final settings = state.settings;
+    if (settings == null && state.error != null && !state.isLoading) {
+      return LoadError(
+        error: state.error,
+        title: AppLocalizations.of(context).settings_load_failed,
+        onRetry: () => unawaited(
+          ref.read(notificationSettingsControllerProvider.notifier).load(),
+        ),
+      );
+    }
     if (settings == null) {
       return const Padding(
         padding: EdgeInsetsDirectional.only(top: DabblerSpacing.space11),

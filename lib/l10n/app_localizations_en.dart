@@ -3118,6 +3118,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acct_export_failed => 'Couldn\'t request your data. Try again.';
 
   @override
+  String get settings_load_failed => 'Couldn\'t load your settings.';
+
+  @override
+  String get gd_players_failed => 'Couldn\'t load the players.';
+
+  @override
   String get priv_title => 'Privacy';
 
   @override

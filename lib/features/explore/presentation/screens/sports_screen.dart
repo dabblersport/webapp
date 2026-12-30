@@ -1,4 +1,5 @@
 import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -608,6 +609,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           final gamesAsync = ref.watch(publicGamesAsync);
 
           return gamesAsync.when(
+            skipError: isConnectionError(gamesAsync.error),
             data: (allGames) {
               // Filter by sport (or show all when 'All' is selected)
               final selectedSportName =
@@ -677,11 +679,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               padding: EdgeInsetsDirectional.all(DabblerSpacing.space6),
               child: Center(child: DabblerSpinner()),
             ),
-            error: (error, stack) => DabblerEmptyState.error(
+            error: (error, stack) => LoadError(
+              error: error,
               title: AppLocalizations.of(context).listing_load_games_failed,
-              text: errorDetail(AppLocalizations.of(context), error),
               size: DabblerEmptyStateSize.inline,
-              retryLabel: 'Retry',
               onRetry: () => ref.refresh(publicGamesAsync),
             ),
           );
@@ -1080,7 +1081,7 @@ class _VenuesTabContentState extends ConsumerState<_VenuesTabContent> {
       padding: const EdgeInsetsDirectional.only(bottom: DabblerSpacing.space6),
       child: venuesAsync.when(
         loading: _buildLoadingState,
-        error: (error, stack) => _buildErrorState(),
+        error: (error, stack) => _buildErrorState(error),
         data: (venues) {
           // Apply search query filter
           final query = widget.searchQuery.toLowerCase();
@@ -1142,15 +1143,13 @@ class _VenuesTabContentState extends ConsumerState<_VenuesTabContent> {
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState(Object error) {
     return Padding(
       padding: _gutter,
-      child: DabblerEmptyState.error(
-        icon: 'wifi-square',
-        title: 'Couldn\'t load venues',
-        text: 'Check your connection and try again',
+      child: LoadError(
+        error: error,
+        title: AppLocalizations.of(context).listing_load_venues_failed,
         size: DabblerEmptyStateSize.inline,
-        retryLabel: 'Retry',
         onRetry: _refreshVenues,
       ),
     );

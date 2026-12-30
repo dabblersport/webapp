@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/explore/presentation/widgets/history_boxes.dart';
@@ -113,6 +115,7 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
             ),
             const SliverToBoxAdapter(child: DabblerGap.v(_gap)),
             ...widget.record.when(
+              skipError: isConnectionError(widget.record.error),
               skipLoadingOnReload: true,
               loading: () => const <Widget>[
                 SliverFillRemaining(
@@ -120,11 +123,12 @@ class _HistoryPageState<T> extends State<HistoryPage<T>> {
                   child: Center(child: DabblerSpinner()),
                 ),
               ],
-              error: (_, __) => <Widget>[
+              error: (e, _) => <Widget>[
                 SliverPadding(
                   padding: _gutter,
                   sliver: SliverToBoxAdapter(
-                    child: DabblerEmptyState.error(
+                    child: LoadError(
+                      error: e,
                       title: widget.copy.failed,
                       retryLabel: widget.copy.retry,
                       onRetry: widget.onRetry,

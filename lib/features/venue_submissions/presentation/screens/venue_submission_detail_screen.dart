@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -52,6 +53,7 @@ class VenueSubmissionDetailScreen extends ConsumerWidget {
           padding: DabblerInsets.screen,
           children: [
             submissionAsync.when(
+              skipError: isConnectionError(submissionAsync.error),
               loading: () => const Center(child: DabblerSpinner()),
               error: (e, _) => _ErrorState(
                 error: e,
@@ -248,10 +250,9 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DabblerEmptyState.error(
+    return LoadError(
+      error: error,
       title: 'Couldn\'t load submission',
-      text: errorDetail(AppLocalizations.of(context), error),
-      retryLabel: 'Retry',
       onRetry: onRetry,
     );
   }

@@ -5,7 +5,7 @@
 // older pages may still match, then ActivityNoMatchState — never the empty
 // state, and never a Load more button beside the indicator.
 
-import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -176,9 +176,9 @@ class ActivityLogPartialError extends StatelessWidget {
         horizontal: DabblerSpacing.space6,
         vertical: DabblerSpacing.space2,
       ),
-      child: DabblerEmptyState.error(
+      child: LoadError(
+        error: error,
         title: l10n.act_error_title,
-        text: errorDetail(l10n, error),
         size: DabblerEmptyStateSize.inline,
         onRetry: onRetry,
         retryLabel: l10n.notif_btn_retry,

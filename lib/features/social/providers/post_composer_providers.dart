@@ -888,7 +888,7 @@ final venueSearchProvider = FutureProvider.autoDispose
       if (query.trim().length < 2) return [];
       final repo = ref.watch(postRepositoryProvider);
       final result = await repo.searchVenues(query.trim());
-      return result.fold((err) => <Map<String, dynamic>>[], (venues) => venues);
+      return result.fold((err) => throw err, (venues) => venues);
     });
 
 /// Game search results provider.
@@ -897,7 +897,7 @@ final gameSearchProvider = FutureProvider.autoDispose
       if (query.trim().length < 2) return [];
       final repo = ref.watch(postRepositoryProvider);
       final result = await repo.searchGames(query.trim());
-      return result.fold((err) => <Map<String, dynamic>>[], (games) => games);
+      return result.fold((err) => throw err, (games) => games);
     });
 
 /// The viewer's joined upcoming games (the "Link a game" sheet's default list

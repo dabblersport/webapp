@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -118,11 +120,12 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final l = AppLocalizations.of(context);
     final async = ref.watch(courseDetailProvider(widget.courseId));
     return async.when(
+      skipError: isConnectionError(async.error),
       loading: () => const DabblerPageLayout(
         type: DabblerPageType.details,
         child: Center(child: DabblerSpinner()),
       ),
-      error: (_, __) => DabblerPageLayout(
+      error: (e, _) => DabblerPageLayout(
         type: DabblerPageType.details,
         topBar: DabblerNavigationTopBar.titled(
           title: l.classes_tag_course,
@@ -130,8 +133,11 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
           onBack: () => backOrTab(context),
         ),
         child: Center(
-          child: DabblerEmptyState.error(
-            title: l.classes_err_course_not_found,
+          child: LoadError(
+            error: e,
+            title: isConnectionError(e)
+                ? l.classes_load_failed
+                : l.classes_err_course_not_found,
             retryLabel: l.classes_retry,
             onRetry: () =>
                 ref.invalidate(courseDetailProvider(widget.courseId)),

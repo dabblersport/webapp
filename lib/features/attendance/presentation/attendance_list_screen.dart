@@ -4,6 +4,7 @@
 // with a reason shown to the player; Finalize locks it. Open review requests
 // (G-06) show as the inbox's review card above the roster.
 
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
@@ -145,7 +146,8 @@ class _AttendanceListScreenBody extends ConsumerWidget {
                 icon: 'lock',
                 title: l.g05_not_organiser,
               )
-            : DabblerEmptyState.error(
+            : LoadError(
+                error: f,
                 title: l.g05_load_failed,
                 retryLabel: l.feed_retry,
                 onRetry: ctrl.load,

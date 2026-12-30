@@ -2,6 +2,7 @@
 // (searchProfilesProvider, as the Community screen) once two letters are typed.
 // Each row sends rpc_squad_invite; hosts and organisers are left out.
 
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/feedback/shell_action_area_host.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart'
     show followersListProvider, myProfileIdProvider, searchProfilesProvider;
@@ -119,8 +120,10 @@ class _SquadInviteScreenState extends ConsumerState<SquadInviteScreen> {
                   const SquadListSkeleton()
                 else
                   source.when(
+                    skipError: isConnectionError(source.error),
                     loading: () => const SquadListSkeleton(),
-                    error: (_, __) => SquadLoadError(
+                    error: (e, _) => SquadLoadError(
+                      error: e,
                       onRetry: () => ref.invalidate(followersListProvider),
                     ),
                     data: (rows) {

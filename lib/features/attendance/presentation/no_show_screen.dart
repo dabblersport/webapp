@@ -5,6 +5,7 @@
 // the no-show and review notices. The card is the inbox's card (W1-F2).
 
 import 'package:dabbler/core/navigation/form_close.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/attendance/domain/attendance_list_models.dart';
 import 'package:dabbler/features/attendance/presentation/attendance_list_controller.dart'
@@ -82,7 +83,8 @@ class _NoShowScreenBody extends ConsumerWidget {
         topBar: topBar,
         child: state.loadFailure == null
             ? const Center(child: DabblerSpinner())
-            : DabblerEmptyState.error(
+            : LoadError(
+                error: state.loadFailure,
                 title: l.g05_load_failed,
                 retryLabel: l.feed_retry,
                 onRetry: ctrl.load,

@@ -330,7 +330,10 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('boom'), findsNothing);
-        expect(find.text('Retry'), findsOneWidget);
+        expect(
+          find.text(lookupAppLocalizations(locale).feed_retry),
+          findsOneWidget,
+        );
         await _shoot(tester, 'activities-error-$dir');
       });
 

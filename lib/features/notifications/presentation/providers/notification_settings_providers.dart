@@ -84,7 +84,7 @@ final notificationMutedConversationsProvider =
         messagesListProvider.future,
       );
       return result.fold(
-        (_) => const <MyConversation>[],
+        (failure) => throw failure,
         (list) => list.where((c) => c.muted).toList(),
       );
     });

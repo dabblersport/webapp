@@ -157,7 +157,9 @@ class _SocialSearchScreenState extends ConsumerState<SocialSearchScreen> {
 
   Future<void> _navigateToSearchProfile(Profile profile) async {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
-    final myProfileId = await ref.read(myProfileIdProvider.future);
+    final myProfileId = await ref
+        .read(myProfileIdProvider.future)
+        .catchError((Object _) => null);
     if (!mounted) return;
     if (profile.userId == currentUserId && profile.id == myProfileId) {
       context.go(RoutePaths.profile);

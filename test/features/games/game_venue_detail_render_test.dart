@@ -265,6 +265,13 @@ List<Override> _venueOverrides(Venue venue) => [
 
 void main() {
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // KAN-1135: a connection error listens for the link to come back.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/connectivity_status'),
+          (_) async => null,
+        );
     await initHomeTestSupabase();
     await loadRenderFonts();
   });

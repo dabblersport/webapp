@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:dabbler/features/profile/presentation/screens/settings/profile_sports_screen.dart'
     show SkillLevel, SportPreference, sportPositionLabel;
 import 'package:dabbler/features/profile/presentation/widgets/settings_inner_top_bar.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
 /// The design-system widget tree of [ProfileSportsScreen] (no design frame:
@@ -24,7 +25,14 @@ class ProfileSportsView extends StatelessWidget {
     required this.onSportEnabledChanged,
     required this.onSkillLevelSelected,
     required this.onPositionChanged,
+    this.loadError,
+    this.onRetry,
   });
+
+  /// Why the sports could not be read. The card says so in their place and
+  /// nothing can be saved over them.
+  final Object? loadError;
+  final VoidCallback? onRetry;
 
   final bool isLoading;
   final Map<String, SportPreference> sportPreferences;
@@ -63,7 +71,7 @@ class ProfileSportsView extends StatelessWidget {
           DabblerNavigationAction.text(
             label: l10n.sports_prefs_save,
             loading: isLoading,
-            onPressed: isLoading ? null : onSave,
+            onPressed: isLoading || loadError != null ? null : onSave,
           ),
         ],
       ),
@@ -79,26 +87,41 @@ class ProfileSportsView extends StatelessWidget {
           : ListView(
               padding: _gutter,
               children: [
-                DabblerRowGroup(
-                  header: l10n.sports_prefs_my_sports,
-                  note: l10n.sports_prefs_my_sports_note,
-                  children: [
-                    for (final entry in sportPreferences.entries)
-                      _SportItem(
-                        sportKey: entry.key,
-                        preference: entry.value,
-                        expanded: expanded.contains(entry.key),
-                        positions: positionsFor(entry.key),
-                        onToggleExpanded: () => onToggleExpanded(entry.key),
-                        onEnabledChanged: (v) =>
-                            onSportEnabledChanged(entry.key, entry.value, v),
-                        onSkillLevel: (l) =>
-                            onSkillLevelSelected(entry.key, entry.value, l),
-                        onPosition: (p) =>
-                            onPositionChanged(entry.key, entry.value, p),
+                // The failed card brings its own surface: no card around it.
+                if (loadError != null)
+                  DabblerRowGroup.stack(
+                    header: l10n.sports_prefs_my_sports,
+                    note: l10n.sports_prefs_my_sports_note,
+                    children: [
+                      LoadError(
+                        error: loadError,
+                        title: l10n.sports_prefs_load_failed,
+                        size: DabblerEmptyStateSize.inline,
+                        onRetry: onRetry,
                       ),
-                  ],
-                ),
+                    ],
+                  )
+                else
+                  DabblerRowGroup(
+                    header: l10n.sports_prefs_my_sports,
+                    note: l10n.sports_prefs_my_sports_note,
+                    children: [
+                      for (final entry in sportPreferences.entries)
+                        _SportItem(
+                          sportKey: entry.key,
+                          preference: entry.value,
+                          expanded: expanded.contains(entry.key),
+                          positions: positionsFor(entry.key),
+                          onToggleExpanded: () => onToggleExpanded(entry.key),
+                          onEnabledChanged: (v) =>
+                              onSportEnabledChanged(entry.key, entry.value, v),
+                          onSkillLevel: (l) =>
+                              onSkillLevelSelected(entry.key, entry.value, l),
+                          onPosition: (p) =>
+                              onPositionChanged(entry.key, entry.value, p),
+                        ),
+                    ],
+                  ),
                 const DabblerGap.v(DabblerSpacing.space6),
                 DabblerRowGroup(
                   header: l10n.sports_prefs_general,

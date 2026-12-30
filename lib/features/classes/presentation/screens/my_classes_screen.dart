@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart'
     show ListingCards, ListingLayout;
@@ -47,9 +49,11 @@ class _MyClassesScreenState extends ConsumerState<MyClassesScreen> {
 
     List<Widget> section(String title, AsyncValue<List<MyClassRow>> rows) =>
         rows.when(
+          skipError: isConnectionError(rows.error),
           loading: () => const <Widget>[Center(child: DabblerSpinner())],
-          error: (_, __) => <Widget>[
-            DabblerEmptyState.error(
+          error: (e, _) => <Widget>[
+            LoadError(
+              error: e,
               title: l.classes_load_failed,
               retryLabel: l.classes_retry,
               onRetry: () {

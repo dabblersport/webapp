@@ -1,3 +1,4 @@
+import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/data/models/profile/user_profile.dart';
 import '../repositories/profile_repository.dart';
 
@@ -18,6 +19,10 @@ class GetProfileUseCase {
       filterActive: filterActive,
       profileId: profileId,
     );
-    return result.fold((_) => null, (profile) => profile);
+    return result.fold(
+      // Unreachable is not "not found": the page needs to know which.
+      (failure) => isConnectionError(failure) ? throw failure : null,
+      (profile) => profile,
+    );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,8 +22,15 @@ class RatingSummary extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = userId;
     if (id == null) return const SizedBox.shrink();
-    final aggregate = ref.watch(ratingAggregateProvider(id)).valueOrNull;
-    if (aggregate == null) return const SizedBox.shrink();
+    final async = ref.watch(ratingAggregateProvider(id));
+    final aggregate = async.valueOrNull;
+    if (aggregate == null) {
+      return ReloadWhenBack(
+        error: async.isLoading ? null : async.error,
+        onReload: () => ref.invalidate(ratingAggregateProvider(id)),
+        child: const SizedBox.shrink(),
+      );
+    }
     return RatingSummaryView(aggregate: aggregate);
   }
 }

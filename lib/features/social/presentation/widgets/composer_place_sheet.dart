@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -286,8 +287,14 @@ class _ComposerPlaceSheetState extends ConsumerState<ComposerPlaceSheet> {
                     ),
                     ...venues.when(
                       loading: () => const [ComposerCenteredState.loading()],
-                      error: (_, __) => [
-                        ComposerCenteredState.message(l.composer_search_failed),
+                      error: (e, _) => [
+                        LoadError(
+                          error: e,
+                          title: l.composer_search_failed,
+                          size: DabblerEmptyStateSize.inline,
+                          onRetry: () =>
+                              ref.invalidate(venueSearchProvider(typed)),
+                        ),
                       ],
                       data: (rows) => [
                         for (final venue in rows)

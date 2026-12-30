@@ -1,3 +1,5 @@
+import 'package:dabbler/core/errors/error_text.dart';
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -125,6 +127,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
     final card = ref.watch(meetupCardProvider(widget.meetupId));
     final back = widget.onBack ?? () => backOrTab(context);
     return card.when(
+      skipError: isConnectionError(card.error),
       loading: () => DabblerDetailPage(
         loading: true,
         header: SystemChromeSurface.detailHeader(
@@ -146,19 +149,38 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
           ),
         ],
       ),
-      error: (_, __) => DabblerPageLayout(
+      error: (e, _) => DabblerPageLayout(
         type: DabblerPageType.details,
         topBar: DabblerNavigationTopBar.titled(
           backLabel: AppLocalizations.of(context).auth_back,
           onBack: back,
         ),
-        child: DabblerEmptyState.error(
+        child: LoadError(
+          error: e,
           title: l.meetups_load_detail_failed,
           retryLabel: l.feed_retry,
           onRetry: () => ref.invalidate(meetupCardProvider(widget.meetupId)),
         ),
       ),
-      data: (c) => _content(context, l, c, back),
+      data: (c) => _reloading(_content(context, l, c, back)),
+    );
+  }
+
+  /// Who is going, and the viewer's own state, load again with the connection.
+  Widget _reloading(Widget page) {
+    final going = ref.watch(meetupAttendeesProvider(widget.meetupId));
+    final elig = ref.watch(meetupRsvpEligibilityProvider(widget.meetupId));
+    return ReloadWhenBack(
+      error: going.error ?? elig.error,
+      onReload: () {
+        if (going.hasError) {
+          ref.invalidate(meetupAttendeesProvider(widget.meetupId));
+        }
+        if (elig.hasError) {
+          ref.invalidate(meetupRsvpEligibilityProvider(widget.meetupId));
+        }
+      },
+      child: page,
     );
   }
 

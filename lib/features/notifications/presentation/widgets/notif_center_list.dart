@@ -35,11 +35,11 @@ List<Widget> buildNotificationCenterSlivers(
   if (!hasRows && state.isLoading) {
     return const [SliverToBoxAdapter(child: NotifLoadingView())];
   }
-  if (!hasRows && state.error != null && !offline) {
+  if (!hasRows && state.error != null) {
     return [
       SliverFillRemaining(
         hasScrollBody: false,
-        child: NotifLoadFailedView(onRetry: onRetry),
+        child: NotifLoadFailedView(error: state.error, onRetry: onRetry),
       ),
     ];
   }

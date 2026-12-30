@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/profile/presentation/models/contributor_profile_data.dart';
@@ -103,32 +104,39 @@ class _ContributorVisitorSectionsState
     final AsyncValue<ContributorProfileData> async = ref.watch(
       contributorProfileProvider(_args),
     );
-    return async.when(
-      loading: () => const Padding(
-        key: ContributorVisitorSections.loadingKey,
-        padding: EdgeInsets.all(DabblerSpacing.space11),
-        child: Center(child: DabblerSpinner()),
-      ),
-      // The figures say so, with the retry for both.
-      error: (_, _) => widget.part == ProfilePart.content
-          ? const SizedBox.shrink()
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                ContributorBento(
-                  scope: null,
-                  failed: true,
-                  showUpRate: null,
-                  selected: null,
-                  sportsCount: null,
-                  onRetry: _retry,
-                ),
-                const DabblerGap.v(DabblerSpacing.space8),
-              ],
-            ),
-      data: (ContributorProfileData data) => ValueListenableBuilder<String?>(
-        valueListenable: _sport,
-        builder: (_, String? sportId, _) => _body(data, sportId),
+    return ReloadWhenBack(
+      error: async.isLoading
+          ? null
+          : async.error ?? async.valueOrNull?.readError,
+      // Both parts of a split page stand for the one read.
+      onReload: widget.part == ProfilePart.content ? null : _retry,
+      child: async.when(
+        loading: () => const Padding(
+          key: ContributorVisitorSections.loadingKey,
+          padding: EdgeInsets.all(DabblerSpacing.space11),
+          child: Center(child: DabblerSpinner()),
+        ),
+        // The figures say so, with the retry for both.
+        error: (_, _) => widget.part == ProfilePart.content
+            ? const SizedBox.shrink()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  ContributorBento(
+                    scope: null,
+                    failed: true,
+                    showUpRate: null,
+                    selected: null,
+                    sportsCount: null,
+                    onRetry: _retry,
+                  ),
+                  const DabblerGap.v(DabblerSpacing.space8),
+                ],
+              ),
+        data: (ContributorProfileData data) => ValueListenableBuilder<String?>(
+          valueListenable: _sport,
+          builder: (_, String? sportId, _) => _body(data, sportId),
+        ),
       ),
     );
   }

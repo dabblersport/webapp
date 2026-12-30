@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,8 +21,15 @@ class ShowUpRateSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = userId;
     if (id == null) return const SizedBox.shrink();
-    final rate = ref.watch(showUpRateProvider(id)).valueOrNull;
-    if (rate == null) return const SizedBox.shrink();
+    final async = ref.watch(showUpRateProvider(id));
+    final rate = async.valueOrNull;
+    if (rate == null) {
+      return ReloadWhenBack(
+        error: async.isLoading ? null : async.error,
+        onReload: () => ref.invalidate(showUpRateProvider(id)),
+        child: const SizedBox.shrink(),
+      );
+    }
     return ShowUpRateView(rate: rate, own: own);
   }
 }

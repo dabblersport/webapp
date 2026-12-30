@@ -13,6 +13,9 @@ import 'package:dabbler/features/profile/presentation/providers/profile_provider
 import 'package:dabbler/features/profile/presentation/widgets/profile_sports_view.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/data/models/social/sport.dart';
+import 'package:dabbler/features/social/providers/post_providers.dart'
+    show sportsProvider;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/config/feature_flags.dart';
 import 'package:dabbler/features/sports/data/my_sports_rpc.dart';
@@ -30,6 +33,9 @@ class ProfileSportsScreen extends ConsumerStatefulWidget {
 
 class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
   bool _isLoading = true;
+
+  /// Why the sports could not be read; null once they were.
+  Object? _loadError;
 
   // User's sport preferences - will be loaded from database
   Map<String, SportPreference> _sportPreferences = {};
@@ -53,11 +59,12 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
   }
 
   Future<void> _loadSportsPreferences() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
     try {
-      setState(() {
-        _isLoading = true;
-      });
-
       final supabase = Supabase.instance.client;
       final userId = supabase.auth.currentUser?.id;
 
@@ -117,6 +124,13 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
         }
       }
 
+      // KAN-1135: onboarding stores the sports' ids, an older profile their
+      // keys. The rest of this screen speaks in keys.
+      final byId = <String, Sport>{
+        if (_userInterests.any(_isSportId))
+          for (final s in await _catalogue()) s.id.toLowerCase(): s,
+      };
+
       // Determine which table to use based on profile type
       // Players use sport_profiles table, Organisers/Business use organiser table
       final isOrganiserType =
@@ -158,7 +172,10 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
       final Map<String, SportPreference> preferences = {};
 
       for (final interest in _userInterests) {
-        final sportKey = interest.toLowerCase().replaceAll(' ', '_');
+        final sportKey =
+            (byId[interest]?.sportKey ?? byId[interest]?.nameEn ?? interest)
+                .toLowerCase()
+                .replaceAll(' ', '_');
         final existingProfile = existingSportProfiles[sportKey];
         final hasProfile = existingProfile != null;
 
@@ -194,30 +211,36 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
         }
       }
 
+      if (!mounted) return;
       setState(() {
         _sportPreferences = preferences;
         _isLoading = false;
       });
     } catch (e, st) {
       Logger.error('Loading sport preferences failed', e, st);
+      if (!mounted) return;
       setState(() {
+        _loadError = e;
         _isLoading = false;
       });
-
-      if (mounted) {
-        _toast(
-          errorText(
-            AppLocalizations.of(context),
-            e,
-            fallback: AppLocalizations.of(context).sports_prefs_load_failed,
-          ),
-          DabblerToastTone.error,
-        );
-      }
     }
   }
 
+  static final RegExp _sportId = RegExp(
+    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+  );
+
+  static bool _isSportId(String interest) => _sportId.hasMatch(interest);
+
+  /// The app's sports. A catalogue that failed earlier is asked for again.
+  Future<List<Sport>> _catalogue() {
+    if (ref.read(sportsProvider).hasError) ref.invalidate(sportsProvider);
+    return ref.read(sportsProvider.future);
+  }
+
   String _formatSportName(String sportType) {
+    // An id the catalogue does not know: a plain word, never the id.
+    if (_isSportId(sportType)) return AppLocalizations.of(context).game_sport;
     // KAN-1081: an active sport shows its localized name (Cycling, Gym).
     if (kActiveSportKeys.contains(canonicalSportKey(sportType))) {
       return sportLabel(AppLocalizations.of(context), sportType);
@@ -304,6 +327,8 @@ class _ProfileSportsScreenState extends ConsumerState<ProfileSportsScreen> {
   Widget build(BuildContext context) {
     return ProfileSportsView(
       isLoading: _isLoading,
+      loadError: _loadError,
+      onRetry: _loadSportsPreferences,
       sportPreferences: _sportPreferences,
       expanded: _expanded,
       showCreateGame: _shouldShowCreateGame(),

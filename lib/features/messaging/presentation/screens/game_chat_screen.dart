@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
 import 'dart:async';
@@ -450,19 +451,24 @@ class _GameChatScreenState extends ConsumerState<GameChatScreen>
     } else {
       switch (view.status) {
         case GameChatStatus.offline:
-          body = Column(
-            key: GameChatScreen.offlineKey,
-            children: [
-              DabblerConnectionNotice(text: l10n.messaging_chat_offline),
-              Expanded(
-                child: DabblerEmptyState.error(
-                  icon: 'wifi',
-                  title: l10n.messaging_chat_offline,
-                  retryLabel: l10n.messaging_chat_offline_retry,
-                  onRetry: _reload,
+          body = ReloadWhenBack(
+            // The view keeps a status, not the failure behind it.
+            error: 'SocketException',
+            onReload: _reload,
+            child: Column(
+              key: GameChatScreen.offlineKey,
+              children: [
+                DabblerConnectionNotice(text: l10n.messaging_chat_offline),
+                Expanded(
+                  child: DabblerEmptyState.error(
+                    icon: 'wifi',
+                    title: l10n.messaging_chat_offline,
+                    retryLabel: l10n.messaging_chat_offline_retry,
+                    onRetry: _reload,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         case GameChatStatus.empty:
           body = Center(

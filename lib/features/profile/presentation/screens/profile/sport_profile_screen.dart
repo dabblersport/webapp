@@ -1,3 +1,4 @@
+import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile/profile_layout.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -67,7 +68,8 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final core = ref.watch(sportProfileCoreProvider(args)).valueOrNull;
+    final coreRead = ref.watch(sportProfileCoreProvider(args));
+    final core = coreRead.valueOrNull;
     final isOwnProfile =
         Supabase.instance.client.auth.currentUser?.id == args.userId;
     final hasPreferences =
@@ -84,7 +86,11 @@ class _SportProfileScreenState extends ConsumerState<SportProfileScreen> {
     final split = ProfileLayout.isSplit(context);
     final header = Padding(
       padding: _gutter,
-      child: _Header(sport: sport, data: core),
+      child: ReloadWhenBack(
+        error: coreRead.error,
+        onReload: () => ref.invalidate(sportProfileCoreProvider(args)),
+        child: _Header(sport: sport, data: core),
+      ),
     );
     return DabblerPageLayout(
       type: DabblerPageType.profile,

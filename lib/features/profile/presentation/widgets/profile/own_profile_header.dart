@@ -29,11 +29,10 @@ class OwnProfileHeader extends StatelessWidget {
     this.actions,
     this.mutuals,
     this.showPersonaBadge = true,
-    this.postsFailed = false,
-    this.onRetryPosts,
     this.followersState = ProfileCounterState.data,
     this.followingState = ProfileCounterState.data,
     this.postsState = ProfileCounterState.data,
+    this.sportsState = ProfileCounterState.data,
     this.onRetryCounts,
     this.onCopyLink,
     this.linkCopied = false,
@@ -64,16 +63,11 @@ class OwnProfileHeader extends StatelessWidget {
   /// A Contributor shows no persona badge.
   final bool showPersonaBadge;
 
-  /// The posts fetch failed: the counter reads as an error with a retry,
-  /// never a zero.
-  final bool postsFailed;
-  final VoidCallback? onRetryPosts;
-
-  /// The visitor's typed counters (KAN-688). The owner leaves them at
-  /// [ProfileCounterState.data] and keeps its own [postsFailed] path.
+  /// The typed counters (KAN-688, KAN-1135).
   final ProfileCounterState followersState;
   final ProfileCounterState followingState;
   final ProfileCounterState postsState;
+  final ProfileCounterState sportsState;
 
   /// Re-reads whichever counter failed.
   final VoidCallback? onRetryCounts;
@@ -300,30 +294,18 @@ class OwnProfileHeader extends StatelessWidget {
                   onTap: onFollowing,
                 ),
                 if (sportsCount != null)
-                  DabblerCounterLink(
-                    metrics: DabblerFeedMetrics.drawn,
+                  _counter(
+                    state: sportsState,
                     value: '$sportsCount',
                     label: sportsLabel ?? l10n.profile_section_sports,
+                    retryLabel: l10n.feed_retry,
                   )
-                else if (postsState != ProfileCounterState.data)
+                else
                   _counter(
                     state: postsState,
                     value: '$posts',
                     label: _postsLabel(l10n),
                     retryLabel: l10n.feed_retry,
-                  )
-                else if (postsFailed)
-                  DabblerCounterLink(
-                    metrics: DabblerFeedMetrics.drawn,
-                    value: '\u2014',
-                    label: l10n.feed_retry,
-                    onTap: onRetryPosts,
-                  )
-                else
-                  DabblerCounterLink(
-                    metrics: DabblerFeedMetrics.drawn,
-                    value: '$posts',
-                    label: _postsLabel(l10n),
                     onTap: onPosts,
                   ),
               ],
