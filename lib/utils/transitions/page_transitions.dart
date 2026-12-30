@@ -1,4 +1,4 @@
-import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/utils/transitions/typed_page.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show
@@ -285,9 +285,11 @@ class BottomSheetTransitionPage extends CustomTransitionPage<void>
            // The barrier is the route's own ModalBarrier, built outside this
            // transition, so it stays put and fades; only the page slides.
            if (DabblerMotion.reduceMotion(context))
-             return PushedPageFrame(child: child);
-           return PushedPageFrame(
-             child: SlideTransition(
+             return inPageFrame(true, pageType, child);
+           return inPageFrame(
+             true,
+             pageType,
+             SlideTransition(
                position:
                    Tween<Offset>(
                      begin: const Offset(0.0, 1.0),
@@ -339,7 +341,7 @@ class AdaptiveModalPage extends CustomTransitionPage<void>
            maxDialogHeightFraction: maxDialogHeightFraction,
            mobileHeightFactor: mobileHeightFactor,
            transparentSurface: transparentSurface,
-           child: child,
+           child: FormCloseScope(child: child),
          ),
          transitionsBuilder: (context, animation, secondaryAnimation, child) {
            final isWide = !DabblerWindowSize.of(context).isPhone;

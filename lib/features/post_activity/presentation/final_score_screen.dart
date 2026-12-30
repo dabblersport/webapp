@@ -5,6 +5,7 @@
 // organiser (is_organiser from rpc_result_get) gets a read-only notice with
 // no steppers; a failed read offers a retry.
 
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/post_activity/domain/post_activity_models.dart';
 import 'package:dabbler/features/post_activity/presentation/post_activity_screen.dart'
@@ -58,7 +59,7 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
           ? context.isolate(widget.title)
           : l.g03f_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: () => context.pop(),
+      onBack: () => closeForm(context, () => context.pop()),
     );
     if (t == null) {
       return DabblerPageLayout(
@@ -109,57 +110,60 @@ class _FinalScoreScreenState extends ConsumerState<FinalScoreScreen> {
     return DabblerPageLayout(
       type: DabblerPageType.form,
       topBar: topBar,
-      child: ListView(
-        key: const ValueKey<String>('g03-final-screen'),
-        padding: DabblerInsets.screen,
-        children: [
-          DabblerText(l.g03f_title, style: DabblerType.title3),
-          const DabblerGap.v(DabblerSpacing.space1),
-          DabblerText(l.g03f_body, tone: DabblerTextTone.secondary),
-          if (t.deadlineAt != null) ...[
-            const DabblerGap.v(DabblerSpacing.space2),
-            DabblerText(
-              l.g03f_deadline(_clock(context, t.deadlineAt!)),
-              key: const ValueKey<String>('g03f-deadline'),
-              tone: DabblerTextTone.secondary,
+      child: UnsavedInput(
+        values: () => <Object?>[_score?.a, _score?.b],
+        child: ListView(
+          key: const ValueKey<String>('g03-final-screen'),
+          padding: DabblerInsets.screen,
+          children: [
+            DabblerText(l.g03f_title, style: DabblerType.title3),
+            const DabblerGap.v(DabblerSpacing.space1),
+            DabblerText(l.g03f_body, tone: DabblerTextTone.secondary),
+            if (t.deadlineAt != null) ...[
+              const DabblerGap.v(DabblerSpacing.space2),
+              DabblerText(
+                l.g03f_deadline(_clock(context, t.deadlineAt!)),
+                key: const ValueKey<String>('g03f-deadline'),
+                tone: DabblerTextTone.secondary,
+              ),
+            ],
+            const DabblerGap.v(DabblerSpacing.space5),
+            DabblerStepper(
+              key: const ValueKey<String>('g03f-a'),
+              label: l.g02_side_a,
+              value: score.a,
+              max: 999,
+              disabled: !open || state.busy,
+              onChanged: (v) => setState(() => _score = Score(v, score.b)),
             ),
+            const DabblerGap.v(DabblerSpacing.space3),
+            DabblerStepper(
+              key: const ValueKey<String>('g03f-b'),
+              label: l.g02_side_b,
+              value: score.b,
+              max: 999,
+              disabled: !open || state.busy,
+              onChanged: (v) => setState(() => _score = Score(score.a, v)),
+            ),
+            const DabblerGap.v(DabblerSpacing.space6),
+            if (open)
+              DabblerButton(
+                key: const ValueKey<String>('g03f-confirm'),
+                label: l.g03f_confirm,
+                fullWidth: true,
+                loading: state.busy,
+                onPressed: confirm,
+              )
+            else if (waiting)
+              DabblerBanner(
+                key: const ValueKey<String>('g03f-waiting'),
+                title: l.g03f_waiting,
+                message: l.g03f_waiting_body,
+              )
+            else
+              DabblerBanner(title: l.g02_err_result_final),
           ],
-          const DabblerGap.v(DabblerSpacing.space5),
-          DabblerStepper(
-            key: const ValueKey<String>('g03f-a'),
-            label: l.g02_side_a,
-            value: score.a,
-            max: 999,
-            disabled: !open || state.busy,
-            onChanged: (v) => setState(() => _score = Score(v, score.b)),
-          ),
-          const DabblerGap.v(DabblerSpacing.space3),
-          DabblerStepper(
-            key: const ValueKey<String>('g03f-b'),
-            label: l.g02_side_b,
-            value: score.b,
-            max: 999,
-            disabled: !open || state.busy,
-            onChanged: (v) => setState(() => _score = Score(score.a, v)),
-          ),
-          const DabblerGap.v(DabblerSpacing.space6),
-          if (open)
-            DabblerButton(
-              key: const ValueKey<String>('g03f-confirm'),
-              label: l.g03f_confirm,
-              fullWidth: true,
-              loading: state.busy,
-              onPressed: confirm,
-            )
-          else if (waiting)
-            DabblerBanner(
-              key: const ValueKey<String>('g03f-waiting'),
-              title: l.g03f_waiting,
-              message: l.g03f_waiting_body,
-            )
-          else
-            DabblerBanner(title: l.g02_err_result_final),
-        ],
+        ),
       ),
     );
   }

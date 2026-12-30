@@ -908,24 +908,26 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       });
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: _gutter,
-      child: Row(
-        children: [
-          for (var index = 0; index < sports.length; index++)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: DabblerSpacing.space2,
+    return DabblerRailArrows(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: _gutter,
+        child: Row(
+          children: [
+            for (var index = 0; index < sports.length; index++)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: DabblerSpacing.space2,
+                ),
+                child: _buildSportChip(
+                  sports[index]['name'] as String,
+                  selected: selectedIndex == index,
+                  showCount: selectedIndex == index && isVenuesTab,
+                  onTap: () => setState(() => _selectedSportIndex = index),
+                ),
               ),
-              child: _buildSportChip(
-                sports[index]['name'] as String,
-                selected: selectedIndex == index,
-                showCount: selectedIndex == index && isVenuesTab,
-                onTap: () => setState(() => _selectedSportIndex = index),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

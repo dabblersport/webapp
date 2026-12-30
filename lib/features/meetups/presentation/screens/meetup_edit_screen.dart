@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_inputs.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
@@ -66,6 +67,16 @@ class _MeetupEditScreenState extends ConsumerState<MeetupEditScreen> {
     _capacity = c.capacity ?? 0;
   }
 
+  List<Object?> _typed() => <Object?>[
+    _title.text,
+    _note.text,
+    _date,
+    _start,
+    _end,
+    _place?.name,
+    _capacity,
+  ];
+
   DateTime _at(DateTime d, TimeOfDay t) =>
       DateTime(d.year, d.month, d.day, t.hour, t.minute);
 
@@ -125,91 +136,94 @@ class _MeetupEditScreenState extends ConsumerState<MeetupEditScreen> {
         const gutter = EdgeInsetsDirectional.symmetric(
           horizontal: DabblerSpacing.space8,
         );
-        return ComposerDrawerShell(
-          title: l.meetups_edit,
-          ctaLabel: l.meetups_save,
-          canSubmit: _title.text.trim().length >= 3 && _place != null,
-          isSubmitting: _busy,
-          onCtaTap: _save,
-          errorMessage: _error,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: DabblerSpacing.space8,
-                vertical: DabblerSpacing.space4,
+        return UnsavedInput(
+          values: _typed,
+          child: ComposerDrawerShell(
+            title: l.meetups_edit,
+            ctaLabel: l.meetups_save,
+            canSubmit: _title.text.trim().length >= 3 && _place != null,
+            isSubmitting: _busy,
+            onCtaTap: _save,
+            errorMessage: _error,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: DabblerSpacing.space8,
+                  vertical: DabblerSpacing.space4,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: DabblerSpacing.space3,
+                  children: <Widget>[
+                    ComposerSectionLabel(label: l.meetups_create_name_section),
+                    ComposerGlassInput(
+                      controller: _title,
+                      hint: l.meetups_create_title_hint,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    ComposerGlassInput(
+                      controller: _note,
+                      hint: l.meetups_create_note_hint,
+                      minLines: 3,
+                      maxLines: 6,
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: DabblerSpacing.space3,
-                children: <Widget>[
-                  ComposerSectionLabel(label: l.meetups_create_name_section),
-                  ComposerGlassInput(
-                    controller: _title,
-                    hint: l.meetups_create_title_hint,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  ComposerGlassInput(
-                    controller: _note,
-                    hint: l.meetups_create_note_hint,
-                    minLines: 3,
-                    maxLines: 6,
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: gutter,
-              child: MeetupWhenRow(
-                date: _date,
-                start: _start,
-                end: _end,
-                onDate: () async {
-                  final d = await pickMeetupDate(context, _date);
-                  if (d != null && mounted) setState(() => _date = d);
-                },
-                onStart: () async {
-                  final t = await pickMeetupTime(context, _start);
-                  if (t != null && mounted) setState(() => _start = t);
-                },
-                onEnd: () async {
-                  final t = await pickMeetupTime(context, _end);
-                  if (t != null && mounted) setState(() => _end = t);
-                },
-              ),
-            ),
-            Padding(
-              padding: gutter,
-              child: ComposerSettingsRow(
-                icon: 'location',
-                title: l.meetups_location,
-                subtitle: l.meetups_location_sub,
-                trailing: ComposerSelectPill(
-                  value: _place?.name ?? l.composer_select,
-                  caret: ComposerSelectCaret.right,
-                  onTap: () async {
-                    final p = await pickMeetupPlace(context, _place);
-                    if (p != null && mounted) setState(() => _place = p);
+              Padding(
+                padding: gutter,
+                child: MeetupWhenRow(
+                  date: _date,
+                  start: _start,
+                  end: _end,
+                  onDate: () async {
+                    final d = await pickMeetupDate(context, _date);
+                    if (d != null && mounted) setState(() => _date = d);
+                  },
+                  onStart: () async {
+                    final t = await pickMeetupTime(context, _start);
+                    if (t != null && mounted) setState(() => _start = t);
+                  },
+                  onEnd: () async {
+                    final t = await pickMeetupTime(context, _end);
+                    if (t != null && mounted) setState(() => _end = t);
                   },
                 ),
               ),
-            ),
-            Padding(
-              padding: gutter,
-              child: ComposerSettingsRow(
-                icon: 'people',
-                title: l.meetups_capacity,
-                subtitle: l.meetups_capacity_sub,
-                showDivider: false,
-                trailing: DabblerStepperPill(
-                  value: _capacity,
-                  min: 0,
-                  decreaseLabel: l.game_fewer_max,
-                  increaseLabel: l.game_more_max,
-                  onChanged: (v) => setState(() => _capacity = v),
+              Padding(
+                padding: gutter,
+                child: ComposerSettingsRow(
+                  icon: 'location',
+                  title: l.meetups_location,
+                  subtitle: l.meetups_location_sub,
+                  trailing: ComposerSelectPill(
+                    value: _place?.name ?? l.composer_select,
+                    caret: ComposerSelectCaret.right,
+                    onTap: () async {
+                      final p = await pickMeetupPlace(context, _place);
+                      if (p != null && mounted) setState(() => _place = p);
+                    },
+                  ),
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: gutter,
+                child: ComposerSettingsRow(
+                  icon: 'people',
+                  title: l.meetups_capacity,
+                  subtitle: l.meetups_capacity_sub,
+                  showDivider: false,
+                  trailing: DabblerStepperPill(
+                    value: _capacity,
+                    min: 0,
+                    decreaseLabel: l.game_fewer_max,
+                    increaseLabel: l.game_more_max,
+                    onChanged: (v) => setState(() => _capacity = v),
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

@@ -15010,4 +15010,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get share_failed => 'Couldn\'t share this. Try again.';
+
+  @override
+  String get form_discard_title => 'Discard your changes?';
+
+  @override
+  String get form_discard_body => 'What you typed won\'t be saved.';
+
+  @override
+  String get form_discard_keep => 'Keep editing';
+
+  @override
+  String get form_discard_action => 'Discard';
 }

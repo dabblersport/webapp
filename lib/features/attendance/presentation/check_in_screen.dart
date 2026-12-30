@@ -1,6 +1,7 @@
 // KAN-998 (G-04): the player check-in screen. Opened from the game and meetup
 // details, the check-in notices and the Live Activity.
 
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/attendance/domain/check_in_models.dart';
@@ -42,7 +43,7 @@ class CheckInScreen extends ConsumerWidget {
         );
       }
     });
-    final back = onBack ?? () => backOrTab(context);
+    final back = onBack ?? () => closeForm(context, () => backOrTab(context));
     final topBar = DabblerNavigationTopBar.titled(
       title: l.g04_title,
       backLabel: AppLocalizations.of(context).auth_back,

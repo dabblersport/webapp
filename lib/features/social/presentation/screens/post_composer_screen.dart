@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
@@ -127,6 +128,25 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
         context.pop(true);
       },
     );
+  }
+
+  List<Object?> _typed() {
+    final s = ref.read(postComposerProvider);
+    return <Object?>[
+      _bodyController.text,
+      s.postType,
+      s.visibility,
+      s.vibeId,
+      s.sportId,
+      s.venueId,
+      s.locationName,
+      s.geoLat,
+      s.geoLng,
+      s.media.length,
+      s.allowReposts,
+      s.expiresAt,
+      s.gameId,
+    ];
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -435,12 +455,15 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
     // The pickers open from a context inside the frame so they keep it (the
     // sport sheet is shared with the game composer and draws the old chrome
     // unless it is opened from here).
-    return ComposerFrameScope(
-      child: Builder(
-        builder: (frameContext) {
-          _frameContext = frameContext;
-          return shell;
-        },
+    return UnsavedInput(
+      values: _typed,
+      child: ComposerFrameScope(
+        child: Builder(
+          builder: (frameContext) {
+            _frameContext = frameContext;
+            return shell;
+          },
+        ),
       ),
     );
   }
@@ -644,27 +667,29 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
   Widget _buildMediaTilesRow(PostComposerState state) {
     final items = state.media;
     final l = AppLocalizations.of(context);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          DabblerAttachmentAddTile(
-            semanticLabel: l.composer_add_more_media,
-            icon: 'add',
-            dashed: false,
-            tileWidth: DabblerSizing.mediaRailAddWidth,
-            tileHeight: DabblerSizing.mediaRailHeight,
-            onTap: _showMediaInput,
-          ),
-          for (final (i, item) in items.indexed) ...[
-            const SizedBox(width: DabblerSpacing.space3),
-            _MediaTile(
-              url: item.toString(),
-              onRemove: () =>
-                  ref.read(postComposerProvider.notifier).removeMediaAt(i),
+    return DabblerRailArrows(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            DabblerAttachmentAddTile(
+              semanticLabel: l.composer_add_more_media,
+              icon: 'add',
+              dashed: false,
+              tileWidth: DabblerSizing.mediaRailAddWidth,
+              tileHeight: DabblerSizing.mediaRailHeight,
+              onTap: _showMediaInput,
             ),
+            for (final (i, item) in items.indexed) ...[
+              const SizedBox(width: DabblerSpacing.space3),
+              _MediaTile(
+                url: item.toString(),
+                onRemove: () =>
+                    ref.read(postComposerProvider.notifier).removeMediaAt(i),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

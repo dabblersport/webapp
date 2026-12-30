@@ -45,6 +45,12 @@ class GameComposerSheetPage extends Page<void> implements TypedPage {
   @override
   DabblerPageType get pageType => DabblerPageType.form;
 
+  /// The scrim, Esc and Cancel: off a phone the form asks first.
+  static void _cancel(BuildContext context) =>
+      DabblerWindowSize.of(context).isPhone
+      ? closeComposerRoute<void>(context)
+      : Navigator.of(context).maybePop();
+
   @override
   Route<void> createRoute(BuildContext context) => AppSheetRoute<void>(
     settings: this,
@@ -54,10 +60,9 @@ class GameComposerSheetPage extends Page<void> implements TypedPage {
     pageBackground: true,
     showCloseButton: false,
     titleWidget: GameComposerSheetTitle(editing: editing),
-    onClose: closeComposerRoute,
-    headerActionBuilder: (sheetContext) => GameComposerCancel(
-      onPressed: () => closeComposerRoute<void>(sheetContext),
-    ),
+    onClose: _cancel,
+    headerActionBuilder: (sheetContext) =>
+        GameComposerCancel(onPressed: () => _cancel(sheetContext)),
     builder: (_) => child,
   );
 }

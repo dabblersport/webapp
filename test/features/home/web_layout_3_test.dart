@@ -220,7 +220,12 @@ void main() {
       expect(t.state(composer), same(state));
       expect(composer, findsOneWidget);
 
+      // What was typed is not dropped without a question (KAN-1127).
       await _key(t, LogicalKeyboardKey.escape);
+      expect(composer, findsOneWidget);
+      await t.tap(find.text('Discard'));
+      await settleWeb(t);
+      await settleWeb(t);
       expect(composer, findsNothing);
     }, variant: desktop);
 

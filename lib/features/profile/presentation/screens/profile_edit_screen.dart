@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/utils/logger.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -692,6 +693,23 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 
+  List<Object?> _typed() => <Object?>[
+    _displayNameController.text,
+    _usernameController.text,
+    _bioController.text,
+    _cityController.text,
+    _countryController.text,
+    _ageController.text,
+    _selectedGender,
+    _selectedLanguage,
+    _dateOfBirth,
+    _selectedInterests,
+    _selectedSports,
+    _primarySport,
+    for (final slot in _weeklyAvailability)
+      (slot.dayOfWeek, slot.startHour, slot.endHour),
+  ];
+
   @override
   Widget build(BuildContext context) {
     // One layout at every width (a wide-screen shell is not a DS component).
@@ -699,19 +717,23 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: AppLocalizations.of(context).profile_btn_edit,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => context.pop(),
+        onBack: () => closeForm(context, () => context.pop()),
       ),
-      body: _isLoading
-          ? const Center(child: DabblerSpinner())
-          : SingleChildScrollView(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                DabblerSpacing.screenGutter,
-                DabblerSpacing.space4,
-                DabblerSpacing.screenGutter,
-                DabblerSpacing.space8,
+      body: UnsavedInput(
+        ready: !_isLoading,
+        values: _typed,
+        child: _isLoading
+            ? const Center(child: DabblerSpinner())
+            : SingleChildScrollView(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  DabblerSpacing.screenGutter,
+                  DabblerSpacing.space4,
+                  DabblerSpacing.screenGutter,
+                  DabblerSpacing.space8,
+                ),
+                child: Form(key: _formKey, child: _buildForm(context)),
               ),
-              child: Form(key: _formKey, child: _buildForm(context)),
-            ),
+      ),
     );
   }
 

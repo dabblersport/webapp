@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'dart:async';
 
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -956,6 +957,9 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
 
   bool get _isEditing => widget.editGameId != null;
 
+  /// The game being edited is loaded into the form; a new one starts empty.
+  late bool _seeded = !_isEditing;
+
   /// Opened with a sport (Step 0, a sport page) that is now selected.
   bool _sportFromStep0(_ComposerState s) =>
       !_isEditing &&
@@ -979,6 +983,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
         _titleController.text = s.title ?? '';
         _descController.text = s.description ?? '';
         _priceController.text = s.priceText;
+        setState(() => _seeded = true);
       });
     } else {
       // Kick off sport load so the chips appear as soon as the drawer opens.
@@ -1030,6 +1035,12 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     s.maxPlayers,
     s.priceText,
   ];
+
+  /// What the host has put in; the sport may be preselected, so it is left out.
+  List<Object?> _typed() {
+    final s = ref.read(_gameComposerProvider);
+    return <Object?>[..._formOf(s).skip(1), s.repeat, s.repeatEnd];
+  }
 
   /// The signed-in profile's saved place for a series (KAN-697): the primary
   /// one, else the newest, that carries both ids. Read-only.
@@ -1127,250 +1138,256 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     // [showGamePickSheet] draws the design's pick-sheet frame (header
     // hairline, framed search, brand-ink chosen rows); the body below uses no
     // frame-aware kit widget, so it is unchanged.
-    return ComposerFrameScope(
-      child: Builder(
-        builder: (context) => DabblerSheetBody(
-          children: <Widget>[
-            // KAN-1091: a sport chosen on Step 0 is not asked again; the
-            // picker stays for an entry that brought no sport (or one the
-            // composer does not offer).
-            // KAN-1091 QA (D1): the chosen sport, with Change back to Step 0.
-            if (_sportFromStep0(state))
-              _ChosenSportSummary(
-                state: state,
-                onChange: () => changeSportFromComposer(context, state.sportId),
-              ),
-            if (!_sportFromStep0(state)) ...<Widget>[
-              GameSectionLabel(l.game_sport, first: true),
-              // Sport is locked in edit mode — capacity and the roster derive
-              // from the sport/format chosen at creation.
-              DabblerInert(
-                inert: _isEditing,
-                child: _SportTiles(
-                  sports: state.sports,
-                  loaded: state.sportsLoaded,
-                  selectedSportId: state.sportId,
-                  onSelect: notifier.selectSport,
+    return UnsavedInput(
+      ready: _seeded,
+      values: _typed,
+      child: ComposerFrameScope(
+        child: Builder(
+          builder: (context) => DabblerSheetBody(
+            children: <Widget>[
+              // KAN-1091: a sport chosen on Step 0 is not asked again; the
+              // picker stays for an entry that brought no sport (or one the
+              // composer does not offer).
+              // KAN-1091 QA (D1): the chosen sport, with Change back to Step 0.
+              if (_sportFromStep0(state))
+                _ChosenSportSummary(
+                  state: state,
+                  onChange: () =>
+                      changeSportFromComposer(context, state.sportId),
                 ),
+              if (!_sportFromStep0(state)) ...<Widget>[
+                GameSectionLabel(l.game_sport, first: true),
+                // Sport is locked in edit mode — capacity and the roster derive
+                // from the sport/format chosen at creation.
+                DabblerInert(
+                  inert: _isEditing,
+                  child: _SportTiles(
+                    sports: state.sports,
+                    loaded: state.sportsLoaded,
+                    selectedSportId: state.sportId,
+                    onSelect: notifier.selectSport,
+                  ),
+                ),
+              ],
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  DabblerComposerRow(
+                    icon: 'grid-2',
+                    title: l.game_format,
+                    subtitle: l.game_format_sub,
+                    // Locked until a sport is picked (`formatLabel`, `:3413`), and
+                    // in edit mode.
+                    trailing: GameSelectPill(
+                      label:
+                          _variantLabel(state) ??
+                          (state.sportId == null
+                              ? l.game_format_locked
+                              : l.game_select_format),
+                      state: state.sportId == null || _isEditing
+                          ? GamePillState.locked
+                          : state.variantNameEn == null
+                          ? GamePillState.idle
+                          : GamePillState.chosen,
+                      onTap: () => _openVariantPicker(context),
+                    ),
+                  ),
+                  DabblerComposerRow(
+                    icon: 'location',
+                    title: l.composer_venue,
+                    subtitle: l.game_venue_sub,
+                    // A venue SPACE (ruling 4): disabled until a format is picked,
+                    // then the venue name in ink.
+                    trailing: GameSelectPill(
+                      label: _venueLabel(state),
+                      state: state.variantId == null
+                          ? GamePillState.locked
+                          : state.venueSpaceId == null
+                          ? GamePillState.idle
+                          : GamePillState.chosen,
+                      onTap: () => _openVenuePicker(context),
+                    ),
+                  ),
+                  DabblerComposerRow(
+                    icon: 'calendar',
+                    title: l.game_date_time,
+                    subtitle: l.game_date_time_sub,
+                    trailing: Wrap(
+                      spacing: DabblerSpacing.space2,
+                      runSpacing: DabblerSpacing.space2,
+                      children: <Widget>[
+                        GameSelectPill(
+                          label: _formatDateChip(state.selectedDate),
+                          state: state.selectedDate == null
+                              ? GamePillState.idle
+                              : GamePillState.chosen,
+                          onTap: () => _pickDate(context),
+                        ),
+                        GameSelectPill(
+                          label: _formatTimeChip(context, state.selectedTime),
+                          state: state.selectedTime == null
+                              ? GamePillState.idle
+                              : GamePillState.chosen,
+                          onTap: () => _pickTime(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  DabblerComposerRow(
+                    icon: 'timer',
+                    title: l.game_duration,
+                    subtitle: l.game_duration_sub,
+                    trailing: GameOptionPills<int>(
+                      options: <(int, String)>[
+                        for (final m in {30, 60, 120, state.durationMinutes})
+                          (m, _formatDurationChip(m)),
+                      ],
+                      selected: state.durationMinutes,
+                      onSelect: notifier.setDuration,
+                    ),
+                  ),
+                  if (FeatureFlags.enableRecurringGames && !_isEditing)
+                    ..._repeatRows(context, state, notifier, l),
+                ],
+              ),
+              GameSectionLabel(l.game_join_policy),
+              GameOptionPills<String>(
+                options: <(String, String)>[
+                  ('open', l.game_join_open),
+                  ('request', l.game_join_request),
+                  ('invite', l.game_join_invite),
+                  ('link', l.game_join_link),
+                ],
+                selected: state.joinPolicy,
+                onSelect: notifier.setJoinPolicy,
+              ),
+              GameSectionLabel(l.game_visibility),
+              GameOptionPills<String>(
+                options: <(String, String)>[
+                  ('public', l.composer_vis_public),
+                  ('followers', l.composer_vis_followers),
+                  ('private', l.composer_vis_private),
+                ],
+                selected: state.listingVisibility,
+                onSelect: notifier.setVisibility,
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  DabblerComposerRow(
+                    icon: 'medal-star',
+                    title: l.game_skill_level,
+                    subtitle: l.game_skill_sub,
+                    // Ruling 5: the 3-level picker, "Any level" while unset.
+                    trailing: GameSelectPill(
+                      label: _skillText(l, state.skillLevel),
+                      trailingIcon: 'arrow-circle-down',
+                      state: state.skillLevel == null
+                          ? GamePillState.idle
+                          : GamePillState.chosen,
+                      onTap: () => _openSkillPicker(context),
+                    ),
+                  ),
+                  DabblerComposerRow(
+                    icon: 'people',
+                    title: l.game_players,
+                    subtitle: l.game_players_sub,
+                    trailing: Wrap(
+                      spacing: DabblerSpacing.space2,
+                      runSpacing: DabblerSpacing.space2,
+                      children: <Widget>[
+                        DabblerStepperPill(
+                          value: state.minPlayers ?? state.requiredPlayers ?? 2,
+                          min: 1,
+                          valueLabel: (v) => '${l.game_players_min} $v',
+                          decreaseLabel: l.game_fewer_min,
+                          increaseLabel: l.game_more_min,
+                          onChanged: notifier.setMinPlayers,
+                        ),
+                        DabblerStepperPill(
+                          value:
+                              state.maxPlayers ?? state.requiredPlayers ?? 10,
+                          min: 1,
+                          valueLabel: (v) => '${l.game_players_max} $v',
+                          decreaseLabel: l.game_fewer_max,
+                          increaseLabel: l.game_more_max,
+                          onChanged: notifier.setMaxPlayers,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              // Price (ruling 1, retained from 0f1cce48): required, 0 is free.
+              GameSectionLabel(l.game_price),
+              GamePriceField(
+                controller: _priceController,
+                showError: state.priceError,
+                onChanged: notifier.setPriceText,
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  DabblerComposerRow(
+                    icon: 'people',
+                    title: l.game_waitlist,
+                    subtitle: l.game_waitlist_sub,
+                    trailing: DabblerToggle(
+                      checked: state.allowWaitlist,
+                      compactHitArea: true,
+                      semanticLabel: l.game_waitlist,
+                      onChanged: (_) => notifier.toggleWaitlist(),
+                    ),
+                  ),
+                  DabblerComposerRow(
+                    icon: 'eye',
+                    title: l.game_spectators,
+                    subtitle: l.game_spectators_sub,
+                    trailing: DabblerToggle(
+                      checked: state.allowSpectators,
+                      compactHitArea: true,
+                      semanticLabel: l.game_spectators,
+                      onChanged: (_) => notifier.toggleSpectators(),
+                    ),
+                  ),
+                ],
+              ),
+              GameSectionLabel(l.game_details),
+              DabblerComposerField(
+                controller: _titleController,
+                placeholder: l.game_title_hint,
+                onChanged: notifier.setTitle,
+              ),
+              DabblerComposerField(
+                controller: _descController,
+                placeholder: l.game_note_hint,
+                multiline: true,
+                onChanged: notifier.setDescription,
+              ),
+              if (state.error != null &&
+                  state.error!
+                      .text(l, Localizations.localeOf(context).toString())
+                      .isNotEmpty)
+                DabblerBanner(
+                  tone: DabblerBannerTone.error,
+                  message: state.error!.text(
+                    l,
+                    Localizations.localeOf(context).toString(),
+                  ),
+                ),
+              // The Create button scrolls at the end of the form (`:1060`).
+              DabblerComposerSubmit(
+                key: const ValueKey<String>('game-composer-submit'),
+                label: _isEditing ? l.game_save_changes : l.game_create,
+                enabled: state.canSubmit,
+                loading: state.isSubmitting,
+                onPressed: _submit,
               ),
             ],
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                DabblerComposerRow(
-                  icon: 'grid-2',
-                  title: l.game_format,
-                  subtitle: l.game_format_sub,
-                  // Locked until a sport is picked (`formatLabel`, `:3413`), and
-                  // in edit mode.
-                  trailing: GameSelectPill(
-                    label:
-                        _variantLabel(state) ??
-                        (state.sportId == null
-                            ? l.game_format_locked
-                            : l.game_select_format),
-                    state: state.sportId == null || _isEditing
-                        ? GamePillState.locked
-                        : state.variantNameEn == null
-                        ? GamePillState.idle
-                        : GamePillState.chosen,
-                    onTap: () => _openVariantPicker(context),
-                  ),
-                ),
-                DabblerComposerRow(
-                  icon: 'location',
-                  title: l.composer_venue,
-                  subtitle: l.game_venue_sub,
-                  // A venue SPACE (ruling 4): disabled until a format is picked,
-                  // then the venue name in ink.
-                  trailing: GameSelectPill(
-                    label: _venueLabel(state),
-                    state: state.variantId == null
-                        ? GamePillState.locked
-                        : state.venueSpaceId == null
-                        ? GamePillState.idle
-                        : GamePillState.chosen,
-                    onTap: () => _openVenuePicker(context),
-                  ),
-                ),
-                DabblerComposerRow(
-                  icon: 'calendar',
-                  title: l.game_date_time,
-                  subtitle: l.game_date_time_sub,
-                  trailing: Wrap(
-                    spacing: DabblerSpacing.space2,
-                    runSpacing: DabblerSpacing.space2,
-                    children: <Widget>[
-                      GameSelectPill(
-                        label: _formatDateChip(state.selectedDate),
-                        state: state.selectedDate == null
-                            ? GamePillState.idle
-                            : GamePillState.chosen,
-                        onTap: () => _pickDate(context),
-                      ),
-                      GameSelectPill(
-                        label: _formatTimeChip(context, state.selectedTime),
-                        state: state.selectedTime == null
-                            ? GamePillState.idle
-                            : GamePillState.chosen,
-                        onTap: () => _pickTime(context),
-                      ),
-                    ],
-                  ),
-                ),
-                DabblerComposerRow(
-                  icon: 'timer',
-                  title: l.game_duration,
-                  subtitle: l.game_duration_sub,
-                  trailing: GameOptionPills<int>(
-                    options: <(int, String)>[
-                      for (final m in {30, 60, 120, state.durationMinutes})
-                        (m, _formatDurationChip(m)),
-                    ],
-                    selected: state.durationMinutes,
-                    onSelect: notifier.setDuration,
-                  ),
-                ),
-                if (FeatureFlags.enableRecurringGames && !_isEditing)
-                  ..._repeatRows(context, state, notifier, l),
-              ],
-            ),
-            GameSectionLabel(l.game_join_policy),
-            GameOptionPills<String>(
-              options: <(String, String)>[
-                ('open', l.game_join_open),
-                ('request', l.game_join_request),
-                ('invite', l.game_join_invite),
-                ('link', l.game_join_link),
-              ],
-              selected: state.joinPolicy,
-              onSelect: notifier.setJoinPolicy,
-            ),
-            GameSectionLabel(l.game_visibility),
-            GameOptionPills<String>(
-              options: <(String, String)>[
-                ('public', l.composer_vis_public),
-                ('followers', l.composer_vis_followers),
-                ('private', l.composer_vis_private),
-              ],
-              selected: state.listingVisibility,
-              onSelect: notifier.setVisibility,
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                DabblerComposerRow(
-                  icon: 'medal-star',
-                  title: l.game_skill_level,
-                  subtitle: l.game_skill_sub,
-                  // Ruling 5: the 3-level picker, "Any level" while unset.
-                  trailing: GameSelectPill(
-                    label: _skillText(l, state.skillLevel),
-                    trailingIcon: 'arrow-circle-down',
-                    state: state.skillLevel == null
-                        ? GamePillState.idle
-                        : GamePillState.chosen,
-                    onTap: () => _openSkillPicker(context),
-                  ),
-                ),
-                DabblerComposerRow(
-                  icon: 'people',
-                  title: l.game_players,
-                  subtitle: l.game_players_sub,
-                  trailing: Wrap(
-                    spacing: DabblerSpacing.space2,
-                    runSpacing: DabblerSpacing.space2,
-                    children: <Widget>[
-                      DabblerStepperPill(
-                        value: state.minPlayers ?? state.requiredPlayers ?? 2,
-                        min: 1,
-                        valueLabel: (v) => '${l.game_players_min} $v',
-                        decreaseLabel: l.game_fewer_min,
-                        increaseLabel: l.game_more_min,
-                        onChanged: notifier.setMinPlayers,
-                      ),
-                      DabblerStepperPill(
-                        value: state.maxPlayers ?? state.requiredPlayers ?? 10,
-                        min: 1,
-                        valueLabel: (v) => '${l.game_players_max} $v',
-                        decreaseLabel: l.game_fewer_max,
-                        increaseLabel: l.game_more_max,
-                        onChanged: notifier.setMaxPlayers,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            // Price (ruling 1, retained from 0f1cce48): required, 0 is free.
-            GameSectionLabel(l.game_price),
-            GamePriceField(
-              controller: _priceController,
-              showError: state.priceError,
-              onChanged: notifier.setPriceText,
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                DabblerComposerRow(
-                  icon: 'people',
-                  title: l.game_waitlist,
-                  subtitle: l.game_waitlist_sub,
-                  trailing: DabblerToggle(
-                    checked: state.allowWaitlist,
-                    compactHitArea: true,
-                    semanticLabel: l.game_waitlist,
-                    onChanged: (_) => notifier.toggleWaitlist(),
-                  ),
-                ),
-                DabblerComposerRow(
-                  icon: 'eye',
-                  title: l.game_spectators,
-                  subtitle: l.game_spectators_sub,
-                  trailing: DabblerToggle(
-                    checked: state.allowSpectators,
-                    compactHitArea: true,
-                    semanticLabel: l.game_spectators,
-                    onChanged: (_) => notifier.toggleSpectators(),
-                  ),
-                ),
-              ],
-            ),
-            GameSectionLabel(l.game_details),
-            DabblerComposerField(
-              controller: _titleController,
-              placeholder: l.game_title_hint,
-              onChanged: notifier.setTitle,
-            ),
-            DabblerComposerField(
-              controller: _descController,
-              placeholder: l.game_note_hint,
-              multiline: true,
-              onChanged: notifier.setDescription,
-            ),
-            if (state.error != null &&
-                state.error!
-                    .text(l, Localizations.localeOf(context).toString())
-                    .isNotEmpty)
-              DabblerBanner(
-                tone: DabblerBannerTone.error,
-                message: state.error!.text(
-                  l,
-                  Localizations.localeOf(context).toString(),
-                ),
-              ),
-            // The Create button scrolls at the end of the form (`:1060`).
-            DabblerComposerSubmit(
-              key: const ValueKey<String>('game-composer-submit'),
-              label: _isEditing ? l.game_save_changes : l.game_create,
-              enabled: state.canSubmit,
-              loading: state.isSubmitting,
-              onPressed: _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

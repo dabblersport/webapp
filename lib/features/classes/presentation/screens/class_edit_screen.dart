@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -38,7 +39,8 @@ class ClassEditScreen extends ConsumerWidget {
         topBar: DabblerNavigationTopBar.titled(
           title: isCourse ? l.classes_edit_course : l.classes_edit_class,
           backLabel: AppLocalizations.of(context).auth_back,
-          onBack: () => Navigator.of(context).maybePop(),
+          onBack: () =>
+              closeForm(context, () => Navigator.of(context).maybePop()),
         ),
         body: const Center(child: DabblerSpinner()),
       ),
@@ -46,7 +48,8 @@ class ClassEditScreen extends ConsumerWidget {
         topBar: DabblerNavigationTopBar.titled(
           title: isCourse ? l.classes_edit_course : l.classes_edit_class,
           backLabel: AppLocalizations.of(context).auth_back,
-          onBack: () => Navigator.of(context).maybePop(),
+          onBack: () =>
+              closeForm(context, () => Navigator.of(context).maybePop()),
         ),
         body: Center(
           child: DabblerEmptyState.error(

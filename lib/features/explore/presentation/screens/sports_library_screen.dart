@@ -124,38 +124,40 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
 
     return Column(
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: _gutter,
-          child: Row(
-            children: [
-              for (final sport in _sports) ...[
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: DabblerSpacing.space2,
+        DabblerRailArrows(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: _gutter,
+            child: Row(
+              children: [
+                for (final sport in _sports) ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: DabblerSpacing.space2,
+                    ),
+                    child: DabblerChip(
+                      label: sport,
+                      selected:
+                          _selectedSport == sport ||
+                          (_selectedSport == null && sport == 'All'),
+                      leadingIcon: sport == 'All'
+                          ? null
+                          : DabblerSportIcon.fromKey(
+                              sport.toLowerCase(),
+                              size: DabblerSizing.iconInline,
+                            ),
+                      onTap: () {
+                        setState(() {
+                          _selectedSport = sport == 'All' ? null : sport;
+                        });
+                      },
+                    ),
                   ),
-                  child: DabblerChip(
-                    label: sport,
-                    selected:
-                        _selectedSport == sport ||
-                        (_selectedSport == null && sport == 'All'),
-                    leadingIcon: sport == 'All'
-                        ? null
-                        : DabblerSportIcon.fromKey(
-                            sport.toLowerCase(),
-                            size: DabblerSizing.iconInline,
-                          ),
-                    onTap: () {
-                      setState(() {
-                        _selectedSport = sport == 'All' ? null : sport;
-                      });
-                    },
-                  ),
-                ),
-                if (_selectedSport != null && _selectedSport == sport)
-                  SportPageLink(sportName: sport),
+                  if (_selectedSport != null && _selectedSport == sport)
+                    SportPageLink(sportName: sport),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         const DabblerGap.v(DabblerSpacing.space3),

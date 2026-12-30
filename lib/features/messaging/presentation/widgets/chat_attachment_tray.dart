@@ -42,40 +42,42 @@ class ChatAttachmentTray extends StatelessWidget {
           Expanded(
             child: SizedBox(
               height: thumbSize,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: images.length,
-                separatorBuilder: (c, i) =>
-                    const SizedBox(width: DabblerSpacing.space2),
-                itemBuilder: (c, i) => SizedBox(
-                  width: thumbSize,
-                  height: thumbSize,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
-                        borderRadius: DabblerRadius.mdAll,
-                        child: Image.memory(
-                          images[i].bytes,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                          excludeFromSemantics: true,
-                          errorBuilder: (c, e, s) =>
-                              ColoredBox(color: colors.surfaceSunken),
+              child: DabblerRailArrows(
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: images.length,
+                  separatorBuilder: (c, i) =>
+                      const SizedBox(width: DabblerSpacing.space2),
+                  itemBuilder: (c, i) => SizedBox(
+                    width: thumbSize,
+                    height: thumbSize,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ClipRRect(
+                          borderRadius: DabblerRadius.mdAll,
+                          child: Image.memory(
+                            images[i].bytes,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                            excludeFromSemantics: true,
+                            errorBuilder: (c, e, s) =>
+                                ColoredBox(color: colors.surfaceSunken),
+                          ),
                         ),
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.topEnd,
-                        child: DabblerButton.icon(
-                          key: ChatImageKeys.remove(i),
-                          icon: 'close-circle',
-                          semanticLabel: l10n.messaging_image_remove,
-                          tone: DabblerButtonTone.filled,
-                          size: DabblerButtonSize.small,
-                          onPressed: sending ? null : () => onRemove(i),
+                        Align(
+                          alignment: AlignmentDirectional.topEnd,
+                          child: DabblerButton.icon(
+                            key: ChatImageKeys.remove(i),
+                            icon: 'close-circle',
+                            semanticLabel: l10n.messaging_image_remove,
+                            tone: DabblerButtonTone.filled,
+                            size: DabblerButtonSize.small,
+                            onPressed: sending ? null : () => onRemove(i),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

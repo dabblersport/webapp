@@ -1,6 +1,7 @@
 // KAN-1065: Create squad — name, one of My sports, city/area, max size —
 // then rpc_squad_create. A refusal stays on the form with its message.
 
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart'
     show sportsProvider;
@@ -115,89 +116,93 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: l.squads_create,
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () =>
+            closeForm(context, () => Navigator.of(context).maybePop()),
       ),
-      child: ListView(
-        padding: const EdgeInsets.all(DabblerSpacing.space6),
-        children: [
-          DabblerTextField(
-            key: const ValueKey<String>('squad-name'),
-            controller: _name,
-            label: l.squads_field_name,
-            enabled: !_busy,
-            errorText: _tried ? _nameError(l) : null,
-            onChanged: (_) => setState(() {}),
-          ),
-          const DabblerGap.v(DabblerSpacing.space6),
-          DabblerSection(
-            title: l.squads_field_sport,
-            compact: true,
-            children: [
-              if (loading && sports.isEmpty)
-                const DabblerSkeleton.text(lines: 1)
-              else if (sports.isEmpty)
-                DabblerInlineMessage(
-                  l.squads_no_sports,
-                  key: const ValueKey<String>('squad-no-sports'),
-                  tone: DabblerInlineMessageTone.info,
-                )
-              else
-                Wrap(
-                  spacing: DabblerSpacing.space2,
-                  runSpacing: DabblerSpacing.space2,
-                  children: [
-                    for (final s in sports)
-                      DabblerChip(
-                        key: ValueKey<String>('squad-sport-${s.sportKey}'),
-                        label: s.localizedName(context),
-                        selected: _sportKey == s.sportKey,
-                        onTap: _busy
-                            ? null
-                            : () => setState(() => _sportKey = s.sportKey),
-                      ),
-                  ],
-                ),
-              if (_tried && _sportKey == null && sports.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: DabblerSpacing.space2),
-                  child: DabblerInlineMessage(l.squads_sport_required),
-                ),
-            ],
-          ),
-          const DabblerGap.v(DabblerSpacing.space6),
-          DabblerTextField(
-            key: const ValueKey<String>('squad-city'),
-            controller: _city,
-            label: l.squads_field_city,
-            enabled: !_busy,
-          ),
-          const DabblerGap.v(DabblerSpacing.space6),
-          DabblerTextField(
-            key: const ValueKey<String>('squad-max'),
-            controller: _max,
-            label: l.squads_field_max,
-            enabled: !_busy,
-            keyboardType: TextInputType.number,
-            errorText: _tried ? _maxError(l) : null,
-            onChanged: (_) => setState(() {}),
-          ),
-          if (_error != null) ...[
+      child: UnsavedInput(
+        values: () => <Object?>[_name.text, _city.text, _max.text, _sportKey],
+        child: ListView(
+          padding: const EdgeInsets.all(DabblerSpacing.space6),
+          children: [
+            DabblerTextField(
+              key: const ValueKey<String>('squad-name'),
+              controller: _name,
+              label: l.squads_field_name,
+              enabled: !_busy,
+              errorText: _tried ? _nameError(l) : null,
+              onChanged: (_) => setState(() {}),
+            ),
             const DabblerGap.v(DabblerSpacing.space6),
-            DabblerInlineMessage(
-              _error!,
-              key: const ValueKey<String>('squad-create-error'),
+            DabblerSection(
+              title: l.squads_field_sport,
+              compact: true,
+              children: [
+                if (loading && sports.isEmpty)
+                  const DabblerSkeleton.text(lines: 1)
+                else if (sports.isEmpty)
+                  DabblerInlineMessage(
+                    l.squads_no_sports,
+                    key: const ValueKey<String>('squad-no-sports'),
+                    tone: DabblerInlineMessageTone.info,
+                  )
+                else
+                  Wrap(
+                    spacing: DabblerSpacing.space2,
+                    runSpacing: DabblerSpacing.space2,
+                    children: [
+                      for (final s in sports)
+                        DabblerChip(
+                          key: ValueKey<String>('squad-sport-${s.sportKey}'),
+                          label: s.localizedName(context),
+                          selected: _sportKey == s.sportKey,
+                          onTap: _busy
+                              ? null
+                              : () => setState(() => _sportKey = s.sportKey),
+                        ),
+                    ],
+                  ),
+                if (_tried && _sportKey == null && sports.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: DabblerSpacing.space2),
+                    child: DabblerInlineMessage(l.squads_sport_required),
+                  ),
+              ],
+            ),
+            const DabblerGap.v(DabblerSpacing.space6),
+            DabblerTextField(
+              key: const ValueKey<String>('squad-city'),
+              controller: _city,
+              label: l.squads_field_city,
+              enabled: !_busy,
+            ),
+            const DabblerGap.v(DabblerSpacing.space6),
+            DabblerTextField(
+              key: const ValueKey<String>('squad-max'),
+              controller: _max,
+              label: l.squads_field_max,
+              enabled: !_busy,
+              keyboardType: TextInputType.number,
+              errorText: _tried ? _maxError(l) : null,
+              onChanged: (_) => setState(() {}),
+            ),
+            if (_error != null) ...[
+              const DabblerGap.v(DabblerSpacing.space6),
+              DabblerInlineMessage(
+                _error!,
+                key: const ValueKey<String>('squad-create-error'),
+              ),
+            ],
+            const DabblerGap.v(DabblerSpacing.space8),
+            DabblerButton(
+              key: const ValueKey<String>('squad-create-submit'),
+              label: l.squads_create,
+              fullWidth: true,
+              loading: _busy,
+              disabled: sports.isEmpty,
+              onPressed: _submit,
             ),
           ],
-          const DabblerGap.v(DabblerSpacing.space8),
-          DabblerButton(
-            key: const ValueKey<String>('squad-create-submit'),
-            label: l.squads_create,
-            fullWidth: true,
-            loading: _busy,
-            disabled: sports.isEmpty,
-            onPressed: _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

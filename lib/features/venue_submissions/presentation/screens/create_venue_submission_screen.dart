@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -91,6 +92,28 @@ class _CreateVenueSubmissionScreenState
     _amenities.dispose();
     super.dispose();
   }
+
+  List<Object?> _typed() => <Object?>[
+    for (final c in <TextEditingController>[
+      _nameEn,
+      _nameAr,
+      _descriptionEn,
+      _descriptionAr,
+      _city,
+      _district,
+      _area,
+      _addressLine1,
+      _lat,
+      _lng,
+      _phone,
+      _website,
+      _instagram,
+      _surfaceType,
+      _amenities,
+    ])
+      c.text,
+    _isIndoor,
+  ];
 
   /// The snack messages, now DS toasts (same text).
   void _toast(String message) {
@@ -203,128 +226,136 @@ class _CreateVenueSubmissionScreenState
       topBar: DabblerNavigationTopBar.titled(
         title: isEditing ? 'Edit submission' : 'Create submission',
         backLabel: AppLocalizations.of(context).auth_back,
-        onBack: () => Navigator.of(context).maybePop(),
+        onBack: () =>
+            closeForm(context, () => Navigator.of(context).maybePop()),
       ),
-      body: ListView(
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
-        padding: DabblerInsets.screen,
-        children: [
-          if (isEditing) ...[
-            DabblerBanner(
-              icon: const DabblerIcon('info-circle'),
-              message: isEditable
-                  ? 'You can edit this submission and save as draft.'
-                  : 'This submission is read-only while ${initial.status.name}.',
+      body: UnsavedInput(
+        values: _typed,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          padding: DabblerInsets.screen,
+          children: [
+            if (isEditing) ...[
+              DabblerBanner(
+                icon: const DabblerIcon('info-circle'),
+                message: isEditable
+                    ? 'You can edit this submission and save as draft.'
+                    : 'This submission is read-only while ${initial.status.name}.',
+              ),
+              gap,
+            ],
+            DabblerCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DabblerText('Venue details', style: DabblerType.headline),
+                  gap,
+                  _field('Name (English)', _nameEn, isEditable),
+                  gap,
+                  _field('Name (Arabic)', _nameAr, isEditable),
+                  gap,
+                  _textArea(
+                    'Description (English)',
+                    _descriptionEn,
+                    isEditable,
+                  ),
+                  gap,
+                  _textArea('Description (Arabic)', _descriptionAr, isEditable),
+                  gap,
+                  _field('City', _city, isEditable),
+                  gap,
+                  _field('District', _district, isEditable),
+                  gap,
+                  _field('Area', _area, isEditable),
+                  gap,
+                  _field('Address line 1', _addressLine1, isEditable),
+                  gap,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _field(
+                          'Latitude',
+                          _lat,
+                          isEditable,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                      const DabblerGap.h(DabblerSpacing.space3),
+                      Expanded(
+                        child: _field(
+                          'Longitude',
+                          _lng,
+                          isEditable,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                    ],
+                  ),
+                  gap,
+                  _field(
+                    'Phone',
+                    _phone,
+                    isEditable,
+                    keyboardType: TextInputType.phone,
+                  ),
+                  gap,
+                  _field(
+                    'Website',
+                    _website,
+                    isEditable,
+                    keyboardType: TextInputType.url,
+                  ),
+                  gap,
+                  _field('Instagram', _instagram, isEditable),
+                  gap,
+                  DabblerInputRow(
+                    title: 'Indoor venue',
+                    enabled: isEditable,
+                    trailing: DabblerToggle(
+                      checked: _isIndoor,
+                      disabled: !isEditable,
+                      semanticLabel: 'Indoor venue',
+                      onChanged: isEditable
+                          ? (v) => setState(() => _isIndoor = v)
+                          : null,
+                    ),
+                  ),
+                  const DabblerGap.v(DabblerSpacing.space2),
+                  _field('Surface type', _surfaceType, isEditable),
+                  gap,
+                  _field('Amenities (comma separated)', _amenities, isEditable),
+                ],
+              ),
             ),
             gap,
-          ],
-          DabblerCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DabblerText('Venue details', style: DabblerType.headline),
-                gap,
-                _field('Name (English)', _nameEn, isEditable),
-                gap,
-                _field('Name (Arabic)', _nameAr, isEditable),
-                gap,
-                _textArea('Description (English)', _descriptionEn, isEditable),
-                gap,
-                _textArea('Description (Arabic)', _descriptionAr, isEditable),
-                gap,
-                _field('City', _city, isEditable),
-                gap,
-                _field('District', _district, isEditable),
-                gap,
-                _field('Area', _area, isEditable),
-                gap,
-                _field('Address line 1', _addressLine1, isEditable),
-                gap,
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _field(
-                        'Latitude',
-                        _lat,
-                        isEditable,
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                    const DabblerGap.h(DabblerSpacing.space3),
-                    Expanded(
-                      child: _field(
-                        'Longitude',
-                        _lng,
-                        isEditable,
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                  ],
-                ),
-                gap,
-                _field(
-                  'Phone',
-                  _phone,
-                  isEditable,
-                  keyboardType: TextInputType.phone,
-                ),
-                gap,
-                _field(
-                  'Website',
-                  _website,
-                  isEditable,
-                  keyboardType: TextInputType.url,
-                ),
-                gap,
-                _field('Instagram', _instagram, isEditable),
-                gap,
-                DabblerInputRow(
-                  title: 'Indoor venue',
-                  enabled: isEditable,
-                  trailing: DabblerToggle(
-                    checked: _isIndoor,
-                    disabled: !isEditable,
-                    semanticLabel: 'Indoor venue',
-                    onChanged: isEditable
-                        ? (v) => setState(() => _isIndoor = v)
-                        : null,
+            DabblerCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DabblerButton(
+                    label: 'Save as draft',
+                    icon: 'save-2',
+                    fullWidth: true,
+                    disabled: !isEditable || controller.isSaving,
+                    onPressed: () => _saveDraft(initial, notifier),
                   ),
-                ),
-                const DabblerGap.v(DabblerSpacing.space2),
-                _field('Surface type', _surfaceType, isEditable),
-                gap,
-                _field('Amenities (comma separated)', _amenities, isEditable),
-              ],
+                  gap,
+                  DabblerButton(
+                    label: 'Submit for review',
+                    icon: 'send-2',
+                    tone: DabblerButtonTone.outlined,
+                    fullWidth: true,
+                    disabled: !isEditable || controller.isSaving,
+                    onPressed: () => _submitForReview(initial, notifier),
+                  ),
+                ],
+              ),
             ),
-          ),
-          gap,
-          DabblerCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DabblerButton(
-                  label: 'Save as draft',
-                  icon: 'save-2',
-                  fullWidth: true,
-                  disabled: !isEditable || controller.isSaving,
-                  onPressed: () => _saveDraft(initial, notifier),
-                ),
-                gap,
-                DabblerButton(
-                  label: 'Submit for review',
-                  icon: 'send-2',
-                  tone: DabblerButtonTone.outlined,
-                  fullWidth: true,
-                  disabled: !isEditable || controller.isSaving,
-                  onPressed: () => _submitForReview(initial, notifier),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

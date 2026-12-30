@@ -6,6 +6,7 @@
 // (from finalized attendance), not open yet. Non-competitive events have no
 // score step. Players do not dispute: there is no dispute action.
 
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
@@ -70,7 +71,7 @@ class PostActivityScreen extends ConsumerWidget {
           ? context.isolate(title)
           : l.g02_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: onBack ?? () => backOrTab(context),
+      onBack: onBack ?? () => closeForm(context, () => backOrTab(context)),
     );
     final flow = state.flow;
     if (flow == null || state.loading && state.tally == null) {
@@ -279,137 +280,148 @@ class PostActivityScreen extends ConsumerWidget {
         t?.open != true ||
         s.scoreNotEnded ||
         (s.side != null && s.score != null);
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            key: ValueKey<String>('g02-step-${step?.name ?? 'none'}'),
-            padding: DabblerInsets.screen,
-            children: [
-              if (closes != null)
-                DabblerText(
-                  minutesUntil(closes, now) < 60
-                      ? l.g02_closes_in_min(minutesUntil(closes, now))
-                      : l.g02_closes_in(hoursUntil(closes, now)),
-                  key: const ValueKey<String>('g02-countdown'),
-                  tone: DabblerTextTone.secondary,
-                ),
-              const DabblerGap.v(DabblerSpacing.space2),
-              if (steps.isNotEmpty)
-                DabblerProgressBar(
-                  value: (s.step + 1) / steps.length,
-                  label: l.g02_step_of(s.step + 1, steps.length),
-                ),
-              const DabblerGap.v(DabblerSpacing.space4),
-              DabblerText(head, style: DabblerType.title3),
-              if (hint.isNotEmpty) ...[
-                const DabblerGap.v(DabblerSpacing.space1),
-                DabblerText(hint, tone: DabblerTextTone.secondary),
-              ],
-              const DabblerGap.v(DabblerSpacing.space4),
-              if (s.saveFailure != null) ...[
-                DabblerBanner(
-                  key: const ValueKey<String>('g02-save-failed'),
-                  tone: DabblerBannerTone.error,
-                  message: postActivityError(l, s.saveFailure!),
-                ),
+    return UnsavedInput(
+      // A step saves as it is left, so each starts afresh.
+      key: ValueKey<int>(s.step),
+      values: () => <Object?>[
+        s.drafts,
+        s.score?.a,
+        s.score?.b,
+        s.side,
+        s.mvpPick,
+      ],
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              key: ValueKey<String>('g02-step-${step?.name ?? 'none'}'),
+              padding: DabblerInsets.screen,
+              children: [
+                if (closes != null)
+                  DabblerText(
+                    minutesUntil(closes, now) < 60
+                        ? l.g02_closes_in_min(minutesUntil(closes, now))
+                        : l.g02_closes_in(hoursUntil(closes, now)),
+                    key: const ValueKey<String>('g02-countdown'),
+                    tone: DabblerTextTone.secondary,
+                  ),
+                const DabblerGap.v(DabblerSpacing.space2),
+                if (steps.isNotEmpty)
+                  DabblerProgressBar(
+                    value: (s.step + 1) / steps.length,
+                    label: l.g02_step_of(s.step + 1, steps.length),
+                  ),
                 const DabblerGap.v(DabblerSpacing.space4),
-              ],
-              if (step == PostStep.score && s.scoreNotEnded) ...[
-                DabblerBanner(
-                  key: const ValueKey<String>('g02-score-not-ended'),
-                  tone: DabblerBannerTone.info,
-                  message: l.g02_score_not_ended,
-                ),
+                DabblerText(head, style: DabblerType.title3),
+                if (hint.isNotEmpty) ...[
+                  const DabblerGap.v(DabblerSpacing.space1),
+                  DabblerText(hint, tone: DabblerTextTone.secondary),
+                ],
                 const DabblerGap.v(DabblerSpacing.space4),
+                if (s.saveFailure != null) ...[
+                  DabblerBanner(
+                    key: const ValueKey<String>('g02-save-failed'),
+                    tone: DabblerBannerTone.error,
+                    message: postActivityError(l, s.saveFailure!),
+                  ),
+                  const DabblerGap.v(DabblerSpacing.space4),
+                ],
+                if (step == PostStep.score && s.scoreNotEnded) ...[
+                  DabblerBanner(
+                    key: const ValueKey<String>('g02-score-not-ended'),
+                    tone: DabblerBannerTone.info,
+                    message: l.g02_score_not_ended,
+                  ),
+                  const DabblerGap.v(DabblerSpacing.space4),
+                ],
+                if (step == PostStep.score && t == null)
+                  DabblerEmptyState.error(
+                    key: const ValueKey<String>('g02-score-failed'),
+                    title: l.g02_score_load_failed,
+                    retryLabel: l.feed_retry,
+                    onRetry: ctrl.retryResult,
+                  )
+                else if (step == PostStep.score)
+                  ScoreStep(
+                    score: s.score ?? const Score(0, 0),
+                    side: s.side,
+                    finalScore: t!.open ? null : t.finalScore,
+                    onScore: t.open && !s.busy && !s.scoreNotEnded
+                        ? ctrl.setScore
+                        : null,
+                    onSide: t.open && !s.busy && !s.scoreNotEnded
+                        ? ctrl.setSide
+                        : null,
+                  )
+                else if (step == PostStep.mvp)
+                  MvpStep(
+                    candidates: s.mvp?.candidates ?? const [],
+                    pick: s.mvpPick,
+                    unnamed: l.g02_unnamed,
+                    onPick: s.busy ? null : ctrl.setMvp,
+                  )
+                else if (step != null)
+                  ..._groups(l, s, s.flow!, step, s.busy ? null : ctrl),
               ],
-              if (step == PostStep.score && t == null)
-                DabblerEmptyState.error(
-                  key: const ValueKey<String>('g02-score-failed'),
-                  title: l.g02_score_load_failed,
-                  retryLabel: l.feed_retry,
-                  onRetry: ctrl.retryResult,
-                )
-              else if (step == PostStep.score)
-                ScoreStep(
-                  score: s.score ?? const Score(0, 0),
-                  side: s.side,
-                  finalScore: t!.open ? null : t.finalScore,
-                  onScore: t.open && !s.busy && !s.scoreNotEnded
-                      ? ctrl.setScore
-                      : null,
-                  onSide: t.open && !s.busy && !s.scoreNotEnded
-                      ? ctrl.setSide
-                      : null,
-                )
-              else if (step == PostStep.mvp)
-                MvpStep(
-                  candidates: s.mvp?.candidates ?? const [],
-                  pick: s.mvpPick,
-                  unnamed: l.g02_unnamed,
-                  onPick: s.busy ? null : ctrl.setMvp,
-                )
-              else if (step != null)
-                ..._groups(l, s, s.flow!, step, s.busy ? null : ctrl),
-            ],
+            ),
           ),
-        ),
-        Padding(
-          padding: DabblerInsets.screen,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DabblerButton(
-                key: const ValueKey<String>('g02-next'),
-                label: s.isLast ? l.g02_submit : l.g02_next,
-                fullWidth: true,
-                loading: s.busy,
-                disabled: !scoreReady,
-                onPressed: () => go(ctrl.next),
-              ),
-              const DabblerGap.v(DabblerSpacing.space2),
-              Row(
-                children: [
-                  if (s.step > 0)
+          Padding(
+            padding: DabblerInsets.screen,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DabblerButton(
+                  key: const ValueKey<String>('g02-next'),
+                  label: s.isLast ? l.g02_submit : l.g02_next,
+                  fullWidth: true,
+                  loading: s.busy,
+                  disabled: !scoreReady,
+                  onPressed: () => go(ctrl.next),
+                ),
+                const DabblerGap.v(DabblerSpacing.space2),
+                Row(
+                  children: [
+                    if (s.step > 0)
+                      Expanded(
+                        child: DabblerButton(
+                          key: const ValueKey<String>('g02-back'),
+                          label: l.g02_back,
+                          tone: DabblerButtonTone.neutral,
+                          size: DabblerButtonSize.small,
+                          fullWidth: true,
+                          disabled: s.busy,
+                          onPressed: ctrl.back,
+                        ),
+                      ),
+                    if (s.step > 0) const DabblerGap.h(DabblerSpacing.space2),
                     Expanded(
                       child: DabblerButton(
-                        key: const ValueKey<String>('g02-back'),
-                        label: l.g02_back,
-                        tone: DabblerButtonTone.neutral,
+                        key: const ValueKey<String>('g02-skip'),
+                        label: l.g02_skip,
+                        tone: DabblerButtonTone.secondary,
                         size: DabblerButtonSize.small,
                         fullWidth: true,
                         disabled: s.busy,
-                        onPressed: ctrl.back,
+                        onPressed: () => go(ctrl.skip),
                       ),
                     ),
-                  if (s.step > 0) const DabblerGap.h(DabblerSpacing.space2),
-                  Expanded(
-                    child: DabblerButton(
-                      key: const ValueKey<String>('g02-skip'),
-                      label: l.g02_skip,
-                      tone: DabblerButtonTone.secondary,
-                      size: DabblerButtonSize.small,
-                      fullWidth: true,
-                      disabled: s.busy,
-                      onPressed: () => go(ctrl.skip),
-                    ),
-                  ),
-                ],
-              ),
-              const DabblerGap.v(DabblerSpacing.space2),
-              DabblerButton(
-                key: const ValueKey<String>('g02-dismiss'),
-                label: l.g02_dismiss,
-                tone: DabblerButtonTone.neutral,
-                size: DabblerButtonSize.small,
-                fullWidth: true,
-                disabled: s.busy,
-                onPressed: () => _dismiss(context, l, ctrl),
-              ),
-            ],
+                  ],
+                ),
+                const DabblerGap.v(DabblerSpacing.space2),
+                DabblerButton(
+                  key: const ValueKey<String>('g02-dismiss'),
+                  label: l.g02_dismiss,
+                  tone: DabblerButtonTone.neutral,
+                  size: DabblerButtonSize.small,
+                  fullWidth: true,
+                  disabled: s.busy,
+                  onPressed: () => _dismiss(context, l, ctrl),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

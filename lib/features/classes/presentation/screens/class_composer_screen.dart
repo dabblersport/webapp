@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/constants/timing/class_timing.dart';
 import 'package:dabbler/core/system_ui/system_chrome_sync.dart';
 import 'package:dabbler/core/utils/create_request_id.dart';
@@ -231,9 +232,37 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
     if (_step > _first) {
       goTo(_step - 1);
     } else {
-      _leave();
+      closeForm(context, _leave);
     }
   }
+
+  /// What the partner has put in: not the sport the carousel opens on, nor the
+  /// name and description the flow suggests.
+  List<Object?> _typed() => <Object?>[
+    draft.type,
+    if (edit != null || !_nameSuggested) draft.title else '',
+    if (edit != null || !_descriptionSuggested) draft.description else '',
+    draft.level,
+    draft.placeKind,
+    draft.venueSpaceId,
+    draft.placeLabel,
+    draft.pinLat,
+    draft.pinLng,
+    if (edit != null) ...<Object?>[
+      draft.date,
+      draft.startMinutes,
+      draft.weekdays,
+    ],
+    draft.durationMinutes,
+    draft.sessionCount,
+    draft.capacity,
+    draft.waitlistWhenFull,
+    draft.bookingMode,
+    priceField.text,
+    coursePriceField.text,
+    draft.sessionPriceOverride,
+    for (final c in _details.values) c.text,
+  ];
 
   void _leave() {
     final router = GoRouter.maybeOf(context);
@@ -480,45 +509,50 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
     return SystemChromeSurface(
       top: ground,
       bottom: ground,
-      child: ClassCreateTitleFit(
-        title: title,
-        child: DabblerCreationFlowPage(
-          key: ValueKey<int>(step),
-          stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
-          stepIndex: step - _first,
-          stepLabel: l.classes_step_of(
-            step - _first + 1,
-            e == null ? ClassStep.count : ClassStep.count - _first,
-          ),
-          label: label,
+      child: UnsavedInput(
+        values: _typed,
+        child: ClassCreateTitleFit(
           title: title,
-          navLabel: step == _first ? l.classes_close : l.auth_back,
-          navKind: step == ClassStep.sport
-              ? DabblerCreationNavKind.close
-              : DabblerCreationNavKind.back,
-          onNav: _back,
-          body: body,
-          bodyPadding: step == ClassStep.sport
-              ? const EdgeInsetsDirectional.only(
-                  top: DabblerCreationFlowPage.sportCarouselTop,
-                )
-              : DabblerCreationFlowPage.defaultBodyPadding,
-          bodyGap: gap,
-          hintStyle: step == ClassStep.sport
-              ? DabblerType.caption1
-              : DabblerType.captionNotif,
-          nextHint: hint,
-          disabledReason: errors.isEmpty
-              ? null
-              : classCreateErrorText(l, errors.first),
-          continueLabel: continueLabel,
-          onContinue: !enabled
-              ? null
-              : last
-              ? _publish
-              : () => goTo(step + 1),
-          theme: theme,
-          children: children,
+          child: DabblerCreationFlowPage(
+            key: ValueKey<int>(step),
+            stepCount: e == null ? ClassStep.count : ClassStep.count - _first,
+            stepIndex: step - _first,
+            stepLabel: l.classes_step_of(
+              step - _first + 1,
+              e == null ? ClassStep.count : ClassStep.count - _first,
+            ),
+            label: label,
+            title: title,
+            navLabel: step == _first ? l.classes_close : l.auth_back,
+            navKind:
+                step == ClassStep.sport ||
+                    (step == _first && !DabblerWindowSize.of(context).isPhone)
+                ? DabblerCreationNavKind.close
+                : DabblerCreationNavKind.back,
+            onNav: _back,
+            body: body,
+            bodyPadding: step == ClassStep.sport
+                ? const EdgeInsetsDirectional.only(
+                    top: DabblerCreationFlowPage.sportCarouselTop,
+                  )
+                : DabblerCreationFlowPage.defaultBodyPadding,
+            bodyGap: gap,
+            hintStyle: step == ClassStep.sport
+                ? DabblerType.caption1
+                : DabblerType.captionNotif,
+            nextHint: hint,
+            disabledReason: errors.isEmpty
+                ? null
+                : classCreateErrorText(l, errors.first),
+            continueLabel: continueLabel,
+            onContinue: !enabled
+                ? null
+                : last
+                ? _publish
+                : () => goTo(step + 1),
+            theme: theme,
+            children: children,
+          ),
         ),
       ),
     );

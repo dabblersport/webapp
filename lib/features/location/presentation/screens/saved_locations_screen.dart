@@ -28,6 +28,16 @@ class SavedLocationsScreen extends ConsumerWidget {
     final canPop = Navigator.of(context).canPop();
     final l10n = AppLocalizations.of(context);
 
+    // Over the list on a phone; under it on a larger window, which may be low,
+    // so it covers no place (KAN-1127).
+    final phone = DabblerWindowSize.of(context).isPhone;
+    final add = DabblerButton(
+      label: l10n.location_add_place,
+      icon: 'location-add',
+      fullWidth: true,
+      onPressed: () => startAddSavedPlace(context, ref),
+    );
+
     return DabblerPage(
       topBar: DabblerNavigationTopBar.titled(
         title: l10n.settings_tile_location,
@@ -37,12 +47,16 @@ class SavedLocationsScreen extends ConsumerWidget {
           canPop ? () => Navigator.of(context).maybePop() : null,
         ),
       ),
-      bottomOverlay: DabblerButton(
-        label: l10n.location_add_place,
-        icon: 'location-add',
-        fullWidth: true,
-        onPressed: () => startAddSavedPlace(context, ref),
-      ),
+      bottomOverlay: phone ? add : null,
+      bottomBar: phone
+          ? null
+          : Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DabblerSpacing.space5,
+                vertical: DabblerSpacing.space4,
+              ),
+              child: add,
+            ),
       body: asyncLocations.when(
         loading: () => const Center(child: DabblerSpinner()),
         error: (e, _) => Center(
@@ -55,11 +69,13 @@ class SavedLocationsScreen extends ConsumerWidget {
           final sorted = [...primary, ...rest];
 
           return ListView(
-            padding: const EdgeInsetsDirectional.fromSTEB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               DabblerSpacing.space5,
               DabblerSpacing.space5,
               DabblerSpacing.space5,
-              DabblerSpacing.floatingBarClearance,
+              phone
+                  ? DabblerSpacing.floatingBarClearance
+                  : DabblerSpacing.space5,
             ),
             children: [
               DabblerText(

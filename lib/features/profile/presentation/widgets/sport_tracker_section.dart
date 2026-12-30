@@ -179,14 +179,16 @@ class SportTrackerSection extends ConsumerWidget {
           onAction: onSeeAll,
         ),
       ),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: _gutter,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DabblerSpacing.space3,
-            children: [for (final m in matches) _SportMatchCard(match: m)],
+      DabblerRailArrows(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: _gutter,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: DabblerSpacing.space3,
+              children: [for (final m in matches) _SportMatchCard(match: m)],
+            ),
           ),
         ),
       ),

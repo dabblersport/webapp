@@ -33,25 +33,27 @@ class ChipsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: DabblerSizing.touchTargetMin + DabblerSpacing.space3,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: DabblerSpacing.space6,
-          vertical: DabblerSpacing.space1,
+      child: DabblerRailArrows(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: DabblerSpacing.space6,
+            vertical: DabblerSpacing.space1,
+          ),
+          itemCount: chips.length,
+          separatorBuilder: (_, __) =>
+              const SizedBox(width: DabblerSpacing.space3),
+          itemBuilder: (context, i) {
+            final c = chips[i];
+            return Center(
+              child: NotifChip(
+                data: c,
+                active: c.key == activeKey,
+                onTap: () => onChanged(c.key),
+              ),
+            );
+          },
         ),
-        itemCount: chips.length,
-        separatorBuilder: (_, __) =>
-            const SizedBox(width: DabblerSpacing.space3),
-        itemBuilder: (context, i) {
-          final c = chips[i];
-          return Center(
-            child: NotifChip(
-              data: c,
-              active: c.key == activeKey,
-              onTap: () => onChanged(c.key),
-            ),
-          );
-        },
       ),
     );
   }

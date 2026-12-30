@@ -4,6 +4,7 @@
 // unanswered review accepted, and auto-finalized (not recorded). Opened from
 // the no-show and review notices. The card is the inbox's card (W1-F2).
 
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/attendance/domain/attendance_list_models.dart';
 import 'package:dabbler/features/attendance/presentation/attendance_list_controller.dart'
@@ -72,7 +73,7 @@ class _NoShowScreenBody extends ConsumerWidget {
     final topBar = DabblerNavigationTopBar.titled(
       title: l.g05_title,
       backLabel: AppLocalizations.of(context).auth_back,
-      onBack: onBack ?? () => context.pop(),
+      onBack: onBack ?? () => closeForm(context, () => context.pop()),
     );
     final s = state.status;
     if (s == null) {

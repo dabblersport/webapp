@@ -4,6 +4,7 @@
 // meetup (KAN-1090), Classes for a class, course or its manage screen, Profile for My
 // classes (KAN-1087), home for everything else.
 
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -58,7 +59,8 @@ class BackOrTabScope extends StatelessWidget {
     return PopScope(
       canPop: router == null || router.canPop(),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) backOrTab(context);
+        // A form off a phone asks about what was typed first.
+        if (!didPop && !FormCloseScope.answers(context)) backOrTab(context);
       },
       child: child,
     );

@@ -288,11 +288,16 @@ void openInSection(
 }
 
 /// What a header's Back does here, or null when it has none: beside the list
-/// there is nothing to go back to. [page] is what it does on a page of its
-/// own.
+/// there is nothing to go back to. [page] is what it does on a page that was
+/// pushed over another.
 VoidCallback? sectionBack(BuildContext context, VoidCallback? page) {
   final scope = _PaneScope.of(context);
-  if (scope == null || scope.plain) return page;
+  // On a phone, a page opened by its address has nothing under it: its Back is
+  // the section's own, to the list and from there home.
+  if (scope == null ||
+      scope.plain && (GoRouter.maybeOf(context)?.canPop() ?? true)) {
+    return page;
+  }
   final section = scope.section;
   if (scope.isList) return section._leave;
   final beside = scope.wide;

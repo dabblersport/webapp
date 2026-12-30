@@ -86,25 +86,27 @@ class PostMediaCarousel extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width * 0.72;
     return SizedBox(
       height: carouselHeight,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: padding ?? EdgeInsets.zero,
-        itemCount: urls.length,
-        separatorBuilder: (_, __) =>
-            const SizedBox(width: DabblerSpacing.space2),
-        itemBuilder: (_, i) => DabblerImage(
-          url: urls[i],
-          width: width,
-          height: carouselHeight,
-          radius: DabblerRadius.lgAll,
-          overlay: Align(
-            alignment: AlignmentDirectional.topEnd,
-            child: Padding(
-              padding: const EdgeInsets.all(DabblerSpacing.space2),
-              child: DabblerBadge(label: '${i + 1}/${urls.length}'),
+      child: DabblerRailArrows(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: padding ?? EdgeInsets.zero,
+          itemCount: urls.length,
+          separatorBuilder: (_, __) =>
+              const SizedBox(width: DabblerSpacing.space2),
+          itemBuilder: (_, i) => DabblerImage(
+            url: urls[i],
+            width: width,
+            height: carouselHeight,
+            radius: DabblerRadius.lgAll,
+            overlay: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: const EdgeInsets.all(DabblerSpacing.space2),
+                child: DabblerBadge(label: '${i + 1}/${urls.length}'),
+              ),
             ),
+            onTap: () => openViewer(context, urls, i),
           ),
-          onTap: () => openViewer(context, urls, i),
         ),
       ),
     );

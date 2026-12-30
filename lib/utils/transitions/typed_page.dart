@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/features/home/presentation/widgets/app_side_navigation.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart'
     show DabblerPageType;
@@ -17,7 +18,11 @@ abstract interface class TypedPage {
 /// alone. [framed] is off for the tabs, which the shell frames.
 Widget inPageFrame(bool framed, DabblerPageType pageType, Widget page) =>
     framed && pageType != DabblerPageType.focus
-    ? PushedPageFrame(child: page)
+    ? PushedPageFrame(
+        child: pageType == DabblerPageType.form
+            ? FormCloseScope(child: page)
+            : page,
+      )
     : page;
 
 /// The platform's own page, with its swipe back.

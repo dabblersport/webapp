@@ -4,6 +4,7 @@
 // with its neighbours peeking, a page indicator, and Continue, which opens
 // the existing Create game or Create meet-up flow with the sport chosen.
 
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/utils/calendar_labels.dart';
 import 'package:dabbler/app/app_router.dart' show rootNavigatorKey;
 import 'package:dabbler/core/utils/sport_keys.dart';
@@ -192,7 +193,7 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
       topBar: DabblerNavigationTopBar.titled(
         title: l.create_play_header,
         backLabel: l.create_play_close,
-        onBack: _close,
+        onBack: () => closeForm(context, _close),
       ),
       child: sports.when(
         loading: () =>
@@ -260,37 +261,40 @@ class _CreatePlayScreenState extends ConsumerState<CreatePlayScreen> {
             behavior: ScrollConfiguration.of(
               context,
             ).copyWith(dragDevices: _dragDevices),
-            child: PageView.builder(
-              controller: pages,
-              itemCount: list.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (context, i) => AnimatedScale(
-                scale: i == index ? 1 : _restScale,
-                duration: DabblerMotion.reduceMotion(context)
-                    ? Duration.zero
-                    : DabblerMotion.slow,
-                curve: DabblerMotion.easeOut,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: DabblerSpacing.space2,
-                  ),
-                  child: _SportCard(
-                    key: ValueKey<String>('create_play_sport_${list[i].id}'),
-                    name: _name(context, list[i]),
-                    sport: list[i],
-                    meetup:
-                        createPlayFlowFor(
-                          list[i],
-                          meetupsEnabled: ref.watch(meetupsEnabledProvider),
-                        ) ==
-                        CreatePlayFlow.meetup,
-                    onTap: () => i == index
-                        ? _continue(list[i])
-                        : _pages.animateToPage(
-                            i,
-                            duration: DabblerMotion.pageTransition,
-                            curve: DabblerMotion.easeOut,
-                          ),
+            // An arrow moves the row by a card: its step is the cards' share.
+            child: DabblerRailArrows(
+              child: PageView.builder(
+                controller: pages,
+                itemCount: list.length,
+                onPageChanged: (i) => setState(() => _index = i),
+                itemBuilder: (context, i) => AnimatedScale(
+                  scale: i == index ? 1 : _restScale,
+                  duration: DabblerMotion.reduceMotion(context)
+                      ? Duration.zero
+                      : DabblerMotion.slow,
+                  curve: DabblerMotion.easeOut,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: DabblerSpacing.space2,
+                    ),
+                    child: _SportCard(
+                      key: ValueKey<String>('create_play_sport_${list[i].id}'),
+                      name: _name(context, list[i]),
+                      sport: list[i],
+                      meetup:
+                          createPlayFlowFor(
+                            list[i],
+                            meetupsEnabled: ref.watch(meetupsEnabledProvider),
+                          ) ==
+                          CreatePlayFlow.meetup,
+                      onTap: () => i == index
+                          ? _continue(list[i])
+                          : _pages.animateToPage(
+                              i,
+                              duration: DabblerMotion.pageTransition,
+                              curve: DabblerMotion.easeOut,
+                            ),
+                    ),
                   ),
                 ),
               ),

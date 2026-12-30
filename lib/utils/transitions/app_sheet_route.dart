@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -117,7 +118,7 @@ class AppSheetRoute<T> extends PopupRoute<T> {
         closeLabel ?? l10n?.sheet_close ?? DabblerSheet.defaultCloseLabel;
     final String resolvedScrim =
         scrimLabel ?? l10n?.sheet_dismiss ?? DabblerSheet.defaultScrimLabel;
-    return AnimatedBuilder(
+    final Widget sheet = AnimatedBuilder(
       animation: animation,
       child: builder(context),
       builder: (context, body) {
@@ -156,6 +157,7 @@ class AppSheetRoute<T> extends PopupRoute<T> {
         );
       },
     );
+    return wide == DabblerSheetWide.form ? FormCloseScope(child: sheet) : sheet;
   }
 
   // No route-level slide: that is what slid the scrim with the panel.

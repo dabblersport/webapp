@@ -1,3 +1,4 @@
+import 'package:dabbler/core/navigation/list_detail_section.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart';
 import 'package:dabbler/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:dabbler/features/home/presentation/widgets/section_themed.dart';
@@ -72,6 +73,17 @@ NavigationBranch branchForPath(String path) {
   return NavigationBranch.home;
 }
 
+/// Whether [path] is a page the navigation has no entry for, so nothing is
+/// marked beside it: Messages, Notifications, Settings and a profile.
+bool isOutsideNavigation(String path) =>
+    path == RoutePaths.notifications ||
+    path == RoutePaths.profile ||
+    path.startsWith('${RoutePaths.profile}/') ||
+    path == RoutePaths.userProfile ||
+    path.startsWith('${RoutePaths.userProfile}/') ||
+    isMessagesPath(path) ||
+    isSettingsPath(path);
+
 /// Where each destination of the navigation lives.
 const Map<String, String> _tabPaths = <String, String>{
   ShellNavIds.home: RoutePaths.home,
@@ -82,7 +94,8 @@ const Map<String, String> _tabPaths = <String, String>{
 };
 
 /// The side rail or menu beside a page pushed over the shell: the same entries,
-/// the tab the page was opened from marked, and in that tab's colours.
+/// in the colours of the tab the page was opened from, with that tab marked
+/// unless the page is one the menu has no entry for ([isOutsideNavigation]).
 class AppSideNavigation extends ConsumerStatefulWidget {
   const AppSideNavigation({super.key, required this.router});
 
@@ -102,6 +115,12 @@ class _AppSideNavigationState extends ConsumerState<AppSideNavigation> {
     widget.router.routerDelegate.currentConfiguration.uri.path,
   );
 
+  /// The page's own address, a pushed one's too: it is the top one when this is
+  /// first built.
+  late final bool _outside = isOutsideNavigation(
+    widget.router.routerDelegate.currentConfiguration.last.matchedLocation,
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -110,7 +129,7 @@ class _AppSideNavigationState extends ConsumerState<AppSideNavigation> {
       child: DabblerSideNavigation(
         extended: DabblerWindowSize.of(context).isWide,
         items: shellNavItems(l, showsPlay: ref.watch(playTabVisibleProvider)),
-        active: shellNavIdOf(_branch),
+        active: _outside ? null : shellNavIdOf(_branch),
         onSelect: (id) => widget.router.go(_tabPaths[id] ?? RoutePaths.home),
         menuOpen: _menuOpen,
         onAction: (open) => setState(() => _menuOpen = open),

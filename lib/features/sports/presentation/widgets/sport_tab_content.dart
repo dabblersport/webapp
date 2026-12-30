@@ -640,18 +640,20 @@ class _Rail extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: kSportGutter,
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (int i = 0; i < children.length; i++) ...<Widget>[
-            if (i > 0) const DabblerGap.h(DabblerSpacing.space4),
-            children[i],
+  Widget build(BuildContext context) => DabblerRailArrows(
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: kSportGutter,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (int i = 0; i < children.length; i++) ...<Widget>[
+              if (i > 0) const DabblerGap.h(DabblerSpacing.space4),
+              children[i],
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

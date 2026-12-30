@@ -19,7 +19,10 @@ DabblerNavigationTopBar settingsInnerTopBar(
     border: true,
     title: title,
     backLabel: AppLocalizations.of(context).auth_back,
-    onBack: sectionBack(context, () => context.pop()),
+    onBack: sectionBack(
+      context,
+      () => context.canPop() ? context.pop() : context.go('/settings'),
+    ),
     actions: [
       ...extraActions,
       if (showHelp)

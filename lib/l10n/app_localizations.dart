@@ -25680,6 +25680,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t share this. Try again.'**
   String get share_failed;
+
+  /// Dialog on a wide window: closing a form that has unsaved input.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get form_discard_title;
+
+  /// Body of the discard dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed won\'t be saved.'**
+  String get form_discard_body;
+
+  /// Discard dialog: stay on the form.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get form_discard_keep;
+
+  /// Discard dialog: close the form without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get form_discard_action;
 }
 
 class _AppLocalizationsDelegate

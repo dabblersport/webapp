@@ -42,6 +42,16 @@ final activityLogControllerProvider =
       return ActivityLogController(
         feed: ref.watch(activityFeedDatasourceProvider),
         social: ref.watch(publicActivityRepositoryProvider),
-        profileId: () => ref.read(myProfileIdProvider.future),
+        profileId: () async {
+          // Held while it loads: the persona is seeded in the middle of a page
+          // opened directly, and a provider nobody listens to is then thrown
+          // away with its future never completed.
+          final id = ref.listen(myProfileIdProvider.future, (_, __) {});
+          try {
+            return await id.read();
+          } finally {
+            id.close();
+          }
+        },
       );
     });

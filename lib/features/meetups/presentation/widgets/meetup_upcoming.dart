@@ -86,13 +86,15 @@ class MeetupUpcoming extends StatelessWidget {
         if (tiles.length == 1)
           Padding(padding: gutter, child: tiles.first)
         else
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: gutter,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: DabblerSpacing.space3,
-              children: tiles,
+          DabblerRailArrows(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: gutter,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: DabblerSpacing.space3,
+                children: tiles,
+              ),
             ),
           ),
       ],

@@ -39,6 +39,10 @@ const Key appShot = Key('app-shot');
 /// Every request made, as `METHOD path?query`.
 final List<String> requests = <String>[];
 
+/// The server's own answer to a request, for a test that needs rows; null
+/// leaves it to [_serve]. Set it back to null when the test is done.
+Future<Object?> Function(http.Request r)? answer;
+
 Future<http.Response> _serve(http.Request r) async {
   http.Response json(Object? body) => http.Response(
     jsonEncode(body),
@@ -51,6 +55,8 @@ Future<http.Response> _serve(http.Request r) async {
     '${r.method} $path?${r.url.query}'
     '${path.contains('/rpc/') ? ' ${r.body}' : ''}',
   );
+  final own = await answer?.call(r);
+  if (own != null) return json(own);
   if (path.endsWith('/auth/v1/user')) {
     return json({
       'id': 'u1',

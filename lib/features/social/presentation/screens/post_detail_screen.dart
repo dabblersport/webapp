@@ -906,79 +906,83 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   Widget _buildAttachmentRow() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: DabblerSpacing.space2,
-            ),
-            child: DabblerAttachmentAddTile(
-              semanticLabel: AppLocalizations.of(context).post_detail_add,
-              label: AppLocalizations.of(context).post_detail_add,
-              onTap: _isUploading
-                  ? null
-                  : () => _pickImage(ImageSource.gallery),
-            ),
-          ),
-          if (_isUploading)
-            const SizedBox(
-              width: DabblerSizing.thumbnail,
-              height: DabblerSizing.thumbnail,
-              child: Center(child: DabblerSpinner(size: DabblerSpinnerSize.sm)),
-            ),
-          if (_attachedImageUrl != null)
+    return DabblerRailArrows(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
             Padding(
               padding: const EdgeInsetsDirectional.only(
                 end: DabblerSpacing.space2,
               ),
-              child: DabblerAttachmentChip(
-                thumbnail: DabblerImage(url: _attachedImageUrl),
-                thumbnailSize: 60,
-                borderRadius: DabblerRadius.mdAll,
-                semanticLabel: AppLocalizations.of(context).post_detail_image,
-                removeLabel: AppLocalizations.of(
-                  context,
-                ).post_detail_remove_image,
-                onRemove: () => setState(() {
-                  _attachedImageUrl = null;
-                  _onTextChanged();
-                }),
+              child: DabblerAttachmentAddTile(
+                semanticLabel: AppLocalizations.of(context).post_detail_add,
+                label: AppLocalizations.of(context).post_detail_add,
+                onTap: _isUploading
+                    ? null
+                    : () => _pickImage(ImageSource.gallery),
               ),
             ),
-          if (_attachedGifUrl != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: DabblerSpacing.space2,
-              ),
-              child: DabblerAttachmentChip(
-                thumbnail: DabblerImage(
-                  url: _attachedGifUrl,
-                  overlay: const DabblerBadge(label: 'GIF'),
+            if (_isUploading)
+              const SizedBox(
+                width: DabblerSizing.thumbnail,
+                height: DabblerSizing.thumbnail,
+                child: Center(
+                  child: DabblerSpinner(size: DabblerSpinnerSize.sm),
                 ),
-                size: const Size(80, 60),
-                borderRadius: DabblerRadius.mdAll,
-                semanticLabel: 'GIF',
+              ),
+            if (_attachedImageUrl != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: DabblerSpacing.space2,
+                ),
+                child: DabblerAttachmentChip(
+                  thumbnail: DabblerImage(url: _attachedImageUrl),
+                  thumbnailSize: 60,
+                  borderRadius: DabblerRadius.mdAll,
+                  semanticLabel: AppLocalizations.of(context).post_detail_image,
+                  removeLabel: AppLocalizations.of(
+                    context,
+                  ).post_detail_remove_image,
+                  onRemove: () => setState(() {
+                    _attachedImageUrl = null;
+                    _onTextChanged();
+                  }),
+                ),
+              ),
+            if (_attachedGifUrl != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: DabblerSpacing.space2,
+                ),
+                child: DabblerAttachmentChip(
+                  thumbnail: DabblerImage(
+                    url: _attachedGifUrl,
+                    overlay: const DabblerBadge(label: 'GIF'),
+                  ),
+                  size: const Size(80, 60),
+                  borderRadius: DabblerRadius.mdAll,
+                  semanticLabel: 'GIF',
+                  removeLabel: AppLocalizations.of(
+                    context,
+                  ).post_detail_remove_gif,
+                  onRemove: () => setState(() {
+                    _attachedGifUrl = null;
+                    _onTextChanged();
+                  }),
+                ),
+              ),
+            if (_attachedPlace != null)
+              DabblerAttachmentChip(
+                icon: 'location',
+                label: _attachedPlace!.name,
                 removeLabel: AppLocalizations.of(
                   context,
-                ).post_detail_remove_gif,
-                onRemove: () => setState(() {
-                  _attachedGifUrl = null;
-                  _onTextChanged();
-                }),
+                ).post_detail_remove_location,
+                onRemove: () => setState(() => _attachedPlace = null),
               ),
-            ),
-          if (_attachedPlace != null)
-            DabblerAttachmentChip(
-              icon: 'location',
-              label: _attachedPlace!.name,
-              removeLabel: AppLocalizations.of(
-                context,
-              ).post_detail_remove_location,
-              onRemove: () => setState(() => _attachedPlace = null),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

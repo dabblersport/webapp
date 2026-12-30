@@ -6325,5 +6325,13 @@
   "forgot_password_failed": "Couldn't send the reset email. Try again.",
   "@forgot_password_failed": {"description": "Forgot password: sending the reset email failed."},
   "share_failed": "Couldn't share this. Try again.",
-  "@share_failed": {"description": "Toast when the share sheet or the image to share fails."}
+  "@share_failed": {"description": "Toast when the share sheet or the image to share fails."},
+  "form_discard_title": "Discard your changes?",
+  "@form_discard_title": {"description": "Dialog on a wide window: closing a form that has unsaved input."},
+  "form_discard_body": "What you typed won't be saved.",
+  "@form_discard_body": {"description": "Body of the discard dialog."},
+  "form_discard_keep": "Keep editing",
+  "@form_discard_keep": {"description": "Discard dialog: stay on the form."},
+  "form_discard_action": "Discard",
+  "@form_discard_action": {"description": "Discard dialog: close the form without saving."}
 }

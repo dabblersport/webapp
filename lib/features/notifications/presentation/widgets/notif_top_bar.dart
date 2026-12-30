@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/utils/constants/route_constants.dart';
 
 /// Which of the two lists the screen is showing. Moved here with [TopBar] and
 /// [ModeToggle], which cannot see a library-private enum from another file.
@@ -51,7 +52,20 @@ class TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final router = GoRouter.maybeOf(context);
-    final canBack = showBack && (router?.canPop() ?? false);
+    final size = DabblerWindowSize.of(context);
+    final canPop = router?.canPop() ?? false;
+    // Opened by its address on a phone there is no bar or menu either: Back
+    // goes home (KAN-1127).
+    final canBack = showBack && router != null && (canPop || size.isPhone);
+    // In the 360 pane beside the log, Back leaves the title no room next to
+    // the text action, which then takes a line of its own.
+    final twoLines = _isNotifications && canBack && size.isWide;
+    final Widget markAll = DabblerTextLink(
+      key: const ValueKey<String>('notif-mark-all-read'),
+      label: l10n.notif_mark_all_read,
+      underline: false,
+      onPressed: onMarkAllRead,
+    );
     // KAN-1028: design A header — display title, Refresh, and a text
     // "Mark all read" (Notifications tab only). No settings glyph (settings
     // live under Profile > Settings > Notifications) and no bottom border.
@@ -75,7 +89,8 @@ class TopBar extends StatelessWidget {
                   semanticLabel: l10n.notif_back,
                   tone: DabblerButtonTone.text,
                   mirrorInRtl: true,
-                  onPressed: () => router!.pop(),
+                  onPressed: () =>
+                      canPop ? router.pop() : router.go(RoutePaths.home),
                 ),
               Expanded(
                 child: DabblerText(
@@ -93,16 +108,21 @@ class TopBar extends StatelessWidget {
                 loading: refreshing,
                 onPressed: onRefresh,
               ),
-              if (_isNotifications)
-                DabblerTextLink(
-                  key: const ValueKey<String>('notif-mark-all-read'),
-                  label: l10n.notif_mark_all_read,
-                  underline: false,
-                  onPressed: onMarkAllRead,
-                ),
+              if (_isNotifications && !twoLines) markAll,
             ],
           ),
         ),
+        if (twoLines)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              end: DabblerSpacing.space4,
+              bottom: DabblerSpacing.space3,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: markAll,
+            ),
+          ),
         if (onModeChanged != null)
           Padding(
             padding: const EdgeInsetsDirectional.only(

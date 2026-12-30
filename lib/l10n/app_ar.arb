@@ -4687,5 +4687,9 @@
   "email_verify_profile_failed": "إيميلك اتأكد، بس معرفناش نعمل بروفايلك. جرّب تاني.",
   "email_verify_check_failed": "معرفناش نتأكد من إيميلك. جرّب تاني.",
   "forgot_password_failed": "معرفناش نبعت إيميل تغيير كلمة المرور. جرّب تاني.",
-  "share_failed": "معرفناش نشارك ده. جرّب تاني."
+  "share_failed": "معرفناش نشارك ده. جرّب تاني.",
+  "form_discard_title": "تسيب اللي كتبته؟",
+  "form_discard_body": "اللي كتبته مش هيتحفظ.",
+  "form_discard_keep": "كمّل كتابة",
+  "form_discard_action": "اخرج من غير حفظ"
 }

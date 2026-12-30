@@ -15169,4 +15169,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get share_failed => 'معرفناش نشارك ده. جرّب تاني.';
+
+  @override
+  String get form_discard_title => 'تسيب اللي كتبته؟';
+
+  @override
+  String get form_discard_body => 'اللي كتبته مش هيتحفظ.';
+
+  @override
+  String get form_discard_keep => 'كمّل كتابة';
+
+  @override
+  String get form_discard_action => 'اخرج من غير حفظ';
 }
