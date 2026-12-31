@@ -369,7 +369,7 @@ Future<void> _pickTomorrow(WidgetTester tester) async {
   final DateTime now = DateTime.now();
   final DateTime day = DateTime(now.year, now.month, now.day + 1);
   if (day.month != now.month) {
-    await tester.tap(find.bySemanticsLabel(RegExp('Next')).first);
+    await tester.tap(find.byKey(DabblerCalendar.nextMonthKey));
     await _settle(tester);
   }
   // The grid also shows the adjacent months' days: an early day of this

@@ -97,14 +97,15 @@ void main() {
     expect(bar.price, '450 د.إ');
     expect(find.text('450 د.إ / ساعة'), findsOneWidget);
     expect(find.textContaining('AED'), findsNothing);
-    // KAN-1102 (2): the Latin name and address read LTR.
+    // KAN-1102 (2): the Latin name and address read LTR; the city's name is
+    // Arabic (KAN-1145).
     expect(
       Directionality.of(tester.element(find.text('Elite Arena').first)),
       TextDirection.ltr,
     );
     expect(
       Directionality.of(
-        tester.element(find.text('Sector 3, Silicon Oasis · Dubai')),
+        tester.element(find.text('Sector 3, Silicon Oasis · دبي')),
       ),
       TextDirection.ltr,
     );

@@ -258,7 +258,7 @@ Future<DateTime> _fill(WidgetTester tester, AppLocalizations l) async {
   // The calendar opens on the current month; tomorrow in the next month is
   // reached with the month arrow.
   if (day.month != now.month) {
-    await tester.tap(find.bySemanticsLabel(RegExp('Next')).first);
+    await tester.tap(find.byKey(DabblerCalendar.nextMonthKey));
     await _settle(tester);
   }
   // The grid also shows the adjacent months' days: an early day of this

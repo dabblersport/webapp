@@ -3,6 +3,7 @@
 // per tab where the first tag clears, the Active type order and the city
 // sheet note, in EN and AR.
 import 'package:dabbler/data/models/feed/feed_item.dart';
+import 'package:dabbler/features/auth_onboarding/presentation/service_region_labels.dart';
 import 'package:dabbler/features/home/presentation/models/feed_tab.dart';
 import 'package:dabbler/features/home/presentation/providers/home_providers.dart';
 import 'package:dabbler/features/home/presentation/screens/home_screen.dart';
@@ -145,8 +146,8 @@ void main() {
           (HomeTabTag.mySports, l.home_tag_my_sports, 'medal-star'),
         ],
         FeedTab.nearby: [
-          (HomeTabTag.city, 'Dubai', 'location'),
-          (HomeTabTag.country, 'UAE', 'map'),
+          (HomeTabTag.city, l.city_dubai, 'location'),
+          (HomeTabTag.country, countryName(l, 'UAE'), 'map'),
           (HomeTabTag.anywhere, l.home_tag_anywhere, 'global'),
         ],
         FeedTab.news: [
