@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
@@ -231,7 +232,8 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
           ],
           chips: [
             gameStatusLabel(l, game),
-            ?gameSportName(context, ref, game),
+            if (gameSportName(context, ref, game) case final sport?)
+              sportChipLabel(l, sport, key: game.sportNameEn),
             ?gameVariantName(context, game),
             ?gameSkillChip(l, game),
           ],

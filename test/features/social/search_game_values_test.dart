@@ -114,6 +114,47 @@ void main() {
     });
   }
 
+  for (final lang in ['en', 'ar']) {
+    testWidgets('$lang: a game that ended shows Ended, not Join', (t) async {
+      final l = lookupAppLocalizations(Locale(lang));
+      GameSearchResult ending(Duration d) => GameSearchResult(
+        id: 'g1',
+        title: 'Night game',
+        startAt: DateTime.now().add(d - const Duration(hours: 1)),
+        endAt: DateTime.now().add(d),
+      );
+      await _pump(
+        t,
+        lang,
+        SearchGameEventCard(game: ending(const Duration(hours: -1)), query: ''),
+      );
+      expect(find.text(l.sfx_join), findsNothing);
+      final button = t.widget<DabblerButton>(find.byType(DabblerButton));
+      expect(button.label, l.gd_status_ended);
+      expect(button.onPressed, isNull);
+      await _pump(
+        t,
+        lang,
+        SearchGameEventCard(game: ending(const Duration(hours: 3)), query: ''),
+      );
+      expect(find.text(l.sfx_join), findsOneWidget);
+    });
+  }
+
+  test('the end time comes from the game card row', () {
+    expect(GameSearchResult.cardColumns, contains('end_at'));
+    final g = const GameSearchResult(
+      id: 'g',
+      title: 't',
+    ).withCard({'id': 'g', 'end_at': '2026-01-01T10:00:00Z'});
+    expect(g.hasEnded(DateTime.utc(2026, 1, 1, 9)), isFalse);
+    expect(g.hasEnded(DateTime.utc(2026, 1, 1, 11)), isTrue);
+    expect(
+      const GameSearchResult(id: 'g', title: 't').hasEnded(DateTime.now()),
+      isFalse,
+    );
+  });
+
   testWidgets('a meet-up without a date draws no date tile', (t) async {
     const meetup = MeetupSearchResult(id: 'm1', title: 'Morning run');
     await _pump(

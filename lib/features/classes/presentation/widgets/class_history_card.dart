@@ -143,7 +143,10 @@ class ClassHistoryCard extends StatelessWidget {
         runSpacing: ClassCard.tagGap,
         children: <Widget>[
           classKindTag(l, isCourse: row.isCourse),
-          DabblerListingTag(label: sport, tone: DabblerListingTagTone.outline),
+          DabblerListingTag(
+            label: sportChipLabel(l, sport, key: row.sport.nameEn),
+            tone: DabblerListingTagTone.outline,
+          ),
           classLevelTag(l, row.level, outlined: true) ??
               DabblerListingTag(
                 label: l.classes_level_all,

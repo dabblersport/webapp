@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
@@ -145,7 +146,7 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
                       leadingIcon: sport == 'All'
                           ? null
                           : DabblerSportIcon.fromKey(
-                              sport.toLowerCase(),
+                              designSportKey(sport) ?? '',
                               size: DabblerSizing.iconInline,
                             ),
                       onTap: () {
@@ -178,8 +179,8 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
                   : allGames
                         .where(
                           (g) =>
-                              g.sport.toLowerCase() ==
-                              _selectedSport!.toLowerCase(),
+                              canonicalSportKey(g.sport) ==
+                              canonicalSportKey(_selectedSport),
                         )
                         .toList();
 
@@ -204,7 +205,9 @@ class _SportsHistoryTabState extends ConsumerState<_SportsHistoryTab> {
                     children: [
                       DabblerCardEventMedium(
                         title: game.title,
-                        sport: DabblerSport.fromKey(game.sport.toLowerCase()),
+                        sport: DabblerSport.fromKey(
+                          designSportKey(game.sport) ?? '',
+                        ),
                         dateTime:
                             '${DateFormatter.formatDate(game.scheduledDate)} • ${localeClockFromHm(context, game.startTime)} - ${localeClockFromHm(context, game.endTime)}',
                         location: game.venueName ?? 'Venue TBD',

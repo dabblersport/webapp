@@ -2,6 +2,7 @@
 // and meetups are one list, ordered by start time, under one set of filters.
 // No "game"/"meetup" tag: each row keeps its own card.
 
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_refresh.dart';
@@ -229,7 +230,11 @@ class _PlayTabs extends ConsumerWidget {
           ),
           tabs: <DabblerTabItem>[
             DabblerTabItem(id: kPlayAllTab, label: l.listing_all_sports),
-            for (final t in tabs) DabblerTabItem(id: t.id, label: t.label),
+            for (final t in tabs)
+              DabblerTabItem(
+                id: t.id,
+                label: sportChipLabel(l, t.label, key: t.sportKey),
+              ),
           ],
           openTab: ref.watch(playOpenTabProvider),
           onTabOpened: () =>

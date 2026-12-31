@@ -153,7 +153,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
                       for (final s in sports)
                         DabblerChip(
                           key: ValueKey<String>('squad-sport-${s.sportKey}'),
-                          label: s.localizedName(context),
+                          label: s.chipName(context),
                           selected: _sportKey == s.sportKey,
                           onTap: _busy
                               ? null

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/location/presentation/widgets/city_required_sheet.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -25,7 +26,9 @@ DabblerSport? listingSportFor(String? name) {
     'field-hockey': DabblerSport.hockey,
     'ice-hockey': DabblerSport.hockey,
   };
-  return DabblerSport.fromKey(key) ?? aliases[key];
+  return DabblerSport.fromKey(key) ??
+      aliases[key] ??
+      DabblerSport.fromKey(designSportKey(name) ?? '');
 }
 
 /// Opens a listing's filter sheet (`Listings.dc.html:283-304`): the title

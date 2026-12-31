@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_filter_item.dart';
@@ -189,7 +190,14 @@ class _MeetupsTabs extends ConsumerWidget {
           tabs: <DabblerTabItem>[
             DabblerTabItem(id: 'all', label: l.meetups_tab_all),
             for (final s in sports)
-              DabblerTabItem(id: s.id, label: meetupSportName(context, s)),
+              DabblerTabItem(
+                id: s.id,
+                label: sportChipLabel(
+                  l,
+                  meetupSportName(context, s),
+                  key: s.sportKey,
+                ),
+              ),
           ],
           filters: active,
           clearAllLabel: l.listing_clear_all,

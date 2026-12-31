@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
 import 'package:dabbler/features/location/presentation/city_name.dart';
@@ -450,7 +451,7 @@ class _PublicChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           DabblerSportIcon.fromKey(
-            (sportKey ?? 'unknown').replaceAll('_', '-'),
+            designSportKey(sportKey) ?? 'unknown',
             size: DabblerSizing.iconInline,
             weight: DabblerIconWeight.bold,
             color: colors.onBrand,

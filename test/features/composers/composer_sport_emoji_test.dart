@@ -27,7 +27,7 @@ const _mapped = <String, String>{
   'cricket': 'Cricket',
   'basketball': 'Basketball',
   'running': 'Running',
-  'gym': 'Gym',
+  'gym': 'Gym & Fitness',
   'swimming': 'Swimming',
   'tennis': 'Tennis',
   'volleyball': 'Volleyball',

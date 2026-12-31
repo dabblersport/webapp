@@ -280,7 +280,7 @@ class _GamesTabScreenState extends ConsumerState<_GamesTabScreen> {
           tabs: <DabblerTabItem>[
             DabblerTabItem(id: 'all', label: l.listing_all_sports),
             for (final sport in widget.sports)
-              DabblerTabItem(id: sport.id, label: sport.localizedName(context)),
+              DabblerTabItem(id: sport.id, label: sport.chipName(context)),
           ],
           filters: active,
           clearAllLabel: l.listing_clear_all,

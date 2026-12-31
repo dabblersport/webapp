@@ -13,11 +13,34 @@ String serviceRegionLabel(AppLocalizations l, String canonical) =>
     };
 
 /// A profile's country in the app's language when the app has its name, else as
-/// it is stored (KAN-1142).
-String countryName(AppLocalizations l, String stored) =>
-    normalizeServiceRegion(stored) == kGlobalRegion
-    ? stored
-    : serviceRegionLabel(l, stored);
+/// it is stored (KAN-1142). A short form or an ISO code ("UAE", "SA") is read
+/// too: `areas.country` holds "UAE" (KAN-1143). English keeps "UAE" and "KSA",
+/// names in their own right there. Display only.
+String countryName(AppLocalizations l, String stored) {
+  final short = stored.trim().toUpperCase().replaceAll('.', '');
+  if (l.localeName.startsWith('en') && (short == 'UAE' || short == 'KSA')) {
+    return stored;
+  }
+  final name = _shortCountryNames[short] ?? stored;
+  return normalizeServiceRegion(name) == kGlobalRegion
+      ? stored
+      : serviceRegionLabel(l, name);
+}
+
+const Map<String, String> _shortCountryNames = <String, String>{
+  'UAE': 'United Arab Emirates',
+  'AE': 'United Arab Emirates',
+  'ARE': 'United Arab Emirates',
+  'KSA': 'Saudi Arabia',
+  'SA': 'Saudi Arabia',
+  'SAU': 'Saudi Arabia',
+  'EG': 'Egypt',
+  'EGY': 'Egypt',
+  'MA': 'Morocco',
+  'MAR': 'Morocco',
+  'QA': 'Qatar',
+  'QAT': 'Qatar',
+};
 
 /// The name [shown] is stored under: the way back from [countryName].
 String storedCountryName(AppLocalizations l, String shown) {

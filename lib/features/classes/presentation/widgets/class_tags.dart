@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -13,13 +14,16 @@ import 'class_formatters.dart';
 
 /// The design's sport for [sport], from its English name ("Football" →
 /// `football`); null when the design system has no such sport.
-DabblerSport? classDesignSport(ClassSport sport) => DabblerSport.fromKey(
-  sport.nameEn.trim().toLowerCase().replaceAll(' ', '-'),
-);
+DabblerSport? classDesignSport(ClassSport sport) =>
+    DabblerSport.fromKey(designSportKey(sport.nameEn) ?? '');
 
-/// The data key of [sport] ("Table Tennis" → `table_tennis`).
-String classSportKey(ClassSport sport) =>
-    sport.nameEn.trim().toLowerCase().replaceAll(' ', '_');
+/// The data key of [sport] ("Table Tennis" → `table_tennis`,
+/// "Gym & Fitness" → `gym_training`).
+String classSportKey(ClassSport sport) => canonicalSportKey(sport.nameEn) ?? '';
+
+/// The name of [sport] on a chip, tab or tag ([sportChipLabel]).
+String classSportChip(AppLocalizations l, ClassSport sport, bool arabic) =>
+    sportChipLabel(l, sport.name(arabic), key: sport.nameEn);
 
 /// The sport glyph of a class: the app's sport artwork
 /// (`assets/sport-icon/<sport>.svg`, as the frames draw it), else the design

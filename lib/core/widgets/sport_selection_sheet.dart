@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,7 +103,7 @@ class SportSelectionSheet extends ConsumerWidget {
                   leading: emojiFor?.call(sport) != null
                       ? null
                       : DabblerSportIcon.fromKey(
-                          (sport.sportKey ?? '').replaceAll('_', '-'),
+                          designSportKey(sport.sportKey) ?? '',
                           size: DabblerSizing.iconMd,
                           weight: sport.id == current?.id
                               ? DabblerIconWeight.bold

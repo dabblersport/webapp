@@ -10,6 +10,7 @@ class GameSearchResult {
   final String id;
   final String title;
   final DateTime? startAt;
+  final DateTime? endAt;
   final String? sportKey;
   final String? sportNameEn;
   final String? sportNameAr;
@@ -26,6 +27,7 @@ class GameSearchResult {
     required this.id,
     required this.title,
     this.startAt,
+    this.endAt,
     this.sportKey,
     this.sportNameEn,
     this.sportNameAr,
@@ -36,7 +38,7 @@ class GameSearchResult {
 
   /// The `v_game_card` columns [withCard] reads.
   static const String cardColumns =
-      'id, start_at, sport_key, sport_name_en, sport_name_ar, '
+      'id, start_at, end_at, sport_key, sport_name_en, sport_name_ar, '
       'venue_name, area_name, capacity, roster_count';
 
   factory GameSearchResult.fromJson(Map<String, dynamic> json) =>
@@ -50,6 +52,7 @@ class GameSearchResult {
     id: id,
     title: title,
     startAt: parseInstantLocal(row['start_at']),
+    endAt: parseInstantLocal(row['end_at']),
     sportKey: row['sport_key'] as String?,
     sportNameEn: row['sport_name_en'] as String?,
     sportNameAr: row['sport_name_ar'] as String?,
@@ -57,6 +60,9 @@ class GameSearchResult {
     capacity: (row['capacity'] as num?)?.toInt(),
     playersIn: (row['roster_count'] as num?)?.toInt(),
   );
+
+  /// Whether the game is over at [now], by the game page's own rule.
+  bool hasEnded(DateTime now) => endAt?.isBefore(now) ?? false;
 
   /// Whether both halves of "3/10 spots" are known.
   bool get hasSpots => playersIn != null && (capacity ?? 0) > 0;

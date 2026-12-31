@@ -1,3 +1,4 @@
+import 'package:dabbler/features/classes/presentation/widgets/class_tags.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_filter_item.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_parts.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -63,7 +64,7 @@ List<DabblerFilterRailItem> classFilterRail(
       if (picked.contains(s.id))
         listingFilterItem(
           l,
-          label: s.name(ar),
+          label: classSportChip(l, s, ar),
           onRemove: () => ref.read(classesSportFilterProvider.notifier).state =
               <String>{...picked}..remove(s.id),
         ),
@@ -123,7 +124,7 @@ class ClassFilterBody extends ConsumerWidget {
             children: <Widget>[
               for (final s in sports)
                 DabblerChip(
-                  label: s.name(ar),
+                  label: classSportChip(l, s, ar),
                   selected: picked.contains(s.id),
                   onTap: () =>
                       ref

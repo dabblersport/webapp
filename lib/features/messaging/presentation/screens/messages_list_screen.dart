@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/messaging/presentation/meetup_chat_route.dart';
 import 'package:dabbler/core/navigation/list_detail_section.dart';
@@ -349,9 +350,8 @@ String messagesListDmName(AppLocalizations l10n, MyConversation c) {
 /// The DS sport for the RPC's sport name (`sports.name_en`, e.g.
 /// `Table Tennis`); null when the system has no such sport.
 DabblerSport? messagesListSport(String? name) {
-  if (name == null) return null;
-  final key = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '-');
-  return key.isEmpty ? null : DabblerSport.fromKey(key);
+  final key = designSportKey(name);
+  return key == null ? null : DabblerSport.fromKey(key);
 }
 
 /// The row title: the game's title, else one built from the sport name, else

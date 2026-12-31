@@ -28,6 +28,14 @@ const Map<String, String> _aliases = <String, String>{
   'soccer': 'football',
   'gym': 'gym_training',
   'fitness': 'gym_training',
+  // KAN-1147: the sport's names on the server, old and new, in both languages.
+  'gym_&_fitness': 'gym_training',
+  'gym_and_fitness': 'gym_training',
+  'gym_fitness': 'gym_training',
+  'جيم': 'gym_training',
+  'الجيم': 'gym_training',
+  'جيم_ولياقة': 'gym_training',
+  'لياقة': 'gym_training',
   'cycling': 'road_cycling',
   'cycling_road': 'road_cycling',
   'road_cycle': 'road_cycling',
@@ -117,6 +125,15 @@ String sportLabel(AppLocalizations l10n, String? raw) =>
       'yoga' => l10n.venue_sport_yoga,
       _ => l10n.venue_sport_other,
     };
+
+/// KAN-1147: a sport's name on a chip, pill, tab or card tag. A sport with a
+/// short name ("Gym & Fitness" is "Fitness") shows it there; every other sport
+/// keeps [name]. Sentences, titles, rows and pickers use the full name.
+String sportChipLabel(AppLocalizations l10n, String name, {String? key}) =>
+    canonicalSportKey(key) == 'gym_training' ||
+        canonicalSportKey(name) == 'gym_training'
+    ? l10n.sport_short_gym
+    : name;
 
 /// A sport row's display name in the viewer's language (KAN-1081 QA): in
 /// Arabic the row's `name_ar`, else the ARB name of its key or English name;

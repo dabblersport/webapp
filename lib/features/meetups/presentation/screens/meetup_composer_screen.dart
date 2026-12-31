@@ -271,7 +271,7 @@ class _MeetupComposerScreenState extends ConsumerState<MeetupComposerScreen> {
         .create(
           CreateMeetupInput(
             sportId: sport.id,
-            sportVariantId: variants.first.id,
+            sportVariantId: meetupVariantFor(variants).id,
             title: _title.text.trim(),
             description: _note.text.trim().isEmpty ? null : _note.text.trim(),
             locationName: place.name,

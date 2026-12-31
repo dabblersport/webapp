@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
@@ -231,7 +232,7 @@ class _VenuesTabScreenState extends ConsumerState<_VenuesTabScreen> {
                   for (final sport in sports)
                     DabblerTabItem(
                       id: sport.id,
-                      label: sport.localizedName(context),
+                      label: sport.chipName(context),
                     ),
                 ],
                 filters: active,
@@ -856,7 +857,10 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
           ),
       ],
       sports: [
-        for (final s in venue.sports) DabblerListingTag.outlined(label: s),
+        for (final s in venue.sports)
+          DabblerListingTag.outlined(
+            label: sportChipLabel(AppLocalizations.of(context), s),
+          ),
       ],
       facilities: [
         for (final key in venue.amenities)

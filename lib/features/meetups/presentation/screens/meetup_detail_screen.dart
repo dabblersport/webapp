@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
@@ -344,7 +345,8 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
           ],
           chips: <String>[
             if (c.isCancelled) l.meetups_cta_cancelled,
-            ?_sportName(c),
+            if (_sportName(c) case final sport?)
+              sportChipLabel(l, sport, key: c.sportNameEn),
             ?skillLabel,
             ?vibeLabel,
           ],

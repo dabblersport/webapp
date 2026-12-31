@@ -1,3 +1,5 @@
+import 'package:dabbler/l10n/app_localizations.dart';
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
@@ -53,7 +55,11 @@ class ActiveCardFooter extends StatelessWidget {
             children: <Widget>[
               for (final s in sports)
                 DabblerActivityChip(
-                  label: s.label,
+                  label: sportChipLabel(
+                    AppLocalizations.of(context),
+                    s.label,
+                    key: s.en,
+                  ),
                   emoji: homeSportEmoji(s.en),
                 ),
             ],

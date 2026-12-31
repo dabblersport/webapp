@@ -22,6 +22,7 @@ import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/service_region_labels.dart';
 import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/location/providers/area_names_provider.dart';
+import 'package:dabbler/features/venues/domain/venue_address.dart';
 import 'package:dabbler/features/venues/domain/venue_rating_display.dart';
 import 'package:dabbler/features/venues/providers.dart';
 import 'package:dabbler/features/venues/presentation/widgets/venue_amenity_chips.dart';
@@ -144,16 +145,19 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     final areaNames = watchAreaNames(context, ref);
     String place(String part) =>
         areaNames.arabic(part) ?? localizedCityName(l10n, part);
-    final address = [
-      place(venue.addressLine1),
-      place(venue.city),
-    ].where((p) => p.isNotEmpty).join(' · ');
-    final fullAddress = [
-      place(venue.addressLine1),
-      place(venue.city),
-      place(venue.state),
-      countryName(l10n, venue.country),
-    ].where((p) => p.isNotEmpty).join(', ');
+    // KAN-1143: the Arabic address in Arabic, and no area it already names.
+    final lang = Localizations.localeOf(context).languageCode;
+    final address = venuePlaceParts(
+      venue,
+      languageCode: lang,
+      localize: place,
+    ).join(' · ');
+    final fullAddress = venuePlaceParts(
+      venue,
+      languageCode: lang,
+      localize: (p) => p == venue.country ? countryName(l10n, p) : place(p),
+      after: (v) => <String>[v.city, v.state, v.country],
+    ).join(lang == 'ar' ? '، ' : ', ');
 
     final contacts =
         <({String icon, String label, String value, VoidCallback? onTap})>[

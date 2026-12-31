@@ -33,7 +33,7 @@ class HistorySportChips extends StatelessWidget {
     items: <DabblerChipRailItem>[
       for (final s in sports)
         DabblerChipRailItem(
-          label: s.localizedName(context),
+          label: s.chipName(context),
           selected: s.id == selected,
           leadingIcon: SportArtwork(
             sportKey: s.sportKey ?? s.nameEn,

@@ -359,7 +359,7 @@ class _ManageSportsSheetState extends ConsumerState<ManageSportsSheet> {
           children: [
             for (final sport in sports)
               DabblerChip(
-                label: sport.localizedName(context),
+                label: sport.chipName(context),
                 selected: selection.isTicked(sport.id),
                 // The primary sport is marked in My sports.
                 leadingIcon: mine && sport.id == _primarySport

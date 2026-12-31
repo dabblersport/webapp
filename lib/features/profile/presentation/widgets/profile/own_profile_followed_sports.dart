@@ -50,7 +50,7 @@ class OwnProfileFollowedSports extends StatelessWidget {
             children: <Widget>[
               for (final Sport s in sports)
                 DabblerChip(
-                  label: s.localizedName(context),
+                  label: s.chipName(context),
                   compact: true,
                   tight: true,
                 ),

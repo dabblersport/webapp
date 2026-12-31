@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 
@@ -208,7 +209,7 @@ class _SportItem extends StatelessWidget {
           dense: true,
           // The sport emoji is replaced by the DS sport glyph.
           leading: DabblerSportIcon.fromKey(
-            sportKey.replaceAll('_', '-'),
+            designSportKey(sportKey) ?? '',
             color: enabled ? colors.textPrimary : colors.textTertiary,
           ),
           title: preference.name,

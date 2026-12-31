@@ -12109,7 +12109,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get venue_sport_running => 'Running';
 
   @override
-  String get venue_sport_gym => 'Gym';
+  String get venue_sport_gym => 'Gym & Fitness';
+
+  @override
+  String get sport_short_gym => 'Fitness';
 
   @override
   String get venue_sport_badminton => 'Badminton';

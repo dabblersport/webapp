@@ -58,8 +58,18 @@ final venuesBySportWithFiltersProvider =
         sortOrder: filters.sortOrder,
       );
 
-      return result.fold((failure) => throw failure, (venues) => venues);
+      return result.fold((failure) => throw failure, onePerVenue);
     });
+
+/// KAN-1147: the view has a row per venue, sport and indoor or outdoor, so a
+/// venue with both kinds of space comes twice; its first row stands for it.
+List<VenueWithSportModel> onePerVenue(List<VenueWithSportModel> rows) {
+  final seen = <String>{};
+  return <VenueWithSportModel>[
+    for (final v in rows)
+      if (seen.add(v.id)) v,
+  ];
+}
 
 /// Filter parameters for querying venues
 class VenuesBySportFilters {

@@ -1,3 +1,4 @@
+import 'package:dabbler/features/classes/presentation/widgets/class_tags.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'dart:math' as math;
 
@@ -106,7 +107,7 @@ class ClassesScreen extends ConsumerWidget {
             tabs: <DabblerTabItem>[
               DabblerTabItem(id: 'all', label: l.classes_all_sports),
               for (final s in sports)
-                DabblerTabItem(id: s.id, label: s.name(ar)),
+                DabblerTabItem(id: s.id, label: classSportChip(l, s, ar)),
             ],
             filters: classFilterRail(context, ref, sports),
             clearAllLabel: l.listing_clear_all,

@@ -104,7 +104,7 @@ void main() {
     expect(_selectedIn('manage-sports-mine'), findsOneWidget);
     expect(_selectedIn('manage-sports-following'), findsOneWidget);
     final mine = tester.widget<DabblerChip>(_selectedIn('manage-sports-mine'));
-    expect(mine.label, 'Gym Training');
+    expect(mine.label, 'Fitness');
   });
 
   testWidgets('a hidden card is not in My sports', (tester) async {

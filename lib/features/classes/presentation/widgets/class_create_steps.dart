@@ -1,3 +1,4 @@
+import 'package:dabbler/features/classes/presentation/widgets/class_tags.dart';
 import 'package:dabbler/features/location/presentation/widgets/location_map_preview.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -24,7 +25,8 @@ Widget classSportCarousel(BuildContext context, ClassCreateHost h) {
     items: <DabblerSportCarouselItem>[
       for (final s in sports)
         DabblerSportCarouselItem(
-          name: s.name(ar),
+          // KAN-1147: one line of 60px type, 260 wide: only the short name fits.
+          name: classSportChip(l, s, ar),
           background: ClassCreateArt.sportGround(s),
           artwork: ClassCreateArt.sportPhoto(s),
         ),

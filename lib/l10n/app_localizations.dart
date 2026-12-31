@@ -20947,8 +20947,14 @@ abstract class AppLocalizations {
   /// KAN-1073 venue detail.
   ///
   /// In en, this message translates to:
-  /// **'Gym'**
+  /// **'Gym & Fitness'**
   String get venue_sport_gym;
+
+  /// KAN-1147: Gym & Fitness on a chip, tab or card tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get sport_short_gym;
 
   /// KAN-1081 sport name.
   ///

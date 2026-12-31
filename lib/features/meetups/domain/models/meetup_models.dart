@@ -234,6 +234,15 @@ abstract class MeetupSport with _$MeetupSport {
 
 /// `rpc_create_meetup` requires a sport variant (validates it belongs to the
 /// sport); the composer picks one from `sport_variants`.
+/// KAN-1147: the variant a new meetup is saved under. The composer has no
+/// variant field, so a sport with a general `workout` variant uses it; any
+/// other sport uses its first. [variants] is not empty.
+MeetupSportVariant meetupVariantFor(List<MeetupSportVariant> variants) =>
+    variants.firstWhere(
+      (v) => v.variantKey == 'workout',
+      orElse: () => variants.first,
+    );
+
 @freezed
 abstract class MeetupSportVariant with _$MeetupSportVariant {
   const factory MeetupSportVariant({

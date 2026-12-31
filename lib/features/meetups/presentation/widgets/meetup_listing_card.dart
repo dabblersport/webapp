@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
@@ -155,11 +156,14 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
       tags: <Widget>[
         if (m.sportNameEn != null)
           DabblerListingTag(
-            label:
-                Localizations.localeOf(context).languageCode == 'ar' &&
-                    (m.sportNameAr?.trim().isNotEmpty ?? false)
-                ? m.sportNameAr!
-                : m.sportNameEn!,
+            label: sportChipLabel(
+              l,
+              Localizations.localeOf(context).languageCode == 'ar' &&
+                      (m.sportNameAr?.trim().isNotEmpty ?? false)
+                  ? m.sportNameAr!
+                  : m.sportNameEn!,
+              key: m.sportNameEn,
+            ),
           ),
         // Busy meetup (CEO 2026-10-08): half the places gone, or 20 going when
         // there is no cap.

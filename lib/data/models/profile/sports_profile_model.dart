@@ -152,7 +152,7 @@ class SportProfileModel {
         return 'Cycling';
       case 'gym_training':
       case 'gym':
-        return 'Gym';
+        return 'Gym & Fitness';
       default:
         return sportKey.isEmpty
             ? 'Unknown Sport'

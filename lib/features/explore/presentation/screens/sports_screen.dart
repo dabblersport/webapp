@@ -49,7 +49,11 @@ const EdgeInsetsDirectional _gutter = EdgeInsetsDirectional.symmetric(
 
 /// A sport's DS icon from its display name ('Football' -> `football`).
 Widget _sportIcon(String sport, {double size = 16, Color? color}) =>
-    DabblerSportIcon.fromKey(sport.toLowerCase(), size: size, color: color);
+    DabblerSportIcon.fromKey(
+      designSportKey(sport) ?? '',
+      size: size,
+      color: color,
+    );
 
 /// KAN-1081 QA D2: a chip's sport name (English, the filter key) in the
 /// viewer's language.
@@ -111,7 +115,10 @@ class VenueCard extends StatelessWidget {
         if (showRating)
           DabblerCardVenue.rating(rating: rating.toStringAsFixed(1)),
         for (final sport in visibleSports)
-          DabblerBadge(label: sport, tone: DabblerBadgeTone.warning),
+          DabblerBadge(
+            label: sportChipLabel(AppLocalizations.of(context), sport),
+            tone: DabblerBadgeTone.warning,
+          ),
         if (overflowCount > 0)
           DabblerBadge(
             label: '+$overflowCount',
@@ -620,7 +627,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   : allGames
                         .where(
                           (game) =>
-                              game.sport.toLowerCase() == selectedSportName,
+                              canonicalSportKey(game.sport) ==
+                              canonicalSportKey(selectedSportName),
                         )
                         .toList();
 
@@ -704,7 +712,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   Widget _buildGameCard(game) {
     return DabblerCardEventMedium(
       title: game.title as String,
-      sport: DabblerSport.fromKey((game.sport as String).toLowerCase()),
+      sport: DabblerSport.fromKey(designSportKey(game.sport as String) ?? ''),
       dateTime:
           '${DateFormatter.formatDate(game.scheduledDate)} • ${localeClockFromHm(context, game.startTime as String)} - ${localeClockFromHm(context, game.endTime as String)}',
       location: game.venueName ?? 'Venue TBD',
@@ -965,7 +973,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         DabblerChip(
-          label: _sportChipLabel(AppLocalizations.of(context), name),
+          label: sportChipLabel(
+            AppLocalizations.of(context),
+            _sportChipLabel(AppLocalizations.of(context), name),
+            key: name,
+          ),
           selected: selected,
           leadingIcon: _sportIcon(name),
           onTap: onTap,

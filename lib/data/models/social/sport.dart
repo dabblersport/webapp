@@ -42,6 +42,13 @@ class Sport {
     nameAr: nameAr,
   );
 
+  /// [localizedName] as a chip, tab or tag shows it ([sportChipLabel]).
+  String chipName(BuildContext context) => sportChipLabel(
+    AppLocalizations.of(context),
+    localizedName(context),
+    key: sportKey,
+  );
+
   factory Sport.fromMap(Map<String, dynamic> map) {
     return Sport(
       id: map['id'] as String,

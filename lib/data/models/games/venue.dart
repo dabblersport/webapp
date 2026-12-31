@@ -47,6 +47,9 @@ class Venue {
   /// KAN-1075 D11: `venues.name_ar`; the title in Arabic when set.
   final String? nameAr;
 
+  /// KAN-1143: `venues.address_ar`; the address in Arabic when set.
+  final String? addressAr;
+
   /// KAN-1075 D6: the lowest active `venue_spaces.price_per_hour` per sport
   /// key; a sport with no listed price is absent (unknown, not free).
   final Map<String, double> sportPrices;
@@ -56,6 +59,12 @@ class Venue {
       languageCode == 'ar' && (nameAr?.trim().isNotEmpty ?? false)
       ? nameAr!
       : name;
+
+  /// The address for [languageCode]: the Arabic one in Arabic when set.
+  String localizedAddress(String languageCode) =>
+      languageCode == 'ar' && (addressAr?.trim().isNotEmpty ?? false)
+      ? addressAr!
+      : addressLine1;
 
   // Sports and amenities
   final List<String> supportedSports;
@@ -90,6 +99,7 @@ class Venue {
     required this.pricePerHour,
     required this.currency,
     this.nameAr,
+    this.addressAr,
     this.sportPrices = const {},
     required this.supportedSports,
     required this.amenities,
@@ -232,6 +242,7 @@ class Venue {
       pricePerHour: pricePerHour ?? this.pricePerHour,
       currency: currency ?? this.currency,
       nameAr: nameAr,
+      addressAr: addressAr,
       sportPrices: sportPrices,
       supportedSports: supportedSports ?? this.supportedSports,
       amenities: amenities ?? this.amenities,

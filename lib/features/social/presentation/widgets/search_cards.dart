@@ -366,14 +366,18 @@ class SearchGameCard extends StatelessWidget {
               children: [
                 if (hasSport)
                   DabblerBadge(
-                    label: localizedSportName(
+                    label: sportChipLabel(
                       l,
-                      languageCode: Localizations.localeOf(
-                        context,
-                      ).languageCode,
+                      localizedSportName(
+                        l,
+                        languageCode: Localizations.localeOf(
+                          context,
+                        ).languageCode,
+                        key: game.sportKey,
+                        nameEn: game.sportNameEn,
+                        nameAr: game.sportNameAr,
+                      ),
                       key: game.sportKey,
-                      nameEn: game.sportNameEn,
-                      nameAr: game.sportNameAr,
                     ),
                     tone: DabblerBadgeTone.warning,
                   ),
@@ -684,6 +688,7 @@ class SearchGameEventCard extends ConsumerWidget {
     // No date, no date tile: the plain result card.
     if (d == null) return SearchGameCard(game: game, query: query);
     final canJoin = ref.watch(canOfferJoinProvider);
+    final ended = game.hasEnded(DateTime.now());
     void open() => context.push(RoutePaths.gameDetail(game.id));
     return DabblerCardEventResult(
       month: DateFormat('MMM').format(d),
@@ -699,8 +704,13 @@ class SearchGameEventCard extends ConsumerWidget {
               context,
             ).sfx_spots_meta(game.playersIn!, game.capacity!)
           : null,
-      actionLabel: canJoin ? AppLocalizations.of(context).sfx_join : null,
-      onAction: canJoin ? open : null,
+      // KAN-1143: a game that ended takes no Join; the game page's own label.
+      actionLabel: !canJoin
+          ? null
+          : ended
+          ? AppLocalizations.of(context).gd_status_ended
+          : AppLocalizations.of(context).sfx_join,
+      onAction: canJoin && !ended ? open : null,
       onTap: open,
     );
   }

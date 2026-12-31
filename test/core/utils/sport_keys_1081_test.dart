@@ -19,7 +19,7 @@ void main() {
     'football': 'Football',
     'padel': 'Padel',
     'cricket': 'Cricket',
-    'gym_training': 'Gym',
+    'gym_training': 'Gym & Fitness',
     'badminton': 'Badminton',
     'basketball': 'Basketball',
     'road_cycling': 'Cycling',
@@ -29,7 +29,7 @@ void main() {
     'volleyball': 'Volleyball',
   };
   const labelsAr = <String, String>{
-    'gym_training': 'الجيم',
+    'gym_training': 'جيم ولياقة',
     'badminton': 'ريشة طائرة',
     'basketball': 'كرة السلة',
     'road_cycling': 'عجل',

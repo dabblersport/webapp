@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
@@ -58,7 +59,13 @@ List<Widget> gameCardTags(
   final skill = gamesSkillTierFor(game.minSkill, game.maxSkill);
   return <Widget>[
     if (game.sportName?.isNotEmpty == true)
-      DabblerListingTag(label: sportLabel ?? game.sportName!),
+      DabblerListingTag(
+        label: sportChipLabel(
+          l,
+          sportLabel ?? game.sportName!,
+          key: game.sportName,
+        ),
+      ),
     if (format != null)
       DabblerListingTag(label: format, tone: DabblerListingTagTone.brandTint),
     if (skill != null)
@@ -298,6 +305,13 @@ class _JoinActionState extends ConsumerState<_JoinAction> {
     if (game.isMine) {
       return DabblerCardEventListing.joinButton(
         label: game.isCreated ? l.listing_created : l.listing_joined,
+        disabled: true,
+      );
+    }
+    // KAN-1143: a game that ended takes no Join; the game page's own label.
+    if (game.endAt?.isBefore(DateTime.now()) ?? false) {
+      return DabblerCardEventListing.joinButton(
+        label: l.gd_status_ended,
         disabled: true,
       );
     }
