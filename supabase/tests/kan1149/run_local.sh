@@ -6,8 +6,9 @@ cd "$(dirname "$0")"; M=../../migrations R=../../rollbacks; DB=kan1149_local; TM
 q() { psql -X -q -v ON_ERROR_STOP=1 -d "$DB" "$@"; }
 F=(20261231130000_kan1149_backup 20261231131000_kan1149_variants 20261231132000_kan1149_moves 20261231133000_kan1149_delete_sports)
 run() { q -1 -f "$2" >/dev/null 2>"$TMP/err" && echo "ok    $1" || echo "FAIL  $1: $(grep -m1 ERROR "$TMP/err" | sed 's/.*ERROR: *//')"; }
-up() { run "$1" "$M/$1.sql"; }
-up_yes() { sed 's/c_clear_interests constant boolean := false/c_clear_interests constant boolean := true/' "$M/${F[3]}.sql" >"$TMP/3.sql"; run "${F[3]} with interests cleared" "$TMP/3.sql"; }
+# The flag is true in file 3 since the CEO agreed; the tests below run it with false, except up_yes.
+up() { sed 's/c_clear_interests constant boolean := true/c_clear_interests constant boolean := false/' "$M/$1.sql" >"$TMP/up.sql"; run "$1" "$TMP/up.sql"; }
+up_yes() { run "${F[3]} with interests cleared" "$M/${F[3]}.sql"; }
 down() { run "rollback $1" "$R/$1_rollback.sql"; }
 fresh() { psql -X -q -d postgres -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB" 2>/dev/null; q -f local_harness.sql >/dev/null || exit 1; }
 counts() { q -At -F' = ' -f kan1149_counts.sql >"$TMP/$1"; }

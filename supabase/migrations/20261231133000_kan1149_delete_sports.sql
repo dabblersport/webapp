@@ -2,14 +2,13 @@
 -- country, 40 by region, 7 primary countries), as the CEO approved. It needs file 0 only.
 -- It first looks for the ids, keys and slugs of those sports, and the ids and keys of their variants, in every text, uuid, array
 -- and json column outside the backup and system schemas, and in the functions and views of public. Any hit stops it.
--- One hit was known when this was written: public.profiles.interests of 1 profile lists track_cycling and trail_running. The CEO
--- was not asked about that when he approved. If he agrees, set c_clear_interests to true: those ids are then taken out of
--- interests (the old list is kept for the rollback; last_seen and updated_at of that profile move).
+-- One hit was known: public.profiles.interests of 1 profile listed track_cycling and trail_running. The CEO agreed on 31 December
+-- to take them out, so c_clear_interests is true (the old list is kept for the rollback; last_seen and updated_at of that profile move).
 -- No BEGIN/COMMIT inside: send the file as it is through apply_migration. It is one statement, so it is all or nothing.
 
 DO $body$
 DECLARE
-  c_clear_interests constant boolean := false;
+  c_clear_interests constant boolean := true;
   c_keys constant text[] := ARRAY['beach_football', 'beach_tennis', 'street_basketball', 'beach_volleyball', 'open_water_swimming',
     'marathon', 'trail_running', 'cross_country_running', 'sprinting', 'race_walking', 'mountain_biking', 'track_cycling',
     'gravel_cycling', 'bmx'];
