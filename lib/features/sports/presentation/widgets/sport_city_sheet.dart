@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dabbler/data/models/mapbox_place.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/location/presentation/widgets/map_place_results.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
 import 'package:dabbler/features/sports/presentation/providers/sport_overview_providers.dart';
@@ -100,7 +101,10 @@ class _CitySheetState extends State<_CitySheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l = AppLocalizations.of(context);
     final DabblerColors colors = DabblerColors.of(context);
-    final String? device = widget.deviceCity;
+    final String? deviceCity = widget.deviceCity;
+    final String? device = deviceCity == null
+        ? null
+        : localizedCityName(l, deviceCity);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

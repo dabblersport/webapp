@@ -4,7 +4,8 @@ import 'package:dabbler/features/games/data/datasources/nearby_games_datasource.
 
 /// A game returned by the unified search RPC, which carries only its id and
 /// title. Everything else comes from the game's `v_game_card` row and is null
-/// when that row could not be read: unknown, never a stand-in value.
+/// when the read of those rows failed: unknown, never a stand-in value. (A
+/// game the viewer has no row for is left out of the results.)
 class GameSearchResult {
   final String id;
   final String title;

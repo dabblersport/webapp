@@ -4,6 +4,7 @@ import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/data/models/social/post.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 import 'package:dabbler/features/home/presentation/widgets/home_post_row.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/meetups/presentation/widgets/meetup_formatters.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
@@ -32,8 +33,9 @@ enum SportVenuesMode { venues, spaces }
 const int kSportOverviewPreviewCount = 3;
 
 extension on SportPageCity {
-  /// The city's name for a sentence; only drawn when a city is chosen.
-  String get label => name ?? '';
+  /// The city's name for a sentence, in the viewer's language; only drawn
+  /// when a city is chosen.
+  String label(AppLocalizations l) => localizedCityName(l, name ?? '');
 }
 
 Widget _padded(Widget child) => Padding(padding: kSportGutter, child: child);
@@ -418,7 +420,7 @@ class SportOverviewContent extends ConsumerWidget {
           onReload: () => ref.invalidate(sportOverviewCountsProvider(scope)),
           child: DabblerBanner(
             tone: DabblerBannerTone.error,
-            title: l.sport_overview_banner_title(name, city.label),
+            title: l.sport_overview_banner_title(name, city.label(l)),
             message: isConnectionError(e)
                 ? l.error_connection
                 : l.sport_overview_banner_text,
@@ -437,7 +439,7 @@ class SportOverviewContent extends ConsumerWidget {
             c.posts == 0) {
           return SportEmptyCard(
             icon: 'calendar',
-            title: l.sport_overview_empty_all_title(name, city.label),
+            title: l.sport_overview_empty_all_title(name, city.label(l)),
             text: l.sport_overview_empty_all_text,
             actionLabel: l.sport_overview_change_city,
             onAction: onChangeCity,
@@ -530,7 +532,7 @@ class _Loaded extends ConsumerWidget {
             children: <Widget>[
               Expanded(
                 child: _text(
-                  l.sport_overview_play_in(name, city.label),
+                  l.sport_overview_play_in(name, city.label(l)),
                   weight: DabblerTextWeight.semibold,
                   maxLines: 1,
                 ),
@@ -550,7 +552,7 @@ class _Loaded extends ConsumerWidget {
           const DabblerGap.v(DabblerSpacing.space2),
           _padded(
             _text(
-              l.sport_overview_city_unmapped(city.label),
+              l.sport_overview_city_unmapped(city.label(l)),
               style: DabblerType.footnote,
               tone: DabblerTextTone.secondary,
             ),
@@ -718,13 +720,13 @@ class SportGamesView extends ConsumerWidget {
         _SubHeader(
           onBack: onBack,
           title: summary,
-          subtitle: l.sport_overview_sub_next7(city.label),
+          subtitle: l.sport_overview_sub_next7(city.label(l)),
         ),
         const DabblerGap.v(DabblerSpacing.space3),
         if (loaded && gameCount == 0 && meetupCount == 0)
           SportEmptyCard(
             icon: 'calendar',
-            title: l.sport_overview_empty_games_city_title(name, city.label),
+            title: l.sport_overview_empty_games_city_title(name, city.label(l)),
             text: l.sport_overview_empty_next7_text,
             actionLabel: l.sport_overview_change_city,
             onAction: onChangeCity,
@@ -837,8 +839,8 @@ class SportVenuesView extends ConsumerWidget {
           onBack: onBack,
           title: title,
           subtitle: venuesMode
-              ? l.sport_overview_sub_venues(name, city.label)
-              : l.sport_overview_sub_spaces(city.label),
+              ? l.sport_overview_sub_venues(name, city.label(l))
+              : l.sport_overview_sub_spaces(city.label(l)),
         ),
         const DabblerGap.v(DabblerSpacing.space3),
         _padded(
@@ -898,7 +900,10 @@ class SportVenuesView extends ConsumerWidget {
             (venues.valueOrNull?.isEmpty ?? false))
           SportEmptyCard(
             icon: 'building',
-            title: l.sport_overview_empty_venues_city_title(name, city.label),
+            title: l.sport_overview_empty_venues_city_title(
+              name,
+              city.label(l),
+            ),
             text: l.sport_overview_empty_venues_city_text(name),
             actionLabel: l.sport_overview_change_city,
             onAction: onChangeCity,
@@ -908,7 +913,10 @@ class SportVenuesView extends ConsumerWidget {
             (spaces.valueOrNull?.isEmpty ?? false))
           SportEmptyCard(
             icon: 'grid-5',
-            title: l.sport_overview_empty_spaces_city_title(name, city.label),
+            title: l.sport_overview_empty_spaces_city_title(
+              name,
+              city.label(l),
+            ),
             text: l.sport_overview_empty_spaces_city_text,
             actionLabel: l.sport_overview_change_city,
             onAction: onChangeCity,

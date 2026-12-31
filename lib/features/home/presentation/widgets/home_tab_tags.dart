@@ -2,7 +2,9 @@ import 'package:dabbler_design_system/dabbler_design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:dabbler/features/auth_onboarding/presentation/service_region_labels.dart';
 import 'package:dabbler/features/home/presentation/models/feed_tab.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/location/providers/listing_city.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 
@@ -83,8 +85,14 @@ String homeTabTagLabel(AppLocalizations l, HomeTabTag tag, ListingCity? city) =>
     switch (tag) {
       HomeTabTag.allSports => l.home_sport_all,
       HomeTabTag.mySports => l.home_tag_my_sports,
-      HomeTabTag.city => city?.name ?? l.home_tag_city,
-      HomeTabTag.country => city?.country ?? l.home_tag_country,
+      HomeTabTag.city => switch (city?.name) {
+        final name? => localizedCityName(l, name),
+        null => l.home_tag_city,
+      },
+      HomeTabTag.country => switch (city?.country) {
+        final country? => countryName(l, country),
+        null => l.home_tag_country,
+      },
       HomeTabTag.anywhere => l.home_tag_anywhere,
       HomeTabTag.newsFollowing => l.home_tag_news_following,
       HomeTabTag.newsAll => l.home_tag_news_all,

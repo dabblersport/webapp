@@ -260,12 +260,17 @@ class _SportRailGameCardState extends ConsumerState<SportRailGameCard>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          DabblerText(
-                            game.title,
-                            style: DabblerType.subheadline,
-                            weight: DabblerTextWeight.semibold,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          // The title reads, and is cut, in its own direction.
+                          DabblerContentDirection(
+                            text: game.title,
+                            align: false,
+                            child: DabblerText(
+                              game.title,
+                              style: DabblerType.subheadline,
+                              weight: DabblerTextWeight.semibold,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           if (when.isNotEmpty) ...<Widget>[
                             const DabblerGap.v(DabblerSpacing.space1),
@@ -577,12 +582,16 @@ class SportRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                DabblerText(
-                  title,
-                  style: DabblerType.subheadline,
-                  weight: DabblerTextWeight.semibold,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                DabblerContentDirection(
+                  text: title,
+                  align: false,
+                  child: DabblerText(
+                    title,
+                    style: DabblerType.subheadline,
+                    weight: DabblerTextWeight.semibold,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 if (sub != null && sub!.isNotEmpty)
                   DabblerText(

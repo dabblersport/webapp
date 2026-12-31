@@ -19,7 +19,9 @@ import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/hashtag_search_result.dart';
 import 'package:dabbler/data/models/search/meetup_search_result.dart';
 import 'package:dabbler/data/models/search/post_search_result.dart';
-import 'package:dabbler/data/models/venue.dart';
+import 'package:dabbler/data/models/search/venue_search_result.dart';
+import 'package:dabbler/features/games/presentation/widgets/game_composer_names.dart';
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/utils/constants/route_constants.dart';
 
 /// Strips the search grammar (`@`, `#`, `/g `…) so only the typed words are
@@ -409,32 +411,50 @@ class SearchGameCard extends StatelessWidget {
   }
 }
 
-class SearchVenueCard extends StatelessWidget {
+/// A venue, by the name and area the Venues list shows for it (KAN-1145):
+/// Arabic in Arabic when there is one, else English.
+class SearchVenueCard extends ConsumerWidget {
   const SearchVenueCard({super.key, required this.venue, required this.query});
 
-  final Venue venue;
+  final VenueSearchResult venue;
   final String query;
 
   @override
-  Widget build(BuildContext context) => SearchTileCard(
-    icon: 'buildings',
-    title: venue.name,
-    query: query,
-    onTap: () => context.push(RoutePaths.venueDetail(venue.id)),
-    meta: venue.address == null
-        ? null
-        : DabblerContentDirection(
-            text: venue.address,
-            align: false,
-            child: DabblerText(
-              venue.address!,
-              style: DabblerType.caption1,
-              tone: DabblerTextTone.secondary,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = Localizations.localeOf(context).languageCode;
+    final area =
+        watchAreaNames(context, ref).arabic(venue.area) ??
+        gameLocalizedName(
+          languageCode: lang,
+          nameEn: venue.area,
+          nameAr: venue.areaAr,
+        );
+    return SearchTileCard(
+      icon: 'buildings',
+      title:
+          gameLocalizedName(
+            languageCode: lang,
+            nameEn: venue.name,
+            nameAr: venue.nameAr,
+          ) ??
+          venue.name,
+      query: query,
+      onTap: () => context.push(RoutePaths.venueDetail(venue.id)),
+      meta: area == null || area.trim().isEmpty
+          ? null
+          : DabblerContentDirection(
+              text: area,
+              align: false,
+              child: DabblerText(
+                area,
+                style: DabblerType.caption1,
+                tone: DabblerTextTone.secondary,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-  );
+    );
+  }
 }
 
 class SearchMeetupCard extends StatelessWidget {

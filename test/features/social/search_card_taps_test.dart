@@ -8,7 +8,7 @@ import 'package:dabbler/app/routes/meetups_routes.dart';
 import 'package:dabbler/data/models/profile.dart';
 import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/meetup_search_result.dart';
-import 'package:dabbler/data/models/venue.dart';
+import 'package:dabbler/data/models/search/venue_search_result.dart';
 import 'package:dabbler/features/social/presentation/widgets/search_cards.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
@@ -120,7 +120,7 @@ void main() {
     await _tapOpens(
       tester,
       SearchVenueCard(
-        venue: const Venue(id: 'v1', name: 'Marina Courts'),
+        venue: const VenueSearchResult(id: 'v1', name: 'Marina Courts'),
         query: '',
       ),
       'Marina Courts',

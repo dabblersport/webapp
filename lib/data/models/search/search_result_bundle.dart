@@ -1,10 +1,10 @@
 import 'package:dabbler/data/models/profile.dart';
-import 'package:dabbler/data/models/venue.dart';
 import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/post_search_result.dart';
 import 'package:dabbler/data/models/search/comment_search_result.dart';
 import 'package:dabbler/data/models/search/hashtag_search_result.dart';
 import 'package:dabbler/data/models/search/meetup_search_result.dart';
+import 'package:dabbler/data/models/search/venue_search_result.dart';
 
 /// Aggregated result from the unified search RPC
 /// (`rpc_unified_search_sectioned`).
@@ -15,7 +15,7 @@ import 'package:dabbler/data/models/search/meetup_search_result.dart';
 class SearchResultBundle {
   final List<Profile> profiles;
   final List<GameSearchResult> games;
-  final List<Venue> venues;
+  final List<VenueSearchResult> venues;
   final List<PostSearchResult> posts;
   final List<CommentSearchResult> comments;
   final List<HashtagSearchResult> hashtags;

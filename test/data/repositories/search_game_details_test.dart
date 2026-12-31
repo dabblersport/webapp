@@ -9,8 +9,8 @@ import 'package:http/http.dart' as http;
 import '../../helpers/supabase_test_client.dart';
 
 // The search RPC names a game by id and title only; its date, sport, place and
-// player count come from one `v_game_card` read, and are unknown (never
-// invented) without it.
+// player count come from one `v_game_card` read. A game with no row there is
+// dropped; when the read fails they are unknown, never invented.
 
 Map<String, dynamic> _hit(String id, String title) => {
   'entity_type': 'game',
@@ -26,6 +26,13 @@ final _sections = <String, dynamic>{
   'games': [_hit('g1', 'First'), _hit('g2', 'Second'), _hit('g3', 'Hidden')],
   'venues': [
     {'entity_id': 'v1', 'title': '321 Sports', 'subtitle': 'Al Quoz'},
+    {
+      'entity_id': 'v2',
+      'title': 'Club',
+      'title_ar': 'نادي',
+      'subtitle': 'Al Quoz',
+      'subtitle_ar': 'القوز',
+    },
   ],
 };
 
@@ -81,23 +88,31 @@ void main() {
     expect(reads.single.path, endsWith('/v_game_card'));
     expect(reads.single.queryParameters['id'], contains('g1'));
 
-    expect([for (final g in bundle.games) g.id], ['g1', 'g2', 'g3']);
-    final [g1, g2, g3] = bundle.games;
+    expect([for (final g in bundle.games) g.id], ['g1', 'g2']);
+    final [g1, g2] = bundle.games;
     expect(g1.startAt, DateTime.utc(2027, 1, 3, 15, 30).toLocal());
     expect(g1.sportKey, 'football');
     expect((g1.playersIn, g1.capacity), (9, 14));
     expect(g1.place, '321 Sports');
     expect(g2.place, 'Al Quoz');
+    // KAN-1143: g3 has no row the viewer may read, so it is not a result.
+    expect(bundle.totalCount, 4);
+  });
 
-    // A game with no row the viewer may read keeps its title alone.
-    expect(g3.title, 'Hidden');
-    expect([
-      g3.startAt,
-      g3.sportKey,
-      g3.place,
-      g3.capacity,
-      g3.playersIn,
-    ], everyElement(isNull));
+  test('only hidden games found is an empty result', () async {
+    final (bundle, _) = await _search(
+      (r) => jsonListResponse([], request: r),
+      mode: SearchMode.games,
+    );
+    expect(bundle.games, isEmpty);
+    expect(bundle.hasResults, isFalse);
+  });
+
+  test('a venue carries its Arabic names when the server sends them', () async {
+    final (bundle, _) = await _search(cards);
+    final [old, named] = bundle.venues;
+    expect((old.nameAr, old.area, old.areaAr), (null, 'Al Quoz', null));
+    expect((named.nameAr, named.areaAr), ('نادي', 'القوز'));
   });
 
   test('a failed details read does not fail the search', () async {
@@ -109,7 +124,7 @@ void main() {
       ['First', 'Second', 'Hidden'],
     );
     expect(bundle.games.map((g) => g.startAt), everyElement(isNull));
-    expect(bundle.venues.single.name, '321 Sports');
+    expect(bundle.venues.first.name, '321 Sports');
   });
 
   test('a search showing no games reads no details', () async {

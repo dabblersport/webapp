@@ -7,13 +7,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/core/utils/search_query_parser.dart';
 import 'package:dabbler/data/models/profile.dart';
-import 'package:dabbler/data/models/venue.dart';
 import 'package:dabbler/data/models/search/comment_search_result.dart';
 import 'package:dabbler/data/models/search/game_search_result.dart';
 import 'package:dabbler/data/models/search/hashtag_search_result.dart';
 import 'package:dabbler/data/models/search/meetup_search_result.dart';
 import 'package:dabbler/data/models/search/post_search_result.dart';
 import 'package:dabbler/data/models/search/search_result_bundle.dart';
+import 'package:dabbler/data/models/search/venue_search_result.dart';
 import 'base_repository.dart';
 import 'search_repository.dart';
 
@@ -68,8 +68,10 @@ class SearchRepositoryImpl extends BaseRepository implements SearchRepository {
 
   /// [bundle] with each game's date, sport, place and player count, read in
   /// one query from `v_game_card`, the view behind the game page and the game
-  /// cards (it returns only the games the viewer may see). A game without a
-  /// row, or every game when the read fails, keeps its title alone.
+  /// cards. The view returns only the games the viewer may see, so a game
+  /// without a row (KAN-1143: its organiser is in a block with the viewer) is
+  /// dropped: it could not be opened. When the read itself fails nothing is
+  /// known about any game, and each keeps its title alone.
   Future<SearchResultBundle> _withGameDetails(SearchResultBundle bundle) async {
     if (bundle.games.isEmpty) return bundle;
     try {
@@ -81,7 +83,7 @@ class SearchRepositoryImpl extends BaseRepository implements SearchRepository {
       final byId = {for (final r in rows) r['id'] as String: r};
       return bundle.withGames([
         for (final g in bundle.games)
-          if (byId[g.id] case final row?) g.withCard(row) else g,
+          if (byId[g.id] case final row?) g.withCard(row),
       ]);
     } catch (_) {
       return bundle;
@@ -179,19 +181,12 @@ class SearchRepositoryImpl extends BaseRepository implements SearchRepository {
       venues: venueRows
           .map((r) {
             try {
-              // The RPC returns unified fields → map to Venue's expected keys.
-              final mapped = <String, dynamic>{
-                'id': r['entity_id'] ?? r['id'] ?? '',
-                'name': r['title'] ?? r['name'] ?? '',
-                'district': r['subtitle'] ?? r['district'],
-                'address': r['address'],
-              };
-              return Venue.fromJson(mapped);
+              return VenueSearchResult.fromJson(r);
             } catch (_) {
               return null;
             }
           })
-          .whereType<Venue>()
+          .whereType<VenueSearchResult>()
           .toList(),
       posts: postRows
           .map((r) {

@@ -1,5 +1,6 @@
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/create_play/presentation/screens/create_play_screen.dart';
+import 'package:dabbler/features/location/presentation/city_name.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
@@ -251,7 +252,9 @@ class SportHeader extends ConsumerWidget {
                   _PublicChip(sportKey: sport.sportKey),
                   if (city != null)
                     _CityChip(
-                      label: cityName ?? l.listing_select_city,
+                      label: cityName == null
+                          ? l.listing_select_city
+                          : localizedCityName(l, cityName),
                       unset: cityName == null,
                       onTap: onPickCity,
                     ),

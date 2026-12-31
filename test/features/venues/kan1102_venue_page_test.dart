@@ -3,6 +3,8 @@
 // bar with a lone "—"; a Latin venue name and address on an Arabic page
 // read left to right.
 import 'package:dabbler/data/models/games/venue.dart';
+import 'package:dabbler/data/models/area.dart';
+import 'package:dabbler/features/location/providers/area_names_provider.dart';
 import 'package:dabbler/features/venues/presentation/screens/venue_detail_screen.dart';
 import 'package:dabbler/features/venues/providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -18,12 +20,14 @@ import '../../support/render_mode.dart';
 Venue _venue({
   double price = 450,
   Map<String, double> sportPrices = const {},
+  String address = 'Sector 3, Silicon Oasis',
+  String city = 'Dubai',
 }) => Venue(
   id: 'v1',
   name: 'Elite Arena',
   description: 'Courts.',
-  addressLine1: 'Sector 3, Silicon Oasis',
-  city: 'Dubai',
+  addressLine1: address,
+  city: city,
   state: 'Dubai',
   country: 'UAE',
   postalCode: '00000',
@@ -42,13 +46,19 @@ Venue _venue({
   updatedAt: DateTime(2026, 1, 1),
 );
 
-Future<void> _pump(WidgetTester tester, Venue venue, Locale locale) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Venue venue,
+  Locale locale, {
+  AreaNames? areas,
+}) async {
   tester.view.physicalSize = const Size(393, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        areaNamesProvider.overrideWith((ref) async => areas ?? AreaNames.none),
         venueDetailProvider.overrideWith((ref, id) async => venue),
         favoriteVenueIdsForCurrentUserProvider.overrideWith(
           (ref) async => <String>{},
@@ -105,6 +115,35 @@ void main() {
     await _pump(tester, _venue(price: 0), const Locale('en'));
     expect(find.byType(DabblerActionBar), findsNothing);
     expect(find.text('—'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('an area name reads in Arabic, a street stays', (tester) async {
+    final areas = AreaNames([
+      Area.fromJson(const {
+        'id': 'd',
+        'name': 'Downtown Dubai',
+        'district': 'Dubai',
+        'city': 'Dubai',
+        'country': 'UAE',
+        'center_lat': 25.0,
+        'center_lng': 55.0,
+        'name_ar': 'وسط دبي',
+      }),
+    ]);
+    final area = _venue(address: '', city: 'Downtown Dubai');
+    await _pump(tester, area, const Locale('ar'), areas: areas);
+    expect(find.text('وسط دبي'), findsOneWidget);
+    expect(find.textContaining('Downtown Dubai'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    final street = _venue(address: 'Sector 3', city: 'Downtown Dubai');
+    await _pump(tester, street, const Locale('ar'), areas: areas);
+    expect(find.text('Sector 3 · وسط دبي'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await _pump(tester, area, const Locale('en'), areas: areas);
+    expect(find.text('Downtown Dubai'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
