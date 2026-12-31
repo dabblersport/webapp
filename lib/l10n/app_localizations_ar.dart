@@ -12176,7 +12176,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get venue_sport_volleyball => 'كرة الطائرة';
 
   @override
-  String get venue_sport_cycling => 'عجل';
+  String get venue_sport_cycling => 'دراجات';
 
   @override
   String get venue_sport_yoga => 'يوغا';
@@ -15481,7 +15481,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sport_category_esport => 'الألعاب الإلكترونية';
 
   @override
-  String get sport_category_fitness => 'اللياقة';
+  String get sport_category_fitness => 'جيم ولياقة';
 
   @override
   String get sport_category_mind => 'ألعاب ذهنية';
@@ -15508,10 +15508,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sport_category_racket => 'رياضات المضرب';
 
   @override
-  String get sport_category_racket_paddle => 'المضرب والبادل';
-
-  @override
-  String get sport_category_team_ball => 'رياضات الكورة الجماعية';
+  String get sport_category_team_ball => 'رياضات الكورة';
 
   @override
   String get sport_category_team_equestrian => 'الفروسية الجماعية';

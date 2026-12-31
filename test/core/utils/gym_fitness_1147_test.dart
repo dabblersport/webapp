@@ -61,5 +61,13 @@ void main() {
         MeetupSportVariant(id: id, sportId: 's', variantKey: key, nameEn: id);
     expect(meetupVariantFor([v('a', 'aerobics'), v('w', 'workout')]).id, 'w');
     expect(meetupVariantFor([v('a', 'aerobics'), v('b', null)]).id, 'a');
+    // KAN-1149: not the first by name (10K, Mountain, Open water).
+    for (final (first, everyday) in [
+      ('running_10k', 'running_5k'),
+      ('cycling_mountain', 'cycling_road'),
+      ('swimming_open_water', 'swimming_pool_training'),
+    ]) {
+      expect(meetupVariantFor([v('x', first), v('y', everyday)]).id, 'y');
+    }
   });
 }

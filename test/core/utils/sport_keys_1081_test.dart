@@ -32,7 +32,7 @@ void main() {
     'gym_training': 'جيم ولياقة',
     'badminton': 'ريشة طائرة',
     'basketball': 'كرة السلة',
-    'road_cycling': 'عجل',
+    'road_cycling': 'دراجات',
     'running': 'جري',
     'swimming': 'سباحة',
     'tennis': 'تنس',

@@ -1,6 +1,7 @@
 // KAN-1141: one rule for display names in sign-up, Edit profile and the use
 // case, and sport category headings in the app's language.
 import 'package:dabbler/core/utils/validators.dart';
+import 'package:dabbler/data/models/social/sport.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/screens/set_username_screen.dart';
 import 'package:dabbler/features/profile/presentation/widgets/profile_edit/profile_edit_models.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -9,6 +10,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../home/home_test_harness.dart';
 import 'settings_render_support.dart';
+
+/// KAN-1149: the names the CEO gave; the rest show the server's word.
+const _named = <String, (String, String)>{
+  'team_ball': ('Ball sports', 'رياضات الكورة'),
+  'racket': ('Racket sports', 'رياضات المضرب'),
+  'water_sport': ('Water sports', 'رياضات مائية'),
+  'endurance': ('Endurance', 'رياضات التحمّل'),
+  'fitness': ('Gym & Fitness', 'جيم ولياقة'),
+};
 
 const _categories = <String>[
   'combat',
@@ -24,7 +34,6 @@ const _categories = <String>[
   'precision_sport',
   'racing',
   'racket',
-  'racket_paddle',
   'team_ball',
   'team_equestrian',
   'team_water',
@@ -80,6 +89,17 @@ void main() {
     expect(find.text(en.profile_edit_name_max(50)), findsOneWidget);
   });
 
+  test('a cached racket_paddle sport is grouped with racket', () {
+    Sport s(String name, String category) =>
+        Sport.fromMap({'id': name, 'name_en': name, 'category': category});
+    final groups = ProfileEditSports.groupByCategory([
+      s('Padel', 'racket_paddle'),
+      s('Tennis', 'racket'),
+    ]);
+    expect(groups.keys, ['Racket']);
+    expect(groups['Racket']!.map((x) => x.nameEn), ['Padel', 'Tennis']);
+  });
+
   testWidgets('category headings', (tester) async {
     for (final locale in const [Locale('en'), Locale('ar')]) {
       late BuildContext context;
@@ -99,7 +119,10 @@ void main() {
         ProfileEditSports.categoryLabel(category),
       );
       for (final c in _categories) {
-        if (locale.languageCode == 'en') {
+        final named = _named[c];
+        if (named != null) {
+          expect(title(c), locale.languageCode == 'en' ? named.$1 : named.$2);
+        } else if (locale.languageCode == 'en') {
           // As before: the server's word, in title case.
           final words = c
               .split('_')
@@ -110,6 +133,8 @@ void main() {
         }
       }
       expect(title('team_moon'), 'Team Moon');
+      // Padel's old category, still in a cached row, is racket.
+      expect(title('racket_paddle'), title('racket'));
     }
   });
 }

@@ -34,6 +34,16 @@ String _joiningRule = 'free';
 /// When set, the create RPCs fail with this server message.
 String? _failWith;
 
+/// KAN-1149: the first format was deleted while the form was open.
+bool _formatGone = false;
+const Map<String, dynamic> _futsal = {
+  'id': 'v-futsal',
+  'variant_key': 'football_standard',
+  'name_en': '5-a-side',
+  'required_players': 10,
+  'players_per_side': 5,
+};
+
 http.Client _fakeDb() => MockClient((http.Request req) async {
   http.Response json(Object body, [int status = 200]) => http.Response.bytes(
     utf8.encode(jsonEncode(body)),
@@ -78,6 +88,7 @@ http.Client _fakeDb() => MockClient((http.Request req) async {
     ]);
   }
   if (path.endsWith('/sport_variants')) {
+    if (_formatGone) return json(<Object>[_futsal]);
     return json(<Map<String, dynamic>>[
       {
         'id': 'v-standard',
@@ -248,6 +259,7 @@ void main() {
     _rpcs.clear();
     _joiningRule = 'free';
     _failWith = null;
+    _formatGone = false;
   });
 
   group('actor (p_actor_type)', () {
@@ -347,6 +359,21 @@ void main() {
       expect(find.textContaining(code), findsNothing);
     });
   }
+
+  testWidgets('a deleted format is dropped and the list is read again', (
+    tester,
+  ) async {
+    _failWith = 'invalid_sport_variant';
+    await _pump(tester, PersonaType.player);
+    await _fill(tester, l, price: '0');
+    _formatGone = true;
+    await _tap(tester, _submit);
+    expect(find.text(l.game_error_invalid_format), findsWidgets);
+    expect(find.text('Standard'), findsNothing);
+    await _tap(tester, find.text(l.game_select_format));
+    expect(find.text('5-a-side'), findsOneWidget);
+    expect(find.text('Standard'), findsNothing);
+  });
 
   testWidgets('an unknown server code shows the generic sentence', (
     tester,

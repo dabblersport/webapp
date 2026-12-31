@@ -101,6 +101,7 @@ class SupabaseSportOverviewRepository implements SportOverviewRepository {
             .from(SupabaseConfig.sportVariantsTable)
             .select('name_en, name_ar')
             .eq('sport_id', sportId)
+            .eq('is_active', true)
             .order('name_en', ascending: true);
         final List<Map<String, dynamic>> rows = [
           for (final Object? v in variants)

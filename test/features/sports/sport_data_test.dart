@@ -122,6 +122,27 @@ void main() {
       expect(r.requireValue.spaces, 5);
     });
 
+    test('sport reads active formats only (KAN-1149)', () async {
+      late Uri variants;
+      final SupabaseSportOverviewRepository repo =
+          SupabaseSportOverviewRepository(
+            client((http.Request r) async {
+              if (r.url.path.endsWith('/sport_variants')) {
+                variants = r.url;
+                return jsonListResponse(<Map<String, dynamic>>[
+                  <String, dynamic>{'name_en': '5-a-side', 'name_ar': 'خماسي'},
+                ]);
+              }
+              return jsonListResponse(<Map<String, dynamic>>[
+                <String, dynamic>{'id': kFootball, 'name_en': 'Football'},
+              ]);
+            }),
+          );
+      final Result<SportInfo, Failure> r = await repo.sport(kFootball);
+      expect(variants.queryParameters['is_active'], 'eq.true');
+      expect(r.requireValue.formats('ar'), <String>['خماسي']);
+    });
+
     test('overview without a city sends no city (every city)', () async {
       late http.Request seen;
       final SupabaseSportOverviewRepository repo =

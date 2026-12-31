@@ -26312,7 +26312,7 @@ abstract class AppLocalizations {
   /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
   ///
   /// In en, this message translates to:
-  /// **'Fitness'**
+  /// **'Gym & Fitness'**
   String get sport_category_fitness;
 
   /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
@@ -26360,19 +26360,13 @@ abstract class AppLocalizations {
   /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
   ///
   /// In en, this message translates to:
-  /// **'Racket'**
+  /// **'Racket sports'**
   String get sport_category_racket;
 
   /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
   ///
   /// In en, this message translates to:
-  /// **'Racket Paddle'**
-  String get sport_category_racket_paddle;
-
-  /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
-  ///
-  /// In en, this message translates to:
-  /// **'Team Ball'**
+  /// **'Ball sports'**
   String get sport_category_team_ball;
 
   /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
@@ -26402,7 +26396,7 @@ abstract class AppLocalizations {
   /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.
   ///
   /// In en, this message translates to:
-  /// **'Water Sport'**
+  /// **'Water sports'**
   String get sport_category_water_sport;
 
   /// KAN-1141 Edit profile: the heading of a group of sports, `sports.category`.

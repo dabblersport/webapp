@@ -238,7 +238,9 @@ class _ComposerState {
 
   bool get canSubmit =>
       sportId != null &&
-      variantId != null &&
+      // A save never sends the format, so a game whose format was deleted
+      // (KAN-1149) can still be edited.
+      (variantId != null || isEditing) &&
       selectedDate != null &&
       selectedTime != null &&
       !isSubmitting;
@@ -895,6 +897,19 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
         await initForEdit(gameId);
         state = state.copyWith(isSubmitting: false, error: msg);
         return false;
+      }
+      final sportId = state.sportId;
+      if (!state.isEditing &&
+          sportId != null &&
+          msg.code == GameComposerErrorCode.invalidFormat) {
+        // KAN-1149: the format was closed or deleted while the form was open.
+        // Drop it and read the list again, so the picker offers live ones.
+        await loadVariants(sportId);
+        state = state.copyWith(
+          clearVariant: true,
+          clearVenue: true,
+          clearPlayers: true,
+        );
       }
       state = state.copyWith(isSubmitting: false, error: msg);
       return false;

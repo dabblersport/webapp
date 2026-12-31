@@ -15378,7 +15378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sport_category_esport => 'Esport';
 
   @override
-  String get sport_category_fitness => 'Fitness';
+  String get sport_category_fitness => 'Gym & Fitness';
 
   @override
   String get sport_category_mind => 'Mind';
@@ -15402,13 +15402,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sport_category_racing => 'Racing';
 
   @override
-  String get sport_category_racket => 'Racket';
+  String get sport_category_racket => 'Racket sports';
 
   @override
-  String get sport_category_racket_paddle => 'Racket Paddle';
-
-  @override
-  String get sport_category_team_ball => 'Team Ball';
+  String get sport_category_team_ball => 'Ball sports';
 
   @override
   String get sport_category_team_equestrian => 'Team Equestrian';
@@ -15423,7 +15420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sport_category_water_activity => 'Water Activity';
 
   @override
-  String get sport_category_water_sport => 'Water Sport';
+  String get sport_category_water_sport => 'Water sports';
 
   @override
   String get sport_category_western => 'Western';

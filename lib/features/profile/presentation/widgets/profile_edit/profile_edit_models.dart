@@ -30,7 +30,9 @@ abstract final class ProfileEditSports {
       return _other;
     }
 
-    return normalized
+    // KAN-1149: padel's old category is now part of racket; a cached row may
+    // still carry it.
+    return (normalized == 'racket_paddle' ? 'racket' : normalized)
         .split(RegExp(r'[_\s]+'))
         .where((part) => part.isNotEmpty)
         .map((part) => part[0].toUpperCase() + part.substring(1))
@@ -56,7 +58,6 @@ abstract final class ProfileEditSports {
       'precision_sport' => l10n.sport_category_precision_sport,
       'racing' => l10n.sport_category_racing,
       'racket' => l10n.sport_category_racket,
-      'racket_paddle' => l10n.sport_category_racket_paddle,
       'team_ball' => l10n.sport_category_team_ball,
       'team_equestrian' => l10n.sport_category_team_equestrian,
       'team_water' => l10n.sport_category_team_water,

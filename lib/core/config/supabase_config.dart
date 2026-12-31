@@ -109,21 +109,6 @@ class SupabaseConfig {
   static const List<String> defaultAmenities = ['Parking', 'Equipment'];
 
   // Sports configuration (KAN-1081: every active sport, by sports.sport_key)
-  static const Map<String, List<String>> sportFormats = {
-    'football': ['Futsal', 'Competitive', 'Substitutional', 'Association'],
-    'basketball': ['3 vs 3', '5 vs 5'],
-    'tennis': ['Singles', 'Doubles'],
-    'padel': ['Singles', 'Doubles'],
-    'squash': ['Singles', 'Doubles'],
-    'cricket': ['Box Cricket', 'T10', 'T20'],
-    'badminton': ['Singles', 'Doubles'],
-    'volleyball': ['Indoor 6 vs 6', 'Beach 2 vs 2'],
-    'gym_training': ['Strength', 'HIIT', 'Circuit'],
-    'road_cycling': ['Social Ride', 'Training Ride', 'Group Ride'],
-    'running': ['Social Run', 'Tempo', 'Long Run'],
-    'swimming': ['Pool Training', 'Lane Session', 'Open Water'],
-  };
-
   static const Map<String, int> sportDefaultDurations = {
     'football': 90,
     'basketball': 60,

@@ -29,6 +29,9 @@ const String _readAfterOtherEdit = '2026-11-01T10:05:00.654321+00:00';
 /// The updated_at v_game_card serves now; flips when the stale save lands.
 String _currentUpdatedAt = _readFirst;
 bool _staleOnce = false;
+
+/// KAN-1149: the game's format was deleted (the row's variant is null).
+bool _formatDeleted = false;
 int _cardReads = 0;
 final List<Map<String, dynamic>> _updates = <Map<String, dynamic>>[];
 
@@ -36,10 +39,10 @@ Map<String, dynamic> _gameRow() => <String, dynamic>{
   'id': 'g-1',
   'sport_id': 's-padel',
   'sport_name_en': 'Padel',
-  'sport_variant_id': 'v-doubles',
-  'variant_key': 'doubles',
-  'variant_name_en': 'Doubles',
-  'required_players': 4,
+  'sport_variant_id': _formatDeleted ? null : 'v-doubles',
+  'variant_key': _formatDeleted ? null : 'doubles',
+  'variant_name_en': _formatDeleted ? null : 'Doubles',
+  'required_players': _formatDeleted ? null : 4,
   'start_at': '2026-11-02T18:30:00',
   'end_at': '2026-11-02T19:30:00',
   'rules': {'duration_minutes': 60, 'max_players': 6},
@@ -184,6 +187,7 @@ void main() {
   setUp(() {
     _currentUpdatedAt = _readFirst;
     _staleOnce = false;
+    _formatDeleted = false;
     _cardReads = 0;
     _updates.clear();
   });
@@ -195,6 +199,16 @@ void main() {
     expect(_updates.single['p_game_id'], 'g-1');
     expect(_updates.single['p_expected_updated_at'], _readFirst);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a game whose format was deleted can still be saved', (
+    tester,
+  ) async {
+    _formatDeleted = true;
+    await _pump(tester, const Locale('en'));
+    await _tapSubmit(tester);
+    expect(_updates, hasLength(1));
+    expect(_updates.single['p_max_players'], 6);
   });
 
   for (final code in const <String>['en', 'ar']) {
