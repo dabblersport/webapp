@@ -12063,7 +12063,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String venue_spaces_count(int count) {
-    return '$count مساحات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مساحة',
+      many: '$count مساحة',
+      few: '$count مساحات',
+      two: 'مساحتين',
+      one: 'مساحة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12074,7 +12083,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String venue_spaces_subtitle(int count) {
-    return '$count مساحات تتحجز';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مساحة تتحجز',
+      many: '$count مساحة تتحجز',
+      few: '$count مساحات تتحجز',
+      two: 'مساحتين يتحجزوا',
+      one: 'مساحة واحدة تتحجز',
+    );
+    return '$_temp0';
   }
 
   @override

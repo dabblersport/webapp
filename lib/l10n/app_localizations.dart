@@ -20755,7 +20755,7 @@ abstract class AppLocalizations {
   /// KAN-1073 venue detail.
   ///
   /// In en, this message translates to:
-  /// **'{count} spaces'**
+  /// **'{count, plural, =1{1 space} other{{count} spaces}}'**
   String venue_spaces_count(int count);
 
   /// KAN-1073 venue detail.
@@ -20773,7 +20773,7 @@ abstract class AppLocalizations {
   /// KAN-1073 venue detail.
   ///
   /// In en, this message translates to:
-  /// **'{count} bookable areas'**
+  /// **'{count, plural, =1{1 bookable area} other{{count} bookable areas}}'**
   String venue_spaces_subtitle(int count);
 
   /// KAN-1073 venue detail.

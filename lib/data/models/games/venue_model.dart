@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/data/models/games/venue.dart';
 import 'package:dabbler/features/venues/domain/venue_open_hours.dart';
 
@@ -66,15 +67,18 @@ class VenueModel extends Venue {
         }
       }
 
-      // Fallback: use direct `sports` ARRAY column on venues table
-      if (sports.isEmpty && json['sports'] != null) {
-        final raw = json['sports'];
-        if (raw is List) {
-          for (final item in raw) {
-            final s = item.toString().trim();
-            if (s.isNotEmpty && !sports.contains(s)) sports.add(s);
-          }
-        }
+      // KAN-1147: the active spaces say what a venue offers. `venues.sports`
+      // can still list retired sports, so it is read only for a venue with no
+      // active space.
+      final spaceSports = _activeSpaceSports(json['venue_spaces']);
+      if (spaceSports.isNotEmpty) {
+        sports
+          ..clear()
+          ..addAll(liveSports(spaceSports));
+      } else if (sports.isEmpty && json['sports'] is List) {
+        sports.addAll(
+          liveSports((json['sports'] as List).map((s) => s.toString().trim())),
+        );
       }
 
       // Extract rating from venue_rating_aggregate join
@@ -244,6 +248,14 @@ class VenueModel extends Venue {
       rethrow;
     }
   }
+
+  /// The sport keys of the active rows of the `venue_spaces` join.
+  static List<String> _activeSpaceSports(Object? spaces) => <String>[
+    if (spaces is List)
+      for (final space in spaces)
+        if (space is Map && space['is_active'] != false)
+          if (space['sports'] case {'sport_key': final String key}) key,
+  ];
 
   static String? _parseTime(dynamic timeData) {
     if (timeData == null) return null;

@@ -63,6 +63,33 @@ void main() {
     );
   });
 
+  test('an "A / B" area is compared name by name', () {
+    const en = 'Muscat Street, Nad Al Sheba 1, Meydan, Dubai, UAE';
+    const ar = 'شارع مسقط، ند الشبا 1، ميدان، دبي، الإمارات';
+    final v = _venue(en, ar, 'Nad Al Sheba / Meydan');
+    expect(_line(v, 'en'), en);
+    // No Arabic name for the area at all, for one half, and for the whole.
+    expect(_line(v, 'ar'), ar);
+    expect(_line(v, 'ar', {'Nad Al Sheba': 'ند الشبا'}), ar);
+    expect(_line(v, 'ar', {'Nad Al Sheba / Meydan': 'ند الشبا / الميدان'}), ar);
+    // Only the half the address lacks is added.
+    expect(
+      _line(_venue('Street 1, Meydan', null, 'Nad Al Sheba / Meydan'), 'en'),
+      'Street 1, Meydan · Nad Al Sheba',
+    );
+    expect(
+      _line(_venue('Street 1', null, 'Nad Al Sheba / Meydan'), 'en'),
+      'Street 1 · Nad Al Sheba / Meydan',
+    );
+  });
+
+  test('an English-only area does not follow an Arabic address', () {
+    final v = _venue('Street 1', 'شارع 1', 'Hartland');
+    expect(_line(v, 'ar'), 'شارع 1');
+    expect(_line(v, 'ar', {'Hartland': 'هارتلاند'}), 'شارع 1 · هارتلاند');
+    expect(_line(_venue('Street 1', null, 'Hartland'), 'ar'), contains('Hart'));
+  });
+
   test('a number tells two areas apart', () {
     expect(addressNames('X, Al Barsha 2, Dubai', 'Al Barsha 2'), isTrue);
     expect(addressNames('X, Al Barsha 2, Dubai', 'Al Barsha 1'), isFalse);

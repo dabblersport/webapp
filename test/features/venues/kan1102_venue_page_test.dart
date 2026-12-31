@@ -22,6 +22,7 @@ Venue _venue({
   Map<String, double> sportPrices = const {},
   String address = 'Sector 3, Silicon Oasis',
   String city = 'Dubai',
+  List<String> sports = const ['padel'],
 }) => Venue(
   id: 'v1',
   name: 'Elite Arena',
@@ -40,7 +41,7 @@ Venue _venue({
   pricePerHour: price,
   currency: 'AED',
   sportPrices: sportPrices,
-  supportedSports: const ['padel'],
+  supportedSports: sports,
   amenities: const <String>[],
   createdAt: DateTime(2026, 1, 1),
   updatedAt: DateTime(2026, 1, 1),
@@ -117,6 +118,41 @@ void main() {
     expect(find.byType(DabblerActionBar), findsNothing);
     expect(find.text('—'), findsNothing);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (lang, one) in [('en', '1 space'), ('ar', 'مساحة واحدة')]) {
+    testWidgets('$lang: a retired sport is no space, one space is singular', (
+      tester,
+    ) async {
+      final l = lookupAppLocalizations(Locale(lang));
+      await _pump(
+        tester,
+        _venue(sports: const ['hiit', 'yoga', 'gym_training']),
+        Locale(lang),
+      );
+      expect(find.text(one), findsOneWidget);
+      expect(find.text(l.venue_sport_other), findsNothing);
+      expect(find.text(l.venue_sport_yoga), findsNothing);
+      final hero = tester.widget<DabblerGalleryHero>(
+        find.byType(DabblerGalleryHero),
+      );
+      expect(hero.slides.map((s) => s.label), [l.venue_sport_gym]);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  test('the space counts have every plural form', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    expect([1, 2, 3, 11, 100].map(ar.venue_spaces_count), [
+      'مساحة واحدة',
+      'مساحتين',
+      '3 مساحات',
+      '11 مساحة',
+      '100 مساحة',
+    ]);
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect([1, 2].map(en.venue_spaces_count), ['1 space', '2 spaces']);
+    expect(en.venue_spaces_subtitle(1), '1 bookable area');
   });
 
   testWidgets('an area name reads in Arabic, a street stays', (tester) async {

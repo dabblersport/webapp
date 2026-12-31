@@ -493,9 +493,11 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
           .eq('sport_id', sportId)
           .eq('is_active', true)
           .order('name_en');
-      _variants = withVenueSpaces(
-        List<Map<String, dynamic>>.from(rows as List),
-        await _spaceVariantKeys(sportId),
+      _variants = formatsBySize(
+        withVenueSpaces(
+          List<Map<String, dynamic>>.from(rows as List),
+          await _spaceVariantKeys(sportId),
+        ),
       );
     } catch (_) {
       _variants = [];

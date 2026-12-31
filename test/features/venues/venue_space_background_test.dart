@@ -18,7 +18,7 @@ import '../../support/render_mode.dart';
 import '../home/home_test_harness.dart';
 
 /// KAN-637: each venue Spaces card shows the CEO's card photo for that
-/// space's own sport key; an unsupported key keeps the placeholder.
+/// space's own sport key. KAN-1147: a retired sport has no space.
 const String _shotsDir = String.fromEnvironment(
   'PLACES_SHOTS_DIR',
   defaultValue: '$kShotsRoot/places',
@@ -185,18 +185,18 @@ void main() {
     }, variant: desktop);
   }
 
-  testWidgets('unsupported key keeps the placeholder', (tester) async {
+  testWidgets('a retired sport is no space', (tester) async {
     await _open(tester, ['yoga'], const Locale('en'));
     expect(
       find.byKey(const ValueKey<String>('space-background-yoga')),
       findsNothing,
     );
-    expect(find.byType(DabblerImage), findsWidgets);
-    expect(find.text('Yoga'), findsWidgets);
+    expect(find.text('Yoga'), findsNothing);
+    expect(find.text('Spaces'), findsNothing);
     expect(tester.takeException(), isNull);
   }, variant: desktop);
 
-  testWidgets('each space uses its own key, mixed with a fallback', (
+  testWidgets('each space uses its own key, beside a retired sport', (
     tester,
   ) async {
     await _open(tester, ['padel', 'yoga'], const Locale('en'));

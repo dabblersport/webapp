@@ -62,6 +62,18 @@ String? canonicalSportKey(String? raw) {
   return _aliases[norm] ?? norm;
 }
 
+/// KAN-1147: the sports of [names] the app knows as live, once each, spelled as
+/// given. A retired key (`hiit`, `yoga`) has no name to show, so it is left out.
+List<String> liveSports(Iterable<String> names) {
+  final seen = <String>{};
+  return <String>[
+    for (final name in names)
+      if (canonicalSportKey(name) case final String key
+          when kActiveSportKeys.contains(key) && seen.add(key))
+        name,
+  ];
+}
+
 /// The design-system sport key (`DabblerSport.key`) for any spelling.
 String? designSportKey(String? raw) {
   final key = canonicalSportKey(raw);

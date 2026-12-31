@@ -12007,7 +12007,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String venue_spaces_count(int count) {
-    return '$count spaces';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spaces',
+      one: '1 space',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12018,7 +12024,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String venue_spaces_subtitle(int count) {
-    return '$count bookable areas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookable areas',
+      one: '1 bookable area',
+    );
+    return '$_temp0';
   }
 
   @override

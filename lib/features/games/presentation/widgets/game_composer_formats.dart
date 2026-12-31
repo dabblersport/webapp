@@ -21,6 +21,18 @@ List<Map<String, dynamic>> withVenueSpaces(
   return kept.isEmpty ? variants : kept;
 }
 
+/// KAN-1149: the formats by players per side, then name; a format with no
+/// number goes last.
+List<Map<String, dynamic>> formatsBySize(List<Map<String, dynamic>> variants) {
+  int size(Map<String, dynamic> v) =>
+      (v['players_per_side'] as num?)?.toInt() ?? 1 << 30;
+  String name(Map<String, dynamic> v) => '${v['name_en'] ?? ''}';
+  return <Map<String, dynamic>>[...variants]..sort((a, b) {
+    final bySize = size(a).compareTo(size(b));
+    return bySize != 0 ? bySize : name(a).compareTo(name(b));
+  });
+}
+
 /// KAN-934: the actor Create game sends as `p_actor_type`: 'player' for a
 /// persona that can play, else 'organiser'. There is no "Create as" choice.
 String gameComposerActorFor(PersonaType? persona) {

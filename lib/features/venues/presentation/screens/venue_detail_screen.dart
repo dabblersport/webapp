@@ -129,7 +129,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       dabblerCount: venue.totalRatings,
       googleRating: venue.googleRating,
     );
-    final sports = venue.supportedSports;
+    // A venue cached by an older version can still carry a retired sport.
+    final sports = liveSports(venue.supportedSports);
     // KAN-1075 D11: the Arabic name in Arabic, as the listing card shows it.
     final venueName = venue.localizedName(
       Localizations.localeOf(context).languageCode,
