@@ -18,6 +18,7 @@ import '../../domain/class_draft.dart';
 import '../../domain/class_draft_edit.dart';
 import '../../domain/class_models.dart';
 import '../providers/classes_providers.dart';
+import '../widgets/class_min_age_controller.dart';
 import '../widgets/class_create_copy.dart';
 import '../widgets/class_create_host.dart';
 import '../widgets/class_create_name.dart';
@@ -111,7 +112,7 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
     text: draft.description,
   );
   late final Map<ClassCreateDetail, TextEditingController> _details = {
-    ClassCreateDetail.ages: TextEditingController(text: draft.ages),
+    ClassCreateDetail.ages: ClassMinAgeController(draft.minAge),
     ClassCreateDetail.whatToBring: TextEditingController(
       text: draft.whatToBring,
     ),
@@ -119,7 +120,7 @@ class _ClassComposerScreenState extends ConsumerState<ClassComposerScreen>
   };
   @override
   late final Set<ClassCreateDetail> openDetails = <ClassCreateDetail>{
-    if (draft.ages.trim().isNotEmpty) ClassCreateDetail.ages,
+    if (draft.minAge != null) ClassCreateDetail.ages,
     if (draft.whatToBring.trim().isNotEmpty) ClassCreateDetail.whatToBring,
     if (draft.coachBio.trim().isNotEmpty) ClassCreateDetail.coachBio,
   };

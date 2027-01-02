@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
 import 'package:dabbler/features/games/presentation/widgets/games_listing_card.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
@@ -31,6 +32,16 @@ void main() {
         spotsRemaining: 3,
         isPublic: true,
       );
+      SportShortNames.instance.learn([
+        {
+          'sport_key': 'gym_training',
+          'name_en': 'Gym & Fitness',
+          'name_ar': 'جيم ولياقة',
+          'short_name_en': 'Fitness',
+          'short_name_ar': 'لياقة',
+        },
+      ]);
+      addTearDown(SportShortNames.instance.clear);
       Future<void> pump(NearbyGameModel g) async {
         await tester.pumpWidget(
           ProviderScope(
@@ -54,7 +65,7 @@ void main() {
       await pump(game(const Duration(hours: -2)));
       expect(find.text(l.gd_status_ended), findsOneWidget);
       expect(find.text(l.listing_join_game), findsNothing);
-      expect(find.text(l.sport_short_gym), findsOneWidget);
+      expect(find.text(lang == 'ar' ? 'لياقة' : 'Fitness'), findsOneWidget);
       await pump(game(const Duration(hours: 2)));
       expect(find.text(l.gd_status_ended), findsNothing);
       expect(find.text(l.listing_join_game), findsOneWidget);

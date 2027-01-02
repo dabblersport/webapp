@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/presentation/widgets/partner_cant_join_bar.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/navigation/back_or_tab.dart';
@@ -54,7 +55,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
 
   Future<void> _bookCourse() => _run((l) async {
     final r = await ref.read(classActionsProvider).bookCourse(widget.courseId);
-    if (r.isFailure) return classErrorText(l, r.requireError);
+    if (r.isFailure) return classErrorText(l, r.requireError, course: true);
     final o = r.requireValue;
     // The bar changes once the course is read again; place the toast above
     // the bar it ends up as.
@@ -97,7 +98,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
       final r = await ref
           .read(classActionsProvider)
           .leaveCourse(widget.courseId);
-      if (r.isFailure) return classErrorText(l, r.requireError);
+      if (r.isFailure) return classErrorText(l, r.requireError, course: true);
       // The bar changes once the course is read again; place the toast
       // above the bar it ends up as.
       await classToastAfterRefresh(
@@ -169,18 +170,31 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final paid =
         (c.bookingMode.allowsCourse && (c.coursePriceAed ?? 0) > 0) ||
         (c.bookingMode.allowsDropIn && (c.dropInPriceAed ?? 0) > 0);
+    final hasPlace =
+        c.myCourseBooked ||
+        c.sessions.any((s) => s.myStatus != ClassMyStatus.none);
     final showBar = showsItemActions(
       ref,
       isOrganiser: c.isOwner,
-      hasPlace:
-          c.myCourseBooked ||
-          c.sessions.any((s) => s.myStatus != ClassMyStatus.none),
+      hasPlace: hasPlace,
+    );
+    final showPartnerNote = showsPartnerCantJoin(
+      ref,
+      isOrganiser: c.isOwner,
+      hasPlace: hasPlace,
+      // With no session left the page's buttons are disabled.
+      canJoin: !c.isCancelled && next != null,
     );
     final shownPrice = c.isCancelled
         ? null
         : c.bookingMode.allowsCourse
         ? c.coursePriceAed
         : c.dropInPriceAed;
+    final shownCaption = shownPrice == null
+        ? null
+        : c.bookingMode.allowsCourse
+        ? l.classes_price_full_course
+        : l.classes_price_drop_in;
     final actions = showBar ? _actions(context, c, next) : const <Widget>[];
     return DabblerDrawnType(
       child: DabblerDetailPage(
@@ -207,16 +221,18 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
           if (classPlaceLabel(l, c.placeLabel) case final place?)
             DabblerDetailFact(icon: 'location', text: place),
         ],
-        bottomBar: actions.isEmpty
+        bottomBar: showPartnerNote
+            ? PartnerCantJoinBar(
+                key: _barKey,
+                price: shownPrice == null ? null : classPrice(l, shownPrice),
+                caption: shownCaption,
+              )
+            : actions.isEmpty
             ? null
             : ClassBottomBar(
                 key: _barKey,
                 price: shownPrice == null ? null : classPrice(l, shownPrice),
-                priceCaption: shownPrice == null
-                    ? null
-                    : c.bookingMode.allowsCourse
-                    ? l.classes_price_full_course
-                    : l.classes_price_drop_in,
+                priceCaption: shownCaption,
                 action: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: ClassFrame.gapLine,

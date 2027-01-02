@@ -1,9 +1,8 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dabbler/data/models/social/post.dart';
-import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/features/social/providers/post_providers.dart';
 
 /// Resolves the locale-appropriate sport label for a post.
@@ -21,5 +20,5 @@ String resolvePostSportLabel(BuildContext context, WidgetRef ref, Post post) {
       }
     }
   }
-  return sportChipLabel(AppLocalizations.of(context), post.sport ?? '');
+  return sportChipLabel(context, post.sport ?? '');
 }

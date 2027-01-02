@@ -1,4 +1,5 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
+import 'package:dabbler/features/profile/presentation/widgets/partner_cant_join_bar.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
@@ -206,10 +207,22 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
             defaultTargetPlatform == TargetPlatform.android);
 
     final where = gameWhereSection(context, game);
+    final hasPlace =
+        ctrl.isOnRoster || ctrl.isOnWaitlist || state.hasPendingRequest;
     final showActions = showsItemActions(
       ref,
       isOrganiser: ctrl.isHost,
-      hasPlace: ctrl.isOnRoster || ctrl.isOnWaitlist || state.hasPendingRequest,
+      hasPlace: hasPlace,
+    );
+    final showPartnerNote = showsPartnerCantJoin(
+      ref,
+      isOrganiser: ctrl.isHost,
+      hasPlace: hasPlace,
+      // Until the roster is in, the viewer may still have a place.
+      canJoin:
+          !state.isLoading &&
+          !game.isCancelled &&
+          !game.endAt.isBefore(DateTime.now()),
     );
     return DabblerDetailPage(
       phoneColumn: true,
@@ -233,7 +246,7 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
           chips: [
             gameStatusLabel(l, game),
             if (gameSportName(context, ref, game) case final sport?)
-              sportChipLabel(l, sport, key: game.sportNameEn),
+              sportChipLabel(context, sport, key: game.sportNameEn),
             ?gameVariantName(context, game),
             ?gameSkillChip(l, game),
           ],
@@ -255,7 +268,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen>
         if (game.venueName ?? game.areaName case final place?)
           DabblerDetailFact(icon: 'location', text: place),
       ],
-      bottomBar: showActions ? _actionBar(state, ctrl) : null,
+      bottomBar: showPartnerNote
+          ? PartnerCantJoinBar(price: gameEntryText(l, game))
+          : showActions
+          ? _actionBar(state, ctrl)
+          : null,
       children: [
         gameHeadcount(context, state),
         if (showActions)

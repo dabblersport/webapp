@@ -1,4 +1,4 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
@@ -61,7 +61,7 @@ List<Widget> gameCardTags(
     if (game.sportName?.isNotEmpty == true)
       DabblerListingTag(
         label: sportChipLabel(
-          l,
+          context,
           sportLabel ?? game.sportName!,
           key: game.sportName,
         ),

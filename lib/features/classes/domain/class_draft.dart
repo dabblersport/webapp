@@ -102,9 +102,9 @@ class ClassDraft {
   /// price divided by the sessions ([suggestedSessionPrice]).
   double? sessionPriceOverride;
 
-  /// "Add if you like" (class flow 6): `p_ages`, `p_what_to_bring`,
-  /// `p_coach_bio`.
-  String ages = '';
+  /// "Add if you like" (class flow 6): `p_min_age` (1 to 99, KAN-1153),
+  /// `p_what_to_bring`, `p_coach_bio`.
+  int? minAge;
   String whatToBring = '';
   String coachBio = '';
 
@@ -277,7 +277,7 @@ class ClassDraft {
       'p_pin_lng': venue ? null : pinLng,
       'p_pin_label': venue ? null : placeLabel,
       'p_request_id': requestId,
-      'p_ages': _opt(ages),
+      'p_min_age': ?minAge,
       'p_what_to_bring': _opt(whatToBring),
       'p_coach_bio': _opt(coachBio),
     };

@@ -1,4 +1,5 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
+import 'package:dabbler/features/profile/presentation/widgets/partner_cant_join_bar.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
@@ -297,12 +298,29 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
             onLeave: _busy ? null : () => _press(DabblerRsvpCtaState.going, c),
           )
         : null;
+    final hasPlace =
+        meetupHasPlace(c.myStatus) || elig.valueOrNull?.cta == RsvpCta.already;
     final showActions = showsItemActions(
       ref,
       isOrganiser: c.isHost,
-      hasPlace:
-          meetupHasPlace(c.myStatus) ||
-          elig.valueOrNull?.cta == RsvpCta.already,
+      hasPlace: hasPlace,
+    );
+    final showPartnerNote = showsPartnerCantJoin(
+      ref,
+      isOrganiser: c.isHost,
+      hasPlace: hasPlace,
+      // The server answers `not_allowed` to a Partner, so the meetup's own
+      // state decides, once the answer is in.
+      canJoin:
+          !c.isCancelled &&
+          !elig.isLoading &&
+          (at == null || at.isAfter(now)) &&
+          !const <DabblerRsvpCtaState>{
+            DabblerRsvpCtaState.cancelled,
+            DabblerRsvpCtaState.started,
+            DabblerRsvpCtaState.closed,
+            DabblerRsvpCtaState.notVisible,
+          }.contains(state),
     );
     final hostName = c.host?.displayName ?? c.host?.username;
     final distance = ref.watch(meetupDistancesProvider)[c.id];
@@ -346,7 +364,7 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
           chips: <String>[
             if (c.isCancelled) l.meetups_cta_cancelled,
             if (_sportName(c) case final sport?)
-              sportChipLabel(l, sport, key: c.sportNameEn),
+              sportChipLabel(context, sport, key: c.sportNameEn),
             ?skillLabel,
             ?vibeLabel,
           ],
@@ -375,7 +393,12 @@ class _MeetupDetailScreenState extends ConsumerState<MeetupDetailScreen> {
         if (c.locationName ?? c.venueName case final place?)
           DabblerDetailFact(icon: 'location', text: place),
       ],
-      bottomBar: !showActions
+      bottomBar: showPartnerNote
+          ? PartnerCantJoinBar(
+              price: l.listing_free,
+              caption: l.meetups_free_note,
+            )
+          : !showActions
           ? null
           : DabblerActionBar(
               price: l.listing_free,

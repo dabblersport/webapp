@@ -7,7 +7,7 @@ import 'class_zone.dart';
 /// `rpc_update_course` parameters for what changed.
 ///
 /// The RPCs take title, description, level, capacity, the waitlist, price,
-/// ages, what to bring and the coach bio (and, for a class, its start and
+/// minimum age, what to bring and the coach bio (and, for a class, its start and
 /// end). Sport, place, the booking mode and a course's schedule are not
 /// editable, so they stay read-only.
 class ClassEdit {
@@ -28,7 +28,7 @@ class ClassEdit {
       ..placeLabel = c.placeLabel
       ..pinLat = c.pinLat
       ..pinLng = c.pinLng
-      ..ages = c.extras.ages ?? ''
+      ..minAge = c.extras.minAge
       ..whatToBring = c.extras.whatToBring ?? ''
       ..coachBio = c.extras.coachBio ?? ''
       ..date = DateTime(c.startAt.year, c.startAt.month, c.startAt.day)
@@ -56,7 +56,7 @@ class ClassEdit {
       ..placeLabel = c.placeLabel
       ..pinLat = c.pinLat
       ..pinLng = c.pinLng
-      ..ages = c.extras.ages ?? ''
+      ..minAge = c.extras.minAge
       ..whatToBring = c.extras.whatToBring ?? ''
       ..coachBio = c.extras.coachBio ?? ''
       ..date = first == null
@@ -109,7 +109,7 @@ class ClassEdit {
     'price': d.priceAed,
     'coursePrice': d.coursePriceAed,
     'dropInPrice': d.dropInPriceAed,
-    'ages': d.ages.trim(),
+    'minAge': d.minAge,
     'whatToBring': d.whatToBring.trim(),
     'coachBio': d.coachBio.trim(),
   };
@@ -156,7 +156,13 @@ class ClassEdit {
     if (_changed('waitlist')) {
       p['p_waitlist_when_full'] = draft.waitlistWhenFull;
     }
-    if (_changed('ages')) p['p_ages'] = draft.ages.trim();
+    if (_changed('minAge')) {
+      if (draft.minAge == null) {
+        p['p_clear_min_age'] = true;
+      } else {
+        p['p_min_age'] = draft.minAge;
+      }
+    }
     if (_changed('whatToBring')) {
       p['p_what_to_bring'] = draft.whatToBring.trim();
     }

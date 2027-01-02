@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:dabbler/core/config/supabase_config.dart';
@@ -112,14 +113,21 @@ class SupabaseMeetupDataSource implements MeetupDataSource {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> soloSports() async => _rows(
-    await _client
-        .from(SupabaseConfig.sportsTable)
-        .select('id, sport_key, name_en, name_ar, emoji')
-        .eq(SupabaseConfig.sportsCanSoloColumn, true)
-        .eq('is_active', true)
-        .order('name_en'),
-  );
+  Future<List<Map<String, dynamic>>> soloSports() async {
+    final rows = _rows(
+      await _client
+          .from(SupabaseConfig.sportsTable)
+          .select(
+            'id, sport_key, name_en, name_ar, short_name_en, short_name_ar, '
+            'emoji',
+          )
+          .eq(SupabaseConfig.sportsCanSoloColumn, true)
+          .eq('is_active', true)
+          .order('name_en'),
+    );
+    SportShortNames.instance.learn(rows);
+    return rows;
+  }
 
   @override
   Future<List<Map<String, dynamic>>> sportVariants(String sportId) async =>

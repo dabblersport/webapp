@@ -49,7 +49,7 @@ class SupabaseClassesDataSource implements ClassesDataSource {
   Future<List<Map<String, dynamic>>> sports() async => _rows(
     await _client
         .from(SupabaseConfig.sportsTable)
-        .select('id,name_en,name_ar,emoji')
+        .select('id,name_en,name_ar,short_name_en,short_name_ar,emoji')
         .eq('is_active', true)
         // KAN-1093 D2: the most played sports first (`sports.player_count`,
         // KAN-1059), then by name. No sort column exists on `sports`.

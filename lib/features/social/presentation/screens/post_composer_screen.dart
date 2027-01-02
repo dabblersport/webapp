@@ -1,4 +1,4 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/core/utils/calendar_labels.dart';
@@ -595,7 +595,7 @@ class _PostComposerScreenState extends ConsumerState<PostComposerScreen> {
         vibeName: composerState.hasVibe ? composerState.vibeName : null,
         sportName: composerState.hasSport && composerState.sportName != null
             ? sportChipLabel(
-                l,
+                context,
                 composerState.sportName!,
                 key: _sportKeys[composerState.sportId],
               )

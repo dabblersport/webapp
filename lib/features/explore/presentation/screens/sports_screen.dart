@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
@@ -116,7 +117,7 @@ class VenueCard extends StatelessWidget {
           DabblerCardVenue.rating(rating: rating.toStringAsFixed(1)),
         for (final sport in visibleSports)
           DabblerBadge(
-            label: sportChipLabel(AppLocalizations.of(context), sport),
+            label: sportChipLabel(context, sport),
             tone: DabblerBadgeTone.warning,
           ),
         if (overflowCount > 0)
@@ -974,7 +975,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       children: [
         DabblerChip(
           label: sportChipLabel(
-            AppLocalizations.of(context),
+            context,
             _sportChipLabel(AppLocalizations.of(context), name),
             key: name,
           ),

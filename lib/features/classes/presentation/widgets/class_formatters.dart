@@ -1,3 +1,4 @@
+import 'package:dabbler/features/classes/data/class_failures.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -112,9 +113,18 @@ String classWeekdays(BuildContext context, List<int> days) {
   return names.join(classesArabic(context) ? ' و' : ' & ');
 }
 
-/// The copy for a failure a class RPC raised.
-String classErrorText(AppLocalizations l, Failure f) => switch (f.code ??
-    f.message) {
+/// The copy for a failure a class RPC raised; [course] when it was the whole
+/// course.
+String classErrorText(
+  AppLocalizations l,
+  Failure f, {
+  bool course = false,
+}) => switch (f.code ?? f.message) {
+  ClassFailures.minAgeCode => switch (f.details?[ClassFailures.minAgeCode]) {
+    final int age when course => l.classes_err_course_min_age(age),
+    final int age => l.classes_err_min_age(age),
+    _ => l.classes_err_under_min_age,
+  },
   'not_authenticated' => l.classes_err_not_authenticated,
   'profile_not_owned' => l.classes_err_profile_not_owned,
   'not_partner' => l.classes_err_not_partner,

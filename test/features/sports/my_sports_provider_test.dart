@@ -8,7 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 const football = Sport(id: 'fb', nameEn: 'Football', isChallengeSport: true);
 const cricket = Sport(id: 'cr', nameEn: 'Cricket', isChallengeSport: true);
 const padel = Sport(id: 'pd', nameEn: 'Padel', isChallengeSport: true);
-const gym = Sport(id: 'gym', nameEn: 'Gym Training', canSolo: true);
+const gym = Sport(
+  id: 'gym',
+  nameEn: 'Gym Training',
+  shortNameEn: 'Fitness',
+  canSolo: true,
+);
 const catalogue = <Sport>[cricket, football, gym, padel];
 
 String _id(Sport s) => s.id;

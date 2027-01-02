@@ -13,7 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// KAN-1147: the sport keyed `gym_training` is "Gym & Fitness" /
-/// "جيم ولياقة", and "Fitness" / "لياقة" on chips.
+/// "جيم ولياقة". Its chip name: sport_short_names_1154_test.dart.
 void main() {
   const names = [
     'Gym & Fitness',
@@ -42,18 +42,11 @@ void main() {
     });
   }
 
-  test('chips take the short name, every other sport keeps its own', () {
+  test('the full name is never the short one', () {
     final en = lookupAppLocalizations(const Locale('en'));
     final ar = lookupAppLocalizations(const Locale('ar'));
     expect(sportLabel(en, 'gym_training'), 'Gym & Fitness');
     expect(sportLabel(ar, 'gym_training'), 'جيم ولياقة');
-    expect(sportChipLabel(en, 'Gym & Fitness'), 'Fitness');
-    expect(sportChipLabel(ar, 'جيم ولياقة'), 'لياقة');
-    expect(sportChipLabel(ar, 'اسم جديد', key: 'gym_training'), 'لياقة');
-    for (final key in kActiveSportKeys.where((k) => k != 'gym_training')) {
-      final full = sportLabel(ar, key);
-      expect(sportChipLabel(ar, full, key: key), full);
-    }
   });
 
   test('a meetup is saved under workout when the sport has it', () {

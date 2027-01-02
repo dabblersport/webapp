@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -22,8 +23,13 @@ DabblerSport? classDesignSport(ClassSport sport) =>
 String classSportKey(ClassSport sport) => canonicalSportKey(sport.nameEn) ?? '';
 
 /// The name of [sport] on a chip, tab or tag ([sportChipLabel]).
-String classSportChip(AppLocalizations l, ClassSport sport, bool arabic) =>
-    sportChipLabel(l, sport.name(arabic), key: sport.nameEn);
+String classSportChip(BuildContext context, ClassSport sport) => sportChipLabel(
+  context,
+  sport.name(classesArabic(context)),
+  key: sport.nameEn,
+  shortEn: sport.shortNameEn,
+  shortAr: sport.shortNameAr,
+);
 
 /// The sport glyph of a class: the app's sport artwork
 /// (`assets/sport-icon/<sport>.svg`, as the frames draw it), else the design

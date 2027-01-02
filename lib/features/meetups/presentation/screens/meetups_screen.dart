@@ -1,4 +1,4 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/explore/presentation/widgets/listing_filter_item.dart';
@@ -193,7 +193,7 @@ class _MeetupsTabs extends ConsumerWidget {
               DabblerTabItem(
                 id: s.id,
                 label: sportChipLabel(
-                  l,
+                  context,
                   meetupSportName(context, s),
                   key: s.sportKey,
                 ),

@@ -20,6 +20,7 @@ import 'package:dabbler/features/meetups/presentation/widgets/meetup_listing_car
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dabbler/features/profile/presentation/widgets/partner_cant_join_bar.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:dabbler/themes/dabbler_design_system_theme.dart';
 import 'package:dabbler_design_system/dabbler_design_system.dart';
@@ -31,6 +32,25 @@ import '../attendance/attendance_fakes.dart';
 import '../classes/classes_harness.dart' hide settle;
 import '../home/home_test_harness.dart' show initHomeTestSupabase;
 import '../meetups/meetup_screens_harness.dart';
+
+/// KAN-1154: the page says why, where the action would be, and offers nothing.
+void _note(WidgetTester t, {required bool shown}) {
+  expect(_bar(t), shown ? isA<PartnerCantJoinBar>() : isNull);
+  expect(
+    find.text("Partner profiles can't book or join yet. This is coming soon."),
+    shown ? findsOneWidget : findsNothing,
+  );
+  if (!shown) return;
+  expect(
+    find.descendant(
+      of: find.byType(PartnerCantJoinBar),
+      matching: find.byWidgetPredicate(
+        (w) => w is DabblerButton || w is DabblerRoundIconButton,
+      ),
+    ),
+    findsNothing,
+  );
+}
 
 final AppLocalizations l = lookupAppLocalizations(const Locale('en'));
 
@@ -257,9 +277,11 @@ void main() {
       'started': classRow(start: DateTime(2030, 1, 5, 9)),
     };
     for (final e in rows.entries) {
-      testWidgets('Partner, ${e.key}: no bar, no chat', (t) async {
+      testWidgets('Partner, ${e.key}: the reason or nothing, no chat', (
+        t,
+      ) async {
         await _pumpClass(t, Viewer.partner, e.value);
-        expect(_bar(t), isNull);
+        _note(t, shown: e.key == 'open' || e.key == 'full');
         expect(find.byType(ClassBottomBar), findsNothing);
       });
     }
@@ -293,8 +315,9 @@ void main() {
     testWidgets('loading: no Book until known', (t) async {
       await _pumpClass(t, Viewer.loading);
       expect(_bar(t), isNull);
+      _note(t, shown: false);
       await _pumpClass(t, Viewer.partner);
-      expect(_bar(t), isNull);
+      _note(t, shown: true);
       await _pumpClass(t, Viewer.contributor);
       expect(find.text(l.classes_book), findsOneWidget);
     });
@@ -305,11 +328,12 @@ void main() {
       'open': courseRow(),
       'drop-in only': courseRow(mode: 'drop_in_only'),
       'cancelled': {...courseRow(), 'is_cancelled': true},
+      'over': {...courseRow(), 'sessions': <Map<String, dynamic>>[]},
     };
     for (final e in rows.entries) {
-      testWidgets('Partner, ${e.key}: no bar', (t) async {
+      testWidgets('Partner, ${e.key}: the reason or nothing', (t) async {
         await _pumpCourse(t, Viewer.partner, e.value);
-        expect(_bar(t), isNull);
+        _note(t, shown: e.key != 'cancelled' && e.key != 'over');
       });
     }
 
@@ -339,10 +363,12 @@ void main() {
       'ended': _game(ended: true),
     };
     for (final e in games.entries) {
-      testWidgets('Partner, ${e.key}: no bar, no invite', (t) async {
+      testWidgets('Partner, ${e.key}: the reason or nothing, no invite', (
+        t,
+      ) async {
         await _pumpGame(t, Viewer.partner, game: e.value);
         expect(find.text('Tuesday 5-a-side'), findsWidgets);
-        expect(_bar(t), isNull);
+        _note(t, shown: e.key == 'open' || e.key == 'full');
         expect(find.byType(PendingInviteCard), findsNothing);
       });
     }
@@ -387,9 +413,11 @@ void main() {
       'started': (const MeetupCard(id: 'm1'), RsvpCta.started),
     };
     for (final e in cases.entries) {
-      testWidgets('Partner, ${e.key}: no bar, no invite', (t) async {
+      testWidgets('Partner, ${e.key}: the reason or nothing, no invite', (
+        t,
+      ) async {
         await _pumpMeetup(t, Viewer.partner, card: e.value.$1, cta: e.value.$2);
-        expect(_bar(t), isNull);
+        _note(t, shown: e.key == 'open' || e.key == 'full');
         expect(find.byType(PendingInviteCard), findsNothing);
       });
     }
@@ -418,6 +446,28 @@ void main() {
       await t.pumpWidget(const SizedBox());
     });
   });
+
+  for (final (lang, text) in [
+    ('en', "Partner profiles can't book or join yet. This is coming soon."),
+    ('ar', 'بروفايل الشريك لسه ميقدرش يحجز أو ينضم. ده جاي قريب.'),
+  ]) {
+    testWidgets('$lang: the reason fits a phone', (t) async {
+      await pumpClasses(
+        t,
+        const ClassDetailScreen(classId: 'c1'),
+        FakeClassesDataSource()..classes = {'c1': classRow()},
+        locale: Locale(lang),
+        partner: true,
+        persona: null,
+        size: const Size(360, 800),
+      );
+      final box = t.getRect(find.text(text));
+      expect(box.left, greaterThanOrEqualTo(DabblerSpacing.space6));
+      expect(box.right, lessThanOrEqualTo(360 - DabblerSpacing.space6));
+      expect(box.bottom, lessThan(800));
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('listing cards: no Join or RSVP for a Partner', (t) async {
     Future<void> pump(Viewer v) => pumpMeetups(

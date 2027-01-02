@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:dabbler/core/fp/failure.dart';
 
 /// Maps the messages the class RPCs raise to typed [Failure]s; the message
@@ -5,6 +6,10 @@ import 'package:dabbler/core/fp/failure.dart';
 /// to [Failure.from].
 class ClassFailures {
   const ClassFailures._();
+
+  /// KAN-1153: the player is younger than the class allows; the exception's
+  /// DETAIL is the age, kept in `details[minAgeCode]`.
+  static const String minAgeCode = 'under_min_age';
 
   /// Every message the KAN-1082 RPCs raise, and its category.
   static const Map<String, FailureCode> codes = {
@@ -35,15 +40,22 @@ class ClassFailures {
     'frozen': FailureCode.forbidden,
     'banned': FailureCode.forbidden,
     'blocked': FailureCode.forbidden,
+    minAgeCode: FailureCode.forbidden,
   };
 
   static Failure from(Object error, [StackTrace? st]) {
     final text = _message(error);
+    final minAge = error is PostgrestException
+        ? int.tryParse('${error.details}'.trim())
+        : null;
     if (text != null && codes.containsKey(text)) {
       return Failure(
         category: codes[text]!,
         message: text,
         code: text,
+        details: text == minAgeCode && minAge != null
+            ? <String, dynamic>{minAgeCode: minAge}
+            : null,
         cause: error,
         stackTrace: st,
       );

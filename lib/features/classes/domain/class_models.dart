@@ -57,12 +57,18 @@ class ClassSport {
     required this.id,
     required this.nameEn,
     this.nameAr,
+    this.shortNameEn,
+    this.shortNameAr,
     this.emoji,
   });
 
   final String id;
   final String nameEn;
   final String? nameAr;
+
+  /// The sport's short name on a chip, when the row sends one (KAN-1154).
+  final String? shortNameEn;
+  final String? shortNameAr;
   final String? emoji;
 
   String name(bool arabic) => arabic ? (nameAr ?? nameEn) : nameEn;
@@ -71,6 +77,8 @@ class ClassSport {
     id: j['sport_id'] as String? ?? j['id'] as String? ?? '',
     nameEn: j['sport_name_en'] as String? ?? j['name_en'] as String? ?? '',
     nameAr: _str(j['sport_name_ar'] ?? j['name_ar']),
+    shortNameEn: _str(j['sport_short_name_en'] ?? j['short_name_en']),
+    shortNameAr: _str(j['sport_short_name_ar'] ?? j['short_name_ar']),
     emoji: _str(j['sport_emoji'] ?? j['emoji']),
   );
 }
@@ -81,19 +89,21 @@ class ClassSport {
 class ClassExtras {
   const ClassExtras({
     this.venueSpaceId,
-    this.ages,
+    this.minAge,
     this.whatToBring,
     this.coachBio,
   });
 
   final String? venueSpaceId;
-  final String? ages;
+
+  /// The youngest age that can book (KAN-1153), 1 to 99; null for none.
+  final int? minAge;
   final String? whatToBring;
   final String? coachBio;
 
   static ClassExtras fromJson(Map<String, dynamic> j) => ClassExtras(
     venueSpaceId: _str(j['venue_space_id']),
-    ages: _str(j['ages']),
+    minAge: (j['min_age'] as num?)?.toInt(),
     whatToBring: _str(j['what_to_bring']),
     coachBio: _str(j['coach_bio']),
   );

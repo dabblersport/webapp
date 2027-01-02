@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/navigation/section_address.dart';
 import 'package:dabbler/core/sync/settings_sync.dart';
 import 'package:dabbler/core/services/connectivity_service.dart';
@@ -202,6 +203,8 @@ Future<Widget> _bootstrap() async {
     await ThemeService().init();
     // KAN-1075 D7: the stored language applies from the first frame.
     await LocaleNotifier.preload();
+    // KAN-1154: chips have their short sport names from the first frame.
+    await SportShortNames.instance.preload();
 
     // Always use the JWT anon key for Supabase initialisation.
     // The publishable-key format (sb_publishable_*) is not a JWT and
@@ -302,7 +305,7 @@ Future<Widget> _bootstrap() async {
     // auth, so a signed-out user below the minimum is gated too.
     return UncontrolledProviderScope(
       container: container,
-      child: const MinBuildGate(child: MyApp()),
+      child: SportShortNamesScope(child: const MinBuildGate(child: MyApp())),
     );
   } catch (e, st) {
     // Always log bootstrap errors so production web isn't a black box.

@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +11,8 @@ class Sport {
     required this.id,
     required this.nameEn,
     this.nameAr,
+    this.shortNameEn,
+    this.shortNameAr,
     this.sportKey,
     this.emoji,
     this.category,
@@ -21,6 +24,10 @@ class Sport {
   final String id;
   final String nameEn;
   final String? nameAr;
+
+  /// `sports.short_name_en` and `short_name_ar`: the name on a chip.
+  final String? shortNameEn;
+  final String? shortNameAr;
   final String? sportKey; // text key used in sport_profiles.sport_key
   final String? emoji;
   final String? category;
@@ -44,9 +51,11 @@ class Sport {
 
   /// [localizedName] as a chip, tab or tag shows it ([sportChipLabel]).
   String chipName(BuildContext context) => sportChipLabel(
-    AppLocalizations.of(context),
+    context,
     localizedName(context),
     key: sportKey,
+    shortEn: shortNameEn,
+    shortAr: shortNameAr,
   );
 
   factory Sport.fromMap(Map<String, dynamic> map) {
@@ -54,6 +63,8 @@ class Sport {
       id: map['id'] as String,
       nameEn: (map['name_en'] as String?) ?? '',
       nameAr: map['name_ar'] as String?,
+      shortNameEn: map['short_name_en'] as String?,
+      shortNameAr: map['short_name_ar'] as String?,
       sportKey: map['sport_key'] as String?,
       emoji: map['emoji'] as String?,
       category: map['category'] as String?,
@@ -67,6 +78,8 @@ class Sport {
     'id': id,
     'name_en': nameEn,
     'name_ar': nameAr,
+    'short_name_en': shortNameEn,
+    'short_name_ar': shortNameAr,
     'sport_key': sportKey,
     'emoji': emoji,
     'category': category,

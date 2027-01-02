@@ -51,7 +51,6 @@ class ClassesScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final view = ref.watch(classesViewProvider);
     final sports = ref.watch(classTabSportsProvider).valueOrNull ?? const [];
-    final ar = classesArabic(context);
     final open =
         onOpen ??
         (ClassListing c) => context.go(RoutePaths.classDetail(c.classId));
@@ -107,7 +106,7 @@ class ClassesScreen extends ConsumerWidget {
             tabs: <DabblerTabItem>[
               DabblerTabItem(id: 'all', label: l.classes_all_sports),
               for (final s in sports)
-                DabblerTabItem(id: s.id, label: classSportChip(l, s, ar)),
+                DabblerTabItem(id: s.id, label: classSportChip(context, s)),
             ],
             filters: classFilterRail(context, ref, sports),
             clearAllLabel: l.listing_clear_all,

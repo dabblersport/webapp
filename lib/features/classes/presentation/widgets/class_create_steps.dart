@@ -13,7 +13,6 @@ import 'class_formatters.dart';
 /// Step 0 · class or course: the sport carousel (Creation design).
 Widget classSportCarousel(BuildContext context, ClassCreateHost h) {
   final l = AppLocalizations.of(context);
-  final ar = classesArabic(context);
   final sports = h.sports;
   final chosen = sports.indexWhere((s) => s.id == h.draft.sportId);
   return DabblerSportCarousel(
@@ -26,7 +25,7 @@ Widget classSportCarousel(BuildContext context, ClassCreateHost h) {
       for (final s in sports)
         DabblerSportCarouselItem(
           // KAN-1147: one line of 60px type, 260 wide: only the short name fits.
-          name: classSportChip(l, s, ar),
+          name: classSportChip(context, s),
           background: ClassCreateArt.sportGround(s),
           artwork: ClassCreateArt.sportPhoto(s),
         ),

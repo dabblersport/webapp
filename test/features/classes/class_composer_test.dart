@@ -111,7 +111,7 @@ void main() {
       final d = filledDraft(course: true, venue: true)
         ..level = ClassLevel.beginner
         ..waitlistWhenFull = true
-        ..ages = '8-12'
+        ..minAge = 8
         ..whatToBring = 'Racket'
         ..coachBio = '  ';
       final p = d.courseParams('me', 'r1');
@@ -126,7 +126,8 @@ void main() {
       expect(p['p_venue_space_id'], 'vs1');
       expect(p['p_pin_lat'], isNull);
       expect(p['p_waitlist_when_full'], isTrue);
-      expect(p['p_ages'], '8-12');
+      expect(p['p_min_age'], 8);
+      expect(p.containsKey('p_ages'), isFalse);
       expect(p['p_what_to_bring'], 'Racket');
       expect(p['p_coach_bio'], isNull);
     });
@@ -134,6 +135,8 @@ void main() {
     test('class params with a pin', () {
       final p = filledDraft().classParams('me', 'r2');
       expect(p['p_price_aed'], 120);
+      // An older server has no such parameter: unset, it is not sent.
+      expect(p.containsKey('p_min_age'), isFalse);
       expect(p['p_venue_space_id'], isNull);
       expect(p['p_pin_lat'], 25.1);
       expect(p['p_pin_lng'], 55.2);

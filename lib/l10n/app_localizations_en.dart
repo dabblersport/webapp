@@ -12124,7 +12124,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get venue_sport_gym => 'Gym & Fitness';
 
   @override
-  String get sport_short_gym => 'Fitness';
+  String get partner_cant_join =>
+      'Partner profiles can\'t book or join yet. This is coming soon.';
 
   @override
   String get venue_sport_badminton => 'Badminton';
@@ -13552,6 +13553,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classes_err_blocked => 'You can\'t book with this partner.';
 
   @override
+  String classes_err_min_age(int age) {
+    return 'This class is for ages $age and over.';
+  }
+
+  @override
+  String classes_err_course_min_age(int age) {
+    return 'This course is for ages $age and over.';
+  }
+
+  @override
+  String get classes_err_under_min_age => 'You\'re under the minimum age.';
+
+  @override
   String get classes_status_on_waitlist => 'On the waitlist';
 
   @override
@@ -14425,7 +14439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get class_create_add_if => 'Add if you like';
 
   @override
-  String get class_create_ages => 'Ages';
+  String get class_create_min_age => 'Minimum age';
 
   @override
   String get class_create_what_to_bring => 'What to bring';

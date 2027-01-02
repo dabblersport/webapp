@@ -1,4 +1,4 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
 import 'package:dabbler/features/profile/presentation/providers/join_eligibility_providers.dart';
@@ -157,7 +157,7 @@ class _MeetupListingCardState extends ConsumerState<MeetupListingCard> {
         if (m.sportNameEn != null)
           DabblerListingTag(
             label: sportChipLabel(
-              l,
+              context,
               Localizations.localeOf(context).languageCode == 'ar' &&
                       (m.sportNameAr?.trim().isNotEmpty ?? false)
                   ? m.sportNameAr!

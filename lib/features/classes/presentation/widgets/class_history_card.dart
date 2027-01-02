@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/utils/sport_keys.dart';
 import 'package:dabbler/features/explore/domain/history_record.dart';
 import 'package:dabbler/features/explore/presentation/widgets/history_tags.dart';
@@ -69,7 +70,7 @@ class ClassHistoryCard extends StatelessWidget {
             spacing: ClassCard.gap,
             children: <Widget>[
               ClassSportTile(sport: row.sport),
-              Expanded(child: _titled(l, row, sport)),
+              Expanded(child: _titled(context, row, sport)),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
@@ -134,34 +135,43 @@ class ClassHistoryCard extends StatelessWidget {
     );
   }
 
-  Widget _titled(AppLocalizations l, MyClassRow row, String sport) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: ClassCard.tagGap,
-    children: <Widget>[
-      Wrap(
-        spacing: ClassCard.tagGap,
-        runSpacing: ClassCard.tagGap,
-        children: <Widget>[
-          classKindTag(l, isCourse: row.isCourse),
-          DabblerListingTag(
-            label: sportChipLabel(l, sport, key: row.sport.nameEn),
-            tone: DabblerListingTagTone.outline,
-          ),
-          classLevelTag(l, row.level, outlined: true) ??
-              DabblerListingTag(
-                label: l.classes_level_all,
-                tone: DabblerListingTagTone.outline,
+  Widget _titled(BuildContext context, MyClassRow row, String sport) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: ClassCard.tagGap,
+      children: <Widget>[
+        Wrap(
+          spacing: ClassCard.tagGap,
+          runSpacing: ClassCard.tagGap,
+          children: <Widget>[
+            classKindTag(l, isCourse: row.isCourse),
+            DabblerListingTag(
+              label: sportChipLabel(
+                context,
+                sport,
+                key: row.sport.nameEn,
+                shortEn: row.sport.shortNameEn,
+                shortAr: row.sport.shortNameAr,
               ),
-        ],
-      ),
-      DabblerText(
-        row.title,
-        style: DabblerType.itemTitle,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-    ],
-  );
+              tone: DabblerListingTagTone.outline,
+            ),
+            classLevelTag(l, row.level, outlined: true) ??
+                DabblerListingTag(
+                  label: l.classes_level_all,
+                  tone: DabblerListingTagTone.outline,
+                ),
+          ],
+        ),
+        DabblerText(
+          row.title,
+          style: DabblerType.itemTitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
 
   /// The counts of a hosted class; else the price, null when it has none.
   String? _side(AppLocalizations l, MyClassRow row) {

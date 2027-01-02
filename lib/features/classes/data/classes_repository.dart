@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
@@ -20,9 +21,11 @@ class ClassesRepository {
   Future<Result<String?, Failure>> hostAvatar(String profileId) =>
       _g(() => _ds.hostAvatar(profileId));
 
-  Future<Result<List<ClassSport>, Failure>> sports() => _g(
-    () async => [for (final r in await _ds.sports()) ClassSport.fromRow(r)],
-  );
+  Future<Result<List<ClassSport>, Failure>> sports() => _g(() async {
+    final rows = await _ds.sports();
+    SportShortNames.instance.learn(rows);
+    return [for (final r in rows) ClassSport.fromRow(r)];
+  });
 
   /// The venue spaces of a sport, for the creation flow's venue list.
   Future<Result<List<ClassVenueSpace>, Failure>> venueSpaces(String sportId) =>

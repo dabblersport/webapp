@@ -55,7 +55,6 @@ List<DabblerFilterRailItem> classFilterRail(
   List<ClassSport> sports,
 ) {
   final l = AppLocalizations.of(context);
-  final ar = classesArabic(context);
   final picked = ref.watch(classesSportFilterProvider);
   final level = ref.watch(classesLevelFilterProvider);
   final days = ref.watch(classesDayFilterProvider);
@@ -64,7 +63,7 @@ List<DabblerFilterRailItem> classFilterRail(
       if (picked.contains(s.id))
         listingFilterItem(
           l,
-          label: classSportChip(l, s, ar),
+          label: classSportChip(context, s),
           onRemove: () => ref.read(classesSportFilterProvider.notifier).state =
               <String>{...picked}..remove(s.id),
         ),
@@ -107,7 +106,6 @@ class ClassFilterBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final ar = classesArabic(context);
     final sports = ref.watch(classTabSportsProvider).valueOrNull ?? const [];
     final picked = ref.watch(classesSportFilterProvider);
     final level = ref.watch(classesLevelFilterProvider);
@@ -124,7 +122,7 @@ class ClassFilterBody extends ConsumerWidget {
             children: <Widget>[
               for (final s in sports)
                 DabblerChip(
-                  label: classSportChip(l, s, ar),
+                  label: classSportChip(context, s),
                   selected: picked.contains(s.id),
                   onTap: () =>
                       ref

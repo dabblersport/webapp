@@ -1,4 +1,4 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
@@ -858,9 +858,7 @@ class _VenueCardState extends ConsumerState<_VenueCard> {
       ],
       sports: [
         for (final s in venue.sports)
-          DabblerListingTag.outlined(
-            label: sportChipLabel(AppLocalizations.of(context), s),
-          ),
+          DabblerListingTag.outlined(label: sportChipLabel(context, s)),
       ],
       facilities: [
         for (final key in venue.amenities)

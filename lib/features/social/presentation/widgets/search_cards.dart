@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/utils/bidi_isolate.dart';
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/core/utils/avatar_url_resolver.dart';
@@ -367,7 +368,7 @@ class SearchGameCard extends StatelessWidget {
                 if (hasSport)
                   DabblerBadge(
                     label: sportChipLabel(
-                      l,
+                      context,
                       localizedSportName(
                         l,
                         languageCode: Localizations.localeOf(

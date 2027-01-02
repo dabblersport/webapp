@@ -1,4 +1,4 @@
-import 'package:dabbler/core/utils/sport_keys.dart';
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/utils/read_held.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/features/profile/utils/persona_label.dart';
@@ -507,7 +507,7 @@ class _HomePostRowState extends ConsumerState<HomePostRow> {
         : (matchedSport?.chipName(context) ??
               (RegExp(r'^[a-z0-9_]+$').hasMatch(rawSport)
                   ? null
-                  : sportChipLabel(l10n, rawSport)));
+                  : sportChipLabel(context, rawSport)));
 
     // KAN-592: the header names where the author POSTED FROM (area and city,
     // or the city alone; a legacy post reads Dubai). The place the post is

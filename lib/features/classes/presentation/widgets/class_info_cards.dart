@@ -299,10 +299,7 @@ List<Widget> classBandTags(
       tone: DabblerListingTagTone.solid,
     ),
     if (levelLabel != null) ClassBandTag(label: levelLabel),
-    ClassBandTag(
-      label: classSportChip(l, sport, classesArabic(context)),
-      brand: true,
-    ),
+    ClassBandTag(label: classSportChip(context, sport), brand: true),
     if (cancelled)
       ClassPill(
         label: l.classes_status_cancelled,

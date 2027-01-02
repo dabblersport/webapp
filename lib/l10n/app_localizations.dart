@@ -20950,11 +20950,11 @@ abstract class AppLocalizations {
   /// **'Gym & Fitness'**
   String get venue_sport_gym;
 
-  /// KAN-1147: Gym & Fitness on a chip, tab or card tag.
+  /// KAN-1154: where Book, Join or RSVP would be, for a Partner.
   ///
   /// In en, this message translates to:
-  /// **'Fitness'**
-  String get sport_short_gym;
+  /// **'Partner profiles can\'t book or join yet. This is coming soon.'**
+  String get partner_cant_join;
 
   /// KAN-1081 sport name.
   ///
@@ -23392,6 +23392,24 @@ abstract class AppLocalizations {
   /// **'You can\'t book with this partner.'**
   String get classes_err_blocked;
 
+  /// KAN-1153: booking refused, the player is under the minimum age.
+  ///
+  /// In en, this message translates to:
+  /// **'This class is for ages {age} and over.'**
+  String classes_err_min_age(int age);
+
+  /// KAN-1153: booking refused, the player is under the minimum age.
+  ///
+  /// In en, this message translates to:
+  /// **'This course is for ages {age} and over.'**
+  String classes_err_course_min_age(int age);
+
+  /// No description provided for @classes_err_under_min_age.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re under the minimum age.'**
+  String get classes_err_under_min_age;
+
   /// No description provided for @classes_status_on_waitlist.
   ///
   /// In en, this message translates to:
@@ -24808,8 +24826,8 @@ abstract class AppLocalizations {
   /// KAN-1093 class and course creation flow (Creation design).
   ///
   /// In en, this message translates to:
-  /// **'Ages'**
-  String get class_create_ages;
+  /// **'Minimum age'**
+  String get class_create_min_age;
 
   /// KAN-1093 class and course creation flow (Creation design).
   ///

@@ -1,6 +1,7 @@
 // KAN-1120: who is offered Join, Book or RSVP. One rule for classes,
 // courses, games and meetups: a Partner cannot join them, so a Partner who is
-// neither the organiser nor already in one sees no action at all.
+// neither the organiser nor already in one sees no action at all. Its page
+// says why instead (KAN-1154).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,3 +39,18 @@ bool showsItemActions(
   required bool isOrganiser,
   required bool hasPlace,
 }) => ref.watch(canOfferJoinProvider) || isOrganiser || hasPlace;
+
+/// KAN-1154: whether a page tells this viewer that a Partner cannot book or
+/// join yet, in place of the action [showsItemActions] hides. [canJoin] is
+/// whether anyone else would be offered Book, Join or RSVP there now.
+bool showsPartnerCantJoin(
+  WidgetRef ref, {
+  required bool isOrganiser,
+  required bool hasPlace,
+  required bool canJoin,
+}) =>
+    canJoin &&
+    !isOrganiser &&
+    !hasPlace &&
+    ref.watch(isPartnerProvider) &&
+    !ref.watch(classesPersonaPendingProvider);

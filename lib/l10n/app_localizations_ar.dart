@@ -12185,7 +12185,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get venue_sport_gym => 'جيم ولياقة';
 
   @override
-  String get sport_short_gym => 'لياقة';
+  String get partner_cant_join =>
+      'بروفايل الشريك لسه ميقدرش يحجز أو ينضم. ده جاي قريب.';
 
   @override
   String get venue_sport_badminton => 'ريشة طائرة';
@@ -13639,6 +13640,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classes_err_blocked => 'مش هتقدر تحجز مع الشريك ده.';
 
   @override
+  String classes_err_min_age(int age) {
+    return 'الحصة دي من سن $age وطالع.';
+  }
+
+  @override
+  String classes_err_course_min_age(int age) {
+    return 'الكورس ده من سن $age وطالع.';
+  }
+
+  @override
+  String get classes_err_under_min_age => 'سنك أقل من السن المطلوب.';
+
+  @override
   String get classes_status_on_waitlist => 'في قائمة الانتظار';
 
   @override
@@ -14509,7 +14523,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get class_create_add_if => 'أضف إن أردت';
 
   @override
-  String get class_create_ages => 'الأعمار';
+  String get class_create_min_age => 'أقل سن';
 
   @override
   String get class_create_what_to_bring => 'ماذا يُحضر اللاعب';

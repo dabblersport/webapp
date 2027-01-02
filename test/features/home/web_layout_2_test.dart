@@ -1,5 +1,6 @@
 // KAN-1129, Web layout 2 (`WEB-LAYOUT.md`): details pages, lists of cards and
 // the navigation beside a pushed page, at the three window sizes.
+import 'package:dabbler/features/profile/presentation/widgets/partner_cant_join_bar.dart';
 import 'package:dabbler/features/auth_onboarding/presentation/providers/auth_providers.dart'
     show isAuthenticatedProvider;
 import 'package:dabbler/features/classes/presentation/providers/classes_providers.dart';
@@ -156,10 +157,15 @@ void main() {
       expect(t.getRect(_action).bottom, lessThan(500));
     });
 
-    testWidgets('a Partner who is not the host has neither', (t) async {
+    testWidgets('a Partner who is not the host reads why instead', (t) async {
       for (final size in <Size>[phoneWindow, mediumWindow, wideWindow]) {
         await pump(t, size, owner: true);
-        expect(find.byType(DabblerActionCardBody), findsNothing);
+        // KAN-1154: in the bar, or in the card on a wide window.
+        expect(find.byType(PartnerCantJoinBar), findsOneWidget);
+        expect(
+          find.byType(DabblerActionCardBody),
+          size == wideWindow ? findsOneWidget : findsNothing,
+        );
         expect(find.text('Book'), findsNothing);
       }
     });

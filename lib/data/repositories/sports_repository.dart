@@ -1,3 +1,4 @@
+import 'package:dabbler/core/utils/sport_short_names.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/config/supabase_config.dart';
 import 'package:dabbler/core/fp/result.dart';
@@ -12,6 +13,12 @@ const _globalCountryCode = 'GLOBAL';
 class SportsRepository extends BaseRepository {
   SportsRepository(super.svc);
 
+  /// The sports of [rows]; their short names feed every chip (KAN-1154).
+  static List<Sport> _sports(List<Map<String, dynamic>> rows) {
+    SportShortNames.instance.learn(rows);
+    return rows.map(Sport.fromMap).toList();
+  }
+
   /// All active sports, ordered by name_en.
   Future<Result<List<Sport>, Failure>> getActiveSports() => guard(() async {
     final rows = await svc.client
@@ -19,7 +26,7 @@ class SportsRepository extends BaseRepository {
         .select()
         .eq('is_active', true)
         .order('name_en');
-    return rows.map((r) => Sport.fromMap(r)).toList();
+    return _sports(rows);
   });
 
   /// Active sports whose popularity_countries array contains [countryCode].
@@ -46,7 +53,7 @@ class SportsRepository extends BaseRepository {
         .order('name_en');
 
     if (rows.isEmpty) return allActive();
-    return rows.map((r) => Sport.fromMap(r)).toList();
+    return _sports(rows);
   });
 
   /// Active challenge-eligible sports filtered by country, with fallback.
@@ -63,11 +70,11 @@ class SportsRepository extends BaseRepository {
       final rows = await query
           .contains('popularity_countries', [countryCode])
           .order('name_en');
-      if (rows.isNotEmpty) return rows.map((r) => Sport.fromMap(r)).toList();
+      if (rows.isNotEmpty) return _sports(rows);
     }
 
     // Fallback: all challenge sports regardless of country
     final fallback = await query.order('name_en');
-    return fallback.map((r) => Sport.fromMap(r)).toList();
+    return _sports(fallback);
   });
 }

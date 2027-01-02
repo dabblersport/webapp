@@ -138,15 +138,6 @@ String sportLabel(AppLocalizations l10n, String? raw) =>
       _ => l10n.venue_sport_other,
     };
 
-/// KAN-1147: a sport's name on a chip, pill, tab or card tag. A sport with a
-/// short name ("Gym & Fitness" is "Fitness") shows it there; every other sport
-/// keeps [name]. Sentences, titles, rows and pickers use the full name.
-String sportChipLabel(AppLocalizations l10n, String name, {String? key}) =>
-    canonicalSportKey(key) == 'gym_training' ||
-        canonicalSportKey(name) == 'gym_training'
-    ? l10n.sport_short_gym
-    : name;
-
 /// A sport row's display name in the viewer's language (KAN-1081 QA): in
 /// Arabic the row's `name_ar`, else the ARB name of its key or English name;
 /// in any other language `name_en`, else the ARB name. Never English text in

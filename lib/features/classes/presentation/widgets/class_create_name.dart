@@ -11,14 +11,14 @@ import 'class_formatters.dart';
 
 String classDetailLabel(AppLocalizations l, ClassCreateDetail detail) =>
     switch (detail) {
-      ClassCreateDetail.ages => l.class_create_ages,
+      ClassCreateDetail.ages => l.class_create_min_age,
       ClassCreateDetail.whatToBring => l.class_create_what_to_bring,
       ClassCreateDetail.coachBio => l.class_create_coach_bio,
     };
 
 void _setDetail(ClassDraft d, ClassCreateDetail detail, String v) =>
     switch (detail) {
-      ClassCreateDetail.ages => d.ages = v,
+      ClassCreateDetail.ages => d.minAge = int.tryParse(v),
       ClassCreateDetail.whatToBring => d.whatToBring = v,
       ClassCreateDetail.coachBio => d.coachBio = v,
     };
@@ -80,7 +80,9 @@ List<Widget> classNameStep(BuildContext context, ClassCreateHost h) {
             key: ValueKey<String>('class-create-detail-${x.name}'),
             controller: h.detailField(x),
             semanticLabel: classDetailLabel(l, x),
-            onChanged: (v) => h.update(() => _setDetail(d, x, v)),
+            // The field's own text: the age keeps only its digits.
+            onChanged: (_) =>
+                h.update(() => _setDetail(d, x, h.detailField(x).text)),
           ),
         ),
     if (closed.isNotEmpty)

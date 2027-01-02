@@ -1,3 +1,4 @@
+import 'package:dabbler/features/profile/presentation/widgets/partner_cant_join_bar.dart';
 import 'package:dabbler/core/errors/error_text.dart';
 import 'package:dabbler/widgets/load_error.dart';
 import 'package:dabbler/core/constants/timing/class_timing.dart';
@@ -225,10 +226,20 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
     final place = classPlaceLabel(l, c.placeLabel);
     final kind = classActionFor(c, now, mode: course?.bookingMode);
     final chat = classChatTapFor(c, kind);
+    final hasPlace = c.myStatus != ClassMyStatus.none;
     final showBar = showsItemActions(
       ref,
       isOrganiser: c.isOwner,
-      hasPlace: c.myStatus != ClassMyStatus.none,
+      hasPlace: hasPlace,
+    );
+    final showPartnerNote = showsPartnerCantJoin(
+      ref,
+      isOrganiser: c.isOwner,
+      hasPlace: hasPlace,
+      canJoin:
+          kind == ClassActionKind.book ||
+          kind == ClassActionKind.joinWaitlist ||
+          kind == ClassActionKind.courseOnly,
     );
     return DabblerDrawnType(
       child: DabblerDetailPage(
@@ -268,7 +279,13 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
           ),
           if (place != null) DabblerDetailFact(icon: 'location', text: place),
         ],
-        bottomBar: !showBar
+        bottomBar: showPartnerNote
+            ? PartnerCantJoinBar(
+                key: _barKey,
+                price: price == null ? null : classPrice(l, price),
+                caption: (price ?? 0) == 0 ? null : l.classes_per_session,
+              )
+            : !showBar
             ? null
             : KeyedSubtree(
                 key: ClassDetailScreen.actionKey,
