@@ -5,6 +5,7 @@ import 'package:dabbler/core/errors/request_timeout.dart';
 import 'package:dabbler/core/fp/failure.dart';
 import 'package:dabbler/core/fp/result.dart';
 import 'package:dabbler/features/games/data/models/nearby_game_model.dart';
+import 'package:dabbler/features/games/presentation/widgets/game_composer_formats.dart';
 import 'package:dabbler/features/meetups/domain/models/meetup_models.dart';
 import 'package:dabbler/features/sports/data/sport_overview_models.dart';
 
@@ -99,14 +100,14 @@ class SupabaseSportOverviewRepository implements SportOverviewRepository {
         }
         final List<dynamic> variants = await _db
             .from(SupabaseConfig.sportVariantsTable)
-            .select('name_en, name_ar')
+            .select('name_en, name_ar, players_per_side')
             .eq('sport_id', sportId)
             .eq('is_active', true)
             .order('name_en', ascending: true);
-        final List<Map<String, dynamic>> rows = [
+        final List<Map<String, dynamic>> rows = formatsBySize([
           for (final Object? v in variants)
             if (v is Map) Map<String, dynamic>.from(v),
-        ];
+        ]);
         return SportInfo(
           id: row['id'] as String,
           nameEn: (row['name_en'] as String?) ?? '',

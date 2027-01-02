@@ -122,7 +122,7 @@ void main() {
       expect(r.requireValue.spaces, 5);
     });
 
-    test('sport reads active formats only (KAN-1149)', () async {
+    test('sport reads active formats only, by size (KAN-1149)', () async {
       late Uri variants;
       final SupabaseSportOverviewRepository repo =
           SupabaseSportOverviewRepository(
@@ -130,7 +130,12 @@ void main() {
               if (r.url.path.endsWith('/sport_variants')) {
                 variants = r.url;
                 return jsonListResponse(<Map<String, dynamic>>[
-                  <String, dynamic>{'name_en': '5-a-side', 'name_ar': 'خماسي'},
+                  for (final (en, ar, size) in [
+                    ('11-a-side', 'حداشر', 11),
+                    ('5-a-side', 'خماسي', 5),
+                    ('7-a-side', 'سباعي', 7),
+                  ])
+                    {'name_en': en, 'name_ar': ar, 'players_per_side': size},
                 ]);
               }
               return jsonListResponse(<Map<String, dynamic>>[
@@ -140,7 +145,8 @@ void main() {
           );
       final Result<SportInfo, Failure> r = await repo.sport(kFootball);
       expect(variants.queryParameters['is_active'], 'eq.true');
-      expect(r.requireValue.formats('ar'), <String>['خماسي']);
+      // KAN-1150: by players per side, as Create game lists them.
+      expect(r.requireValue.formats('ar'), ['خماسي', 'سباعي', 'حداشر']);
     });
 
     test('overview without a city sends no city (every city)', () async {

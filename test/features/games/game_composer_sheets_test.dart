@@ -87,7 +87,7 @@ const List<Map<String, dynamic>> _spaces = <Map<String, dynamic>>[
     'id': 'vs-1',
     'name_en': 'Court 1',
     'sport_id': 's-padel',
-    // Both formats have a space, so the format sheet lists both (KAN-934).
+    // Both formats have a space, so either one lists it (KAN-1150).
     'sport_variant_keys': ['singles', 'doubles'],
     'venue': {'id': 'ven-1', 'name_en': 'Padel Pro', 'area': 'Marina'},
   },

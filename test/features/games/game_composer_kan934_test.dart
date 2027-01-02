@@ -1,13 +1,15 @@
 // KAN-934: the create-game composer sends the chosen actor, refuses price 0 at
-// a paid venue space, hides a format no venue space carries, and shows words,
-// never a raw server code. The database is a fake HTTP client: no network, no
+// a paid venue space, and shows words, never a raw server code. KAN-1150: every
+// open format is offered, and the venue list follows the chosen format. The database is a fake HTTP client: no network, no
 // live data, nothing is written anywhere.
 import 'dart:convert';
 
 import 'package:dabbler/core/config/supabase_config.dart';
+import 'package:dabbler/core/widgets/composer_drawer_kit.dart';
 import 'package:dabbler/features/games/presentation/screens/game_composer_screen.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_formats.dart';
 import 'package:dabbler/features/games/presentation/widgets/game_composer_parts.dart';
+import 'package:dabbler/features/games/presentation/widgets/game_composer_sheets.dart';
 import 'package:dabbler/features/profile/domain/models/persona_rules.dart';
 import 'package:dabbler/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dabbler/l10n/app_localizations.dart';
@@ -42,6 +44,19 @@ const Map<String, dynamic> _futsal = {
   'name_en': '5-a-side',
   'required_players': 10,
   'players_per_side': 5,
+};
+
+/// KAN-1150: the spaces read fails / the sport has no space at all.
+bool _spacesFail = false;
+bool _hasSpaces = true;
+
+Map<String, dynamic> _space(String n, String venue, List<String>? keys) => {
+  'id': 'vs-$n',
+  'name_en': 'Pitch $n',
+  'sport_id': 's-football',
+  'sport_variant_keys': keys,
+  'joining_rule': _joiningRule,
+  'venue': {'id': 'ven-$n', 'name_en': venue, 'area': 'Marina'},
 };
 
 http.Client _fakeDb() => MockClient((http.Request req) async {
@@ -107,25 +122,14 @@ http.Client _fakeDb() => MockClient((http.Request req) async {
     ]);
   }
   if (path.endsWith('/venue_spaces')) {
-    final String select = req.url.queryParameters['select'] ?? '';
-    if (!select.contains('venue')) {
-      // The format filter's read: the keys the sport's spaces carry.
-      return json(<Map<String, dynamic>>[
-        {
-          'sport_variant_keys': ['football_standard'],
-        },
-        {'sport_variant_keys': null},
-      ]);
-    }
+    if (_spacesFail) return json({'message': 'boom'}, 400);
     return json(<Map<String, dynamic>>[
-      {
-        'id': 'vs-1',
-        'name_en': 'Pitch 1',
-        'sport_id': 's-football',
-        'sport_variant_keys': ['football_standard'],
-        'joining_rule': _joiningRule,
-        'venue': {'id': 'ven-1', 'name_en': 'Dome', 'area': 'Marina'},
-      },
+      if (_hasSpaces) ...[
+        _space('1', 'Dome', ['football_standard']),
+        _space('2', 'Arena', null),
+        // Carries a format that is not offered.
+        _space('3', 'Bowl', ['football_old']),
+      ],
     ]);
   }
   return json(<Object>[]);
@@ -196,12 +200,14 @@ Future<void> _fill(
   WidgetTester tester,
   AppLocalizations l, {
   required String price,
+  String format = 'Standard',
+  String space = 'Dome · Pitch 1',
 }) async {
   await _pickFormat(tester, l);
-  await _tap(tester, find.text('Standard'));
+  await _tap(tester, find.text(format));
   await _tap(tester, find.text(l.composer_confirm));
   await _tap(tester, find.text(l.composer_select));
-  await _tap(tester, find.text('Dome · Pitch 1'));
+  await _tap(tester, find.text(space));
   await _tap(tester, find.text(l.composer_confirm));
   await _tap(tester, find.text(l.game_date));
   final DateTime now = DateTime.now();
@@ -260,6 +266,8 @@ void main() {
     _joiningRule = 'free';
     _failWith = null;
     _formatGone = false;
+    _spacesFail = false;
+    _hasSpaces = true;
   });
 
   group('actor (p_actor_type)', () {
@@ -336,13 +344,108 @@ void main() {
     });
   });
 
-  testWidgets('a format no venue space carries (Street) is not offered', (
-    tester,
-  ) async {
-    await _pump(tester, PersonaType.player);
-    await _pickFormat(tester, l);
-    expect(find.text('Standard'), findsOneWidget);
-    expect(find.text('Street'), findsNothing);
+  group('formats and their venues (KAN-1150)', () {
+    Future<void> openVenues(WidgetTester tester, String format) async {
+      await _pump(tester, PersonaType.player);
+      await _pickFormat(tester, l);
+      await _tap(tester, find.text(format));
+      await _tap(tester, find.text(l.composer_confirm));
+      await _tap(tester, find.text(l.composer_select));
+    }
+
+    final Finder rows = find.byType(GameSheetOptionRow);
+
+    testWidgets('a format no space carries is offered, in size order', (
+      tester,
+    ) async {
+      await _pump(tester, PersonaType.player);
+      await _pickFormat(tester, l);
+      expect(
+        tester.getTopLeft(find.text('Street')).dy,
+        lessThan(tester.getTopLeft(find.text('Standard')).dy),
+      );
+    });
+
+    testWidgets('a tagged format lists only its own spaces', (tester) async {
+      await openVenues(tester, 'Standard');
+      expect(rows, findsOneWidget);
+      expect(find.text('Dome · Pitch 1'), findsOneWidget);
+    });
+
+    testWidgets('a format no space carries lists all the spaces', (
+      tester,
+    ) async {
+      await openVenues(tester, 'Street');
+      expect(rows, findsNWidgets(3));
+    });
+
+    testWidgets('a search with no hit does not widen the list', (tester) async {
+      await openVenues(tester, 'Standard');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(ComposerSearchField),
+          matching: find.byType(EditableText),
+        ),
+        'Arena',
+      );
+      await _settle(tester);
+      expect(rows, findsNothing);
+      expect(find.text(l.game_no_matches), findsOneWidget);
+    });
+
+    for (final format in ['Standard', 'Street']) {
+      testWidgets('a failed read is an error, not a list: $format', (
+        tester,
+      ) async {
+        _spacesFail = true;
+        await openVenues(tester, format);
+        expect(rows, findsNothing);
+        expect(find.text(l.listing_load_venues_failed), findsOneWidget);
+        expect(find.text(l.composer_no_venues), findsNothing);
+      });
+    }
+
+    testWidgets('a sport with no space keeps its empty state', (tester) async {
+      _hasSpaces = false;
+      await openVenues(tester, 'Street');
+      expect(find.text(l.composer_no_venues), findsOneWidget);
+    });
+
+    testWidgets('changing the format clears the venue and resets the count', (
+      tester,
+    ) async {
+      await openVenues(tester, 'Street');
+      await _tap(tester, find.text('Arena · Pitch 2'));
+      await _tap(tester, find.text(l.composer_confirm));
+      expect(find.text('Arena · Pitch 2'), findsOneWidget);
+      await _tap(tester, find.text('Street'));
+      await _tap(tester, find.text('Standard'));
+      await _tap(tester, find.text(l.composer_confirm));
+      expect(find.text('Arena · Pitch 2'), findsNothing);
+      await _tap(tester, find.text(l.composer_select));
+      expect(rows, findsOneWidget);
+      await _tap(tester, find.text('Dome · Pitch 1'));
+      await _tap(tester, find.text(l.composer_confirm));
+      expect(find.text('Dome · Pitch 1'), findsOneWidget);
+    });
+
+    testWidgets('a game at a space of another format sends its own count', (
+      tester,
+    ) async {
+      await _pump(tester, PersonaType.player);
+      await _fill(
+        tester,
+        l,
+        price: '0',
+        format: 'Street',
+        space: 'Bowl · Pitch 3',
+      );
+      await _tap(tester, _submit);
+      final body = _creates.single.$2;
+      expect(body['p_sport_variant_id'], 'v-street');
+      expect(body['p_venue_space_id'], 'vs-3');
+      expect(body['p_max_players'], 10);
+    });
   });
 
   for (final code in <String>[

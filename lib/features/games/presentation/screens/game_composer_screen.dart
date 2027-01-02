@@ -168,7 +168,7 @@ class _ComposerState {
   final String? sportColorCode;
   final String? variantId;
 
-  /// `sport_variants.variant_key` — used to filter `venue_spaces.sport_variant_keys`.
+  /// `sport_variants.variant_key` — matched with `venue_spaces.sport_variant_keys`.
   final String? variantKey;
   final String? variantNameEn;
 
@@ -364,10 +364,20 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
 
   // Variant + venue caches live on the notifier (only read by picker sheets).
   List<Map<String, dynamic>> _variants = [];
-  List<Map<String, dynamic>> _venueSpaces = [];
+  // Every active space of the sport, whatever format it carries.
+  List<Map<String, dynamic>> _sportSpaces = [];
+  bool _spacesFailed = false;
 
   List<Map<String, dynamic>> get variants => _variants;
-  List<Map<String, dynamic>> get venueSpaces => _venueSpaces;
+
+  /// The spaces the venue sheet lists for the chosen format.
+  List<Map<String, dynamic>> get venueSpaces {
+    final key = state.variantKey;
+    return key == null ? const [] : spacesForFormat(_sportSpaces, key);
+  }
+
+  /// True when the last read of the spaces failed (not the same as none).
+  bool get venueSpacesFailed => _spacesFailed;
 
   Future<void> ensureSports() async {
     if (state.sportsLoaded) return;
@@ -456,7 +466,7 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
       await loadVenueSpaces();
       // The view carries no Arabic venue or space name: take them from the
       // loaded space the game is booked on (display only).
-      for (final sp in _venueSpaces) {
+      for (final sp in _sportSpaces) {
         if (sp['id'] != state.venueSpaceId) continue;
         final venue = sp['venue'] as Map<String, dynamic>? ?? const {};
         state = state.copyWith(
@@ -493,47 +503,20 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
           .eq('sport_id', sportId)
           .eq('is_active', true)
           .order('name_en');
-      _variants = formatsBySize(
-        withVenueSpaces(
-          List<Map<String, dynamic>>.from(rows as List),
-          await _spaceVariantKeys(sportId),
-        ),
-      );
+      _variants = formatsBySize(List<Map<String, dynamic>>.from(rows as List));
     } catch (_) {
       _variants = [];
     }
   }
 
-  /// KAN-934: the variant keys the sport's active venue spaces carry, or null
-  /// when they could not be read (then no format is hidden).
-  Future<Set<String>?> _spaceVariantKeys(String sportId) async {
-    try {
-      final rows = await _db
-          .from(SupabaseConfig.venueSpacesTable)
-          .select('sport_variant_keys')
-          .eq('sport_id', sportId)
-          .eq('is_active', true);
-      return <String>{
-        for (final r in rows as List)
-          for (final k in ((r as Map)['sport_variant_keys'] as List?) ?? [])
-            '$k',
-      };
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// Loads venue spaces matching the selected sport AND variant.
-  ///
-  /// Schema reality (verified 2026-06-16 against `public.venue_spaces`):
-  /// the join is via `sport_id` (uuid) + `sport_variant_keys` (text[]
-  /// containing the variant's `variant_key`). There's no `sport_variant_id`
-  /// column — the previous filter on that column silently returned nothing.
+  /// Loads the sport's active venue spaces; [venueSpaces] picks the ones for
+  /// the chosen format. `venue_spaces` has no `sport_variant_id`: a space
+  /// names its formats in `sport_variant_keys` (text[] of `variant_key`).
   Future<void> loadVenueSpaces() async {
     final sportId = state.sportId;
-    final variantKey = state.variantKey;
-    if (sportId == null || variantKey == null) {
-      _venueSpaces = [];
+    _spacesFailed = false;
+    if (sportId == null || state.variantKey == null) {
+      _sportSpaces = [];
       return;
     }
     try {
@@ -544,11 +527,11 @@ class _ComposerNotifier extends StateNotifier<_ComposerState> {
             'venue:venues(id, name_en, name_ar, area, geo_location_id, area_id)',
           )
           .eq('sport_id', sportId)
-          .eq('is_active', true)
-          .contains('sport_variant_keys', [variantKey]);
-      _venueSpaces = List<Map<String, dynamic>>.from(rows as List);
+          .eq('is_active', true);
+      _sportSpaces = List<Map<String, dynamic>>.from(rows as List);
     } catch (_) {
-      _venueSpaces = [];
+      _sportSpaces = [];
+      _spacesFailed = true;
     }
   }
 
@@ -1721,6 +1704,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     final notifier = ref.read(_gameComposerProvider.notifier);
     await notifier.loadVenueSpaces();
     final spaces = notifier.venueSpaces;
+    final failed = notifier.venueSpacesFailed;
     if (!context.mounted) return;
 
     final l = AppLocalizations.of(context);
@@ -1746,6 +1730,7 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
       confirm: confirm,
       builder: (_) => _VenuePickerSheet(
         spaces: spaces,
+        failed: failed,
         pending: pending,
         onSelect: (sp) => pending.value = sp,
         onClear: notifier.clearVenue,
@@ -2001,10 +1986,14 @@ class _VenuePickerSheet extends ConsumerStatefulWidget {
     required this.onSelect,
     required this.onClear,
     required this.canClear,
+    this.failed = false,
     this.pending,
   });
 
   final List<Map<String, dynamic>> spaces;
+
+  /// The spaces could not be read: say so instead of "no venues".
+  final bool failed;
   final void Function(Map<String, dynamic>) onSelect;
   final VoidCallback onClear;
   final bool canClear;
@@ -2097,7 +2086,9 @@ class _VenuePickerSheetState extends ConsumerState<_VenuePickerSheet> {
         if (hasAnySpaces) const SizedBox(height: DabblerSpacing.space4),
         if (!hasAnySpaces)
           ComposerCenteredState.message(
-            AppLocalizations.of(context).game_venue_none,
+            widget.failed
+                ? AppLocalizations.of(context).listing_load_venues_failed
+                : AppLocalizations.of(context).composer_no_venues,
           )
         else if (filtered.isEmpty)
           ComposerCenteredState.message(

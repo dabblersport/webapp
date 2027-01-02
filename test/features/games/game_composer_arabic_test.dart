@@ -276,15 +276,8 @@ void main() {
       await _tap(tester, find.text('Doubles'));
       await _tap(tester, find.text(l.composer_confirm));
       await _tap(tester, _pill(l.composer_select));
-      expect(find.text(l.game_venue_none), findsOneWidget);
-      expect(
-        find.text(
-          ar
-              ? 'مفيش ملاعب متاحة للشكل ده'
-              : 'No venues available for this format',
-        ),
-        findsOneWidget,
-      );
+      // KAN-1150: no space of any format, so the text names no format.
+      expect(find.text(ar ? 'مفيش ملاعب' : 'No venues found'), findsOneWidget);
       await _shoot(tester, 'venue-none-$dir-$mode');
     });
 
