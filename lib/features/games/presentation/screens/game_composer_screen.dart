@@ -1,5 +1,6 @@
 import 'package:dabbler/core/navigation/form_close.dart';
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dabbler/core/utils/clock_format.dart';
 import 'package:dabbler/utils/transitions/app_sheet_route.dart';
@@ -1125,6 +1126,8 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
     final state = ref.watch(_gameComposerProvider);
     final notifier = ref.read(_gameComposerProvider.notifier);
     final l = AppLocalizations.of(context);
+    final shownMin = state.minPlayers ?? state.requiredPlayers ?? 2;
+    final shownMax = state.maxPlayers ?? state.requiredPlayers ?? 10;
 
     // The Create game frame's scroller (`Home Feed.dc.html:934-1061`): one
     // column, `gap:12px`; the DS sheet supplies the 18 gutters and the 18 at
@@ -1295,17 +1298,23 @@ class _GameComposerScreenState extends ConsumerState<GameComposerScreen> {
                       runSpacing: DabblerSpacing.space2,
                       children: <Widget>[
                         DabblerStepperPill(
-                          value: state.minPlayers ?? state.requiredPlayers ?? 2,
+                          value: shownMin,
                           min: 1,
+                          max: shownMax,
                           valueLabel: (v) => '${l.game_players_min} $v',
                           decreaseLabel: l.game_fewer_min,
                           increaseLabel: l.game_more_min,
                           onChanged: notifier.setMinPlayers,
                         ),
                         DabblerStepperPill(
-                          value:
-                              state.maxPlayers ?? state.requiredPlayers ?? 10,
-                          min: 1,
+                          value: shownMax,
+                          min: math.min(shownMin, shownMax),
+                          // KAN-1152: a saved maximum above the format's
+                          // limit stays, and can only go down.
+                          max: math.max(
+                            maxPlayersForFormat(state.requiredPlayers),
+                            shownMax,
+                          ),
                           valueLabel: (v) => '${l.game_players_max} $v',
                           decreaseLabel: l.game_fewer_max,
                           increaseLabel: l.game_more_max,

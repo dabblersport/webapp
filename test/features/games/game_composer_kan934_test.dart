@@ -1,7 +1,8 @@
 // KAN-934: the create-game composer sends the chosen actor, refuses price 0 at
 // a paid venue space, and shows words, never a raw server code. KAN-1150: every
-// open format is offered, and the venue list follows the chosen format. The database is a fake HTTP client: no network, no
-// live data, nothing is written anywhere.
+// open format is offered, and the venue list shows all the sport's spaces, the
+// chosen format's first. The database is a fake HTTP client: no network, no live
+// data, nothing is written anywhere.
 import 'dart:convert';
 
 import 'package:dabbler/core/config/supabase_config.dart';
@@ -366,10 +367,39 @@ void main() {
       );
     });
 
-    testWidgets('a tagged format lists only its own spaces', (tester) async {
+    testWidgets('a format some spaces carry still lists all of them', (
+      tester,
+    ) async {
       await openVenues(tester, 'Standard');
-      expect(rows, findsOneWidget);
-      expect(find.text('Dome · Pitch 1'), findsOneWidget);
+      expect(rows, findsNWidgets(3));
+      expect(
+        find.descendant(of: rows.first, matching: find.text('Dome · Pitch 1')),
+        findsOneWidget,
+      );
+    });
+
+    test('spacesForFormat: the format first, each group in its order', () {
+      final spaces = [
+        _space('1', 'A', null),
+        _space('2', 'B', ['x']),
+        _space('3', 'C', ['y']),
+        _space('4', 'D', ['y', 'x']),
+      ];
+      List<Object?> ids(List<Map<String, dynamic>> l) => [
+        for (final s in l) s['id'],
+      ];
+      expect(ids(spacesForFormat(spaces, 'x')), [
+        'vs-2',
+        'vs-4',
+        'vs-1',
+        'vs-3',
+      ]);
+      // KAN-1151: once venues have formats recorded, only the tagged ones.
+      expect(ids(spacesForFormat(spaces, 'x', formatsRecorded: true)), [
+        'vs-2',
+        'vs-4',
+      ]);
+      expect(spacesForFormat(spaces, 'z', formatsRecorded: true), isEmpty);
     });
 
     testWidgets('a format no space carries lists all the spaces', (
@@ -386,7 +416,7 @@ void main() {
           of: find.byType(ComposerSearchField),
           matching: find.byType(EditableText),
         ),
-        'Arena',
+        'Nowhere',
       );
       await _settle(tester);
       expect(rows, findsNothing);
@@ -423,7 +453,7 @@ void main() {
       await _tap(tester, find.text(l.composer_confirm));
       expect(find.text('Arena · Pitch 2'), findsNothing);
       await _tap(tester, find.text(l.composer_select));
-      expect(rows, findsOneWidget);
+      expect(rows, findsNWidgets(3));
       await _tap(tester, find.text('Dome · Pitch 1'));
       await _tap(tester, find.text(l.composer_confirm));
       expect(find.text('Dome · Pitch 1'), findsOneWidget);
